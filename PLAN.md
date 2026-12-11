@@ -1,0 +1,220 @@
+# Plan: Porting Girlfriend of Steel 2nd
+
+The goal is to port **Neon Genesis Evangelion: Girlfriend of Steel 2nd** (GAINAX, PC 2003) the way the first game was ported. That means:
+
+- a browser port with no dependencies, served from the game's own files;
+- live language switching;
+- the Pause Panel extras;
+- a static copy for Cloudflare Pages;
+- Windows, Mac and Android apps.
+
+This file is the plan. The port lives in a repository of its own, apart from the first game's (`waifwu/Eva`).
+
+## What We Have
+
+| Copy | Where | What it is |
+| --- | --- | --- |
+| English | `~/Downloads/Neon Genesis Evangelion Girlfriend of Steel 2nd/` | The Japanese PC release with the 2015 English fan patch (Pearce Hillock) applied. `event.xdelta` is that patch's picture part. It is already applied: all 69 checksummed blocks of its output match `event.lb5` byte for byte. |
+| Russian | `~/Downloads/Neon Genesis Evangelion Girlfriend of Steel 2nd RU/` | The 2012 Evangelion Not End translation (credits in its `links/readme.txt`). It was unpacked with 7-Zip from the NSIS installer in `~/Downloads/gos2.rar` (`gos2.exe`), which was never run. Its installer plugins and uninstaller were left out. |
+
+- **The exe.** Both copies hold the same original `test03.exe`, byte for byte. The Russian copy adds a patched `test03_ru.exe`, which draws one letter a byte, 38 columns to a line, in a Russian font (spec, Text Window, Russian text).
+- **Sound.** All 2,913 `.mpi` files are the same in both copies, byte for byte, so the port serves one set of sound for every language.
+
+## What Carries Over from the First Game, and What Does Not
+
+**The same as the first game**
+
+- The `.idx`/`.lb5` archive layout.
+- `BP3` 24-bit pictures (`0x88888888`).
+- The script encryption (`0x0E - b`, keeping tab, CR and LF).
+- Indented `if`/`loop` blocks, `call`/`return`, `#labels`, variables and arrays.
+- Masks given as a second picture with an `m` suffix (`c059a1` / `c059a1m`), which `and-mask.js` already lays.
+
+**Different**
+
+- **Size.** One resolution: 800 x 600. Pictures are 800 x 436 above a 164-pixel text band. There are no HD sets, no ZDF films and no opening movie, so trimming, tiers and the movie replay drop out.
+- **Sound.** 2,913 loose `.mpi` files in `mpi1/` (music, sound effects) and `mpi2/` (voices): 3.2 hours, 22,050 Hz, 16-bit. They are WAV files with `RIFF`/`WAVE` renamed to `MOPI`/`GEPO`, so swapping 8 bytes makes a WAV. Voices are one file per line, not one recording per scene.
+- **Scripts.** 103 scripts in `exec.lb5` (Shift-JIS in English, cp1251 in Russian) in a different dialect of about 200 dotted commands: `anime.*` (about 45), `bmp.*`, `event2/3.*`, `face.*`, `text.*`, `print`, `select.*`, `command.*`, `se`/`se2`/`music`/`voice`/`sound`, `timer.*`, `savepoint`, `on.skip`. The full list is in `test03.exe`'s strings.
+- **Text is typed, not pictures.** `print"..."` in pieces timed to the voice by `timer.wait`, with the codes `@c` and `@n`. From their use they look like "new page" and "new row"; phase 2 confirms it. This needs no line pictures and no OCR. `girl02.ini` names the font: DFP Pop in the English copy, Verdana in the Russian one, which also turns on a mode that looks like a letter-by-letter reveal (`MOJIOKURI_MODE=1`).
+- **Menus are native code.** The start panel, system (save/load) panel, album, exploration command menu, choice window, text window and face frames are drawn by `test03.exe` from `imgfrm.lb5` art (`star*`, `span*`, `cm*`, `frm*`, `alb*`, `sysp*`). In the first game they were scripts. Their layout and timing have to be read from the exe.
+- **Structure.** The story is exploration-heavy: 590 command menus and 565 choice windows. It has a partner route (`param[1]`: Asuka, Ayanami, Kaworu), 8 chapters plus a prologue (`dai0`–`dai8`), 6 game overs (`t9901`–`t9906`) and endings in `t81xx`.
+
+## Languages
+
+**Script text**
+
+| Language | Source | Notes |
+| --- | --- | --- |
+| EN | English copy, 103 scripts | |
+| RU | Russian copy, 102 scripts | |
+| 日本語 | missing | Only 59 commented-out Japanese lines are left, against 4,062 live ones |
+
+**Story pictures**
+
+- The two copies differ in 97 of 1,330 pictures.
+- **The English copy** relettered only the title cards and the copyright screen: `dai0`–`dai8`, `dai0e`, `daieva`, `c082` ("And now, Sunday"), `c233` ("Ten years later") and `z1`. Its signs and maps are still the Japanese originals; checked on `md006`, `c062`, `ma001`, `mq034` and `map01`. The original map panel already carries small English names.
+- **The Russian copy** added Russian lettering to signs, maps and the chapter cards. It kept the original `z1`, and it adds two credit screens (`ene`, `list`).
+- **The Japanese originals** of most of the 97 are therefore on hand: signs and maps from the English copy, `z1` from the Russian one. Only the title cards are missing in plain Japanese; the Russian ones keep the Japanese words and add Russian under them (seen on `c082` and `c233`).
+- Phase 1 read the exact list from the patch itself: those 14, each almost wholly redrawn. Every other picture in the English `event.lb5` is one whole copy from the patch's source file, the release it was made for, so the other 83 of the 97 are as that release had them (the Japanese originals, though no Japanese copy is on hand to confirm it). (`npm run compare-pictures`, written to `data/picture-differences.json`.)
+
+**Menu art (`imgfrm`)**
+
+- The English copy has the original Japanese art, which the English patch left alone.
+- The Russian copy relettered it, for example 見る → СМОТРЕТЬ and 終了 → ВЫХОД. All 322 pictures differ in bytes, but only 152 in pixels.
+- English needs English lettered over the Japanese art at run time, as the first port does for Russian.
+
+**How the two script sets compare**
+
+- **The same:** 94 of the 102 shared scripts, instruction for instruction.
+- **Waits:** `t1110`, `t2104` and `t6402` each have one `timer.wait` shorter in Russian, and `t2103` drops four. Russian keeps its own.
+- **`tsystem`** builds its save-slot messages differently.
+- **`tinit`** adds the Russian team's credit screens.
+- **`t2203`** differs only because the English copy has an unclosed quote at line 324, which the port closes (Decision 6, `server/script-fixes.mjs`).
+- **`t8101`**, the branch at the climax, really differs:
+  - The Russian copy branches on `param[7]` to `t8103` or `t8102`.
+  - The English one has a three-way choice whose third answer goes to an English-only `#start09` section (about 225 lines, 30 printed lines). It plays `c136`–`c138` and goes to the staff roll.
+  - That section carries Japanese developer comments, and every one of its voices is an original 2003 file that the Russian scripts also use elsewhere (in `t1201`, `t1202`, `t2101`, `t4201`). It is probably original material.
+  - Which branch the original release had is unknown without a Japanese copy.
+- **`t8104`** (a Kaworu-route scene) is only in the English copy, and neither copy loads it.
+
+**Recommendation**
+
+- The English scripts drive the game, as the superset. Russian text is mapped onto them line by line.
+- In the English-only section, the voiced lines take their Russian text from the same voice id elsewhere (all 20 ids are found). Phase 5 checks what is left unvoiced. If anything is, Russian either skips the branch, as the first port does with the 2006 scenes, or shows those few lines in English.
+
+## Reuse Map from the First Port
+
+Provisional: sorted from the modules' imports and roles, not yet read line by line.
+
+| Kind | Files |
+| --- | --- |
+| **Probably reusable as is** | `decoded-cache.js`, `gl-quads.js`, `and-mask.js`, `orientation.js`, `site.js`, `asset-paths.js` (new routes), `icon.js` (new face), `fonts.js`, `prefetch.js` |
+| **Reuse with rework** | `audio.js`: Web Audio, fades and loops carry over, but it was built around scene-long recordings, and the channels become music / se / se2 / voice / sound. `main.js`: wiring; keyboard, touch and gestures carry over. `front.js`: the start page. `panel-pause.js` and `panel-data.js`: the extras, redrawn in this game's art. `lookahead.js`: drives the new VM. `ui-words.js` / `lettering.js`: the approach carries over; the words are new. |
+| **Rewrite** | `vm.js` command dispatch (keep its expression evaluator, labels, blocks and call stack), `stage.js` / `stage-core.js`, `panel-select02.js`, `panel-save.js`, `panel-album.js`, `title-layers.js`, `title-logo.js`, `flow.js` / `panel-flow.js`, `hint.js` |
+| **Server** | `decoders.mjs`: keep the lb5 reader, `BP3`, PNG and decryption (add a charset), drop ZDF, `.bin` and the 1997 RU bitmaps, add the `.mpi` reader. `script-parser.mjs`: rewritten in phase 1 to tokenize as the exe does (spec, Script Runner, Tokens); the first port's comment, indent and label rules don't fit this engine. `server.mjs`: keep `/api/script`, `/api/img`, `/api/face`, `/api/audio`, drop `zdf`, `sub` and `lines`. |
+| **Build** | `convert-sound`, `convert-pictures`, `build-pages`, `check-pages`, `page-preloads` and `picture-lookups` are adapted; `trim-pictures` is dropped; `verify-scripts` is rewritten. `desktop/` and `android/` are copied with a new identity. |
+
+## Phases
+
+Each phase ends in something that can be checked.
+
+**0. Set-up**
+
+- Done:
+  - The Russian copy is unpacked next to the English one.
+  - Their sound files are compared (the same).
+  - The repository is started at `~/Desktop/Eva2`.
+- Left: the GitHub repository; its name, and the Pages project's, are still to choose.
+- The data paths are `GOS2_EN_DIR` and `GOS2_RU_DIR` (and `GOS2_JA_DIR` if a Japanese copy turns up).
+- *Done when* the server lists all four archives of both copies and every `.mpi`. Met in phase 1: `/api/info`.
+
+**1. Data layer**
+
+- Decoders, `.mpi` to WAV, script decryption per charset, routes.
+- `npm run verify` decrypts and parses all 205 scripts and resolves every picture, face and sound they name in both copies.
+- Also:
+  - Count the `imgfrm` pictures that differ in pixels.
+  - List the pictures the English patch changed, from its instructions.
+  - A short list of script fixes, applied after decryption and kept apart from the original files, each with its reason. The first: close the quote on English `t2203` line 324 (Decision 6). `verify` checks that each fix still finds the exact line it replaces.
+- *Done when* verify passes with zero missing references, or with a short list of real ones from the original.
+- Done. `npm run verify` passes in about 4 seconds:
+  - The parse of the original scripts gives the totals the spec was written from: English 57,527 command lines using 138 commands, 1,378 assignments, 3,797 `if` and 15 `loop`; Russian 57,258, 138, 1,379, 3,796 and 15. Every command word is one of the exe's 174. Every `if` and `loop` goes where its indentation means. The parser's tokens were also compared with the emulation's on every line of both copies (185,816 lines, no difference), and verify checks the argument counts of every `print` and `select.ic` line.
+  - Names: 13,731 in the English scripts and 13,646 in the Russian are looked up (pictures, portraits, sounds, scripts and labels, read per argument as the exe does, `server/commands.mjs`). No other argument in the scripts matches a file name. None that can be reached is missing. The original names two sounds it doesn't have, on three lines: music `aa_10` and `aa_27` (in `t4102` and `t4201`, played only `if flagMusic==1`, and `flagMusic` is never set to 1). The English copy's `t8104` also calls 11 labels it doesn't have, but nothing loads it. Verify checks both reasons, not only the names.
+  - About 1,900 names in each copy are written in another case than the file, so the port looks every name up ignoring case.
+  - One name comes from a variable: `bmp.load s1` in `talbum`, the album entry just picked, which is one of the 81 `album.prefile` names.
+  - All 3,638 pictures in both copies decode, and all 2,913 sounds are 22,050 Hz 16-bit PCM (2,802 mono, 111 stereo).
+  - The fix list (`server/script-fixes.mjs`) holds one fix, `t2203:324`, and verify checks it still finds its line.
+  - `npm run compare-pictures`: 152 of the 322 `imgfrm` pictures differ in pixels, and the English patch changed 14 `event` pictures, all title cards and `z1` (see Languages, Story pictures). It writes `data/picture-differences.json`.
+  - The server (`server/`) answers `/api/info`, `/api/script`, `/api/img` (event), `/api/frm` (imgfrm), `/api/face` and `/api/audio` (WAV) for both copies; verify calls each route without opening a port.
+
+**2. Command spec from the exe**
+
+- Static analysis of `test03.exe` with REA, written up in [docs/engine-spec.md](docs/engine-spec.md).
+- Read so far:
+  - all of `anime.*`: the command map, the layer tick (shake + two scroll slots + `locate`), all 8 motion curves, `SetHikariMonoMode` (additive "light" drawing, flickering at random in modes 3 and 4), frame animation (`SetTimeTable` / `SetTimeCount`), masks (black opaque, white transparent; 10 of the 218 masks use colour), the viewports, `mirror` (a copy, not a flip) and `CopyScroll` / `CopyJoGeDo`;
+  - the frame clock: 37 ms, about 27 fps, traced from the main loop to the layer tick. `girl02.ini` can change it, and the Russian copy's does: 41 ms (24 fps);
+  - the config file `girl02.ini`: the frame rate, the font (a Japanese pop font in the English copy, Verdana in the Russian), the line-break list, and the player's setting for whether text types out or appears at once;
+  - the script runner: lines run back to back until one waits; the tokenizer; a missing argument reads as 0;
+  - control flow: `goto`, `call`, `return`, indented `if` blocks, `loop` as a do-while, bare-label calls, `load` with `tsystem` merged in;
+  - waits: `timer.wait` counts 10 ms units on its own clock, `wait n` counts frames, `text.wait` waits for the text and then a click, `voice.wait` for the voice to end; left click or Enter / Space goes on, and right click or Esc skips (it cuts timer, voice and text waits short);
+  - the text window: its pictures and place, `print`, the `@c` / `@n` codes, one character a frame when typing, 4 lines of 41 byte-columns, 38 in the Russian exe (63 forced wraps in the English text, 18 of them splitting a word), the font and colour, the "NEXT" marker;
+  - choices: `select` / `select.ic`, picking and cancelling, mouse and keyboard, and the box's pictures and sizing;
+  - the command bar: five covered switches along the bottom edge (Look, Talk, Move, System, End), whose covers lift when highlighted and which light for 3 frames when pressed; Left and Right step through them; Look, Talk and Move are 1–3, and System and End call `TSYSTEM` and `TSYSTEM_END`;
+  - backgrounds: `bmp.load` swaps at once, or pans a picture larger than 800 × 436 over 70 frames; `bmp.overlap` is a cumulative blend that eases out (18 frames at the default speed); showing one of 81 listed pictures unlocks its album entry;
+  - portraits: five windows at fixed places, two frame styles (the metal frame, and an orange "ON LINE" frame added to the picture), instant open and close;
+  - event windows: `event2` shows a photo in a framed 320 × 240 view and `event3` without a frame, with a camera flash (white, clearing to the photo), a pan, a fade and a shake;
+  - sound: four channels (voice, se, se2, music) that `sound.*` also reaches by number; volume 0–1000 and a balance pan 0–2000, both linear; fades of about 2.8 s in and 1.8 s out, timed by the audio stream and not the frame rate; a voice counts as playing until 250 ms after its end; `voice name` queues a voice behind the current one;
+  - variables: 48 built-ins (`param[40]`, `flags[100]`, `select.number`, `savepoint.flag` and others) last the whole game, while a script's own `.name=` variables last until the next `load`; an unknown name is an error;
+  - saves: `savepoint` marks where a scene starts; a save keeps that place, the call stack, the music, each channel's volume and pan, and every variable as it is at save time; a load replays the scene from the line after the savepoint, and `savepoint.flag` lets the scene skip its arrival text;
+  - `on.skip`: Esc during any wait jumps once to a label, used to skip the opening and the credits.
+  - blocks: indentation only matters to a false `if` (skip to the next line at its indent or less) and to `loop` (back to the first line of the block above); checked over every `if` and `loop` in the scripts;
+  - expressions: `* / %` bind tighter, and everything else, `&&` and `||` included, runs left to right; all 1,352 distinct expressions in the scripts give the same result as in C except three typos (`if x=1` reads as `if x`), one of which (`t1105`) likely shows the player three remarks in a row (Decision 5);
+  - the panels: the start panel (Start, Load, Album), the system panel (8 save slots with Save, Load and Void switches, End, a sound on/off knob and the text type-out knob) and the album (9 pages of 3 × 3 thumbnails the engine scales down from the pictures); their places, slides, picks, keys and results, checked by putting the pictures together; only the system panel's switches (black) and the start panel's (magenta) have a transparent colour; the album's unlocks and the text setting are kept in `girl02.ini`, while the sound knob lasts the session only. The album's presses last 2 frames, a page fills in one thumbnail a frame, the page number sits between the arrows and the highlight is an orange ring; on the system panel, Up and Down keep the column, and a knob highlighted by a key likely nudges 2 px. All read from the exe, not seen running.
+  - drawing: each frame the scene is restored, then the anime layers, start panel, system panel, text window, choice box, `event2`, `event3`, portraits, album and command bar draw into one buffer in that order; the countdowns after closing only wipe the strip under the picture; the choice highlight loops 5 frames of 6 ticks; `event3.load a,b` shows `a` at once, cutting a running fade; the background's colour fade is never started; errors show an Abort / Retry / Ignore box; the debug keys are off in both copies.
+  - coverage: the exe's handlers compare 174 command names; emulating its tokenizer over the raw bytes of every line in both copies finds 138 in use, the same set in both, all described in the spec. One English line breaks in the original and is fixed in the port (Decision 6); the Russian copy puts a space at the end of its strings, so a final Cyrillic letter (a Shift-JIS lead byte to the engine) takes the space instead of the closing quote.
+- Tools:
+  - Ghidra 12.2 (Homebrew, with OpenJDK 25) decompiles the whole exe in under a minute, through REA's command line (`rea decompile-all`).
+  - Ghidra's settings are saved in REA's own config (`~/.config/rea/rea.json`). After a restart, the REA server inside Claude lists Ghidra as available; the exe has not been opened through it yet, since the command line's output covers the work so far.
+  - Functions Ghidra didn't mark (the layer tick `0x40ed90`, the top loop `0x4170f0`, the frame loop `0x405330`) are read from the raw disassembly (`objdump`, or Hopper through REA), found by scanning for calls and jumps.
+- Phase 2 is done: every command the scripts use has a written meaning. What is left unread (spec, Still To Read) is detail the port can do without, or decide by playing the original.
+- Phase 1's parser tokenizes as the engine does (spec, Script Runner, Tokens), lead bytes inside strings included, and `verify` checks its totals against the emulation the spec was written from.
+- *Done when* every command in the scripts has a written meaning. This is the longest unknown in the plan.
+
+**3. Vertical slice (English)**
+
+- `tinit` → `start` (start panel) → `t1100` → `t1101`, the heavily animated opening (`c001`–`c004`) → `t1102`, the first exploration with the command menu.
+- *Done when* it plays through with voice, music, sound effects, faces and text, and every command does what the phase 2 spec says.
+- Optional reference: the original running under Wine (`wine64` is installed), started by you, for side-by-side screens. No phase depends on it.
+
+**4. The rest of the engine**
+
+- Choices, every exploration, `event2`/`event3` windows and shake, `bmp.overlap` / `bmp.flash`.
+- The system panel with save, load and delete; the album (9 pages of 9 plus viewing); the staff roll; game overs; endings.
+- *Done when* a headless run follows every route to every ending and game over with no unknown command and no missing file.
+
+**5. Languages**
+
+- A build-time line map from the English scripts to the Russian ones: by instruction index in the matching scripts, aligned by hand in the rest, with voice ids as anchors.
+- Live `L` switching; Russian pictures and menu art in Russian; English lettering over the Japanese menu art.
+- The `#start09` handling from Languages above.
+- *Done when* switching mid-scene shows the same line in the other language in every script.
+
+**6. Port extras**
+
+- Start page (About / Download / Play), Pause Panel (skip, quick save and load, log, chapter jump, settings, export and import), Font setting, touch gestures, pause when hidden, look-ahead prefetch.
+- Three need a new design for this game:
+  - **Pacing.** Voices are per line, so it becomes an auto-advance setting.
+  - **Wide layout.** The text band and faces move onto an enlarged 800 x 436 picture.
+  - **Hint and flowchart.** With 590 menus and route flags, the hint (run ahead, fewest picks) should carry over; the flowchart is designed after phase 4.
+- *Done when* each extra works with mouse, keyboard and touch.
+
+**7. Smaller files and the Pages build**
+
+- Sound to Opus and FLAC, checked against the WAV lengths. Pictures to lossless WebP, with the Russian set as overrides.
+- `build:pages` and `check:pages`. Expected size: a few hundred MB and about 5,000 files, well inside Pages' limits.
+- *Done when* `check:pages` matches the server byte for byte.
+
+**8. Apps**
+
+- `desktop/` and `android/` with a new app id, product name and icon. The updater points at this game's releases.
+- Android signing: a new key, or the existing one reused. A new app id works with either. The existing key is never replaced or printed.
+- *Done when* all three install and play offline.
+
+**9. README and credits**
+
+- In the first README's style. Credit the English patch and Evangelion Not End's Russian team.
+
+## Risks
+
+- **Phase 2 sets the pace.** The `anime.*` motion math and the native panels can only be read from the exe. With Ghidra it goes quickly: the `anime.*` effects, the hardest part, were read in one session.
+- **The two copies differ at the climax** (`t8101`), and which one matches the original release is unknown.
+- **Japanese is mostly a script problem.** The original pictures and menu art are on hand except the chapter cards, but the Japanese text is not in either copy.
+
+## Decisions for You
+
+1. **Where it lives.** Decided: a new repository and a Pages project of its own, the two sites linking to each other. The first game's updater, Download buttons and in-app notices read the newest release of `waifwu/Eva` under fixed file names, which a second game's releases there would have broken. The 2nd game gets its own app id (for example `date.ayanami.gos2`) and its own save storage. Still to choose: the repository's name and the Pages project's.
+2. **Japanese.** Do you have an unpatched Japanese copy? Its `exec.lb5` would give 日本語, and would settle which climax branch is original. If not, ship English and Russian first.
+3. **Russian in the English-only branch.** If any of its lines turn out unvoiced: skip the branch in Russian, or show those lines in English with a mark?
+4. **Game speed.** The same exe reads its frame rate from `girl02.ini`. The English copy's file leaves it at the engine's default of 37 ms a frame (about 27 fps); the Russian copy's sets 41 ms (24 fps), about 10 % slower. Recommended: 37 ms for both languages.
+5. **The `t1105` typo.** In one school scene (`#DLG_MG010`), three conditions use `=` instead of `==`, so the engine shows all three remarks in a row on every visit, where the writers meant one per visit. Keep it as the original plays, or fix it? Recommended: keep it, to match the original, unless playing the original shows otherwise.
+6. **The `t2203` missing quote.** Decided: fix it. In the English patch, Kensuke's voiced line at `#MM002_b` ("We mustn't turn back. Let's keep moving ahead.") has no closing quote, so by the code the original shows an Abort / Retry / Ignore error box and then `0` in the text window, with his voice playing (read from the exe, not seen running). The port shows the line as written, closing the quote; the Russian copy has the line intact.
