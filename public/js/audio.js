@@ -18,6 +18,7 @@ export class AudioOut {
     this.ctx = new AudioContext();
     this.master = this.ctx.createGain();
     this.master.connect(this.ctx.destination);
+    if (this.muted) this.master.gain.value = 0;
     this.channels = [null, 1, 2, 3, 4].map((n) => {
       if (!n) return null;
       const c = {
@@ -36,6 +37,12 @@ export class AudioOut {
       return c;
     });
     return this.ctx;
+  }
+
+  /** The sound knob: every channel silent, or not. */
+  mute(on) {
+    this.muted = on;
+    if (this.master) this.master.gain.value = on ? 0 : 1;
   }
 
   resume() {

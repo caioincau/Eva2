@@ -599,7 +599,7 @@ Established, from the `text.*` handler `0x417790`, `print` (`0x417c30`) and the 
 **`print` arguments**, by token type:
 
 - a string in quotes: its text;
-- a bare name: the variable's value, a number with no space after it, or the text of a string variable (`0x41cd10`). A name that is neither reports 未定義の変数名を使っています ("an undefined variable name is used", `0x4013f0`) and shows `0`;
+- a bare name: the variable's value, a number with no space after it, or the text of a string variable (`0x41cd10`). A name with `[` is read as an array element (`0x41cca0`), as `t3104` line 691 needs (`countSchool[4]`). A name that is neither reports 未定義の変数名を使っています ("an undefined variable name is used", `0x4013f0`) and shows `0`;
 - an expression: its value, then a space.
 
 All 7,624 `print` arguments in the English scripts are strings (7,610) or bare names (14), so that space never shows. An example is `print "@cSave to slot 0",syspanel.number,"?"`.
@@ -920,7 +920,7 @@ Established, from `command.*` (`0x4190c0`), the story buttons (object `0x447e90`
 | Command | Uses | Effect |
 | --- | ---: | --- |
 | `command.open` | 590 | Shows the bar (`0x408cb0`) |
-| `command.select` | 590 | Waits until a button is picked (wait state 1, held by the open bar) |
+| `command.select` | 590 | Sets the wait state to 1 and nothing else (`0x419162`); the open bar holds the wait until a pick |
 | `command.close` | 590 | Hides the bar (`0x408cd0`). Then a result of 11 calls `TSYSTEM` (the system panel), and 12 calls `TSYSTEM_END` (quit) |
 
 - `command.open` and `command.close` also set the variable `savepoint.flag` to 0, when it exists (`0x4171d0`).
@@ -946,6 +946,9 @@ Established, from `command.*` (`0x4190c0`), the story buttons (object `0x447e90`
 - **Keys.** Left and Right move the highlight across all five, as one row: Right from Move goes to System, Left from System back to Move. Left stops at Look. Right at End likely stops too (`0x40a830` not read). After a key, the mouse only takes over again when it points at a switch.
 - **Picking.** A left click, Enter or Space with a switch highlighted lights it for 3 frames, then picks it (`0x407f30(3)`, `0x40a720(3)`), and the wait ends. With nothing highlighted, nothing happens. Right click and Esc do nothing here.
 - **After a pick** the wait state stays at 1, as after a timer wait (see Waits). So `command.close` runs, then the frame loop holds until the bar has closed (3 frames), then one more frame passes before the `if` lines. Read from code, not seen running.
+- **A pick doesn't wait for `command.select`.** The plates' input (`0x408040`) and the system pair's (`0x40a7b0`) start a press whenever the bar is up and a switch is highlighted, and the frame loop asks the bar whenever it holds (`0x408ad0`: either group's state is not 0), whatever wait is running; a finished press ends that wait (`0x405a64`, the state left as it was). `command.select` only sets the wait state to 1. So:
+  - usually the wait state is 0 when `command.open` runs, `command.select` runs straight after it, and one pick ends that wait;
+  - but after a wait that leaves the state at 1 (a timer or voice wait, a choice, an earlier pick), the frame loop runs as soon as `command.open` has run, with the bar up. The player's first pick only ends that wait. Then `command.select` starts a new one, which needs a second pick, and `command.number` is the second. In play the first click lights the switch for 3 frames and nothing else happens. How often scenes reach a bar this way is counted by `npm run explore`.
 - In the second input mode (`0x45d418` = 1; see Waits, Input), picking End gives −1, so nothing happens (`0x40a7b0`).
 - The frame loop closes the bar itself when its field `+0x40` (`0x447548`) is set (`0x405877`). What sets it was not traced.
 
@@ -981,7 +984,7 @@ Established, from the start panel (`0x447f20`), the system panel (`0x448510`), t
 | Command | Uses | Effect |
 | --- | ---: | --- |
 | `startpanel.open` | 1 | Slides the panel in (`0x409bf0`) |
-| `startpanel.select` | 1 | Waits for a pick |
+| `startpanel.select` | 1 | Sets the wait state to 1 (`0x4191d3`); as with the bar, the open panel takes a pick whenever it holds the wait (`0x409c90`) |
 | `startpanel.close` | 1 | Slides it out (`0x409dd0`) |
 
 - Three switches on `starbase`, at (62, 29), (62, 182) and (62, 333) on the panel: Start (`starst…`), Load (`starld…`) and Album (`starab…`). Each uses all 14 lift frames.
@@ -1063,7 +1066,11 @@ Established, from the start panel (`0x447f20`), the system panel (`0x448510`), t
   - **an unlocked thumbnail** (left click, Enter or Space): after its press, `album.number` = (page − 1) · 9 + place, counting from 0 (`0x405c60`). `s1` gets the picture's name and `s2` gets `d` plus the name from its third letter, so `c002a1` gives `d02a1` (`0x405bb0`). `cancel` is set to 0. A locked thumbnail doesn't press.
   - **an arrow**: the page turns at the start of the press, not after it. The pick asks for the page (`+0x660`), and the next tick of the open album takes it and starts loading the thumbnails. Pages run from 1 to 9 (the number of `prefile` pages). At the last page the next arrow does nothing, without a press, and likewise the previous arrow at page 1. While a page is already asked for, as from `album.open` until the album is open, an arrow press doesn't turn the page. A frame after the press, a pick is awaited again, and the wait goes on.
   - **the close box, right click or Esc**: `cancel` is set to 1, after the close box's press.
-- **Keys:** Left/Right and Up/Down move over the 3 × 3 grid. Down from the bottom row goes to the arrows, where Left and Right choose between them, and Up comes back.
+- **Keys and pointer** (`0x406a40`), only while a pick is awaited (`+0x644`):
+  - The pointer, when no key is pressed that frame: over a switch it highlights the switch, clears the thumbnail highlight and leaves key mode (`+0x624` = 0); over a thumbnail it highlights that; over neither it clears both, unless the keys moved the highlight last (key mode).
+  - Keys keep a column (`+0x628`, 0–2) and a row (`+0x62c`, 0–3, where row 3 is the arrows) and set key mode. With nothing chosen yet, the first key chooses the top-left thumbnail.
+  - Left/Right and Up/Down move over the 3 × 3 grid, stopping at its edges. Down from the bottom row goes to the arrows and chooses the arrow chosen last (`+0x640`), or the previous arrow while the page is still 0 (the slide-in).
+  - On the arrows, Left chooses the previous arrow and Right the next, and Up goes back to the bottom row in the column the keys left (thumbnail column + 6).
 - `talbum` loops: `album.select`; on `cancel` it closes and returns. Otherwise `album.disable`, the entry's scene (`visual01jump` sends `album.number + 1` through `on.goto` to the scene's label, with `bmp.load s1` as a fallback), then `album.recover`.
 
 **For the port:**
@@ -1193,7 +1200,10 @@ Established, from `savepoint` (`0x4199d0` → `0x41b210`), `saveload.*` (`0x41a1
 
 **After a load.**
 - **`savepoint.flag`** tells the scene it was just loaded. 134 lines test `if savepoint.flag==1`, which a comment calls the flag "showing it's just after a load". They jump to the scene's command loop, past the arrival text. `command.open` and `command.close` set it back to 0.
-- Variables come from the moment of saving, but the script resumes at the savepoint. The player can only save from the command bar, and where a scene has arrival text it likely skips it after a load, so its variable changes aren't made twice. This was checked only through the 134 `savepoint.flag` tests, not scene by scene.
+- Variables come from the moment of saving, but the script resumes at the savepoint. The player can only save from the command bar, and where a scene has arrival text the `savepoint.flag` tests usually skip it after a load, so its variable changes aren't made twice.
+  - Not everywhere. `npm run explore` saves and loads at each bar's first visit and runs on to the next decision: at 51 of 587 bars the lines between the savepoint and the bar run again and leave a counter one higher (with no `savepoint.flag` test, as at `t1202`'s bar at line 85, or with the test after them, as at its bar at line 247, where the test at line 240 comes after `call DLG_MD016`). The other 536 come back as they were.
+  - At `t2106`'s bar at line 1017 (place `MD012`), the arrival lines that run again are a talk counted by `countmd012`, so a load runs its second talk, which sets the story flag `param[3]` to 1. Moving away and back to the place does the same.
+  - These follow from the engine as read, and the port keeps them; none was seen in the original running.
 - A load clears nothing on screen and doesn't stop the voice. Portraits and event windows stay as they were. The black overlap hides the anime layers, and the scene redraws its background.
 - The music restarts even if it had stopped before the save.
 - In `t3104`, two savepoints sit inside `if` blocks (lines 106 and 111), so a load resumes inside a block. That works, since blocks don't need to be entered (see Blocks). A load from the first one likely draws the scene's background twice (both `if` blocks call `BG_MG002`), which doesn't show.

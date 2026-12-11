@@ -34,6 +34,4 @@ console.log(`Missing files (${reports.missing.length}): ${count(reports.missing)
 console.log(`Notices: ${count(reports.notice).join('; ') || 'none'}`);
 const unhandled = [...game.unhandled].sort((a, b) => b[1] - a[1]);
 console.log(`Commands not done yet (${unhandled.length}): ${unhandled.map(([w, n]) => `${w} ×${n}`).join(', ') || 'none'}`);
-const stubbed = [...game.stubbed].sort((a, b) => b[1] - a[1]);
-console.log(`Stubbed commands run (${stubbed.length}): ${stubbed.map(([w, n]) => `${w} ×${n}`).join(', ') || 'none'}`);
 if (reachedAt === null || reports.error.length) process.exitCode = 1;

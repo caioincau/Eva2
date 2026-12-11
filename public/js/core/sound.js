@@ -25,6 +25,7 @@ export class Sound {
     this.channels = [null, 1, 2, 3, 4].map((n) => (n ? new Channel(n) : null));
     this.musicName = ''; // the name music.continue compares with
     this.queuedVoice = null; // `voice name`
+    this.muted = false;
   }
 
   ch(n) {
@@ -111,6 +112,12 @@ export class Sound {
   playing(n) {
     const c = this.ch(n);
     return !!c && this.env.now() < c.until;
+  }
+
+  /** The system panel's sound knob: every channel silent, or not, until the game closes (0x432e90). */
+  mute(on) {
+    this.muted = !!on;
+    this.audio?.mute?.(this.muted);
   }
 
   /** For a save: each channel's volume and pan. */

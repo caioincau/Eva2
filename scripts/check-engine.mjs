@@ -175,11 +175,42 @@ for (const [lang, want] of [['en', { wraps: 63, scrolls: 29 }], ['ru', { wraps: 
     const path = s.visited.map((v) => v.stem);
     check(`slice: Esc in ${esc} skips to t1102`, path.indexOf('t1102') === path.indexOf(esc) + 1 && !s.reports.error.length, path.join(' → '));
   }
-  for (const [pick, name, via, note] of [[1, 'Load', 'start', /save and load/], [2, 'Album', 'talbum', /album/]]) {
-    const s = play(store, { until: 't1102', startPick: pick });
+  {
+    const s = play(store, { until: 't1102', startPick: 1 });
     const path = s.visited.map((v) => v.stem).join(' → ');
-    check(`slice: ${name} comes back to the start panel with a notice`, path.includes(`${via} → `) && path.includes('t1102') && s.reports.notice.some((n) => note.test(n)), path);
+    check('slice: Load opens the system panel, and its close box goes back to the start panel', path.startsWith('tinit → start → t1100') && s.systemCloses === 1 && !s.reports.error.length, `${path}; closes ${s.systemCloses}`);
   }
+  {
+    const s = play(store, { until: 't1102', startPick: 2 });
+    const path = s.visited.map((v) => v.stem).join(' → ');
+    check('slice: Album opens the album, and its close box goes back to the start panel', path.startsWith('tinit → start → talbum → start → t1100') && s.albumCloses === 1 && !s.reports.error.length, `${path}; closes ${s.albumCloses}`);
+  }
+}
+
+// ---- 5. a save and its load: the scene comes back to its command bar as it was saved ----
+{
+  const kept = new Map();
+  const storage = { get: (k) => kept.get(k) ?? null, set: (k, v) => kept.set(k, v), remove: (k) => kept.delete(k) };
+  const atBar = (g) => g.program?.stem === 't1104' && g.bar.state === 1 && g.wait.state !== 0 && g.program.ins[g.pc - 1]?.ins.word === 'command.select';
+  const first = play(store, { until: 'none', stop: atBar, storage, frames: 40000 });
+  const g = first.game;
+  const before = { stem: g.program.stem, pc: g.pc, stack: g.stack.join(','), vars: JSON.stringify(g.vars.snapshot()) };
+  g.save(3);
+  const rec = JSON.parse(kept.get('save3') || 'null');
+  const sp = rec && g.programOf(rec.stem).ins[rec.at.pc];
+  check('save: slot 3 holds the scene\'s last savepoint', sp?.ins.word === 'savepoint' && rec.stem === 't1104', JSON.stringify(rec?.at));
+  g.load('t1100'); // somewhere else entirely
+  g.vars.setIfPresent('savepoint.flag', 0);
+  g.loadSave(3);
+  check('load: savepoint.flag is 1 and the script is the saved one', g.vars.get('savepoint.flag').value === 1 && g.program.stem === 't1104');
+  g.clearWait();
+  g.lineDue = false;
+  g.inFrames = false;
+  const back = play(store, { until: 'none', stop: atBar, from: first, frames: 20000 });
+  const after = { stem: back.game.program.stem, pc: back.game.pc, stack: back.game.stack.join(','), vars: JSON.stringify(back.game.vars.snapshot()) };
+  const diff = JSON.parse(before.vars).filter((v, i) => JSON.stringify(v) !== JSON.stringify(JSON.parse(after.vars)[i])).map((v) => v.name);
+  check('load: back at the same command bar with the same variables', before.stem === after.stem && before.pc === after.pc && before.stack === after.stack && !diff.length, `${after.stem}:${after.pc} vs ${before.pc}; differ: ${diff.join(', ')}`);
+  check('save and load: no errors', !back.reports.error.length, back.reports.error.slice(0, 3).join('; '));
 }
 
 console.log(failures ? `${failures} check(s) failed.` : 'All checks passed.');

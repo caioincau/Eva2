@@ -2,6 +2,7 @@
 // (docs/engine-spec.md, Layer Tick, Picture Frames, Backgrounds, Portraits). Each frame `tick()` steps them and
 // leaves `drawn`: the layers' draw list for that frame, in draw order, which the page replays as it is.
 import { Motion } from './motion.js';
+import { EventWindow } from './event-window.js';
 
 const LAYERS = 30; // made at start-up, each hidden (0x40dc36 builds the list; layer constructor 0x40e560)
 const AREA = [0, 0, 800, 436];
@@ -216,6 +217,7 @@ export class Stage {
     this.currentIndex = 0;
     this.bg = new Background();
     this.faces = [0, 1, 2, 3, 4].map((i) => new Face(i));
+    this.events = { 2: new EventWindow(2, sizes, env), 3: new EventWindow(3, sizes, env) }; // the photo windows
     this.drawn = [];
     this.faceDrawn = [];
   }
@@ -230,7 +232,7 @@ export class Stage {
     return this.layers[Math.max(0, Math.min(LAYERS - 1, n | 0))];
   }
 
-  /** One frame: the background's fade step, then the layers in order, back to front, then the portraits. */
+  /** One frame: the background's fade step, the layers in order, back to front, the photo windows, the portraits. */
   tick() {
     this.bg.step();
     this.manager.tick();
@@ -241,6 +243,8 @@ export class Stage {
         if (e) this.drawn.push(e);
       }
     }
+    this.events[2].tick();
+    this.events[3].tick();
     this.faceDrawn = [];
     for (const f of this.faces) {
       f.tick();

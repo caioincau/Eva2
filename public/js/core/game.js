@@ -13,12 +13,15 @@ import { TextWindow } from './text-window.js';
 import { Timer } from './timer.js';
 import { Sound, CHANNEL } from './sound.js';
 import { SelectBox } from './select.js';
-import { CommandBar, StartPanel } from './panels.js';
+import { CommandBar, StartPanel, SystemPanel } from './panels.js';
+import { Saves } from './saves.js';
+import { Album } from './album.js';
 import { Stage } from './stage.js';
 import { EXE_COMMANDS, MERGED_SCRIPT, NAME_ARGS } from './commands.js';
 
 export const FRAME_MS = 37;
 export const STALL = 'stall';
+export const PAUSE = 'pause'; // env.beforeLine held the line back
 const WORD = 1;
 const STRING = 2;
 const EXPRESSION = 3;
@@ -29,7 +32,8 @@ export class Game {
    * @param lang     'en' or 'ru'
    * @param catalog  { pictures: { event, FACE, imgfrm: { stem: [w, h] } }, sounds: { stem: ms } }
    * @param env      see above
-   * @param settings { typing: MOJIOKURI_MODE (1 types out, 0 shows at once) }
+   * @param settings { typing: MOJIOKURI_MODE (1 types out, 0 shows at once) }; the text knob changes it and calls
+   *                 env.settingsChanged?.({ typing }) to keep it
    */
   constructor({ lang, catalog, env, settings = {} }) {
     this.lang = lang;
@@ -43,6 +47,13 @@ export class Game {
     this.select = new SelectBox((t) => env.measure?.(t) ?? t.length * 16);
     this.bar = new CommandBar(catalog.pictures.imgfrm);
     this.startPanel = new StartPanel(catalog.pictures.imgfrm);
+    this.systemPanel = new SystemPanel(catalog.pictures.imgfrm);
+    this.systemPanel.onKnob = (k, on) => {
+      if (k === 0) this.sound.mute(!on); // sound out: every channel, for this session (0x432e90)
+      else this.setTyping(on ? 1 : 0);
+    };
+    this.saves = new Saves(env.storage);
+    this.album = new Album(catalog.pictures.imgfrm, env.storage, (name) => env.ready([{ kind: 'event', name }]));
     this.stage = new Stage(catalog.pictures.event, env); // the background, the anime layers and the portraits
     this.wait = { state: 0, text: false, click: false, sound: false, timer: false };
     this.lineDue = false;
@@ -56,11 +67,11 @@ export class Game {
     this.skipTarget = null;
     this.selectResult = -1; // the interpreter's +4
     this.lastSavepoint = null;
+    this.programs = new Map(); // stem → the script with tsystem merged in, built once
     this.unhandled = new Map(); // command word → uses, for words the port doesn't do yet
     this.handlers = new Map();
     this.registerCore();
     this.registerStage();
-    this.registerStubs();
   }
 
   // ---- reporting ----
@@ -74,13 +85,29 @@ export class Game {
 
   /** Switches to script `stem` (load): cuts the variables, declares the script's, clears the stack and on.skip. */
   load(stem) {
-    const main = this.env.script(stem);
-    const merged = this.env.script(MERGED_SCRIPT);
-    if (!main || !merged) {
+    const program = this.programOf(stem);
+    if (!program) {
       this.error(`script ${stem} isn't loaded`);
       this.ended = true;
       return;
     }
+    this.program = program;
+    this.vars.cut();
+    for (const part of program.parts) for (const d of part.decls) this.vars.declare(d.text);
+    this.stack = [];
+    this.skipTarget = null;
+    this.vars.setIfPresent('flagSYSPANSTART', 0);
+    this.pc = 0;
+    this.jumped = true;
+  }
+
+  /** The script with tsystem merged in after it (labels: the first wins), or null if either isn't loaded. */
+  programOf(stem) {
+    const main = this.env.script(stem);
+    const merged = this.env.script(MERGED_SCRIPT);
+    if (!main || !merged) return null;
+    const known = this.programs.get(main.stem);
+    if (known && known.parts[0] === main) return known;
     const ins = [];
     const labels = {};
     const parts = main.stem === merged.stem ? [main] : [main, merged];
@@ -89,18 +116,57 @@ export class Game {
       for (const x of part.instructions) ins.push({ ins: x, base, stem: part.stem });
       for (const [name, k] of Object.entries(part.labels)) if (!(name in labels)) labels[name] = base + k;
     }
-    this.program = { stem: main.stem, ins, labels };
-    this.vars.cut();
-    for (const part of parts) for (const d of part.decls) this.vars.declare(d.text);
-    this.stack = [];
-    this.skipTarget = null;
-    this.vars.setIfPresent('flagSYSPANSTART', 0);
-    this.pc = 0;
-    this.jumped = true;
+    const program = { stem: main.stem, ins, labels, parts };
+    this.programs.set(main.stem, program);
+    return program;
   }
 
   start(stem) {
     this.load(stem);
+  }
+
+  // ---- fork state: what decides where the script goes, for the route explorer ----
+
+  /** The script, the line, the call stack, every variable, the skip target and the last choice number. */
+  forkState() {
+    const vars = [];
+    for (const v of this.vars.map.values()) vars.push({ ...v, value: Array.isArray(v.value) ? v.value.slice() : v.value });
+    return {
+      stem: this.program.stem,
+      pc: this.pc,
+      stack: this.stack.slice(),
+      vars,
+      skipTarget: this.skipTarget,
+      selectResult: this.selectResult,
+      lastSavepoint: this.lastSavepoint,
+      musicName: this.sound.musicName,
+    };
+  }
+
+  /**
+   * Puts a fork state back, to run on from its line. Nothing on screen is restored: the stage, the text window
+   * and the sound only show and play, and no line reads them. A panel that a pick line waits on is opened at once.
+   */
+  restoreFork(s) {
+    this.program = this.programOf(s.stem);
+    this.pc = s.pc;
+    this.stack = s.stack.slice();
+    this.vars.map = new Map(s.vars.map((v) => [v.name.toLowerCase(), { ...v, value: Array.isArray(v.value) ? v.value.slice() : v.value }]));
+    this.skipTarget = s.skipTarget;
+    this.selectResult = s.selectResult;
+    this.lastSavepoint = s.lastSavepoint;
+    this.sound.musicName = s.musicName;
+    this.ended = false;
+    this.inFrames = false;
+    this.lineDue = false;
+    this.clearWait();
+    this.select.state = 0;
+    for (const panel of [this.bar, this.startPanel, this.systemPanel, this.album]) panel.shut();
+    const word = this.program.ins[this.pc]?.ins.word;
+    if (word === 'command.select') this.bar.openNow();
+    if (word === 'startpanel.select') this.startPanel.openNow();
+    if (word === 'systempanel.select') this.systemPanel.openNow(this.saves.used);
+    if (word === 'album.select') this.album.openNow();
   }
 
   labelIndex(name) {
@@ -160,6 +226,11 @@ export class Game {
     if (ins.op !== 'command') return [];
     const out = [];
     if (ins.word === 'load') out.push({ kind: 'script', name: this.str(e, 1) }, { kind: 'script', name: MERGED_SCRIPT });
+    if (ins.word === 'saveload.load') {
+      const rec = this.saves.read(this.num(e, 1));
+      if (rec) out.push({ kind: 'script', name: rec.stem }, { kind: 'script', name: MERGED_SCRIPT });
+      if (rec?.music) out.push({ kind: 'sound', name: rec.music });
+    }
     for (const spec of NAME_ARGS[ins.word] || []) {
       if (spec.from === 'label' || spec.from === 'script') continue;
       const last = spec.rest ? ins.args.length : spec.arg;
@@ -193,7 +264,8 @@ export class Game {
         this.inFrames = true;
         return;
       }
-      if (this.step() === STALL) return;
+      const r = this.step();
+      if (r === STALL || r === PAUSE) return;
       this.lineDue = false;
     }
     this.error(`${MAX_LINES} lines ran without a wait`);
@@ -208,6 +280,7 @@ export class Game {
       this.ended = true;
       return null;
     }
+    if (this.env.beforeLine && this.env.beforeLine(e, this) === false) return PAUSE;
     if (!this.env.ready(this.needs(e))) {
       this.stalls++;
       return STALL;
@@ -277,13 +350,15 @@ export class Game {
 
   /** Whether a panel is open, which keeps a skip from cutting a wait short (0x406360, 0x408ad0, 0x409c80, 0x40b0f0). */
   panelOpen() {
-    return this.bar.state !== 0 || this.startPanel.state !== 0;
+    return this.album.holds() || this.bar.state !== 0 || this.startPanel.state !== 0 || this.systemPanel.holds();
   }
 
   /** The panels that hold waits, in the order the frame loop asks them: album, bar, start, system. */
   holdingPanel() {
+    if (this.album.holds()) return this.album;
     if (this.bar.holds()) return this.bar;
     if (this.startPanel.holds()) return this.startPanel;
+    if (this.systemPanel.holds()) return this.systemPanel;
     return null;
   }
 
@@ -299,6 +374,8 @@ export class Game {
     this.select.tick(input);
     this.bar.tick(input);
     this.startPanel.tick(input);
+    this.systemPanel.tick(input);
+    this.album.tick();
     this.stage.tick();
     this.env.draw?.(this);
     return this.checkWait(input);
@@ -405,6 +482,93 @@ export class Game {
   panelPicked(panel) {
     if (panel === this.bar) this.vars.setIfPresent('command.number', this.bar.number);
     if (panel === this.startPanel) this.vars.setIfPresent('startpanel.number', this.startPanel.number);
+    if (panel === this.album) { // 0x405c60, 0x405bb0, 0x405c90
+      const p = this.album.pick;
+      if (p.number !== undefined) this.vars.setIfPresent('album.number', p.number);
+      if (p.s1 !== undefined) {
+        this.vars.setString('s1', p.s1);
+        this.vars.setString('s2', p.s2);
+      }
+      this.vars.setIfPresent('cancel', p.cancel);
+    }
+    if (panel === this.systemPanel) { // 0x40b380, then the frame loop holds the panel (0x40bb00(1))
+      const [command, number] = this.systemPanel.command;
+      this.vars.setIfPresent('syspanel.command', command);
+      this.vars.setIfPresent('syspanel.number', number);
+      this.vars.setIfPresent('syspanel.sound', this.systemPanel.knobs[0] ? 1 : 0);
+      this.vars.setIfPresent('syspanel.text', this.systemPanel.knobs[1] ? 1 : 0);
+      this.systemPanel.hold(true);
+    }
+  }
+
+  /** The text knob: MOJIOKURI_MODE, written back at once (the original saves the ini on every pick and close). */
+  setTyping(typing) {
+    if (this.typing === typing) return;
+    this.typing = typing;
+    this.env.settingsChanged?.({ typing });
+  }
+
+  // ---- saves (docs/engine-spec.md, Saves) ----
+
+  /** A saved place in `program`'s own part: the same index if the line there is unchanged, else the line found. */
+  placeIn(program, at) {
+    const same = (e) => e && e.stem === program.stem && e.ins.line === at.line && (e.ins.word || e.ins.op) === at.word;
+    if (same(program.ins[at.pc])) return at.pc;
+    const k = program.ins.findIndex(same);
+    return k >= 0 ? k : null;
+  }
+
+  /** saveload.save n: the last savepoint's place and levels, the music's name, and every variable now. */
+  save(n) {
+    const sp = this.lastSavepoint;
+    if (!sp) {
+      this.error('saveload.save with no savepoint run yet');
+      return;
+    }
+    const program = this.programOf(sp.stem);
+    const at = (pc) => ({ pc, line: program.ins[pc]?.ins.line, word: program.ins[pc]?.ins.word || program.ins[pc]?.ins.op });
+    this.saves.write(n, {
+      lang: this.lang,
+      stem: sp.stem,
+      at: at(sp.pc),
+      stack: this.stack.slice(0, sp.depth).map(at),
+      music: this.sound.musicName,
+      levels: sp.levels,
+      vars: this.vars.snapshot(),
+    });
+  }
+
+  /**
+   * saveload.load n (0x41af30): the saved script loaded as `load` does it, the variables set by name, the levels
+   * and the music restored, savepoint.flag set, and the script going on from the line after the savepoint.
+   * A slot with no save does nothing.
+   */
+  loadSave(n) {
+    const rec = this.saves.read(n);
+    if (!rec) return;
+    const program = this.programOf(rec.stem);
+    const pc = program ? this.placeIn(program, rec.at) : null;
+    const stack = program ? rec.stack.map((x) => this.placeIn(program, x)) : [];
+    if (pc === null || stack.includes(null)) {
+      this.error(`save ${n} doesn't fit script ${rec.stem} any more`);
+      return;
+    }
+    this.load(rec.stem);
+    this.vars.restore(rec.vars);
+    this.stack = stack;
+    rec.levels.forEach(([volume, pan], i) => {
+      this.sound.volume(i + 1, volume);
+      this.sound.pan(i + 1, pan);
+    });
+    this.sound.effect(CHANNEL.music, 4); // the fade cleared unless fading in, then the music at once, looped
+    this.sound.musicName = rec.music || '';
+    if (rec.music) this.sound.play(CHANNEL.music, rec.music, true);
+    this.vars.setIfPresent('savepoint.flag', 1);
+    this.vars.setIfPresent('flagSYSPANSTART', 0);
+    this.vars.setIfPresent('flagSYSTEMPANEL', 0);
+    this.lastSavepoint = { stem: rec.stem, pc, depth: stack.length, levels: rec.levels };
+    this.pc = pc;
+    this.jumped = false; // the runner steps past the savepoint (0x41aca0)
   }
 
   // ---- commands ----
@@ -488,6 +652,7 @@ export class Game {
       for (const a of e.ins.args) {
         if (a.type === STRING) s += a.text;
         else if (a.type === EXPRESSION) s += `${this.eval(a.text)} `;
+        else if (a.text.includes('[')) s += String(this.vars.operand(a.text)); // an element (0x41cd10 → 0x41cca0)
         else {
           const v = this.vars.get(a.text);
           if (!v || v.kind === 'array') {
@@ -508,7 +673,7 @@ export class Game {
     on('select.locate', (e) => { this.select.x = this.num(e, 1); this.select.y = this.num(e, 2); });
     // the command bar and the start panel
     on('command.open', () => { this.bar.open(); this.vars.setIfPresent('savepoint.flag', 0); });
-    on('command.select', () => { this.bar.awaiting = true; this.setWait(null, 1); });
+    on('command.select', () => this.setWait(null, 1)); // only the wait: the open bar takes the pick (0x419162)
     on('command.close', () => {
       this.bar.close();
       this.vars.setIfPresent('savepoint.flag', 0);
@@ -516,8 +681,53 @@ export class Game {
       else if (this.bar.number === 12) this.call('TSYSTEM_END');
     });
     on('startpanel.open', () => this.startPanel.open());
-    on('startpanel.select', () => { this.startPanel.awaiting = true; this.setWait(null, 1); });
+    on('startpanel.select', () => this.setWait(null, 1)); // the same (0x4191d3)
     on('startpanel.close', () => this.startPanel.close());
+    // the system panel (0x4191f0) and saves (0x41a110)
+    const sys = this.systemPanel;
+    on('systempanel.open', () => {
+      this.saves.rescan();
+      sys.start(this.saves.used, !this.sound.muted, this.typing);
+      sys.hold(true);
+      this.vars.setIfPresent('flagSYSTEMPANEL', 1);
+    });
+    on('systempanel.select', () => {
+      sys.hold(false, this.saves.used);
+      this.setWait(null, 1);
+    });
+    on('systempanel.close', () => {
+      sys.close();
+      this.vars.setIfPresent('flagSYSTEMPANEL', 0);
+    });
+    on('systempanel.show', () => sys.refresh(this.saves.used));
+    on('systempanel.hold', () => {});
+    on('saveload.save', (e) => this.save(this.num(e, 1)));
+    on('saveload.load', (e) => this.loadSave(this.num(e, 1)));
+    on('saveload.delete', (e) => this.saves.remove(this.num(e, 1)));
+    // the album (0x418f30)
+    const album = this.album;
+    on('album.prefile', (e) => album.prefile(this.num(e, 1), e.ins.args.slice(1).map((_, k) => this.str(e, k + 2))));
+    on('album.open', () => {
+      album.start();
+      this.vars.setIfPresent('cancel', 0);
+    });
+    on('album.select', () => {
+      album.awaiting = true;
+      this.setWait(null, 1);
+    });
+    on('album.disable', () => { // hidden, and the screen black under what the entry's scene draws (0x40fe60)
+      album.disabled = true;
+      this.stage.bg.name = null;
+      this.stage.bg.fade = null;
+    });
+    on('album.recover', () => album.recover());
+    on('album.close', () => album.close());
+    on('album.set', (e) => {
+      const n = this.num(e, 1);
+      if (this.num(e, 2)) album.unlocked.add(n);
+      else album.unlocked.delete(n);
+    });
+    on('album.DebugAllShow', () => album.unlockAll());
     // sound
     const channels = { voice: CHANNEL.voice, se: CHANNEL.se, se2: CHANNEL.se2, music: CHANNEL.music };
     for (const [x, n] of Object.entries(channels)) {
@@ -568,9 +778,10 @@ export class Game {
     on('anime.init', () => st.init());
     on('anime.DeleteAll', () => st.deleteAll());
     on('anime.CurrentBmpDelete', () => { st.current.clearPictures(); st.current.reset(); });
-    on('anime.load', (e) => st.load(this.str(e, 1)));
-    on('anime.LoadAndMask', (e) => st.loadAndMask(this.str(e, 1), this.str(e, 2)));
-    on('anime.lm', (e) => { const n = this.str(e, 1); st.loadAndMask(n, `${n}m`); });
+    // these five also unlock the album entry the picture is (0x407ec0)
+    on('anime.load', (e) => { this.album.seen(this.str(e, 1)); st.load(this.str(e, 1)); });
+    on('anime.LoadAndMask', (e) => { this.album.seen(this.str(e, 1)); st.loadAndMask(this.str(e, 1), this.str(e, 2)); });
+    on('anime.lm', (e) => { const n = this.str(e, 1); this.album.seen(n); st.loadAndMask(n, `${n}m`); });
     on('anime.mirror', (e) => st.mirror(this.num(e, 1), this.num(e, 2)));
     on('anime.locate', (e) => { st.current.x = this.num(e, 1); st.current.y = this.num(e, 2); });
     on('anime.SetHikariMonoMode', (e) => {
@@ -604,39 +815,36 @@ export class Game {
     });
     on('anime.SetTimeCount', (e) => st.setTimeCount(nums(e)));
     on('anime.SetTimeTable', (e) => st.setTimeTable(...[1, 2, 3, 4, 5, 6].map((k) => this.num(e, k))));
-    on('bmp.load', (e) => st.bmpLoad(this.str(e, 1), this.num(e, 2)));
-    on('bmp.overlap', (e) => st.bmpOverlap(this.str(e, 1), this.num(e, 2)));
+    on('bmp.load', (e) => { this.album.seen(this.str(e, 1)); st.bmpLoad(this.str(e, 1), this.num(e, 2)); });
+    on('bmp.overlap', (e) => { this.album.seen(this.str(e, 1)); st.bmpOverlap(this.str(e, 1), this.num(e, 2)); });
     on('bmp.flash', () => st.bmpFlash());
     on('face.open', (e) => st.faceOpen(this.num(e, 1), this.tok(e, 2), this.num(e, 3)));
     on('face.load', (e) => st.faceLoad(this.num(e, 1), this.tok(e, 2)));
     on('face.close', (e) => st.faceClose(this.num(e, 1)));
     on('face.close.all', () => [1, 2, 3, 4, 5].forEach((n) => st.faceClose(n)));
+
+    // event2.* (0x417da0) and event3.* (0x417fe0): the photo windows (event-window.js)
+    const [ev2, ev3] = [st.events[2], st.events[3]];
+    const names = (e) => e.ins.args.map((_, k) => this.str(e, k + 1)).filter(Boolean);
+    const loadInto = (w, list) => (list.length >= 2 && !w.framed ? w.loadPair(list[0], list[1]) : list.length && w.load(list[0]));
+    for (const [n, w] of [[2, ev2], [3, ev3]]) {
+      on(`event${n}.locate`, (e) => w.locate(this.num(e, 1), this.num(e, 2)));
+      on(`event${n}.open`, (e) => {
+        loadInto(w, names(e));
+        w.open();
+      });
+      on(`event${n}.close`, () => w.close());
+      on(`event${n}.load`, (e) => loadInto(w, names(e)));
+    }
+    on('event2.scroll', (e) => ev2.scroll(this.num(e, 1), this.num(e, 2), this.num(e, 3)));
+    on('event2.whitein', () => ev2.colourFade(0xffffff, true));
+    on('event2.fadein', () => ev2.colourFade(0, true));
+    on('event2.whiteout', () => ev2.colourFade(0xffffff, false));
+    on('event2.fadeout', () => ev2.colourFade(0, false));
+    on('event3.loadOverLap', (e) => ev3.overlap(this.str(e, 1)));
+    on('event3.shindo', (e) => ev3.shindo(this.num(e, 1), this.num(e, 2), this.num(e, 3)));
   }
 
-  /**
-   * The parts the first slice leaves out answer as a player who backs out at once would: the system panel picks
-   * its close box (syspanel.command 5), and the album is cancelled. Each says so on screen, once per opening.
-   */
-  registerStubs() {
-    const on = this.on.bind(this);
-    const stub = (word, note, fn = () => {}) => on(word, (e) => {
-      this.stubbed.set(word, (this.stubbed.get(word) || 0) + 1);
-      if (note) this.env.report('notice', note);
-      fn(e);
-    });
-    this.stubbed = new Map();
-    stub('systempanel.open', 'The save and load panel is not in this build yet.', () => this.vars.setIfPresent('flagSYSTEMPANEL', 1));
-    stub('systempanel.select', null, () => {
-      this.vars.setIfPresent('syspanel.command', 5);
-      this.vars.setIfPresent('syspanel.number', 0);
-    });
-    stub('systempanel.close', null, () => this.vars.setIfPresent('flagSYSTEMPANEL', 0));
-    stub(['systempanel.show', 'systempanel.hold'], null);
-    stub(['saveload.save', 'saveload.load', 'saveload.delete'], 'Saving and loading are not in this build yet.');
-    stub('album.open', 'The album is not in this build yet.', () => this.vars.setIfPresent('cancel', 0));
-    stub('album.select', null, () => this.vars.setIfPresent('cancel', 1));
-    stub(['album.prefile', 'album.close', 'album.disable', 'album.recover', 'album.set', 'album.DebugAllShow'], null);
-  }
 
   /** An `if` that is false or a `loop` that is true goes to its target, in the part of the program it is in. */
   jumpTarget(e) {

@@ -1,6 +1,8 @@
 // Draws a frame of the game on an 800 × 600 canvas, the whole frame every time, back to front in the original's
-// order (docs/engine-spec.md, Drawing): the background and the anime layers, the start panel, the text window,
-// the choice box, the portraits and the command bar. It only reads the game's state.
+// order (docs/engine-spec.md, Drawing): the background and the anime layers, the start and system panels, the
+// text window, the choice box, the photo windows, the portraits, the album and the command bar. It only reads
+// the game's state.
+import { THUMBS } from './core/album.js';
 
 const AREA_H = 436;
 const TEXT_FONT = 24; // px: the original asks for a 25 px cell (internal leading included) at 15 px average width
@@ -15,12 +17,59 @@ const FAMILY = '"Helvetica Neue", Helvetica, Arial, "Segoe UI", "Noto Sans", "De
 /** The menus' art the frame needs whatever the script does: loaded once, before the game starts. */
 export function uiPictures(game) {
   const names = new Set(['frmmes5', 'frmmes5m', 'frmmes5w', 'frmmes5v', 'frmslct', 'frmslcm', 'frmslcc1',
-    'frmslcm1', 'frmslcm2', 'frmslcm3', 'frmslcm4', 'frmslcm5', 'frmface0', 'frmfacem', 'frmfcb00', 'starbase']);
+    'frmslcm1', 'frmslcm2', 'frmslcm3', 'frmslcm4', 'frmslcm5', 'frmface0', 'frmfacem', 'frmfcb00', 'starbase',
+    'frmeve10', 'frmeve10m']);
   for (const [plate] of game.bar.plates) names.add(plate);
-  for (const panel of [game.bar, game.startPanel]) {
+  for (const panel of [game.bar, game.startPanel, game.systemPanel]) {
     for (const s of panel.row.switches) for (const n of [...Object.values(s.pics), ...s.frames]) names.add(n);
   }
+  names.add('spanel');
+  for (const s of game.album.switches) for (const n of [...Object.values(s.pics), ...s.frames]) names.add(n);
+  for (const n of ['albm01', 'alb1msk', 'alb1sj1', 'albcrs1', 'albcrs1m']) names.add(n);
+  for (let i = 0; i < 8; i++) names.add(`span${i}on`).add(`span${i}of`);
+  for (const n of ['spanvilt', 'spanvirt', 'spantxlt', 'spantxrt']) names.add(n);
   return [...names].map((n) => ['imgfrm', n]);
+}
+
+/**
+ * The pictures worked out once (masks, keys, thumbnails), least recently used first out past BAKED_BUDGET bytes.
+ * Each is a canvas, or an object of canvases.
+ */
+const BAKED_BUDGET = 160 * 1024 * 1024;
+class Baked {
+  constructor() {
+    this.map = new Map();
+    this.bytes = 0;
+  }
+
+  static size(v) {
+    if (!v) return 0;
+    if ('width' in v && 'height' in v) return v.width * v.height * 4;
+    return Object.values(v).reduce((a, x) => a + (x && typeof x === 'object' ? Baked.size(x) : 0), 0);
+  }
+
+  has(key) {
+    return this.map.has(key);
+  }
+
+  get(key) {
+    const e = this.map.get(key);
+    if (!e) return undefined;
+    this.map.delete(key); // to the back: the most recently used
+    this.map.set(key, e);
+    return e.value;
+  }
+
+  set(key, value) {
+    const bytes = Baked.size(value);
+    this.map.set(key, { value, bytes });
+    this.bytes += bytes;
+    for (const [k, e] of this.map) {
+      if (this.bytes <= BAKED_BUDGET || k === key) break;
+      this.map.delete(k);
+      this.bytes -= e.bytes;
+    }
+  }
 }
 
 export class Renderer {
@@ -28,7 +77,7 @@ export class Renderer {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.assets = assets;
-    this.baked = new Map();
+    this.baked = new Baked();
     this.sceneCopy = this.offscreen(800, AREA_H);
     this.old = this.offscreen(800, AREA_H);
     this.fade = null; // the fade the snapshot was taken for
@@ -59,7 +108,11 @@ export class Renderer {
    */
   masked(kind, name, mask) {
     const key = `${kind}|${name}|${mask}`;
-    if (this.baked.has(key)) return this.baked.get(key);
+    if (this.baked.has(key)) {
+      this.pic(kind, name); // the files stay in use while their baked copy is drawn
+      this.pic(kind, mask);
+      return this.baked.get(key);
+    }
     const img = this.pic(kind, name);
     const m = this.pic(kind, mask);
     if (!img || !m) return null;
@@ -85,6 +138,29 @@ export class Renderer {
       }
       out = { grey: false, share: this.fromData(pix), mask: this.fromData(mpix) };
     }
+    this.baked.set(key, out);
+    return out;
+  }
+
+  /**
+   * An album thumbnail: the entry's picture scaled to 220 × 118 (the original stretches it with GDI, likely
+   * StretchBlt, so no smoothing here), through `alb1msk` as a grey mask.
+   */
+  thumbnail(name) {
+    const key = `thumb|${name}`;
+    if (this.baked.has(key)) return this.baked.get(key);
+    const img = this.pic('event', name);
+    const m = this.pic('imgfrm', 'alb1msk');
+    if (!img || !m) return null;
+    const c = this.offscreen(220, 118).getContext('2d', { willReadFrequently: true });
+    c.imageSmoothingEnabled = false;
+    c.drawImage(img, 0, 0, img.width, img.height, 0, 0, 220, 118);
+    const d = c.getImageData(0, 0, 220, 118);
+    const mc = this.offscreen(220, 118).getContext('2d', { willReadFrequently: true });
+    mc.drawImage(m, 0, 0);
+    const q = mc.getImageData(0, 0, 220, 118).data;
+    for (let i = 0; i < d.data.length; i += 4) d.data[i + 3] = 255 - q[i];
+    const out = this.fromData(d);
     this.baked.set(key, out);
     return out;
   }
@@ -162,9 +238,13 @@ export class Renderer {
     this.drawScene(game.stage);
     this.sceneCopy.getContext('2d').drawImage(this.canvas, 0, 0, 800, AREA_H, 0, 0, 800, AREA_H);
     if (game.startPanel.state !== 0) this.drawStartPanel(game.startPanel);
+    if (game.systemPanel.state !== 0) this.drawSystemPanel(game.systemPanel);
     if (game.text.state === 1 && !game.text.hidden) this.drawText(game.text, game.frames);
     if (game.select.state === 1 || game.select.state === 2) this.drawSelect(game.select);
+    this.drawEvent(game.stage.events[2].drawn());
+    this.drawEvent(game.stage.events[3].drawn());
     this.drawFaces(game.stage);
+    if (game.album.shown()) this.drawAlbum(game.album);
     if (game.bar.state === 1 || game.bar.state === 2) this.drawBar(game.bar);
     g.restore();
   }
@@ -284,6 +364,95 @@ export class Renderer {
     box.items.forEach((t, i) => c.fillText(t, box.x + 36, box.y + 31 + 29 * i + 2));
     c.globalCompositeOperation = 'source-over';
     this.ctx.drawImage(this.items, 0, 0);
+  }
+
+  /** A photo window (docs/engine-spec.md, Event Windows). */
+  drawEvent(d) {
+    if (!d) return;
+    const g = this.ctx;
+    if (!d.framed) {
+      const pic = this.pic('event', d.picture);
+      if (pic) g.drawImage(pic, d.x, d.y);
+      const next = d.next && this.pic('event', d.next);
+      if (next && d.w < 1) { // an overlap: frame 0 is the old picture at weight w, the new one at 1 − w
+        g.globalAlpha = 1 - d.w;
+        g.drawImage(next, d.x, d.y);
+        g.globalAlpha = 1;
+      }
+      return;
+    }
+    this.put('imgfrm', { name: 'frmeve10', mask: 'frmeve10m' }, d.x, d.y);
+    const pic = this.pic('event', d.picture);
+    if (!pic) return;
+    const [vw, vh] = d.view;
+    const [ox, oy] = d.offset;
+    const sw = Math.min(vw, pic.width - ox);
+    const sh = Math.min(vh, pic.height - oy);
+    const vx = d.x + 40;
+    const vy = d.y + 30;
+    if (sw > 0 && sh > 0) g.drawImage(pic, ox, oy, sw, sh, vx, vy, sw, sh);
+    if (d.colour && d.colour.p < 100) { // picture · p/100 + colour · (100 − p)/100
+      const c = d.colour.rgb;
+      g.fillStyle = `rgb(${c & 255}, ${(c >> 8) & 255}, ${(c >> 16) & 255})`;
+      g.globalAlpha = (100 - d.colour.p) / 100;
+      g.fillRect(vx, vy, vw, vh);
+      g.globalAlpha = 1;
+    }
+  }
+
+  /**
+   * The system panel on `spanel`, opaque, with its lamps and knobs; the switches keyed on black, since their black
+   * edges lie over the next row. Held, it is drawn as it last was (the original keeps it in the background).
+   */
+  drawSystemPanel(panel) {
+    const g = this.ctx;
+    const dy = panel.y - panel.to;
+    const base = this.pic('imgfrm', 'spanel');
+    if (base) g.drawImage(base, 0, dy);
+    panel.lamps.forEach((on, i) => {
+      const p = this.pic('imgfrm', `span${i}${on ? 'on' : 'of'}`);
+      if (p) g.drawImage(p, 128 + 64 * i, 120 + dy);
+    });
+    for (const s of panel.row.switches) {
+      const k = this.keyed(s.picture(), [0, 0, 0]);
+      if (k) g.drawImage(k, s.x, s.y + dy);
+    }
+    for (const n of panel.knobPictures()) {
+      const p = this.pic('imgfrm', n.name);
+      if (p) g.drawImage(p, n.x, n.y + dy);
+    }
+  }
+
+  /** The album on `albm01`: its loaded thumbnails, the highlight ring, the switches (opaque) and the page number. */
+  drawAlbum(album) {
+    const g = this.ctx;
+    const dy = album.y - album.to;
+    const base = this.pic('imgfrm', 'albm01');
+    if (base) g.drawImage(base, 0, dy);
+    THUMBS.forEach((r, k) => {
+      const t = album.loaded[k] && this.thumbnail(album.entry(album.page, k));
+      if (t) g.drawImage(t, r.x, r.y + dy);
+    });
+    if (album.state === 1 && album.thumb >= 0) {
+      const r = THUMBS[album.thumb];
+      this.put('imgfrm', { name: 'albcrs1', mask: 'albcrs1m' }, r.x, r.y + dy);
+    }
+    for (const s of album.switches) {
+      const p = this.pic('imgfrm', s.picture());
+      if (p) g.drawImage(p, s.x, s.y + dy);
+    }
+    // two cells of the digit strip `alb1sj1`, a leading zero filled black (0x415670), once the slide is over
+    const strip = this.pic('imgfrm', 'alb1sj1');
+    if (strip && (album.state === 1 || (album.state === 2 && (!album.motion || album.motion.finished)))) {
+      const tens = Math.trunc(album.page / 10) % 10;
+      const ones = album.page % 10;
+      if (tens) g.drawImage(strip, 24 * tens, 0, 24, 32, 590, 522 + dy, 24, 32);
+      else {
+        g.fillStyle = '#000';
+        g.fillRect(590, 522 + dy, 24, 32);
+      }
+      g.drawImage(strip, 24 * ones, 0, 24, 32, 614, 522 + dy, 24, 32);
+    }
   }
 
   drawFaces(stage) {

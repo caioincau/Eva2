@@ -9,6 +9,7 @@
     "verify": "node scripts/verify.mjs",
     "compare-pictures": "node scripts/compare-pictures.mjs",
     "check": "node scripts/check-engine.mjs",
-    "play-headless": "node scripts/play-headless.mjs"
+    "play-headless": "node scripts/play-headless.mjs",
+    "explore": "node --max-old-space-size=4096 scripts/explore-routes.mjs"
   }
 }

@@ -4,30 +4,37 @@
 import { Game, FRAME_MS } from '../public/js/core/game.js';
 import { KEY } from '../public/js/core/panels.js';
 
-export function play(store, { lang = 'en', until = 't1102', frames = 60000, esc = null, startPick = 0, after = 3000 } = {}) {
-  let now = 0;
-  let seed = 1;
-  const reports = { error: [], missing: [], unhandled: [], notice: [] };
-  const env = {
-    now: () => now,
-    ready: () => true,
-    script: (stem) => store.script(lang, stem),
-    report: (kind, s) => (reports[kind] ??= []).push(s),
-    measure: (t) => t.length * 13,
-    random: () => {
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      return seed / 0x80000000;
-    },
-  };
-  const game = new Game({ lang, catalog: store.catalog(lang), env, settings: { typing: 1 } });
-  game.start('tinit');
+// `stop(game)` ends the play as soon as it is true; `from` goes on with the game an earlier play returned.
+export function play(store, { lang = 'en', until = 't1102', frames = 60000, esc = null, startPick = 0, after = 3000, stop = null, storage = null, from = null } = {}) {
+  let game = from?.game;
+  const clock = from?.clock || { now: 0, seed: 1 };
+  const reports = from?.reports || { error: [], missing: [], unhandled: [], notice: [] };
+  if (!game) {
+    const env = {
+      now: () => clock.now,
+      ready: () => true,
+      script: (stem) => store.script(lang, stem),
+      report: (kind, s) => (reports[kind] ??= []).push(s),
+      measure: (t) => t.length * 13,
+      random: () => {
+        clock.seed = (clock.seed * 1103515245 + 12345) & 0x7fffffff;
+        return clock.seed / 0x80000000;
+      },
+      storage,
+    };
+    game = new Game({ lang, catalog: store.catalog(lang), env, settings: { typing: 1 } });
+    game.start('tinit');
+  }
 
   const visited = [];
   let picks = 0;
   let startPicks = 0;
   let escDone = false;
   let reachedAt = null;
+  let systemCloses = 0;
+  let albumCloses = 0;
   for (let tick = 0; tick < frames && !game.ended; tick++) {
+    if (stop?.(game)) break;
     const stem = game.program?.stem;
     if (stem !== visited.at(-1)?.stem) visited.push({ stem, frame: game.frames });
     if (stem === until && reachedAt === null) reachedAt = game.frames;
@@ -47,7 +54,7 @@ export function play(store, { lang = 'en', until = 't1102', frames = 60000, esc 
           input.enter = true;
           picks++;
         }
-      } else if (sp.awaiting && sp.state === 1) {
+      } else if (sp.state === 1 && !sp.press) {
         const want = startPicks === 0 ? startPick : 0;
         if (sp.row.highlight < want) input.keys.push(KEY.down);
         else if (sp.row.highlight > want) input.keys.push(KEY.up);
@@ -55,17 +62,23 @@ export function play(store, { lang = 'en', until = 't1102', frames = 60000, esc 
           input.enter = true;
           startPicks++;
         }
-      } else if (bar.awaiting && bar.state === 1) {
+      } else if (bar.state === 1 && !bar.press) {
         const want = picks % 3; // Look, Talk, Move in turn
         if (bar.row.highlight !== want) input.keys.push(bar.row.highlight < want ? KEY.right : KEY.left);
         else {
           input.enter = true;
           picks++;
         }
+      } else if (game.album.holds() && game.album.awaiting && game.album.state === 1) {
+        input.esc = true; // the album's close box
+        albumCloses++;
+      } else if (game.systemPanel.holds() && game.systemPanel.state === 1 && !game.systemPanel.press) {
+        input.esc = true; // the close box
+        systemCloses++;
       } else if (game.wait.click) input.click = true;
     }
     game.tick(input);
-    now += FRAME_MS;
+    clock.now += FRAME_MS;
   }
-  return { game, visited, reachedAt, reports };
+  return { game, visited, reachedAt, reports, clock, systemCloses, albumCloses };
 }

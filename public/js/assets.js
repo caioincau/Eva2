@@ -5,6 +5,19 @@ import { NAME_ARGS } from './core/commands.js';
 
 const PICTURE_ROUTE = { event: 'img', imgfrm: 'frm', FACE: 'face' };
 const PARALLEL = 6;
+// Decoded pictures and sounds kept at most, in bytes. Past it some are dropped, and fetched again (from the browser's
+// cache) when a line or a draw asks for them: first files already used and idle longest, then prefetched files not
+// used yet, the last prefetched first (the furthest ahead in the script). Nothing used or loaded in the last KEEP_MS
+// is dropped. One script's prefetch can be over 200 MB, most of it music.
+const BUDGET = 384 * 1024 * 1024;
+const KEEP_MS = 5000;
+const sizeOf = (v) => {
+  if (!v || typeof v !== 'object') return 0;
+  if ('numberOfChannels' in v) return v.length * v.numberOfChannels * 4; // an AudioBuffer: 32-bit floats
+  if ('width' in v && 'height' in v) return v.width * v.height * 4; // an ImageBitmap
+  return 0; // a parsed script, kept for good
+};
+const now = () => performance.now();
 
 export class Assets {
   constructor(lang, report) {
@@ -14,6 +27,8 @@ export class Assets {
     this.items = new Map(); // key → { state: 'loading' | 'done' | 'failed', value }
     this.queue = [];
     this.running = 0;
+    this.bytes = 0; // decoded bytes held
+    this.dropped = 0; // files dropped to keep under BUDGET
   }
 
   key(kind, name) {
@@ -55,7 +70,12 @@ export class Assets {
         .then((value) => {
           item.value = value;
           item.state = 'done';
+          item.bytes = sizeOf(value);
+          item.loaded = item.used = now();
+          item.touched = false;
+          this.bytes += item.bytes;
           if (item.kind === 'script') this.prefetchScript(value);
+          if (this.bytes > BUDGET) this.trim();
         })
         .catch((err) => {
           item.state = 'failed';
@@ -89,9 +109,27 @@ export class Assets {
     return ok;
   }
 
+  /** A file in hand, or null. A file dropped from the cache is wanted again, ahead of the prefetch queue. */
   get(kind, name) {
-    const item = this.items.get(this.key(kind, name));
-    return item?.state === 'done' ? item.value : null;
+    const item = this.items.get(this.key(kind, name)) || (name ? this.want(kind, name, true) : null);
+    if (item?.state !== 'done') return null;
+    item.used = now();
+    item.touched = true;
+    return item.value;
+  }
+
+  /** Drops decoded files, in the order BUDGET's note gives, until the cache is a quarter under its budget. */
+  trim() {
+    const old = now() - KEEP_MS;
+    const idle = [...this.items.values()].filter((i) => i.state === 'done' && i.bytes && i.used < old);
+    const used = idle.filter((i) => i.touched).sort((a, b) => a.used - b.used);
+    const ahead = idle.filter((i) => !i.touched).sort((a, b) => b.loaded - a.loaded);
+    for (const item of [...used, ...ahead]) {
+      if (this.bytes <= BUDGET * 0.75) break;
+      this.items.delete(item.key);
+      this.bytes -= item.bytes;
+      this.dropped++;
+    }
   }
 
   script = (stem) => this.get('script', stem);

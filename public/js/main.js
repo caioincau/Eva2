@@ -112,19 +112,46 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
+/** Saves and settings, kept in the browser (docs/engine-spec.md, Saves, For the port). */
+const storage = {
+  get: (key) => {
+    try {
+      return localStorage.getItem(`gos2.${key}`);
+    } catch {
+      return null;
+    }
+  },
+  set: (key, text) => {
+    try {
+      localStorage.setItem(`gos2.${key}`, text);
+    } catch (err) {
+      report('error', `couldn't keep ${key}: ${err.message}`);
+    }
+  },
+  remove: (key) => {
+    try {
+      localStorage.removeItem(`gos2.${key}`);
+    } catch {
+      // nothing kept, nothing to remove
+    }
+  },
+};
+
 async function start() {
   startButton.hidden = true;
   if (!audio.ctx) assets.audioContext = audio.start();
   audio.resume();
   const catalog = await fetch(`/api/catalog/${lang}`).then((r) => r.json());
   const env = {
-    now, report, audio, random: Math.random,
+    now, report, audio, random: Math.random, storage,
     ready: (needs) => assets.ready(needs),
     script: (stem) => assets.script(stem),
     measure: (text) => renderer.measureItem(text),
+    settingsChanged: ({ typing }) => storage.set('typing', String(typing)),
   };
-  game = new Game({ lang, catalog, env, settings: { typing: 1 } });
+  game = new Game({ lang, catalog, env, settings: { typing: storage.get('typing') === '0' ? 0 : 1 } });
   window.game = game; // for checking from the console
+  window.assets = assets;
   await assets.all([['script', 'tinit'], ['script', 'tsystem'], ...uiPictures(game)]);
   game.start('tinit');
   last = now();
