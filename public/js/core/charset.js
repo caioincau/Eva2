@@ -2,6 +2,7 @@
 // decoded text, so this turns text back into the engine's cells: what one cell holds and how many columns it
 // takes, per copy.
 //   en: Shift-JIS. A character is one cell, one column if it is one byte (ASCII, half-width katakana), else two.
+//   ja: the same: the English copy's exe is the Japanese one, so Japanese lays out as the original does.
 //   ru: Windows-1251 on test03_ru.exe. The cell split still pairs a byte in the Shift-JIS lead range with the
 //       byte after it; the layout then draws each byte as a letter in a column of its own.
 // `@c` and `@n` are codes; `@` before anything else takes a cell and shows nothing.
@@ -50,7 +51,7 @@ export function cellsOf(text, lang) {
 }
 
 /** Columns a line holds: 41, or 38 on the Russian exe (0x413089). */
-export const LINE_COLUMNS = { en: 41, ru: 38 };
+export const LINE_COLUMNS = { en: 41, ru: 38, ja: 41 };
 
 /** Characters that may hang past the end of a line (`KINSOKU` in girl02.ini, the same in both copies). */
 export const KINSOKU = ['、', '。', '」'];

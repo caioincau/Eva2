@@ -3,7 +3,7 @@
 // turn, and can press Esc once while a given script runs. Used by `npm run play-headless` and `npm run check`.
 // With `pickSeed` it picks choices and the bar's story switches at random instead (check-languages.mjs). With
 // `lines`, the English scripts run and show `lang` through their Russian lines, as the page does (line-map.mjs);
-// without, `lang`'s own copy runs.
+// without, `lang`'s own copy runs. Japanese has no copy of its own: it always runs the English scripts' lines.
 import { Game, FRAME_MS } from '../public/js/core/game.js';
 import { KEY } from '../public/js/core/panels.js';
 import { scriptWithLines } from '../server/line-map.mjs';
@@ -14,6 +14,7 @@ export function play(store, { lang = 'en', until = 't1102', frames = 60000, esc 
   const clock = from?.clock || { now: 0, seed: 1 };
   const reports = from?.reports || { error: [], missing: [], unhandled: [], notice: [] };
   if (!game) {
+    if (lang === 'ja') lines = true;
     const env = {
       now: () => clock.now,
       ready: () => true,
@@ -26,7 +27,7 @@ export function play(store, { lang = 'en', until = 't1102', frames = 60000, esc 
       },
       storage,
     };
-    game = new Game({ lang, catalog: store.catalog(lang), env, settings: { typing: 1 } });
+    game = new Game({ lang, catalog: store.catalog(lang === 'ja' ? 'en' : lang), env, settings: { typing: 1 } });
     game.start(start);
   }
 

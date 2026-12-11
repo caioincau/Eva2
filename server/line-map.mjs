@@ -14,6 +14,8 @@
 // the longest common run of instructions where it doesn't (t2103, whose Russian drops four waits, and tinit). Every
 // English text line has its Russian twin (npm run check-languages).
 
+import { japaneseLines } from './japanese.mjs';
+
 const TEXT_WORDS = new Set(['print', 'select', 'select.ic']);
 const ARG_WORDS = new Set(['timer.wait']); // compared without their arguments, then mapped
 
@@ -100,10 +102,14 @@ export function lineMap(store, stem) {
   return cache.get(store).get(stem.toLowerCase()) || null;
 }
 
-/** An English script with its Russian lines, as the page and the headless player load it. */
+/**
+ * An English script with its Russian lines, and its Japanese ones when the PS2 files are there (japanese.mjs), as
+ * the page and the headless player load it.
+ */
 export function scriptWithLines(store, stem) {
   const parsed = store.script('en', stem);
   if (!parsed) return null;
   const map = lineMap(store, stem);
-  return { ...parsed, lines: { ru: map ? map.ru : {} } };
+  const ja = japaneseLines(store, stem);
+  return { ...parsed, lines: { ru: map ? map.ru : {}, ...(ja ? { ja: ja.ja } : {}) } };
 }

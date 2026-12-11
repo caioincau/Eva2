@@ -13,6 +13,11 @@ const BOX_COLS = [222, 16, 34];
 const BOX_ROWS = [40, 16, 40];
 const FAMILY = '"Helvetica Neue", Helvetica, Arial, "Segoe UI", "Noto Sans", "DejaVu Sans", '
   + '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif';
+// Japanese faces first for Japanese, so its punctuation (…, 、, ！) comes from a Japanese font, not a Latin one
+const JAPANESE_FAMILY = '"Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, '
+  + '"Noto Sans CJK JP", "Noto Sans JP", "Source Han Sans JP", sans-serif';
+const familyOf = (lang) => (lang === 'ja' ? JAPANESE_FAMILY : FAMILY);
+const JA_CHAR_PX = 30;
 
 /** The menus' art the frame needs whatever the script does: loaded once, before the game starts. */
 export function uiPictures(game) {
@@ -94,7 +99,23 @@ export class Renderer {
     this.fade = null; // the fade the snapshot was taken for
     this.items = this.offscreen(800, 600);
     this.measurer = this.offscreen(4, 4).getContext('2d');
-    this.measurer.font = `${ITEM_FONT}px ${FAMILY}`;
+    this.setLang('en');
+  }
+
+  /** The language the text is in: its fonts, and its glyphs where a character is shared (ja picks Japanese ones). */
+  setLang(lang) {
+    this.lang = lang;
+    this.family = familyOf(lang);
+    for (const c of [this.ctx, this.measurer, this.items.getContext('2d')]) {
+      c.canvas.lang = lang;
+      if ('lang' in c) c.lang = lang;
+    }
+    // Japanese is laid out on the window's columns, and the original drew a two-column character 30 px wide (a
+    // 15 px average width: docs/engine-spec.md, Text Window, Pixels): its letters are widened to that, as the
+    // original's were, so a full line fills the window as it did. English and Russian keep their own widths.
+    this.measurer.font = `${TEXT_FONT}px ${this.family}`;
+    this.textScale = lang === 'ja' ? JA_CHAR_PX / this.measurer.measureText('あ').width : 1;
+    this.measurer.font = `${ITEM_FONT}px ${this.family}`;
   }
 
   offscreen(w, h) {
@@ -252,6 +273,7 @@ export class Renderer {
    * two frames.
    */
   draw(game, between = null) {
+    if (game.lang !== this.lang) this.setLang(game.lang);
     const g = this.ctx;
     const panelY = (p, k) => (between ? between.panelY(p, k) : p.y);
     const event = (k) => {
@@ -335,12 +357,20 @@ export class Renderer {
     const g = this.ctx;
     this.put('imgfrm', { name: 'frmmes5', mask: 'frmmes5m' }, text.x, text.y);
     g.save();
-    g.font = `${TEXT_FONT}px ${FAMILY}`;
+    g.font = `${TEXT_FONT}px ${this.family}`;
     g.textBaseline = 'top';
     g.fillStyle = `rgb(${text.color.join(',')})`;
     text.lines.forEach((cells, r) => {
       const line = (cells || []).map((c) => c.text).join('');
-      if (line) g.fillText(line, text.x + 32, text.y + 16 + r * 27 + 2);
+      if (!line) return;
+      if (this.textScale === 1) g.fillText(line, text.x + 32, text.y + 16 + r * 27 + 2);
+      else {
+        g.save();
+        g.translate(text.x + 32, text.y + 16 + r * 27 + 2);
+        g.scale(this.textScale, 1);
+        g.fillText(line, 0, 0);
+        g.restore();
+      }
     });
     g.restore();
     if (text.marker) {
@@ -384,7 +414,7 @@ export class Renderer {
     // olive letters with a yellow edge: yellow at (2, 1), then olive at (4, 3) only where the yellow is
     const c = this.items.getContext('2d');
     c.clearRect(0, 0, 800, 600);
-    c.font = `${ITEM_FONT}px ${FAMILY}`;
+    c.font = `${ITEM_FONT}px ${this.family}`;
     c.textBaseline = 'top';
     c.globalCompositeOperation = 'source-over';
     c.fillStyle = ITEM_YELLOW;

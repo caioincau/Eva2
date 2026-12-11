@@ -80,13 +80,16 @@ export class TextWindow {
   /**
    * The window in another language (the port's language switch): its text laid out again from the start of the
    * record, in that language's columns. Typing stands as far through the same print as it was, by share of its
-   * cells; switched straight back, with nothing typed since, it stands exactly where it was.
+   * cells; switched back to a language shown since anything was typed (L goes through all three), it stands
+   * exactly where it was in it.
    */
   relayout(lang) {
     const count = (h, l) => cellsOf(h[l], l).length;
-    const back = this.lastSwitch;
-    const exact = back && back.lang === lang && back.history === this.history && back.length === this.history.length && back.pending === this.pending.length;
-    const from = { lang: this.lang, history: this.history, length: this.history.length, left: this.pending.length };
+    const last = this.lastSwitch;
+    const still = last && last.lang === this.lang && last.history === this.history && last.length === this.history.length && last.pending === this.pending.length;
+    const untyped = { ...(still ? last.untyped : {}), [this.lang]: this.pending.length }; // in each language shown since
+    const back = untyped[lang];
+    const exact = back !== undefined;
     // where typing stands: in print j, with share f of its cells typed
     let left = this.pending.length;
     let j = this.history.length - 1;
@@ -103,14 +106,14 @@ export class TextWindow {
     this.history.forEach((h, n) => {
       this.add(h[lang]);
       let k = n < j ? -1 : n === j ? Math.round(count(h, lang) * f) : 0;
-      if (exact) k = Math.max(0, Math.min(this.pending.length, total - back.left - typed));
+      if (exact) k = Math.max(0, Math.min(this.pending.length, total - back - typed));
       if (k < 0) k = this.pending.length;
       this.reveal(k);
       typed += k;
     });
     this.wraps = wraps;
     this.scrolled = scrolled;
-    this.lastSwitch = { ...from, pending: this.pending.length };
+    this.lastSwitch = { lang, history: this.history, length: this.history.length, pending: this.pending.length, untyped };
   }
 
   /** Lays out `n` pending cells, or all of them with n < 0 (0x4133e0). */

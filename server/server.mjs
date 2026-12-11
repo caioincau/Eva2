@@ -1,18 +1,22 @@
 // The development server: the game's files of both copies, served from where they lie, and public/.
 //   GET /api/info                 what each copy holds
 //   GET /api/catalog/:lang        every picture's size and every sound's length (JSON); English's also says which
-//                                 pictures the Russian copy has its own of (languages, below)
-//   GET /api/script/:lang/:name   a parsed script (JSON); an English one carries its Russian lines (line-map.mjs)
+//                                 pictures Russian and Japanese have their own of (languages, below)
+//   GET /api/script/:lang/:name   a parsed script (JSON); an English one carries its Russian and Japanese lines
+//                                 (line-map.mjs, japanese.mjs), and so does a Japanese one: Japanese runs English's
 //   GET /api/img/:lang/:name      a picture from `event` (PNG)
 //   GET /api/frm/:lang/:name      a picture from `imgfrm`, the menus' art (PNG)
 //   GET /api/face/:lang/:name     a portrait from `FACE` (PNG)
 //   GET /api/audio/:lang/:name    a sound from mpi1/mpi2 (WAV)
+// :lang is en, ru or ja. Japanese's files are the English copy's, but for the 14 original pictures it has its own
+// of (store.mjs, JA_PICTURES); without the PS2 files, ja is not served.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createStore, LANGS } from './store.mjs';
+import { createStore, JA_PICTURES, SHOWN_LANGS } from './store.mjs';
 import { scriptWithLines } from './line-map.mjs';
+import { LETTERED } from '../public/js/lettering.js';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = path.join(PROJECT_ROOT, 'public');
@@ -27,7 +31,8 @@ const MIME = {
 
 /**
  * The pictures each other language has its own of: those whose pixels differ from the English copy's (npm run
- * compare-pictures, data/picture-differences.json), by archive, and those only it has, with their sizes.
+ * compare-pictures, data/picture-differences.json), by archive, and those only it has, with their sizes. Japanese's:
+ * the PS2 originals, and the menu art the page letters in English (lettering.js), which Japanese shows as it is.
  */
 function languages(store) {
   const file = path.join(PROJECT_ROOT, 'data', 'picture-differences.json');
@@ -39,7 +44,9 @@ function languages(store) {
     const sizes = store.catalog('ru').pictures[base];
     ru.only[base] = Object.fromEntries((d[base].onlyRu || []).map(stem).map((n) => [n, sizes[n] ?? sizes[Object.keys(sizes).find((k) => k.toLowerCase() === n)]]));
   }
-  return { ru };
+  if (!store.japanese()) return { ru };
+  const ja = { differ: { event: JA_PICTURES, imgfrm: LETTERED }, only: { event: {}, imgfrm: {} } };
+  return { ru, ja };
 }
 
 const json = (obj, status = 200) => ({ status, type: MIME['.json'], body: Buffer.from(JSON.stringify(obj)) });
@@ -58,9 +65,9 @@ export function respond(store, pathname) {
     const c = store.catalog(parts[1]);
     return json(parts[1] === 'en' ? { ...c, languages: languages(store) } : c);
   }
-  if (parts.length !== 3 || !LANGS.includes(lang) || !store.copies[lang]) return notFound(pathname);
+  if (parts.length !== 3 || !SHOWN_LANGS.includes(lang) || !(lang === 'ja' ? store.japanese() : store.copies[lang])) return notFound(pathname);
   if (route === 'script') {
-    const parsed = lang === 'en' ? scriptWithLines(store, name) : store.script(lang, name);
+    const parsed = lang === 'ru' ? store.script(lang, name) : scriptWithLines(store, name);
     return parsed ? json(parsed) : notFound(`script ${name}`);
   }
   if (route in PICTURE_ROUTES) {
@@ -68,7 +75,7 @@ export function respond(store, pathname) {
     return png ? { status: 200, type: 'image/png', body: png } : notFound(`picture ${name}`);
   }
   if (route === 'audio') {
-    const wav = store.soundWav(lang, name);
+    const wav = store.soundWav(lang === 'ja' ? 'en' : lang, name);
     return wav ? { status: 200, type: 'audio/wav', body: wav } : notFound(`sound ${name}`);
   }
   return notFound(pathname);

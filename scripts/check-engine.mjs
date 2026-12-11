@@ -1,7 +1,8 @@
 // npm run check: the engine core's checks, against the figures in docs/engine-spec.md.
 //   1. Expressions: the engine reads left to right (with * / % first); every expression in the scripts gives
 //      the same truth as C precedence would, except the known typo lines.
-//   2. Text layout: replaying every print in file order gives the spec's wrap and scroll counts.
+//   2. Text layout: replaying every print in file order gives the spec's wrap and scroll counts; Japanese's (the
+//      PS2 edition's text on the English scripts, when its files are there) wraps and never scrolls.
 //   3. Motions, frames and fades: the curves, time tables and bmp.overlap lengths the spec works out.
 //   4. The slice, played headless: tinit → start → t1100 → t1101 → t1102 with no errors, missing files or
 //      commands not done; Esc skips; Load and Album come back to the start panel.
@@ -12,6 +13,8 @@
 import { createStore } from '../server/store.mjs';
 import { evaluate, splitAssignment } from '../public/js/core/expr.js';
 import { TextWindow } from '../public/js/core/text-window.js';
+import { cellsOf } from '../public/js/core/charset.js';
+import { japaneseLines } from '../server/japanese.mjs';
 import { Motion, S } from '../public/js/core/motion.js';
 import { Stage } from '../public/js/core/stage.js';
 import { Game } from '../public/js/core/game.js';
@@ -89,6 +92,28 @@ for (const [lang, want] of [['en', { wraps: 63, scrolls: 29 }], ['ru', { wraps: 
     scrolls += w.scrolled;
   }
   check(`text layout ${lang}: wraps and scrolls`, same({ wraps, scrolls }, want), JSON.stringify({ wraps, scrolls }));
+}
+if (store.japanese()) {
+  let wraps = 0;
+  let scrolls = 0;
+  let longest = 0;
+  for (const stem of [...store.copies.en.scripts.keys()].sort()) {
+    const { ja } = japaneseLines(store, stem);
+    const w = new TextWindow('ja');
+    store.script('en', stem).instructions.forEach((i, k) => {
+      if (i.op !== 'command') return;
+      if (i.word === 'text.open' || i.word === 'text.clear') w.clear();
+      else if (i.word === 'print') {
+        const text = (ja[k]?.args || i.args).map((a) => (a.type === 2 ? a.text : a.type === 1 ? '1' : '1 ')).join('');
+        longest = Math.max(longest, cellsOf(text, 'ja').length);
+        w.add(text);
+        w.reveal(-1);
+      }
+    });
+    wraps += w.wraps;
+    scrolls += w.scrolled;
+  }
+  check('text layout ja: wraps and scrolls, and the longest print in the 250-cell ring', same({ wraps, scrolls }, { wraps: 1077, scrolls: 0 }) && longest <= 250, JSON.stringify({ wraps, scrolls, longest }));
 }
 
 // ---- 3. motions, frames and fades ----

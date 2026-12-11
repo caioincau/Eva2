@@ -20,6 +20,9 @@ import { Stage } from './stage.js';
 import { EXE_COMMANDS, MERGED_SCRIPT, NAME_ARGS } from './commands.js';
 
 export const FRAME_MS = 37;
+/** The languages shown: the English scripts run in each, a line carrying the others' text (server/line-map.mjs). */
+export const LANGS = ['en', 'ru', 'ja'];
+const OTHER_LANGS = LANGS.filter((l) => l !== 'en');
 export const STALL = 'stall';
 export const PAUSE = 'pause'; // env.beforeLine held the line back
 const WORD = 1;
@@ -29,8 +32,9 @@ const MAX_LINES = 20000; // a guard: lines run back to back until one waits
 
 export class Game {
   /**
-   * @param lang     'en' or 'ru', the language shown; setLang changes it mid-scene. The English scripts run in both:
-   *                 a line whose Russian differs carries the Russian copy's version (server/line-map.mjs)
+   * @param lang     'en', 'ru' or 'ja', the language shown; setLang changes it mid-scene. The English scripts run in
+   *                 each: a line whose Russian differs carries the Russian copy's version (server/line-map.mjs), and a
+   *                 text line its Japanese, from the PS2 edition (server/japanese.mjs)
    * @param catalog  { pictures: { event, FACE, imgfrm: { stem: [w, h] } }, sounds: { stem: ms } }
    * @param env      see above
    * @param settings { typing: MOJIOKURI_MODE (1 types out, 0 shows at once) }; the text knob changes it and calls
@@ -69,7 +73,7 @@ export class Game {
     this.selectResult = -1; // the interpreter's +4
     this.lastSavepoint = null;
     this.programs = new Map(); // stem → the script with tsystem merged in, built once
-    this.strings = new Map(); // a text variable's value in each language, where they differ: name → { en, ru }
+    this.strings = new Map(); // a text variable's value in each language, where they differ: name → { en, ru, ja }
     this.quiet = false; // working out the language not shown: its errors aren't reported
     this.unhandled = new Map(); // command word → uses, for words the port doesn't do yet
     this.handlers = new Map();
@@ -118,8 +122,12 @@ export class Game {
     const parts = main.stem === merged.stem ? [main] : [main, merged];
     for (const part of parts) {
       const base = ins.length;
-      const ru = part.lines?.ru || {};
-      part.instructions.forEach((x, k) => ins.push({ ins: x, base, stem: part.stem, ru: ru[k] || null }));
+      const lines = part.lines || {};
+      part.instructions.forEach((x, k) => {
+        const e = { ins: x, base, stem: part.stem };
+        for (const l of OTHER_LANGS) e[l] = lines[l]?.[k] || null;
+        ins.push(e);
+      });
       for (const [name, k] of Object.entries(part.labels)) if (!(name in labels)) labels[name] = base + k;
     }
     const program = { stem: main.stem, ins, labels, parts };
@@ -204,7 +212,7 @@ export class Game {
     return evaluate(text, this.operand, (s) => this.error(s));
   }
 
-  /** A line's arguments in `lang`: the Russian copy's where they differ (server/line-map.mjs), else the English. */
+  /** A line's arguments in `lang`: that language's where they differ (server/line-map.mjs), else the English. */
   argsOf(e, lang = this.lang) {
     return (lang !== 'en' && e[lang]?.args) || e.ins.args;
   }
@@ -382,9 +390,10 @@ export class Game {
         const m = /"([^"]*)"?/.exec(splitAssignment(t)?.value ?? '');
         return m ? m[1] : '';
       };
-      const both = { en: value(text), ru: e?.ru?.expr ? value(e.ru.expr) : value(text) };
+      const both = { en: value(text) };
+      for (const l of OTHER_LANGS) both[l] = e?.[l]?.expr ? value(e[l].expr) : both.en;
       this.vars.setString(parts.target, both[this.lang]);
-      if (both.en !== both.ru) this.strings.set(parts.target.toLowerCase(), both);
+      if (OTHER_LANGS.some((l) => both[l] !== both.en)) this.strings.set(parts.target.toLowerCase(), both);
       else this.strings.delete(parts.target.toLowerCase());
       return;
     }
@@ -610,9 +619,11 @@ export class Game {
     }
     this.load(rec.stem);
     this.vars.restore(rec.vars);
-    // text variables saved in another language take this one's value
+    // text variables saved in another language take this one's value; a save from before Japanese holds only en
+    // and ru, and shows the English in Japanese
     this.strings = new Map(rec.strings || []);
     for (const [name, both] of this.strings) {
+      for (const l of LANGS) both[l] ??= both.en;
       const v = this.vars.get(name);
       if (v && v.kind === 'string' && v.value === both[rec.lang]) this.vars.setString(name, both[this.lang]);
     }
@@ -710,7 +721,7 @@ export class Game {
     on('text.flash', () => this.text.reveal(-1));
     on('text.clear', () => {
       this.text.add('@c');
-      this.text.remember({ en: '@c', ru: '@c' });
+      this.text.remember(Object.fromEntries(LANGS.map((l) => [l, '@c'])));
       this.text.reveal(-1);
     });
     on('text.flash.on', () => { this.text.flashing = true; });
@@ -735,7 +746,7 @@ export class Game {
       });
       const shown = textIn(this.lang);
       const both = { [this.lang]: shown };
-      for (const lang of ['en', 'ru']) if (!(lang in both)) both[lang] = e.ru || this.strings.size ? textIn(lang) : shown;
+      for (const lang of LANGS) if (!(lang in both)) both[lang] = OTHER_LANGS.some((l) => e[l]) || this.strings.size ? textIn(lang) : shown;
       this.text.add(shown);
       this.text.remember(both);
       if (!this.typing) this.text.reveal(-1);
@@ -743,7 +754,7 @@ export class Game {
     // choices
     on(['select', 'select.ic'], (e) => {
       const itemsIn = (lang) => this.inOther(lang, () => this.argsOf(e, lang).map((_, k) => this.str(e, k + 1, lang)));
-      const texts = { en: itemsIn('en'), ru: itemsIn('ru') };
+      const texts = Object.fromEntries(LANGS.map((l) => [l, itemsIn(l)]));
       this.select.texts = texts;
       this.select.open(texts[this.lang], e.ins.word === 'select.ic');
       this.setWait(null, 1);

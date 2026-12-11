@@ -11,8 +11,9 @@ import { capture, Between } from './smooth.js';
 
 const params = new URLSearchParams(location.search);
 const SMOOTH = params.get('smooth') !== '0';
-const LANGS = ['en', 'ru'];
-const LANG_NAMES = { en: 'English', ru: 'Русский' };
+// Japanese is shown when the server has the PS2 edition's files (its catalog lists Japanese's pictures)
+let LANGS = ['en', 'ru', 'ja'];
+const LANG_NAMES = { en: 'English', ru: 'Русский', ja: '日本語' };
 const kept = (() => {
   try {
     return localStorage.getItem('gos2.lang');
@@ -100,6 +101,7 @@ let langNotice = null;
 function switchLanguage() {
   lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
   assets.setLang(lang);
+  renderer.setLang(lang); // before the game's, which lays an open choice out again at the new font
   game.setLang(lang);
   storage.set('lang', lang);
   document.documentElement.lang = lang;
@@ -186,11 +188,21 @@ async function start() {
   assets.boot = lang; // its tinit runs: the Russian copy's has the Russian team's credit screens
   if (!audio.ctx) assets.audioContext = audio.start();
   audio.resume();
-  // the English copy's catalog serves both: sizes and lengths are the same in both copies (checked in phase 5), and
-  // `languages` lists the pictures the Russian copy has its own of, with the two only it has
+  // the English copy's catalog serves all three: sizes and lengths are the same in both copies (checked in phase 5),
+  // and `languages` lists the pictures Russian and Japanese have their own of, with the two only Russian has
   const catalog = await fetch('/api/catalog/en').then((r) => r.json());
   for (const d of Object.values(catalog.languages || {})) for (const [kind, sizes] of Object.entries(d.only)) Object.assign(catalog.pictures[kind], sizes);
   assets.setLanguages(catalog.languages);
+  if (!catalog.languages?.ja) { // the server hasn't the PS2 edition's files
+    LANGS = LANGS.filter((l) => l !== 'ja');
+    if (lang === 'ja') {
+      lang = 'en';
+      assets.setLang(lang);
+      document.documentElement.lang = lang;
+    }
+  }
+  assets.boot = lang; // a game started in Japanese without the PS2 files starts in English after all
+  renderer.setLang(lang);
   const env = {
     now, report, audio, random: Math.random, storage,
     ready: (needs) => assets.ready(needs),

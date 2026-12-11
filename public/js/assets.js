@@ -1,11 +1,12 @@
 // Loads what the game's lines name, from the development server: pictures as ImageBitmaps, sounds as decoded
 // AudioBuffers, and parsed scripts. `ready(needs)` is the runner's files-ready check: true once every file a line
 // names is in (or has failed, which is reported once and then counts as in), otherwise it starts the loads.
-// Languages: the English scripts run in both, with their Russian lines (server/line-map.mjs); a picture the Russian
-// copy has its own of (its signs, maps, title cards and menu art) comes from it while Russian is shown, and the
-// English copy's comes back when English is. A game started in Russian runs the Russian copy's tinit, with the
-// Russian team's credit screens. The English copy's menu pictures with Japanese-only labels are lettered in English
-// as they arrive (lettering.js).
+// Languages: the English scripts run in all three, with their Russian and Japanese lines (server/line-map.mjs,
+// japanese.mjs); a picture the Russian copy has its own of (its signs, maps, title cards and menu art) comes from it
+// while Russian is shown, and the English copy's comes back when English is. Japanese's own: the PS2 edition's
+// title and chapter cards, and the menu art as the English copy has it, unlettered. A game started in Russian runs
+// the Russian copy's tinit, with the Russian team's credit screens. The English copy's menu pictures with
+// Japanese-only labels are lettered in English as they arrive (lettering.js), when they come as English's.
 import { NAME_ARGS } from './core/commands.js';
 import { letter, isLettered } from './lettering.js';
 

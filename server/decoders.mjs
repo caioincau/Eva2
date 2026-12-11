@@ -97,7 +97,7 @@ export function decryptScript(buf) {
 }
 
 // The charset each copy's scripts are written in. `fatal` makes a byte that isn't valid in it an error.
-export const CHARSETS = { en: 'shift_jis', ru: 'windows-1251' };
+export const CHARSETS = { en: 'shift_jis', ru: 'windows-1251', ja: 'shift_jis' };
 const decoders = new Map();
 export function decodeText(bytes, lang) {
   const charset = CHARSETS[lang];

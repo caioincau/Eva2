@@ -19,9 +19,18 @@
 //      number of frames would draw other rands and go another way; here the stage has a source of its own.
 //   5. A save made in one language and loaded in the other, in each script that sets text variables from a line:
 //      they take the other language's text, and the game goes on without errors.
+//   6. Japanese, when the PS2 edition's files are there (server/japanese.mjs): every English text line has its
+//      Japanese, and only text lines do, a print with the English's variables and a choice with its number of
+//      items; no PS2 speaker tag is left, and the speeches open and close in turn, name「…」, near all (98 % or
+//      more) ending where the Russian closes one; a line the English starts with a name opens a speech by one
+//      Japanese name, the same for every line of that English name (a check on the unvoiced lines' pairing). Played in Japanese, every route is the English's, at the same
+//      lines and times. Then 3, 4 and 5 for Japanese: switches through Russian and Japanese and back, switches to
+//      Japanese that stay, and saves across Japanese, with saves from before it showing English in it.
 //   node scripts/check-languages.mjs [--seeds 2] [--frames 20000]
 import { createStore } from '../server/store.mjs';
-import { lineMap, align, isTextAssign } from '../server/line-map.mjs';
+import { lineMap, align, isText, isTextAssign } from '../server/line-map.mjs';
+import { japaneseLines, JA_PAIRED } from '../server/japanese.mjs';
+import { STRING } from '../server/script-parser.mjs';
 import { play } from './headless-player.mjs';
 import { TextWindow } from '../public/js/core/text-window.js';
 import { LETTERED } from '../public/js/lettering.js';
@@ -146,76 +155,95 @@ function typedOut(t) {
 }
 
 const EVERY = 5;
-let switches = 0;
-let choiceSwitches = 0;
-const switchedIn = new Set();
-for (const start of starts) {
-  for (let seed = 1; seed <= SEEDS; seed++) {
-    // the run in Russian all along: its window after every print, and each choice's items
-    const after = [];
-    const choices = [];
-    play(store, { lang: 'ru', lines: true, pickSeed: seed, start, until: null, frames: FRAMES, stop: (g) => {
-      if (!g.patched) {
-        const remember = g.text.remember.bind(g.text);
-        g.text.remember = (both) => {
-          remember(both);
-          after.push(typedOut(g.text));
-        };
-        const open = g.select.open.bind(g.select);
-        g.select.open = (items, c) => {
-          open(items, c);
-          choices.push(items.join(' / '));
-        };
-        g.patched = true;
-      }
-      return false;
-    } });
-    // the run in English, switched after the same prints
-    play(store, { lang: 'en', lines: true, pickSeed: seed, start, until: null, frames: FRAMES, stop: (g) => {
-      if (!g.patched) {
-        let n = 0;
-        let c = 0;
-        const firsts = new Set();
-        const remember = g.text.remember.bind(g.text);
-        g.text.remember = (both) => {
-          remember(both);
-          const first = !firsts.has(g.program.stem);
-          firsts.add(g.program.stem);
-          if ((n % EVERY === 0 || first) && n < after.length) {
-            const where = `${g.current?.stem}:${g.current?.ins.line}`;
-            const before = { text: typedOut(g.text), lines: JSON.stringify(g.text.lines), pending: g.text.pending.length };
-            g.setLang('ru');
-            const ru = typedOut(g.text);
-            if (ru !== after[n]) fail(`from ${start}, seed ${seed}, after ${where}: switched to Russian the window holds ${JSON.stringify(ru)}, a run in Russian ${JSON.stringify(after[n])}`);
-            g.setLang('en');
-            if (typedOut(g.text) !== before.text || g.text.pending.length !== before.pending || JSON.stringify(g.text.lines) !== before.lines) fail(`from ${start}, seed ${seed}, after ${where}: switched back, the window isn't as it was`);
-            switches++;
-            switchedIn.add(g.program.stem);
+const NAMES = { en: 'English', ru: 'Russian', ja: 'Japanese' };
+/**
+ * Switches after every 5th print, each script's first and every choice of a run in English, through `cycle`'s
+ * languages in turn and back to English: the window and choice in each as a run in it all along has them.
+ */
+function switchesMidScene(cycle) {
+  let switches = 0;
+  let choiceSwitches = 0;
+  const switchedIn = new Set();
+  for (const start of starts) {
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      // the runs in each language all along: their window after every print, and each choice's items
+      const after = {};
+      const choices = {};
+      for (const lang of cycle) {
+        after[lang] = [];
+        choices[lang] = [];
+        play(store, { lang, lines: true, pickSeed: seed, start, until: null, frames: FRAMES, stop: (g) => {
+          if (!g.patched) {
+            const remember = g.text.remember.bind(g.text);
+            g.text.remember = (both) => {
+              remember(both);
+              after[lang].push(typedOut(g.text));
+            };
+            const open = g.select.open.bind(g.select);
+            g.select.open = (items, c) => {
+              open(items, c);
+              choices[lang].push(items.join(' / '));
+            };
+            g.patched = true;
           }
-          n++;
-        };
-        const open = g.select.open.bind(g.select);
-        g.select.open = (items, k) => {
-          open(items, k);
-          g.setLang('ru');
-          const ru = g.select.items.join(' / ');
-          if (c < choices.length && ru !== choices[c]) fail(`from ${start}, seed ${seed}: a choice switched to Russian offers ${JSON.stringify(ru)}, a run in Russian ${JSON.stringify(choices[c])}`);
-          g.setLang('en');
-          if (g.select.items.join(' / ') !== items.join(' / ')) fail(`from ${start}, seed ${seed}: a choice switched back offers ${JSON.stringify(g.select.items)}`);
-          c++;
-          choiceSwitches++;
-        };
-        g.patched = true;
+          return false;
+        } });
       }
-      return false;
-    } });
+      // the run in English, switched after the same prints
+      play(store, { lang: 'en', lines: true, pickSeed: seed, start, until: null, frames: FRAMES, stop: (g) => {
+        if (!g.patched) {
+          let n = 0;
+          let c = 0;
+          const firsts = new Set();
+          const remember = g.text.remember.bind(g.text);
+          g.text.remember = (both) => {
+            remember(both);
+            const first = !firsts.has(g.program.stem);
+            firsts.add(g.program.stem);
+            if ((n % EVERY === 0 || first) && cycle.every((l) => n < after[l].length)) {
+              const where = `${g.current?.stem}:${g.current?.ins.line}`;
+              const before = { text: typedOut(g.text), lines: JSON.stringify(g.text.lines), pending: g.text.pending.length };
+              for (const lang of cycle) {
+                g.setLang(lang);
+                const now = typedOut(g.text);
+                if (now !== after[lang][n]) fail(`from ${start}, seed ${seed}, after ${where}: switched to ${NAMES[lang]} the window holds ${JSON.stringify(now)}, a run in ${NAMES[lang]} ${JSON.stringify(after[lang][n])}`);
+              }
+              g.setLang('en');
+              if (typedOut(g.text) !== before.text || g.text.pending.length !== before.pending || JSON.stringify(g.text.lines) !== before.lines) fail(`from ${start}, seed ${seed}, after ${where}: switched back, the window isn't as it was`);
+              switches++;
+              switchedIn.add(g.program.stem);
+            }
+            n++;
+          };
+          const open = g.select.open.bind(g.select);
+          g.select.open = (items, k) => {
+            open(items, k);
+            for (const lang of cycle) {
+              g.setLang(lang);
+              const now = g.select.items.join(' / ');
+              if (c < choices[lang].length && now !== choices[lang][c]) fail(`from ${start}, seed ${seed}: a choice switched to ${NAMES[lang]} offers ${JSON.stringify(now)}, a run in ${NAMES[lang]} ${JSON.stringify(choices[lang][c])}`);
+            }
+            g.setLang('en');
+            if (g.select.items.join(' / ') !== items.join(' / ')) fail(`from ${start}, seed ${seed}: a choice switched back offers ${JSON.stringify(g.select.items)}`);
+            c++;
+            choiceSwitches++;
+          };
+          g.patched = true;
+        }
+        return false;
+      } });
+    }
   }
+  const unswitched = starts.filter((k) => !switchedIn.has(k) && store.script('en', k).instructions.some((i) => i.word === 'print'));
+  for (const k of unswitched) if (!UNREACHED[k]) fail(`${k}: its text was never switched`);
+  return { switches, choiceSwitches, switchedIn, unswitched };
 }
 // talbum's prints show over album pictures already unlocked, and a game from the start has none
 const UNREACHED = { talbum: 'its text shows over unlocked album pictures only' };
-const unswitched = starts.filter((k) => !switchedIn.has(k) && store.script('en', k).instructions.some((i) => i.word === 'print'));
-for (const k of unswitched) if (!UNREACHED[k]) fail(`${k}: its text was never switched`);
-console.log(`3. Switches mid-scene: ${switches} after a print in ${switchedIn.size} scripts, ${choiceSwitches} at a choice, each to Russian and back; every script with text but ${unswitched.map((k) => `${k} (${UNREACHED[k]})`).join(', ')}`);
+{
+  const { switches, choiceSwitches, switchedIn, unswitched } = switchesMidScene(['ru']);
+  console.log(`3. Switches mid-scene: ${switches} after a print in ${switchedIn.size} scripts, ${choiceSwitches} at a choice, each to Russian and back; every script with text but ${unswitched.map((k) => `${k} (${UNREACHED[k]})`).join(', ')}`);
+}
 
 // ---- 4. a switch that stays ----
 /** The index of the event after the first `p` texts and choices. */
@@ -251,101 +279,232 @@ const windowsOf = (g, out) => {
     };
   }
 };
-let stays = 0;
-let stayEvents = 0;
-let stayStrings = 0;
-let midTyping = 0;
-let windowsCompared = 0;
-for (const start of starts) {
-  for (let seed = 1; seed <= SEEDS; seed++) {
-    const at = 300 + ((seed * 7919 + [...start].reduce((h, c) => h * 31 + c.charCodeAt(0), 0)) % (FRAMES - 600)); // the switch's frame
-    let frame = 0;
-    let p = null;
-    let strings = 0;
-    const ruWindows = [];
-    const ru = record({ lang: 'ru', pickSeed: seed, start, lines: true }, (g) => (ownStageRandom(g), windowsOf(g, ruWindows))).events;
-    const enWindows = [];
-    const { events } = record({ lang: 'en', pickSeed: seed, start, lines: true }, (g, ev) => {
-      ownStageRandom(g);
-      windowsOf(g, enWindows);
-      if (++frame !== at) return;
-      p = ev.filter((e) => e.kind !== 'wait').length;
-      strings = g.strings.size;
-      const held = [...g.strings].filter(([name, both]) => both.en !== both.ru && g.vars.get(name)?.value === both.en);
-      const typing = g.text.pending.length > 0;
-      const n = ev.length;
-      g.setLang('ru');
-      ev.length = n; // the window's text added again by its relayout, not by a line
-      for (const [name, both] of held) if (g.vars.get(name)?.value !== both.ru) fail(`from ${start}, seed ${seed}, switched at frame ${at}: ${name} is ${JSON.stringify(g.vars.get(name)?.value)}, not ${JSON.stringify(both.ru)}`);
-      const k = enWindows.length - 1;
-      if (k >= 0 && enWindows[k] !== null && ruWindows[k] !== undefined) {
-        const now = typedOut(g.text);
-        if (now !== ruWindows[k]) fail(`from ${start}, seed ${seed}, switched at frame ${at}${typing ? ', while typing' : ''}: the window holds ${JSON.stringify(now)}, the run in Russian all along ${JSON.stringify(ruWindows[k])}`);
-        if (!typing && g.text.pending.length) fail(`from ${start}, seed ${seed}, switched at frame ${at}: typed out in English, typing again in Russian`);
-        windowsCompared++;
-        if (typing) midTyping++;
+/** A switch from English to `to` at a random frame of each route, compared with a run in `to` all along. */
+function staysIn(to) {
+  let stays = 0;
+  let stayEvents = 0;
+  let stayStrings = 0;
+  let midTyping = 0;
+  let windowsCompared = 0;
+  for (const start of starts) {
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      const at = 300 + ((seed * 7919 + [...start].reduce((h, c) => h * 31 + c.charCodeAt(0), 0)) % (FRAMES - 600)); // the switch's frame
+      let frame = 0;
+      let p = null;
+      let strings = 0;
+      const toWindows = [];
+      const other = record({ lang: to, pickSeed: seed, start, lines: true }, (g) => (ownStageRandom(g), windowsOf(g, toWindows))).events;
+      const enWindows = [];
+      const { events } = record({ lang: 'en', pickSeed: seed, start, lines: true }, (g, ev) => {
+        ownStageRandom(g);
+        windowsOf(g, enWindows);
+        if (++frame !== at) return;
+        p = ev.filter((e) => e.kind !== 'wait').length;
+        strings = g.strings.size;
+        const held = [...g.strings].filter(([name, both]) => both.en !== both[to] && g.vars.get(name)?.value === both.en);
+        const typing = g.text.pending.length > 0;
+        const n = ev.length;
+        g.setLang(to);
+        ev.length = n; // the window's text added again by its relayout, not by a line
+        for (const [name, both] of held) if (g.vars.get(name)?.value !== both[to]) fail(`from ${start}, seed ${seed}, switched to ${NAMES[to]} at frame ${at}: ${name} is ${JSON.stringify(g.vars.get(name)?.value)}, not ${JSON.stringify(both[to])}`);
+        const k = enWindows.length - 1;
+        if (k >= 0 && enWindows[k] !== null && toWindows[k] !== undefined) {
+          const now = typedOut(g.text);
+          if (now !== toWindows[k]) fail(`from ${start}, seed ${seed}, switched to ${NAMES[to]} at frame ${at}${typing ? ', while typing' : ''}: the window holds ${JSON.stringify(now)}, the run in ${NAMES[to]} all along ${JSON.stringify(toWindows[k])}`);
+          if (!typing && g.text.pending.length) fail(`from ${start}, seed ${seed}, switched at frame ${at}: typed out in English, typing again in ${NAMES[to]}`);
+          windowsCompared++;
+          if (typing) midTyping++;
+        }
+      });
+      if (p === null) continue; // the game ended first
+      const x = after_(events, p);
+      const y = after_(other, p);
+      const n = Math.min(events.length - x, other.length - y);
+      let k = 0;
+      for (; k < n; k++) {
+        const e = events[x + k];
+        const r = other[y + k];
+        if (e.kind === r.kind && e.stem === r.stem && e.v === r.v) continue;
+        fail(`from ${start}, seed ${seed}, switched to ${NAMES[to]} at frame ${at}: ${k} events on, the run in ${NAMES[to]} all along gives ${r.kind} ${JSON.stringify(r.v)} in ${r.stem}, the switched run ${e.kind} ${JSON.stringify(e.v)} in ${e.stem}`);
+        break;
       }
-    });
-    if (p === null) continue; // the game ended first
-    const x = after_(events, p);
-    const y = after_(ru, p);
-    const n = Math.min(events.length - x, ru.length - y);
-    let k = 0;
-    for (; k < n; k++) {
-      const e = events[x + k];
-      const r = ru[y + k];
-      if (e.kind === r.kind && e.stem === r.stem && e.v === r.v) continue;
-      fail(`from ${start}, seed ${seed}, switched at frame ${at}: ${k} events on, the run in Russian all along gives ${r.kind} ${JSON.stringify(r.v)} in ${r.stem}, the switched run ${e.kind} ${JSON.stringify(e.v)} in ${e.stem}`);
-      break;
+      stays++;
+      stayEvents += k;
+      if (strings) stayStrings++;
     }
-    stays++;
-    stayEvents += k;
-    if (strings) stayStrings++;
   }
+  if (!midTyping) fail(`no switch to ${NAMES[to]} that stays came while text typed`);
+  if (!stayStrings) fail(`no switch to ${NAMES[to]} that stays came after a text variable was set`);
+  return { stays, stayEvents, stayStrings, midTyping, windowsCompared };
 }
-console.log(`4. Switches that stay: ${stays}; the window as in Russian all along at ${windowsCompared} of them (${midTyping} while text typed), then ${stayEvents} events the same; ${stayStrings} with text variables set before the switch`);
-if (!midTyping) fail('no switch that stays came while text typed');
-if (!stayStrings) fail('no switch that stays came after a text variable was set');
+{
+  const { stays, stayEvents, stayStrings, midTyping, windowsCompared } = staysIn('ru');
+  console.log(`4. Switches that stay: ${stays}; the window as in Russian all along at ${windowsCompared} of them (${midTyping} while text typed), then ${stayEvents} events the same; ${stayStrings} with text variables set before the switch`);
+}
 
 // ---- 5. a save in one language loaded in the other ----
 const memory = () => {
   const m = new Map();
   return { get: (k) => m.get(k) ?? null, set: (k, v) => m.set(k, v), remove: (k) => m.delete(k) };
 };
-const setters = starts.filter((k) => Object.values(lineMap(store, k).ru).some((e) => e.expr) && store.script('en', k).instructions.some(isTextAssign));
-let loads = 0;
-const loadedIn = new Set();
-for (const start of setters) {
-  for (const [from, to] of [['en', 'ru'], ['ru', 'en']]) {
-    for (let seed = 1; seed <= SEEDS; seed++) {
-      const storage = memory();
-      let saved = null;
-      play(store, { lang: from, lines: true, pickSeed: seed, start, until: null, frames: FRAMES, storage, stop: (g) => {
-        if (saved || !g.lastSavepoint || ![...g.strings.values()].some((both) => both.en !== both.ru)) return false;
-        g.save(0);
-        saved = [...g.strings].filter(([name, both]) => g.vars.get(name)?.value === both[from]);
-        return true;
-      } });
-      if (!saved) continue;
-      let loaded = false;
-      const out = play(store, { lang: to, lines: true, pickSeed: seed, start: 'start', until: null, frames: 3000, storage, stop: (g) => {
-        if (loaded) return false;
-        loaded = true;
-        g.loadSave(0);
-        for (const [name, both] of saved) {
-          const v = g.vars.get(name)?.value;
-          if (v !== both[to]) fail(`${start}, saved in ${from}, loaded in ${to}: ${name} is ${JSON.stringify(v)}, not ${JSON.stringify(both[to])}`);
-        }
-        return false;
-      } });
-      for (const kind of ['error', 'missing', 'unhandled']) for (const m of out.reports[kind] || []) fail(`${start}, saved in ${from}, loaded in ${to}: ${kind} ${m}`);
-      loads++;
-      loadedIn.add(start);
+/**
+ * Saves made in one language and loaded in another, from each of `setters` once a line set a text variable whose
+ * texts differ. `old`: the save is made as a save from before Japanese, its text variables in English and Russian
+ * only; loaded in Japanese, they show the English, and switched to Russian, the Russian.
+ */
+function savesAcross(pairs, setters, { old = false } = {}) {
+  let loads = 0;
+  const loadedIn = new Set();
+  for (const start of setters) {
+    for (const [from, to] of pairs) {
+      for (let seed = 1; seed <= SEEDS; seed++) {
+        const storage = memory();
+        let saved = null;
+        play(store, { lang: from, lines: true, pickSeed: seed, start, until: null, frames: FRAMES, storage, stop: (g) => {
+          if (saved || !g.lastSavepoint || ![...g.strings.values()].some((both) => both.en !== both[from === 'en' ? to : from])) return false;
+          g.save(0);
+          saved = [...g.strings].filter(([name, both]) => g.vars.get(name)?.value === both[from]);
+          if (old) {
+            const rec = JSON.parse(storage.get('save0'));
+            rec.strings = rec.strings.map(([name, both]) => [name, { en: both.en, ru: both.ru }]);
+            storage.set('save0', JSON.stringify(rec));
+          }
+          return true;
+        } });
+        if (!saved) continue;
+        let loaded = false;
+        const out = play(store, { lang: to, lines: true, pickSeed: seed, start: 'start', until: null, frames: 3000, storage, stop: (g) => {
+          if (loaded) return false;
+          loaded = true;
+          g.loadSave(0);
+          for (const [name, both] of saved) {
+            const v = g.vars.get(name)?.value;
+            const want = old && to === 'ja' ? both.en : both[to];
+            if (v !== want) fail(`${start}, saved in ${from}${old ? ' (before Japanese)' : ''}, loaded in ${to}: ${name} is ${JSON.stringify(v)}, not ${JSON.stringify(want)}`);
+          }
+          if (old) {
+            g.setLang('ru');
+            for (const [name, both] of saved) if (g.vars.get(name)?.value !== both.ru) fail(`${start}, saved before Japanese, loaded in ${to}, switched to Russian: ${name} is ${JSON.stringify(g.vars.get(name)?.value)}, not ${JSON.stringify(both.ru)}`);
+            g.setLang(to);
+          }
+          return false;
+        } });
+        for (const kind of ['error', 'missing', 'unhandled']) for (const m of out.reports[kind] || []) fail(`${start}, saved in ${from}, loaded in ${to}: ${kind} ${m}`);
+        loads++;
+        loadedIn.add(start);
+      }
     }
   }
+  return { loads, loadedIn };
 }
-console.log(`5. Saves loaded in the other language with text variables set: ${loads}, in ${[...loadedIn].join(' ')} of the ${setters.length} scripts that set them (${setters.join(' ')})`);
-if (!loads) fail('no save with text variables set was loaded');
+{
+  const setters = starts.filter((k) => Object.values(lineMap(store, k).ru).some((e) => e.expr) && store.script('en', k).instructions.some(isTextAssign));
+  const { loads, loadedIn } = savesAcross([['en', 'ru'], ['ru', 'en']], setters);
+  console.log(`5. Saves loaded in the other language with text variables set: ${loads}, in ${[...loadedIn].join(' ')} of the ${setters.length} scripts that set them (${setters.join(' ')})`);
+  if (!loads) fail('no save with text variables set was loaded');
+}
+
+// ---- 6. Japanese, the PS2 edition's text on the English scripts (server/japanese.mjs) ----
+if (!store.japanese()) console.log('6. Japanese: the PS2 edition\'s files are not there (server/ps2.mjs, ps2Dir), so the page offers no Japanese; not checked');
+else {
+  // the lines: every English text line has its Japanese, text lines only, with the English's variables and items
+  let jaLines = 0;
+  let speeches = 0;
+  let ruCloses = 0;
+  let paired = 0;
+  let written = 0;
+  const shape = (args) => JSON.stringify(args.filter((a) => a.type !== STRING).map((a) => [a.type, a.text.toLowerCase()]));
+  // a witness for the unvoiced lines' pairing: a line the English starts with a name opens a speech by one Japanese
+  // name, the same for every line of that English name
+  const NAME_EXCEPTIONS = { 't5101:158': 'the English patch names Shinji for Asuka\'s line, whose voice, v14107, is hers, as the Russian copy has it' };
+  const speakers = new Map(); // English name → Japanese name → lines
+  let named = 0;
+  for (const [stem] of store.copies.en.scripts) {
+    const m = japaneseLines(store, stem);
+    const E = store.script('en', stem).instructions;
+    if (m.lost.length) fail(`${stem}: text lines with no Japanese: ${m.lost.join(' ')}`);
+    written += m.written.length;
+    paired += JA_PAIRED.filter((x) => x.script === stem).length;
+    const ru = lineMap(store, stem).ru;
+    const ruText = (k) => (ru[k]?.args || E[k].args).map((a) => a.text).join('');
+    let open = false;
+    for (const k of Object.keys(m.ja).map(Number).sort((a, b) => a - b)) {
+      const e = m.ja[k];
+      const x = E[k];
+      const where = `${stem}:${x.line}`;
+      if (!isText(x)) {
+        fail(`${where}: Japanese on a line that isn't text (${x.word || x.op})`);
+        continue;
+      }
+      jaLines++;
+      if (isTextAssign(x)) {
+        if (e.expr === undefined) fail(`${where}: a text assignment with no Japanese expression`);
+        continue;
+      }
+      if (x.word === 'print' ? shape(e.args) !== shape(x.args) : e.args.length !== x.args.length) fail(`${where}: Japanese ${x.word} ${JSON.stringify(e.args.map((a) => a.text))}, English ${JSON.stringify(x.args.map((a) => a.text))}`);
+      const t = e.args.map((a) => a.text).join('');
+      if (/@\[|@\]/.test(t)) fail(`${where}: a PS2 speaker tag left in ${JSON.stringify(t)}`);
+      if (t.includes('♀')) fail(`${where}: ♀, which the engine draws from heart1: ${JSON.stringify(t)}`);
+      if (x.word !== 'print') continue;
+      const enName = /^(?:@[cn])*\s*([A-Z][A-Za-z.\-'& ]{0,30}?):\s/.exec(x.args.map((a) => a.text).join(''));
+      if (enName && !NAME_EXCEPTIONS[where]) {
+        const jaName = /^(?:@[cn])*\s*([^「」@]{1,16})「/.exec(t);
+        if (!jaName) fail(`${where}: the English names ${enName[1]}, the Japanese opens no speech: ${JSON.stringify(t)}`);
+        else {
+          named++;
+          const by = speakers.get(enName[1].toLowerCase()) || new Map();
+          by.set(jaName[1], [...(by.get(jaName[1]) || []), where]);
+          speakers.set(enName[1].toLowerCase(), by);
+        }
+      }
+      for (const ch of t.match(/[「」]/g) || []) {
+        if ((ch === '「') === open) fail(`${where}: ${ch} ${open ? 'inside' : 'outside'} a speech: ${JSON.stringify(t)}`);
+        open = ch === '「';
+        if (!open) {
+          speeches++;
+          if (/»/.test(ruText(k))) ruCloses++;
+        }
+      }
+    }
+    if (open) fail(`${stem}: a speech never closed`);
+  }
+  if (ruCloses < speeches * 0.98) fail(`Japanese speeches end where the Russian closes one at ${ruCloses} of ${speeches}, under 98 %`);
+  for (const [en, by] of speakers) if (by.size > 1) fail(`the English ${en} speaks as ${[...by].map(([n, w]) => `${n} (${w.length}, at ${w[0]})`).join(' and ')} in Japanese`);
+  console.log(`6. Japanese: ${jaLines} text lines with their Japanese (${paired} paired by hand, ${written} the port's own), every one of ${textLines} but the ${textLines - jaLines} that print a text variable; ${speeches} speeches, each name「…」, ${ruCloses} ending where the Russian closes one`);
+  console.log(`   ${named} lines the English starts with a name, each opening a speech by that name in Japanese, ${speakers.size} English names to one Japanese name each; but ${Object.entries(NAME_EXCEPTIONS).map(([w, why]) => `${w} (${why})`).join(', ')}`);
+
+  // the same routes and timing as English: only the text differs
+  let jaEvents = 0;
+  for (const start of starts) {
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      // Japanese types in fewer frames, so the stage draws from numbers of its own, as in 4
+      const a = record({ lang: 'en', pickSeed: seed, start, lines: true }, ownStageRandom);
+      const b = record({ lang: 'ja', pickSeed: seed, start }, ownStageRandom);
+      for (const kind of ['error', 'missing', 'unhandled']) for (const s of b.out.reports[kind] || []) fail(`${start} seed ${seed}, in Japanese: ${kind} ${s}`);
+      const n = Math.min(a.events.length, b.events.length); // in as many frames, Japanese gets further
+      for (let k = 0; k < n; k++) {
+        const x = a.events[k];
+        const y = b.events[k];
+        const same = x.kind === y.kind && x.stem === y.stem && (x.kind === 'wait' ? x.v === y.v : x.kind === 'choice' ? x.v.split(' / ').length === y.v.split(' / ').length : x.at === y.at);
+        if (same) continue;
+        fail(`from ${start}, seed ${seed}, event ${k}: English gives ${x.kind} ${JSON.stringify(x.v)} in ${x.stem} (${x.at}), Japanese ${y.kind} ${JSON.stringify(y.v)} in ${y.stem} (${y.at})`);
+        break;
+      }
+      jaEvents += n;
+    }
+  }
+  console.log(`   The same routes as in English: ${jaEvents} texts, choices and waits from ${starts.length} starts × ${SEEDS} seeds, at the same lines and with the same waits`);
+
+  const sw = switchesMidScene(['ru', 'ja']);
+  console.log(`   Switches mid-scene: ${sw.switches} after a print in ${sw.switchedIn.size} scripts, ${sw.choiceSwitches} at a choice, each through Russian and Japanese and back`);
+  const st = staysIn('ja');
+  console.log(`   Switches that stay: ${st.stays}; the window as in Japanese all along at ${st.windowsCompared} of them (${st.midTyping} while text typed), then ${st.stayEvents} events the same; ${st.stayStrings} with text variables set before the switch`);
+  const setters = starts.filter((k) => Object.values(japaneseLines(store, k).ja).some((e) => e.expr) && store.script('en', k).instructions.some(isTextAssign));
+  const sv = savesAcross([['en', 'ja'], ['ja', 'en'], ['ru', 'ja'], ['ja', 'ru']], setters);
+  const old = savesAcross([['en', 'ja'], ['ru', 'ja']], setters, { old: true });
+  console.log(`   Saves loaded across Japanese with text variables set: ${sv.loads}, in ${[...sv.loadedIn].join(' ')}; saves from before Japanese loaded in it: ${old.loads}, their text variables in English, and in Russian after a switch`);
+  if (!sv.loads || !old.loads) fail('no save with text variables set was loaded in or from Japanese');
+}
 
 if (failed) {
   console.log(`${failed} failed.`);

@@ -8,13 +8,27 @@ import {
 } from './decoders.mjs';
 import { parseScript } from './script-parser.mjs';
 import { applyScriptFixes } from './script-fixes.mjs';
+import { fitPicture, hasPs2, openPs2, ps2Dir } from './ps2.mjs';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOWNLOADS = path.join(os.homedir(), 'Downloads');
 
 // Each copy's folder: GOS2_EN_DIR / GOS2_RU_DIR, else game-data/en or game-data/ru in the project, else where the
-// copies were unpacked (PLAN.md, What We Have).
+// copies were unpacked (PLAN.md, What We Have). Japanese is not a copy of its own: it runs the English copy with the
+// PS2 edition's text (server/japanese.mjs) and the original pictures (JA_PICTURES, below), when the PS2 files are
+// there.
 export const LANGS = ['en', 'ru'];
+export const SHOWN_LANGS = ['en', 'ru', 'ja'];
+
+/**
+ * The pictures Japanese has its own of: the 14 the English patch translated (npm run compare-pictures,
+ * data/picture-differences.json, englishPatch.changed), whose originals the English copy hasn't got. The title
+ * cards, the chapter cards, two story cards and the copyright notice. The copyright notice, z1, is the Russian
+ * copy's, which kept the Windows original (it differs from the PS2 edition's by 1.4 levels a pixel on average);
+ * the other 13 are the PS2 edition's, scaled to the Windows sizes, the Russian copy having lettered them.
+ */
+export const JA_PICTURES = ['c082', 'c233', 'dai0', 'dai0e', 'dai1', 'dai2', 'dai3', 'dai4', 'dai5', 'dai6', 'dai7', 'dai8', 'daieva', 'z1'];
+const JA_FROM_RUSSIAN = ['z1'];
 const DEFAULT_DIRS = {
   en: path.join(DOWNLOADS, 'Neon Genesis Evangelion Girlfriend of Steel 2nd'),
   ru: path.join(DOWNLOADS, 'Neon Genesis Evangelion Girlfriend of Steel 2nd RU'),
@@ -89,11 +103,14 @@ function openCopy(lang, dir) {
   return { lang, dir, archives, fds, sounds, soundDirs, inBoth, scripts, originals, fixes };
 }
 
-/** Both copies. `dirs` defaults to copyDir() for each language. */
-export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyDir(l)]))) {
+/** Both copies, and the PS2 edition's Japanese if its files are there. `dirs` defaults to copyDir() for each. */
+export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyDir(l)])), japaneseDir = ps2Dir()) {
   const copies = {};
   for (const [lang, dir] of Object.entries(dirs)) copies[lang] = openCopy(lang, dir);
   const pictures = new LruCache(200);
+  let ps2;
+  /** The PS2 edition (server/ps2.mjs), opened when first asked for, or null without its files. */
+  const japanese = () => (ps2 === undefined ? (ps2 = hasPs2(japaneseDir) ? openPs2(japaneseDir) : null) : ps2);
 
   const copy = (lang) => {
     const c = copies[lang];
@@ -106,8 +123,25 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     return copy(lang).archives[archive].map.get(name.replace(/\.[^.]+$/, '').toLowerCase()) || null;
   }
 
-  /** A picture from `archive` ('event', 'FACE', 'imgfrm'), decoded: { width, height, rgba }, or null. */
+  /**
+   * A picture from `archive` ('event', 'FACE', 'imgfrm'), decoded: { width, height, rgba }, or null. Japanese's
+   * are the English copy's, but for JA_PICTURES.
+   */
   function picture(lang, archive, name) {
+    if (lang === 'ja') {
+      const stem = name.replace(/\.[^.]+$/, '').toLowerCase();
+      const en = entry('en', archive, name);
+      if (archive !== 'event' || !JA_PICTURES.includes(stem) || !en || !japanese()) return picture('en', archive, name);
+      if (JA_FROM_RUSSIAN.includes(stem) && copies.ru) return picture('ru', archive, name);
+      const key = `ja/${archive}/${stem}`;
+      let pic = pictures.get(key);
+      if (!pic) {
+        const [w, h] = catalog('en').pictures.event[en.stem];
+        pic = fitPicture(japanese().picture(stem), w, h);
+        pictures.set(key, pic);
+      }
+      return pic;
+    }
     const e = entry(lang, archive, name);
     if (!e) return null;
     const key = `${lang}/${archive}/${e.stem}`;
@@ -181,5 +215,5 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     }]));
   }
 
-  return { copies, entry, picture, picturePng, sound, soundWav, script, info, catalog };
+  return { copies, japanese, entry, picture, picturePng, sound, soundWav, script, info, catalog };
 }

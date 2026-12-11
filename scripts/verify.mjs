@@ -351,7 +351,23 @@ for (const lang of Object.keys(EXPECTED)) {
   assert.equal(script.stem, 't6100');
   assert.equal(get('/api/img/en/nosuchpicture').status, 404);
   assert.equal(get('/api/script/xx/t6100').status, 404);
-  console.log('Routes: info, script, img, frm, face and audio answer.');
+  // Japanese, when the PS2 edition's files are there: the English copy's files, with the PS2 title cards at the
+  // English sizes, and the English scripts carrying their Japanese lines
+  if (store.japanese()) {
+    png('/api/img/ja/DAI1', 800, 436);
+    png('/api/img/ja/z1', 800, 600);
+    png('/api/img/ja/c001a1', 689, 471);
+    png('/api/frm/ja/syspnl01', 232, 145);
+    assert.notDeepEqual(get('/api/img/ja/dai1').body, get('/api/img/en/dai1').body, 'ja dai1: the PS2 original');
+    assert.deepEqual(get('/api/img/ja/c001a1').body, get('/api/img/en/c001a1').body, 'ja c001a1: the English copy\'s');
+    assert.equal(get('/api/audio/ja/BIRDS').status, 200);
+    const ja = JSON.parse(get('/api/script/ja/t1101').body);
+    assert.equal(ja.stem, 't1101');
+    assert.ok(Object.values(ja.lines.ja).some((e) => e.args?.some((a) => a.text.includes('アスカ「'))), 'ja t1101: Asuka speaks');
+    const catalog = JSON.parse(get('/api/catalog/en').body);
+    assert.equal(catalog.languages.ja.differ.event.length, 14);
+    console.log('Routes: info, script, img, frm, face and audio answer, in Japanese too (the PS2 edition\'s files are there).');
+  } else console.log('Routes: info, script, img, frm, face and audio answer; no Japanese (the PS2 edition\'s files are not there).');
 }
 
 if (failures.length) {
