@@ -1,8 +1,18 @@
 // Fixes to the original scripts, applied to the decrypted bytes before they are parsed. The game's files are left
 // as they are. Each fix names the exact line it replaces: if that line is not there, the fix fails, and
-// `npm run verify` says so.
+// `npm run verify` says so. A fix may also cut a script's last lines (`cut`, from a first line through the last,
+// which must be the script's last) or leave a whole script out (`drop`).
 import { decodeText } from './decoders.mjs';
 import { splitLines } from './script-parser.mjs';
+
+// The English copy carries a fan's "Kaworu-kun Ending Patch" (made over the English translation; its release post
+// is linked in PLAN.md, Decision 3): a third answer at the climax, "Find Kaworu-kun", going to a scene its author put together from
+// another scene and lines from other parts of the game. The game has no Kaworu ending, so the port leaves the
+// patch out and the climax is the original's, as the Russian copy has it: two answers, kept in param[7] (PLAN.md,
+// Decision 3).
+const KAWORU_PATCH = 'The Kaworu-kun Ending Patch replaced the original climax: its two answers, kept in param[7], '
+  + 'became three, the third going to the patch\'s scene (PLAN.md, Decision 3). This is the original, instruction for instruction '
+  + 'as the Russian copy has it.';
 
 export const SCRIPT_FIXES = [
   {
@@ -13,6 +23,34 @@ export const SCRIPT_FIXES = [
     to: 'print"@cKensuke: We mustn\'t turn back. Let\'s keep@nmoving ahead."',
     reason: 'The English patch left the quote open, so the original shows an error box and then "0" in the '
       + 'text window, with the voice playing (PLAN.md, Decision 6).',
+  },
+  ...[
+    [86, 'if select.number==3', 'if param[7]==1'],
+    [87, '\tgoto start09', '\tload t8103'],
+    [93, 'if select.number==2', ''],
+    [94, '\tload t8102', ''],
+    [100, 'load t8103', 'load t8102'],
+    [1107, 'select "Take Ayanami and leave","Stay here with Asuka","Find Kaworu-kun"', 'select "Take Ayanami and leave","Stay here with Asuka"'],
+    [1108, '', 'param[7]=select.number'],
+  ].map(([line, from, to]) => ({ lang: 'en', script: 't8101', line, from, to, reason: KAWORU_PATCH })),
+  {
+    lang: 'en',
+    script: 't8101',
+    line: 1118,
+    from: ';\tKaworu Ending',
+    cut: [1116, 1342],
+    reason: 'The Kaworu-kun Ending Patch\'s scene (#start09, headed "Kaworu Ending"), which the original doesn\'t have '
+      + '(PLAN.md, Decision 3). The script then ends as the Russian copy\'s does.',
+  },
+  {
+    lang: 'en',
+    script: 't8104',
+    line: 4,
+    from: ';\tカヲル君と一緒',
+    drop: true,
+    reason: 'An earlier draft of the Kaworu-kun Ending Patch\'s scene, headed "カヲル君と一緒" (with Kaworu-kun): the '
+      + 'same c136 and c137 with an older line or two, calling labels only t8103 has. No script loads it and the '
+      + 'Russian copy hasn\'t got it (PLAN.md, Decision 3).',
   },
 ];
 
@@ -35,7 +73,7 @@ function encodeChange(lineBytes, lang, from, to) {
   let b = 0;
   while (b < from.length - a && b < to.length - a && from[from.length - 1 - b] === to[to.length - 1 - b]) b++;
   const added = to.slice(a, to.length - b);
-  if (/[^\x20-\x7e]/.test(from.slice(a, from.length - b) + added)) {
+  if (/[^\t\x20-\x7e]/.test(from.slice(a, from.length - b) + added)) {
     throw new Error('a script fix may only change ASCII characters');
   }
   const head = byteLengthOf(lineBytes, lang, from.slice(0, a));
@@ -44,15 +82,18 @@ function encodeChange(lineBytes, lang, from, to) {
 }
 
 /**
- * Applies the fixes for one script to its decrypted bytes. Returns { bytes, applied: [fix], failed: [{ fix, found }] }.
+ * Applies the fixes for one script to its decrypted bytes. Returns { bytes, dropped, applied: [fix],
+ * failed: [{ fix, found }] }; `dropped` says a fix leaves the whole script out.
  */
 export function applyScriptFixes(lang, stem, bytes) {
   const fixes = SCRIPT_FIXES.filter((f) => f.lang === lang && f.script === stem);
-  if (!fixes.length) return { bytes, applied: [], failed: [] };
+  if (!fixes.length) return { bytes, dropped: false, applied: [], failed: [] };
   const { lines } = splitLines(bytes);
   const applied = [];
   const failed = [];
   const out = lines.map((l) => l);
+  let dropped = false;
+  let end = lines.length;
   for (const fix of fixes) {
     const lineBytes = lines[fix.line - 1];
     const found = lineBytes ? decodeText(lineBytes, lang) : null;
@@ -60,14 +101,21 @@ export function applyScriptFixes(lang, stem, bytes) {
       failed.push({ fix, found });
       continue;
     }
-    out[fix.line - 1] = encodeChange(lineBytes, lang, fix.from, fix.to);
+    if (fix.cut && fix.cut[1] !== lines.length) {
+      failed.push({ fix, found: `${found} (in ${lines.length} lines, not ${fix.cut[1]})` });
+      continue;
+    }
+    if (fix.drop) dropped = true;
+    else if (fix.cut) end = Math.min(end, fix.cut[0] - 1);
+    else out[fix.line - 1] = encodeChange(lineBytes, lang, fix.from, fix.to);
     applied.push(fix);
   }
+  const kept = out.slice(0, end);
   const crlf = Buffer.from('\r\n');
   const parts = [];
-  out.forEach((l, k) => {
+  kept.forEach((l, k) => {
     parts.push(l);
-    if (k < out.length - 1 || bytes.subarray(-2).equals(crlf)) parts.push(crlf);
+    if (k < kept.length - 1 || bytes.subarray(-2).equals(crlf)) parts.push(crlf);
   });
-  return { bytes: Buffer.concat(parts), applied, failed };
+  return { bytes: Buffer.concat(parts), dropped, applied, failed };
 }

@@ -57,15 +57,6 @@ const KNOWN_GAPS = [
         && decls.sort().join('; ') === 't4102 .flagMusic=0; t4201 .flagMusic=0';
     },
   },
-  {
-    match: /^label c2(2[5-9]|3[0-5]) \(t8104:\d+ call\)$/,
-    reason: 't8104 is never loaded (PLAN.md, Languages); its labels are in t8103',
-    lang: 'en',
-    // no `load` names it
-    proof: (lang) => [...store.copies[lang].scripts.values()].every(({ parsed }) => parsed.instructions.every(
-      (ins) => !(ins.op === 'command' && ins.word === 'load' && /^t8104$/i.test(ins.args[0]?.text || '')),
-    )),
-  },
 ];
 
 /** Totals of a set of parsed scripts. */
@@ -171,7 +162,7 @@ for (const [lang, want] of Object.entries(EXPECTED)) {
 // the spec was written from.
 for (const [lang, want] of Object.entries(EXPECTED)) {
   const c = store.copies[lang];
-  const original = [...c.scripts.values()].map(({ raw }, k) => parseScript(c.archives.exec.list[k].name, raw, lang));
+  const original = c.originals.map(({ name, raw }) => parseScript(name, raw, lang));
   const t = totals(original);
   for (const key of ['commands', 'commandLines', 'assignments', 'ifs', 'loops']) {
     check(t[key] === want[key], `${lang}: ${key} ${t[key]}, expected ${want[key]}`);
@@ -183,7 +174,7 @@ for (const [lang, want] of Object.entries(EXPECTED)) {
   assert.deepEqual(t.notes, want.notes, `${lang}: the lines the tokenizer flags`);
   const unknown = [...t.words].filter((w) => !EXE_COMMANDS.has(w));
   check(!unknown.length, `${lang}: commands the exe doesn't know: ${unknown.join(', ')}`);
-  console.log(`${lang.toUpperCase()} scripts: ${c.scripts.size}, ${plural(t.commandLines, 'command line')} using ${t.commands} commands, `
+  console.log(`${lang.toUpperCase()} scripts: ${c.originals.length}, ${plural(t.commandLines, 'command line')} using ${t.commands} commands, `
     + `${plural(t.assignments, 'assignment')}, ${t.ifs} if, ${t.loops} loop.`);
 }
 

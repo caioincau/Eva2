@@ -72,18 +72,21 @@ function openCopy(lang, dir) {
       else sounds.set(stem, { name: file, stem, dir: sub, file: path.join(dir, sub, file) });
     }
   }
-  // the scripts, decrypted, fixed and parsed
+  // the scripts, decrypted, fixed and parsed; `originals` keeps every script as the archive has it
   const scripts = new Map();
-  const fixes = { applied: [], failed: [] };
+  const originals = [];
+  const fixes = { applied: [], failed: [], dropped: [] };
   for (const entry of archives.exec.list) {
     const raw = decryptScript(readSlice(fds.exec, entry.offset, entry.size));
     const stem = entry.stem;
+    originals.push({ name: entry.name, raw });
     const fixed = applyScriptFixes(lang, stem, raw);
     fixes.applied.push(...fixed.applied);
     fixes.failed.push(...fixed.failed);
-    scripts.set(stem, { raw, parsed: parseScript(entry.name, fixed.bytes, lang) });
+    if (fixed.dropped) fixes.dropped.push(stem);
+    else scripts.set(stem, { raw, parsed: parseScript(entry.name, fixed.bytes, lang) });
   }
-  return { lang, dir, archives, fds, sounds, soundDirs, inBoth, scripts, fixes };
+  return { lang, dir, archives, fds, sounds, soundDirs, inBoth, scripts, originals, fixes };
 }
 
 /** Both copies. `dirs` defaults to copyDir() for each language. */
