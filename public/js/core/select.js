@@ -21,10 +21,20 @@ export class SelectBox {
   }
 
   open(items, cancellable) {
-    this.items = items;
     this.cancellable = cancellable;
     this.state = 2;
     this.highlight = this.keyboard && this.lastRow >= 0 ? Math.min(this.lastRow, items.length - 1) : -1;
+    this.size(items);
+  }
+
+  /** The same box with its items in another language (the port's language switch). */
+  relayout(items) {
+    this.size(items);
+    if (this.highlight >= items.length) this.highlight = items.length - 1;
+  }
+
+  size(items) {
+    this.items = items;
     const widest = Math.max(0, ...items.map((t) => this.measure(t)));
     this.ncols = Math.ceil(Math.max(widest - 185, 0) / 15);
     this.nrows = Math.floor((29 * items.length) / 16);

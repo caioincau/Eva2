@@ -1,6 +1,10 @@
 // Loads what the game's lines name, from the development server: pictures as ImageBitmaps, sounds as decoded
 // AudioBuffers, and parsed scripts. `ready(needs)` is the runner's files-ready check: true once every file a line
 // names is in (or has failed, which is reported once and then counts as in), otherwise it starts the loads.
+// Languages: the English scripts run in both, with their Russian lines (server/line-map.mjs); a picture the Russian
+// copy has its own of (its signs, maps, title cards and menu art) comes from it while Russian is shown, and the
+// English copy's comes back when English is. A game started in Russian runs the Russian copy's tinit, with the
+// Russian team's credit screens.
 import { NAME_ARGS } from './core/commands.js';
 
 const PICTURE_ROUTE = { event: 'img', imgfrm: 'frm', FACE: 'face' };
@@ -21,7 +25,9 @@ const now = () => performance.now();
 
 export class Assets {
   constructor(lang, report) {
-    this.lang = lang;
+    this.lang = lang; // the language shown
+    this.boot = lang; // the language the game started in
+    this.own = {}; // per language: the pictures it has its own of, { differ: { kind: Set }, only: { kind: Set } }
     this.report = report;
     this.audioContext = null; // set once the player has pressed start
     this.items = new Map(); // key → { state: 'loading' | 'done' | 'failed', value }
@@ -31,20 +37,49 @@ export class Assets {
     this.dropped = 0; // files dropped to keep under BUDGET
   }
 
-  key(kind, name) {
-    return `${kind}:${String(name).toLowerCase()}`;
+  /** The catalog's `languages`: per language, the pictures whose pixels differ from English and those only it has. */
+  setLanguages(languages = {}) {
+    for (const [lang, d] of Object.entries(languages)) {
+      const sets = (by) => Object.fromEntries(Object.entries(by).map(([kind, names]) => [kind, new Set(Array.isArray(names) ? names : Object.keys(names))]));
+      this.own[lang] = { differ: sets(d.differ), only: sets(d.only) };
+    }
   }
 
-  url(kind, name) {
+  /** The language shown from now on: pictures that differ are fetched from its copy as they are asked for. */
+  setLang(lang) {
+    this.lang = lang;
+  }
+
+  /** The copy a file comes from: 'en' but for the pictures another language has its own of, and tinit. */
+  sourceOf(kind, name) {
+    const n = String(name).toLowerCase();
+    if (kind === 'script') return n === 'tinit' ? this.boot : 'en';
+    if (kind === 'sound' || kind === 'FACE') return 'en'; // the same in both copies (npm run compare-pictures)
+    for (const [lang, o] of Object.entries(this.own)) if (o.only[kind]?.has(n)) return lang;
+    return this.own[this.lang]?.differ[kind]?.has(n) ? this.lang : 'en';
+  }
+
+  /** Whether some language has its own of this picture: the files a language switch changes. */
+  differs(kind, name) {
+    const n = String(name).toLowerCase();
+    return Object.values(this.own).some((o) => o.differ[kind]?.has(n) || o.only[kind]?.has(n));
+  }
+
+  key(kind, name, src = this.sourceOf(kind, name)) {
+    return `${kind}:${src}:${String(name).toLowerCase()}`;
+  }
+
+  url(kind, name, src = this.sourceOf(kind, name)) {
     const n = encodeURIComponent(String(name).toLowerCase());
-    if (kind === 'script') return `/api/script/${this.lang}/${n}`;
-    if (kind === 'sound') return `/api/audio/${this.lang}/${n}`;
-    return `/api/${PICTURE_ROUTE[kind]}/${this.lang}/${n}`;
+    if (kind === 'script') return `/api/script/${src}/${n}`;
+    if (kind === 'sound') return `/api/audio/${src}/${n}`;
+    return `/api/${PICTURE_ROUTE[kind]}/${src}/${n}`;
   }
 
   /** Starts loading a file unless it is loading or loaded; `first` puts it ahead of prefetches. */
   want(kind, name, first = false) {
-    const key = this.key(kind, name);
+    const src = this.sourceOf(kind, name);
+    const key = this.key(kind, name, src);
     const item = this.items.get(key);
     if (item) {
       if (first && item.state === 'queued') {
@@ -53,7 +88,7 @@ export class Assets {
       }
       return item;
     }
-    const fresh = { kind, name, key, state: 'queued', value: null };
+    const fresh = { kind, name, src, key, state: 'queued', value: null };
     this.items.set(key, fresh);
     if (first) this.queue.unshift(fresh);
     else this.queue.push(fresh);
@@ -89,7 +124,7 @@ export class Assets {
   }
 
   async fetch(item) {
-    const res = await fetch(this.url(item.kind, item.name));
+    const res = await fetch(this.url(item.kind, item.name, item.src));
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     if (item.kind === 'script') return res.json();
     if (item.kind === 'sound') {
@@ -109,13 +144,25 @@ export class Assets {
     return ok;
   }
 
-  /** A file in hand, or null. A file dropped from the cache is wanted again, ahead of the prefetch queue. */
+  /**
+   * A file in hand, or null. A file dropped from the cache is wanted again, ahead of the prefetch queue. A picture
+   * not yet in from the language now shown gives the other copy's meanwhile, so a switch doesn't blink.
+   */
   get(kind, name) {
     const item = this.items.get(this.key(kind, name)) || (name ? this.want(kind, name, true) : null);
-    if (item?.state !== 'done') return null;
-    item.used = now();
-    item.touched = true;
-    return item.value;
+    const use = (x) => {
+      x.used = now();
+      x.touched = true;
+      return x.value;
+    };
+    if (item?.state === 'done') return use(item);
+    if (kind !== 'script' && name) {
+      for (const src of ['en', ...Object.keys(this.own)]) {
+        const other = this.items.get(this.key(kind, name, src));
+        if (other?.state === 'done') return use(other);
+      }
+    }
+    return null;
   }
 
   /** Drops decoded files, in the order BUDGET's note gives, until the cache is a quarter under its budget. */
@@ -136,8 +183,11 @@ export class Assets {
   picture = (kind, name) => this.get(kind, name);
   sound = (name) => this.get('sound', name);
 
-  /** On a script's arrival, every picture and sound its lines name literally starts loading, in order. */
-  prefetchScript(parsed) {
+  /**
+   * On a script's arrival, every picture and sound its lines name literally starts loading, in order; with `only`,
+   * those it lets through (on a language switch, the pictures it changes).
+   */
+  prefetchScript(parsed, only = null) {
     for (const ins of parsed.instructions) {
       for (const spec of NAME_ARGS[ins.word] || []) {
         if (!['event', 'FACE', 'sound'].includes(spec.from)) continue;
@@ -145,8 +195,7 @@ export class Assets {
         for (let k = spec.arg; k <= last; k++) {
           const a = ins.args[k - 1];
           if (!a || a.type === 3 || (spec.read === 'string' && a.type === 1 && /^(s\d|str\d)$/i.test(a.text))) continue;
-          this.want(spec.from, a.text);
-          if (spec.mask) this.want(spec.from, a.text + spec.mask);
+          for (const name of spec.mask ? [a.text, a.text + spec.mask] : [a.text]) if (!only || only(spec.from, name)) this.want(spec.from, name);
         }
       }
     }

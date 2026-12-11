@@ -1,5 +1,6 @@
 // The page: loads the catalog and the menus' art, starts the game on the player's first press (so sound may
-// play), runs a tick every 37 ms of game time and draws after each run of ticks.
+// play), runs a tick every 37 ms of game time and draws after each run of ticks. L switches the language shown,
+// English or Russian, mid-scene; the page starts in ?lang=, else the one last shown.
 import { Game, FRAME_MS } from './core/game.js';
 import { KEY } from './core/panels.js';
 import { Assets } from './assets.js';
@@ -7,7 +8,17 @@ import { AudioOut } from './audio.js';
 import { Renderer, uiPictures } from './render.js';
 
 const params = new URLSearchParams(location.search);
-const lang = params.get('lang') === 'ru' ? 'ru' : 'en';
+const LANGS = ['en', 'ru'];
+const LANG_NAMES = { en: 'English', ru: 'Русский' };
+const kept = (() => {
+  try {
+    return localStorage.getItem('gos2.lang');
+  } catch {
+    return null;
+  }
+})();
+let lang = LANGS.includes(params.get('lang')) ? params.get('lang') : LANGS.includes(kept) ? kept : 'en';
+document.documentElement.lang = lang;
 const canvas = document.getElementById('screen');
 const startButton = document.getElementById('start');
 const notices = document.getElementById('notices');
@@ -73,9 +84,37 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') pending.enter = true;
   else if (e.key === 'Escape') pending.esc = true;
   else if (KEYS[e.key]) pending.keys.push(KEYS[e.key]);
+  else if ((e.code === 'KeyL' || e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey) switchLanguage(); // KeyL: the same key with a Russian layout, where it types д
   else return;
   e.preventDefault();
 });
+/**
+ * The other language from this frame on: the text, the choice open, and the pictures each copy has its own of. The
+ * new language's menu art and the pictures the scripts in hand name start loading now; until each is in, the other
+ * copy's is drawn.
+ */
+let langNotice = null;
+function switchLanguage() {
+  lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+  assets.setLang(lang);
+  game.setLang(lang);
+  storage.set('lang', lang);
+  document.documentElement.lang = lang;
+  const changes = (kind, name) => assets.differs(kind, name);
+  for (const [kind, name] of uiPictures(game)) if (changes(kind, name)) assets.want(kind, name, true);
+  for (const part of game.program?.parts || []) {
+    const parsed = assets.script(part.stem);
+    if (parsed) assets.prefetchScript(parsed, changes);
+  }
+  langNotice?.remove();
+  langNotice = document.createElement('p');
+  langNotice.className = 'notice';
+  langNotice.textContent = LANG_NAMES[lang];
+  notices.append(langNotice);
+  const shown = langNotice;
+  setTimeout(() => shown.remove(), 2500);
+}
+
 const takeInput = () => {
   const input = { ...pending, pointer };
   pending = { keys: [] };
@@ -139,9 +178,14 @@ const storage = {
 
 async function start() {
   startButton.hidden = true;
+  assets.boot = lang; // its tinit runs: the Russian copy's has the Russian team's credit screens
   if (!audio.ctx) assets.audioContext = audio.start();
   audio.resume();
-  const catalog = await fetch(`/api/catalog/${lang}`).then((r) => r.json());
+  // the English copy's catalog serves both: sizes and lengths are the same in both copies (checked in phase 5), and
+  // `languages` lists the pictures the Russian copy has its own of, with the two only it has
+  const catalog = await fetch('/api/catalog/en').then((r) => r.json());
+  for (const d of Object.values(catalog.languages || {})) for (const [kind, sizes] of Object.entries(d.only)) Object.assign(catalog.pictures[kind], sizes);
+  assets.setLanguages(catalog.languages);
   const env = {
     now, report, audio, random: Math.random, storage,
     ready: (needs) => assets.ready(needs),

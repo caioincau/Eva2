@@ -423,7 +423,7 @@ So lines run back to back, with no frame between them, until a line asks for a w
   - The English scripts are valid Shift-JIS throughout, so no lead byte there can take a quote.
   - `t1203` line 1088 ends `…""`, in both copies. The second quote is the dropped byte after the first, so it does nothing. No other line has a byte other than a comma, space or line end right after a closing quote.
   - English `t2203` line 324, Kensuke's voiced line at `#MM002_b`, has no closing quote (plain ASCII to the end). So `print` gets the text as a bare name, reports it as an undefined variable (an error box, see Errors) and shows `0` (see Text Window, `print` arguments). Read from code, not seen running. The port fixes the line (PLAN, Decision 6).
-  - Russian `t2104` line 1852, `print"@cОйойой"`: `й` is a lead byte and takes the closing quote. It sits under `#oyoyo01`, which `t2104` never calls, so it never runs.
+  - Russian `t2104` line 1852, `print"@cОйойой"`: `й` is a lead byte and takes the closing quote. It sits under `#oyoyo01`, which `t2104` never calls, so it never runs. The port's line map takes the text without the quote (see Languages).
 - **Many Russian strings end in a space** (3,827 of 9,226), as in `select "Идти "`. A final Cyrillic letter in the lead-byte range then takes the space instead of the quote, and every such string but the dead one above has it. Likely the Russian team's workaround.
 
 **Errors** (`0x401120`). A bad command, argument or file shows a Windows message box titled エラー ("Error"), with Abort, Retry and Ignore (`MessageBoxA`, flags `0x1032`). It holds the message, then the script's name and line ("…の n 行目", "line n of …") and the line's text (`0x401000`). Abort closes the game (`WM_USER_SYSTEM_END`, `DestroyWindow`); Retry and Ignore both go on. The port can log these instead.
@@ -463,7 +463,7 @@ Established, from the indent table (`0x41d9a0`, built at each script load from `
 - **`loop` true** goes back through the table to the change where the indent rose from the `loop` line's indent or less, and runs that line: the first line of the block above.
 - **Nothing else uses indentation.** An `if` that is true just goes on, and the end of a block is just the next line. So a load that resumes inside a block (`t3104`, see Saves) runs on normally.
 - **A column-0 comment inside a block would end it** for both rules: the skip would stop at the comment and run the rest of the block. Checked against the scripts: no block has one. 71 `if` skips land on a column-0 comment just after the block, which does nothing.
-- Simulated over all 103 scripts of both copies, every `if` skip (3,797 in English, 3,796 in Russian, whose `t8101` branches differently; see PLAN) and all 15 `loop` jumps land where the indentation suggests. No `if` block runs to the end of a script, where the skip would find no target.
+- Simulated over all the scripts of both copies (103 English, 102 Russian), every `if` skip (3,797 in English, 3,796 in Russian; the English copy's `t8101` and `t8104` carry a fan's patch, see Languages) and all 15 `loop` jumps land where the indentation suggests. No `if` block runs to the end of a script, where the skip would find no target.
 - **The block stack** (`0x44be58` `+0x14`, 32 frames) gets a frame for each `if` that is true. A `goto`, a `return` or an `on.skip` jump drops the frames from deeper calls and those at the target's indent or deeper (`0x41ddc0`). It never changes where the script goes. Its only effect is an error once more than 32 frames pile up (`0x401510`). Each script has at most 23 `if` lines between two unconditional jumps; a caller's frames stay while a callee adds its own, so this is not a strict bound, but the stack likely never fills. The port can leave it out.
 - **Errors** show a message box (`0x42ba30`) with Abort, Retry and Ignore. Abort quits (`0x421ec0`); the other two carry on.
 
@@ -1214,6 +1214,29 @@ Established, from `savepoint` (`0x4199d0` → `0x41b210`), `saveload.*` (`0x41a1
 - Save the same things: the script, the savepoint's line, the call stack cut to its depth at the savepoint, the music name, the channel pans and volumes, and all variables. Use the browser's storage, or a file in the apps. The original's file format needn't be kept.
 - Keep the 48 built-ins, `savepoint.flag` and `flagSYSPANSTART` as they are, since the scripts test them.
 - Resume on the line after the savepoint, with the variables from the moment of saving.
+- Also keep the language shown at save time and each text variable's text in both languages (see Languages), so a save loads in either.
+
+## Languages
+
+The port's own: the original shows one language, the one its scripts were written in. The English copy's scripts drive the game in both languages, with the Russian copy's lines laid over them (PLAN, Languages).
+
+**The Kaworu-kun Ending Patch.** The English copy carries a fan's patch, made over the English translation (its release post is linked in PLAN, Decision 3): the climax in `t8101` offers a third answer, "Find Kaworu-kun", which goes to a section headed "Kaworu Ending" (`#start09`), built from `t4201`'s `c136`–`c138` and lines from elsewhere in the game, and on to the staff roll; `t8104`, which nothing loads, is its earlier draft. The game has no Kaworu ending, and the Russian copy has the original: two answers, the answer kept in `param[7]`, then `t8103` for the first and `t8102` for the second. The port leaves the patch out (`server/script-fixes.mjs`, PLAN Decision 3): seven lines of `t8101` are put back as the original has them, the section after `c220` is cut, and `t8104` isn't served. The English `t8101` is then the Russian copy's instruction for instruction.
+
+**The line map** (`server/line-map.mjs`, served with each script from `/api/script/en/`):
+- Each English instruction is paired with its Russian twin: by index where the two scripts are the same instruction for instruction, otherwise by the longest common run of lines, with text, text assignments and `timer.wait` compared without their arguments.
+- A paired `print`, `select`, `select.ic` or `timer.wait` gets the Russian arguments, whole (the Russian `tsystem` builds its messages from other arguments). A text assignment (`str1="…"`, in `t1502`) gets the Russian expression. A `timer.wait` the Russian script lacks (four in `t2103`) is skipped in Russian.
+- Every English text line has its Russian twin, and every Russian line is some English line's twin but those of `tinit`.
+
+**`tinit`** runs as the copy of the language the game starts in has it: the Russian one shows the Russian team's credit screens (`ene` and `list`, through `anime.load`) before `z1`.
+
+**A switch** (the `L` key; the original's own `L`, a debug reload, is off in both copies, see Saves):
+- **The text window** lays out its text again in the other language, in that language's columns, by printing again each language's text of every print since it opened (a long record is cut at an older print that clears the window in both). A print may clear the window in one language and not the other (62 do, either way, among them every `tsystem` message, which the Russian copy doesn't clear with), so each language's own clears are kept. Typing stands as far through the same print as it was, by its share of the print's characters, and goes on. Switched straight back with nothing typed since, it stands exactly where it was.
+- **An open choice** gives its items in the other language, sized again, with the highlight kept.
+- **Text variables** set from a line take the other language's text if they still hold the line's.
+- **Lines** go on from where they are: the next text, choice and wait are the other language's.
+- **Pictures**: the 97 story pictures and 152 menu pictures the Russian copy relettered (`data/picture-differences.json`), and its two credit screens, come from the Russian copy while Russian is shown; until each is in, the other copy's is drawn. The 166 portraits are the same in both copies.
+
+**Checked** by `npm run check-languages`: the native Russian scripts and the English ones showing Russian give the same text, choices and waits over random routes from every script; switches after prints and at choices lay out what a run in the other language holds; a switch that stays gives what a run in Russian all along gives; and a save loads in the other language with its text variables in that language.
 
 ## Still To Read
 

@@ -23,6 +23,7 @@ export class TextWindow {
     this.pending = [];
     this.wraps = 0; // running totals, for checks
     this.scrolled = 0;
+    this.history = []; // what each print added since the window opened, in each language: [{ en, ru }]
     this.clear();
   }
 
@@ -41,6 +42,7 @@ export class TextWindow {
     this.closing = 0;
     this.color = AMBER;
     this.pending = [];
+    this.history = [];
     this.clear();
   }
 
@@ -61,6 +63,54 @@ export class TextWindow {
       if (this.pending.length >= RING) break;
       this.pending.push(cell);
     }
+  }
+
+  /**
+   * Keeps what a print added in each language, for relayout, until the window opens again. A long record starts
+   * again at a print that clears the window in both languages (`@c`), well behind where typing is.
+   */
+  remember(both) {
+    this.history.push(both);
+    if (this.history.length > 200) {
+      const k = this.history.findLastIndex((h, n) => n < this.history.length - 20 && Object.values(h).every((t) => t.includes('@c')));
+      if (k > 0) this.history = this.history.slice(k);
+    }
+  }
+
+  /**
+   * The window in another language (the port's language switch): its text laid out again from the start of the
+   * record, in that language's columns. Typing stands as far through the same print as it was, by share of its
+   * cells; switched straight back, with nothing typed since, it stands exactly where it was.
+   */
+  relayout(lang) {
+    const count = (h, l) => cellsOf(h[l], l).length;
+    const back = this.lastSwitch;
+    const exact = back && back.lang === lang && back.history === this.history && back.length === this.history.length && back.pending === this.pending.length;
+    const from = { lang: this.lang, history: this.history, length: this.history.length, left: this.pending.length };
+    // where typing stands: in print j, with share f of its cells typed
+    let left = this.pending.length;
+    let j = this.history.length - 1;
+    while (j > 0 && left > count(this.history[j], this.lang)) left -= count(this.history[j--], this.lang);
+    const cj = j >= 0 ? count(this.history[j], this.lang) : 0;
+    const f = cj ? Math.max(0, cj - left) / cj : 1;
+    const { wraps, scrolled } = this;
+    this.lang = lang;
+    this.columns = LINE_COLUMNS[lang] ?? 41;
+    this.pending = [];
+    this.clear();
+    const total = this.history.reduce((n, h) => n + count(h, lang), 0);
+    let typed = 0;
+    this.history.forEach((h, n) => {
+      this.add(h[lang]);
+      let k = n < j ? -1 : n === j ? Math.round(count(h, lang) * f) : 0;
+      if (exact) k = Math.max(0, Math.min(this.pending.length, total - back.left - typed));
+      if (k < 0) k = this.pending.length;
+      this.reveal(k);
+      typed += k;
+    });
+    this.wraps = wraps;
+    this.scrolled = scrolled;
+    this.lastSwitch = { ...from, pending: this.pending.length };
   }
 
   /** Lays out `n` pending cells, or all of them with n < 0 (0x4133e0). */

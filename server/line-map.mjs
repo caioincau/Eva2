@@ -1,0 +1,109 @@
+// The Russian lines of each English script (PLAN.md, phase 5). The English scripts drive the game in both
+// languages; each instruction whose Russian differs carries the Russian copy's version of it, so the text can
+// change language mid-scene.
+//
+//   lineMap(store, stem) → { ru: { [instruction index]: entry }, lost, lostText }
+//
+// An entry is one of:
+//   { args }   a print or choice line's arguments, whole (tsystem's prints have 3 in English, 4 in Russian), or a
+//              timer.wait's (four scripts wait less in Russian: PLAN, Languages)
+//   { expr }   a text assignment (str1="…" in t1502)
+//   { skip }   a timer.wait the Russian copy doesn't have (t2103 drops four)
+//
+// Lines are paired by index where a script has the same instructions in both copies (comments aside), and by
+// the longest common run of instructions where it doesn't (t2103, whose Russian drops four waits, and tinit). Every
+// English text line has its Russian twin (npm run check-languages).
+
+const TEXT_WORDS = new Set(['print', 'select', 'select.ic']);
+const ARG_WORDS = new Set(['timer.wait']); // compared without their arguments, then mapped
+
+const stripComment = (s) => (s ?? '').replace(/\s*;.*$/s, '').trim();
+export const isText = (i) => TEXT_WORDS.has(i.word) || isTextAssign(i);
+export const isTextAssign = (i) => i.op === 'assign' && /^[^="]+=\s*"/.test(stripComment(i.expr));
+const argText = (i) => i.args.map((a) => a.text);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** What has to be the same for two instructions to be the same line in both copies. */
+function keyOf(i) {
+  if (i.op === 'assign') return isTextAssign(i) ? `=${stripComment(i.expr).split('=')[0].trim()}` : `=${stripComment(i.expr)}`;
+  if (TEXT_WORDS.has(i.word)) return `${i.op}|${i.word}`;
+  if (ARG_WORDS.has(i.word)) return `${i.op}|${i.word}`;
+  return `${i.op}|${i.word}|${i.args.map((a) => stripComment(a.text)).join('\u0001')}`;
+}
+
+/** Pairs of indexes [english, russian], in order. */
+export function align(A, B) {
+  const a = A.map(keyOf);
+  const b = B.map(keyOf);
+  if (a.length === b.length && a.every((k, n) => k === b[n])) return a.map((_, n) => [n, n]);
+  const n = a.length;
+  const m = b.length;
+  const w = m + 1;
+  const d = new Uint16Array((n + 1) * w);
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) d[i * w + j] = a[i] === b[j] ? d[(i + 1) * w + j + 1] + 1 : Math.max(d[(i + 1) * w + j], d[i * w + j + 1]);
+  }
+  const pairs = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) pairs.push([i++, j++]);
+    else if (d[(i + 1) * w + j] >= d[i * w + j + 1]) i++;
+    else j++;
+  }
+  return pairs;
+}
+
+/** The entry for an English instruction and its Russian twin, or null when they say the same. */
+function entryOf(en, ru) {
+  if (isTextAssign(en)) {
+    const expr = stripComment(ru.expr);
+    return expr === stripComment(en.expr) ? null : { expr };
+  }
+  if (TEXT_WORDS.has(en.word) || ARG_WORDS.has(en.word)) {
+    let args = ru.args;
+    // a Shift-JIS lead byte in the Russian text took the closing quote, so the string ran on to the line's end as a
+    // plain token (spec, Script Runner, Tokens): the text is what the Russian team wrote, without the quote
+    if (en.word === 'print') args = args.map((a) => (a.type === 1 && /[^\x00-\x7f]"$/.test(a.text) ? { text: a.text.slice(0, -1), type: 2 } : a));
+    return same(argText(en), argText({ args })) ? null : { args };
+  }
+  return null;
+}
+
+// ---- the map ----
+
+const cache = new WeakMap();
+
+/** Every English script's Russian lines, built once per store. */
+function buildAll(store) {
+  const maps = new Map();
+  for (const [stem] of store.copies.en.scripts) {
+    const A = store.script('en', stem).instructions;
+    const B = store.script('ru', stem)?.instructions;
+    const ru = {};
+    const pairs = B ? align(A, B) : [];
+    for (const [i, j] of pairs) {
+      const e = entryOf(A[i], B[j]);
+      if (e) ru[i] = e;
+    }
+    const paired = new Set(pairs.map((p) => p[0]));
+    const lost = A.map((_, n) => n).filter((n) => !paired.has(n));
+    for (const n of lost) if (ARG_WORDS.has(A[n].word)) ru[n] = { skip: true };
+    maps.set(stem, { ru, lost: lost.length, lostText: lost.filter((n) => isText(A[n])).map((n) => A[n].line) });
+  }
+  return maps;
+}
+
+/** The Russian lines of English script `stem`: { ru, lost, lostText: [line] }, or null. */
+export function lineMap(store, stem) {
+  if (!cache.has(store)) cache.set(store, buildAll(store));
+  return cache.get(store).get(stem.toLowerCase()) || null;
+}
+
+/** An English script with its Russian lines, as the page and the headless player load it. */
+export function scriptWithLines(store, stem) {
+  const parsed = store.script('en', stem);
+  if (!parsed) return null;
+  const map = lineMap(store, stem);
+  return { ...parsed, lines: { ru: map ? map.ru : {} } };
+}

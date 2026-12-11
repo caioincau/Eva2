@@ -45,7 +45,7 @@ This file is the plan. The port lives in a repository of its own, apart from the
 
 | Language | Source | Notes |
 | --- | --- | --- |
-| EN | English copy, 103 scripts | |
+| EN | English copy, 103 scripts | One, `t8104`, is a fan patch's draft the port leaves out (Decision 3) |
 | RU | Russian copy, 102 scripts | |
 | 日本語 | missing | Only 59 commented-out Japanese lines are left, against 4,062 live ones |
 
@@ -70,17 +70,16 @@ This file is the plan. The port lives in a repository of its own, apart from the
 - **`tsystem`** builds its save-slot messages differently.
 - **`tinit`** adds the Russian team's credit screens.
 - **`t2203`** differs only because the English copy has an unclosed quote at line 324, which the port closes (Decision 6, `server/script-fixes.mjs`).
-- **`t8101`**, the branch at the climax, really differs:
-  - The Russian copy branches on `param[7]` to `t8103` or `t8102`.
-  - The English one has a three-way choice whose third answer goes to an English-only `#start09` section (about 225 lines, 30 printed lines). It plays `c136`–`c138` and goes to the staff roll.
-  - That section carries Japanese developer comments, and every one of its voices is an original 2003 file that the Russian scripts also use elsewhere (in `t1201`, `t1202`, `t2101`, `t4201`). It is probably original material.
-  - Which branch the original release had is unknown without a Japanese copy.
-- **`t8104`** (a Kaworu-route scene) is only in the English copy, and neither copy loads it.
+- **`t8101`**, the branch at the climax, differs because the English copy carries a fan's patch:
+  - The Russian copy has the original: two answers, the answer kept in `param[7]`, then `t8103` or `t8102`.
+  - The English one has the [Kaworu-kun Ending Patch](https://www.tumblr.com/17th-angel/126473070916/neon-genesis-evangelion-girlfriend-of-steel-2nd), a fan's, made over the English translation: a third answer, "Find Kaworu-kun", goes to an English-only section headed "Kaworu Ending" (`#start09`, about 225 lines, 30 printed lines), which plays `c136`–`c138` and goes to the staff roll. Its author built it from `t4201`'s `c136`–`c138` and lines from other parts of the game, which is why all its voices are original files and its comments Japanese. The game has no Kaworu ending.
+  - Phase 1 took the section for original material, from those voices and comments; the patch's release post settled it in phase 5. The scripts agree: the developers' comment at the choice in the Russian copy names two answers (１＝綾波を連れて立ち去る、２＝アスカとこの場に残る), and the English copy keeps a cut-down copy of it.
+- **`t8104`**, headed カヲル君と一緒 (with Kaworu-kun), is the patch's earlier draft of the same scene: only in the English copy, and nothing loads it.
 
 **Recommendation**
 
-- The English scripts drive the game, as the superset. Russian text is mapped onto them line by line.
-- In the English-only section, the voiced lines take their Russian text from the same voice id elsewhere (all 20 ids are found). Phase 5 checks what is left unvoiced. If anything is, Russian either skips the branch, as the first port does with the 2006 scenes, or shows those few lines in English.
+- The English scripts drive the game. Russian text is mapped onto them line by line.
+- Settled in phase 5: the port leaves the Kaworu-kun Ending Patch out in both languages (Decision 3, `server/script-fixes.mjs`). The English climax is put back as the original has it, so the English `t8101` is the Russian copy's instruction for instruction, and `t8104` isn't served.
 
 ## Reuse Map from the First Port
 
@@ -119,7 +118,7 @@ Each phase ends in something that can be checked.
 - *Done when* verify passes with zero missing references, or with a short list of real ones from the original.
 - Done. `npm run verify` passes in about 4 seconds:
   - The parse of the original scripts gives the totals the spec was written from: English 57,527 command lines using 138 commands, 1,378 assignments, 3,797 `if` and 15 `loop`; Russian 57,258, 138, 1,379, 3,796 and 15. Every command word is one of the exe's 174. Every `if` and `loop` goes where its indentation means. The parser's tokens were also compared with the emulation's on every line of both copies (185,816 lines, no difference), and verify checks the argument counts of every `print` and `select.ic` line.
-  - Names: 13,731 in the English scripts and 13,646 in the Russian are looked up (pictures, portraits, sounds, scripts and labels, read per argument as the exe does, `public/js/core/commands.js`). No other argument in the scripts matches a file name. None that can be reached is missing. The original names two sounds it doesn't have, on three lines: music `aa_10` and `aa_27` (in `t4102` and `t4201`, played only `if flagMusic==1`, and `flagMusic` is never set to 1). The English copy's `t8104` also calls 11 labels it doesn't have, but nothing loads it. Verify checks both reasons, not only the names.
+  - Names: 13,731 in the English scripts (13,643 once the port leaves the Kaworu-kun Ending Patch out, Decision 3) and 13,646 in the Russian are looked up (pictures, portraits, sounds, scripts and labels, read per argument as the exe does, `public/js/core/commands.js`). No other argument in the scripts matches a file name. None that can be reached is missing. The original names two sounds it doesn't have, on three lines: music `aa_10` and `aa_27` (in `t4102` and `t4201`, played only `if flagMusic==1`, and `flagMusic` is never set to 1). The English copy's `t8104` also calls 11 labels it doesn't have, but nothing loads it. Verify checks both reasons, not only the names.
   - About 1,900 names in each copy are written in another case than the file, so the port looks every name up ignoring case.
   - One name comes from a variable: `bmp.load s1` in `talbum`, the album entry just picked, which is one of the 81 `album.prefile` names.
   - All 3,638 pictures in both copies decode, and all 2,913 sounds are 22,050 Hz 16-bit PCM (2,802 mono, 111 stereo).
@@ -180,8 +179,8 @@ Each phase ends in something that can be checked.
 - Choices, every exploration, `event2`/`event3` windows and shake, `bmp.overlap` / `bmp.flash`.
 - The system panel with save, load and delete; the album (9 pages of 9 plus viewing); the staff roll; game overs; endings.
 - *Done when* a headless run follows every route to every ending and game over with no unknown command and no missing file. In detail (`npm run explore`):
-  - every script the `load` lines reach from `tinit` is visited, and every ending (`t8101`–`t8104` through the staff roll) and game over (`t9901`–`t9906` through `t9999`) gets back to `start`;
-  - every command line runs at least once, or is listed with its reason (the only expected ones are those `verify` already explains: `t8104`, and the `aa_10` / `aa_27` music lines). *That expectation was wrong: the scripts hold hundreds of lines no flow can reach, under labels nothing names (see the results below).*
+  - every script the `load` lines reach from `tinit` is visited, and every ending (`t8102` and `t8103` through the staff roll) and game over (`t9901`–`t9906` through `t9999`) gets back to `start`;
+  - every command line runs at least once, or is listed with its reason (the only expected ones are those `verify` already explains: `t8104`, since left out (Decision 3), and the `aa_10` / `aa_27` music lines). *That expectation was wrong: the scripts hold hundreds of lines no flow can reach, under labels nothing names (see the results below).*
   - no errors, missing files, commands not done or stubs; each problem comes with the picks that lead to it;
   - the album is explored with every entry unlocked, each entry picked;
   - at each command bar's first visit, a save, a load and a run to the next bar, with any variable that differs from the run without the load reported (the spec says this was not checked scene by scene).
@@ -202,8 +201,15 @@ Each phase ends in something that can be checked.
 
 - A build-time line map from the English scripts to the Russian ones: by instruction index in the matching scripts, aligned by hand in the rest, with voice ids as anchors.
 - Live `L` switching; Russian pictures and menu art in Russian; English lettering over the Japanese menu art.
-- The `#start09` handling from Languages above.
+- The `#start09` handling from Languages above (in the end, leaving the patch out: Decision 3).
 - *Done when* switching mid-scene shows the same line in the other language in every script.
+- Done. `npm run check-languages` takes about 12 s.
+  - **The line map** (`server/line-map.mjs`, spec, Languages) pairs the scripts' lines by index or by their longest common run, in under 50 ms for all of them: 8,187 English lines get Russian (8,127 argument lists, 56 text assignments, 4 waits skipped). The Russian copy's `t2104` line 1852 loses its quote to a Shift-JIS lead byte; the map takes its text, though nothing runs it.
+  - **The engine** keeps each line's text in both languages and switches between them mid-scene: the text window lays its text out again as far through as it had typed, an open choice gives its items in the other language, text variables follow, and saves keep the language and both texts. The page fetches the Russian copy's own pictures and menu art while Russian is shown, drawing the English ones until they are in; `L` switches, and the page starts in `?lang=` or the language last shown.
+  - **Checked against the Russian copy** (`npm run check-languages`): statically, both copies have the same scripts, every English text line has its Russian twin, every Russian line is an English line's twin but `tinit`'s, and the English climax is the Russian copy's instruction for instruction. Played from every script with random picks, the native Russian scripts and the English ones showing Russian give the same 195,093 texts, choices and waits (5,241 of the 7,549 print lines among them). 21,326 switches after a print and 28,144 at a choice lay out what a run in Russian holds and come back as they were, in every script with text but `talbum` (its text shows over unlocked album pictures only, seen in the browser); 188 switches that stay give the same 89,459 events after them as a run in Russian all along, and the same window at the 101 where a print's window could be compared (78 while text typed); a save made with text variables set loads in the other language with them in it.
+  - **Seen in the browser:** the start panel, command bar, choice box, system panel and album in both languages; a switch while text types (the same share typed, typing going on in the other language), with a choice open (the highlight kept), and on the save question (`Сохранить в № 00?`); a save made in Russian loaded in English; the Russian chapter card in `t1102b`; a start in Russian through the Russian team's credit screens; `L` with a Russian keyboard layout (read by the key's place, `KeyL`, where it types д); and, after the caches' keys changed, the four-script cache test again (597 files dropped, settling at 287 MB) and the album's pages. With the patch left out, the climax (`t8101` from `#aaaaa`) offers its two answers in English and Russian, and the first sets `param[7]` to 1 and goes on to `t8103`.
+  - **The Kaworu-kun Ending Patch left out** (Decision 3, `server/script-fixes.mjs`): seven lines of the English `t8101` put back as the original has them (two answers, `param[7]`, `t8103` or `t8102`), its `#start09` section cut and `t8104` not served. `npm run explore` after: all 102 scripts the `load` lines reach, 57,732 of 58,626 lines run (136 fewer in all, the patch's; 894 not run, one fewer), every ending through the staff roll and every game over back to `start`, the same 587 bars, and no errors, missing files, commands not done or stubs.
+  - **The story's `rand`** depends on frames: the stage's effects draw from the same numbers every frame, as in the original, so English and Russian can go different ways where the scripts roll a die. The check gives the stage its own numbers to compare the two.
 
 **6. Port extras**
 
@@ -233,14 +239,13 @@ Each phase ends in something that can be checked.
 ## Risks
 
 - **Phase 2 sets the pace.** The `anime.*` motion math and the native panels can only be read from the exe. With Ghidra it goes quickly: the `anime.*` effects, the hardest part, were read in one session.
-- **The two copies differ at the climax** (`t8101`), and which one matches the original release is unknown.
 - **Japanese is mostly a script problem.** The original pictures and menu art are on hand except the chapter cards, but the Japanese text is not in either copy.
 
 ## Decisions for You
 
 1. **Where it lives.** Decided: a new repository and a Pages project of its own, the two sites linking to each other. The first game's updater, Download buttons and in-app notices read the newest release of `waifwu/Eva` under fixed file names, which a second game's releases there would have broken. The 2nd game gets its own app id (for example `date.ayanami.gos2`) and its own save storage. Still to choose: the repository's name and the Pages project's.
-2. **Japanese.** Do you have an unpatched Japanese copy? Its `exec.lb5` would give 日本語, and would settle which climax branch is original. If not, ship English and Russian first.
-3. **Russian in the English-only branch.** If any of its lines turn out unvoiced: skip the branch in Russian, or show those lines in English with a mark?
+2. **Japanese.** Do you have an unpatched Japanese copy? Its `exec.lb5` would give 日本語. If not, ship English and Russian first.
+3. **The Kaworu ending.** Decided: leave it out, in both languages. It was first decided as "offer it in Russian too, labelled by the port", while the English copy's third answer at the climax was taken for original material. It is the [Kaworu-kun Ending Patch](https://www.tumblr.com/17th-angel/126473070916/neon-genesis-evangelion-girlfriend-of-steel-2nd), a fan's addition made over the English translation, and the game has no Kaworu ending; the developers' own comment at the choice, kept in the Russian copy, names two answers. The climax offers the original's two answers, as the Russian copy does, and `t8104`, the patch's draft, isn't served (`server/script-fixes.mjs`).
 4. **Game speed.** The same exe reads its frame rate from `girl02.ini`. The English copy's file leaves it at the engine's default of 37 ms a frame (about 27 fps); the Russian copy's sets 41 ms (24 fps), about 10 % slower. Recommended: 37 ms for both languages.
 5. **The `t1105` typo.** In one school scene (`#DLG_MG010`), three conditions use `=` instead of `==`, so the engine shows all three remarks in a row on every visit, where the writers meant one per visit. Keep it as the original plays, or fix it? Recommended: keep it, to match the original, unless playing the original shows otherwise.
 6. **The `t2203` missing quote.** Decided: fix it. In the English patch, Kensuke's voiced line at `#MM002_b` ("We mustn't turn back. Let's keep moving ahead.") has no closing quote, so by the code the original shows an Abort / Retry / Ignore error box and then `0` in the text window, with his voice playing (read from the exe, not seen running). The port shows the line as written, closing the quote; the Russian copy has the line intact.

@@ -1,7 +1,8 @@
 // The development server: the game's files of both copies, served from where they lie, and public/.
 //   GET /api/info                 what each copy holds
-//   GET /api/catalog/:lang        every picture's size and every sound's length (JSON)
-//   GET /api/script/:lang/:name   a parsed script (JSON)
+//   GET /api/catalog/:lang        every picture's size and every sound's length (JSON); English's also says which
+//                                 pictures the Russian copy has its own of (languages, below)
+//   GET /api/script/:lang/:name   a parsed script (JSON); an English one carries its Russian lines (line-map.mjs)
 //   GET /api/img/:lang/:name      a picture from `event` (PNG)
 //   GET /api/frm/:lang/:name      a picture from `imgfrm`, the menus' art (PNG)
 //   GET /api/face/:lang/:name     a portrait from `FACE` (PNG)
@@ -11,6 +12,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createStore, LANGS } from './store.mjs';
+import { scriptWithLines } from './line-map.mjs';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = path.join(PROJECT_ROOT, 'public');
@@ -22,6 +24,23 @@ const MIME = {
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
+
+/**
+ * The pictures each other language has its own of: those whose pixels differ from the English copy's (npm run
+ * compare-pictures, data/picture-differences.json), by archive, and those only it has, with their sizes.
+ */
+function languages(store) {
+  const file = path.join(PROJECT_ROOT, 'data', 'picture-differences.json');
+  const d = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const stem = (n) => n.replace(/\.[^.]+$/, '').toLowerCase();
+  const ru = { differ: {}, only: {} };
+  for (const base of ['event', 'imgfrm']) {
+    ru.differ[base] = (d[base].differInPixels || []).map(stem);
+    const sizes = store.catalog('ru').pictures[base];
+    ru.only[base] = Object.fromEntries((d[base].onlyRu || []).map(stem).map((n) => [n, sizes[n] ?? sizes[Object.keys(sizes).find((k) => k.toLowerCase() === n)]]));
+  }
+  return { ru };
+}
 
 const json = (obj, status = 200) => ({ status, type: MIME['.json'], body: Buffer.from(JSON.stringify(obj)) });
 const notFound = (what) => json({ error: `${what} not found` }, 404);
@@ -35,10 +54,13 @@ export function respond(store, pathname) {
   const parts = pathname.slice('/api/'.length).split('/').map(decodeURIComponent);
   const [route, lang, name] = parts;
   if (route === 'info' && parts.length === 1) return json(store.info());
-  if (route === 'catalog' && parts.length === 2 && store.copies[parts[1]]) return json(store.catalog(parts[1]));
+  if (route === 'catalog' && parts.length === 2 && store.copies[parts[1]]) {
+    const c = store.catalog(parts[1]);
+    return json(parts[1] === 'en' ? { ...c, languages: languages(store) } : c);
+  }
   if (parts.length !== 3 || !LANGS.includes(lang) || !store.copies[lang]) return notFound(pathname);
   if (route === 'script') {
-    const parsed = store.script(lang, name);
+    const parsed = lang === 'en' ? scriptWithLines(store, name) : store.script(lang, name);
     return parsed ? json(parsed) : notFound(`script ${name}`);
   }
   if (route in PICTURE_ROUTES) {

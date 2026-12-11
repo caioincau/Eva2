@@ -29,7 +29,8 @@ const MAX_LINES = 20000; // a guard: lines run back to back until one waits
 
 export class Game {
   /**
-   * @param lang     'en' or 'ru'
+   * @param lang     'en' or 'ru', the language shown; setLang changes it mid-scene. The English scripts run in both:
+   *                 a line whose Russian differs carries the Russian copy's version (server/line-map.mjs)
    * @param catalog  { pictures: { event, FACE, imgfrm: { stem: [w, h] } }, sounds: { stem: ms } }
    * @param env      see above
    * @param settings { typing: MOJIOKURI_MODE (1 types out, 0 shows at once) }; the text knob changes it and calls
@@ -68,6 +69,8 @@ export class Game {
     this.selectResult = -1; // the interpreter's +4
     this.lastSavepoint = null;
     this.programs = new Map(); // stem → the script with tsystem merged in, built once
+    this.strings = new Map(); // a text variable's value in each language, where they differ: name → { en, ru }
+    this.quiet = false; // working out the language not shown: its errors aren't reported
     this.unhandled = new Map(); // command word → uses, for words the port doesn't do yet
     this.handlers = new Map();
     this.registerCore();
@@ -77,6 +80,7 @@ export class Game {
   // ---- reporting ----
 
   error(message) {
+    if (this.quiet) return;
     const where = this.current ? `${this.current.stem}:${this.current.ins.line}` : '';
     this.env.report('error', `${where} ${message}`.trim());
   }
@@ -93,6 +97,7 @@ export class Game {
     }
     this.program = program;
     this.vars.cut();
+    this.strings.clear();
     for (const part of program.parts) for (const d of part.decls) this.vars.declare(d.text);
     this.stack = [];
     this.skipTarget = null;
@@ -113,7 +118,8 @@ export class Game {
     const parts = main.stem === merged.stem ? [main] : [main, merged];
     for (const part of parts) {
       const base = ins.length;
-      for (const x of part.instructions) ins.push({ ins: x, base, stem: part.stem });
+      const ru = part.lines?.ru || {};
+      part.instructions.forEach((x, k) => ins.push({ ins: x, base, stem: part.stem, ru: ru[k] || null }));
       for (const [name, k] of Object.entries(part.labels)) if (!(name in labels)) labels[name] = base + k;
     }
     const program = { stem: main.stem, ins, labels, parts };
@@ -198,21 +204,63 @@ export class Game {
     return evaluate(text, this.operand, (s) => this.error(s));
   }
 
+  /** A line's arguments in `lang`: the Russian copy's where they differ (server/line-map.mjs), else the English. */
+  argsOf(e, lang = this.lang) {
+    return (lang !== 'en' && e[lang]?.args) || e.ins.args;
+  }
+
   /** Argument k (from 1) read as a number: an expression; a missing one reads 0 (0x421000). */
   num(e, k) {
-    const a = e.ins.args[k - 1];
+    const a = this.argsOf(e)[k - 1];
     return a ? this.eval(a.text) : 0;
   }
 
   /** Argument k read as text with variable substitution (0x421330): a bare word naming a text variable is its value. */
-  str(e, k) {
-    const a = e.ins.args[k - 1];
+  str(e, k, lang = this.lang) {
+    const a = this.argsOf(e, lang)[k - 1];
     if (!a) return '';
     if (a.type === WORD) {
       const v = this.vars.get(a.text);
-      if (v && v.kind === 'string') return v.value;
+      if (v && v.kind === 'string') return this.stringIn(a.text, lang);
     }
     return a.text;
+  }
+
+  /** A text variable's value in `lang`: the other language's, when it was set by a line whose text differs. */
+  stringIn(name, lang = this.lang) {
+    const v = this.vars.get(name);
+    const both = this.strings.get(name.toLowerCase());
+    return both && v && v.value === both[this.lang] ? both[lang] : v?.value;
+  }
+
+  /** Works `fn` out in `lang`, the language not shown, without reporting its errors twice. */
+  inOther(lang, fn) {
+    if (lang === this.lang) return fn();
+    this.quiet = true;
+    try {
+      return fn();
+    } finally {
+      this.quiet = false;
+    }
+  }
+
+  // ---- language ----
+
+  /**
+   * Shows another language from this frame on (the port's L key): the text window lays out what it holds again in
+   * that language, as far through as it had typed; an open choice gives its items in it; text variables set from
+   * a line take that language's value. Lines go on running from where they are.
+   */
+  setLang(lang) {
+    if (lang === this.lang) return;
+    const old = this.lang;
+    for (const [name, both] of this.strings) {
+      const v = this.vars.get(name);
+      if (v && v.kind === 'string' && v.value === both[old]) this.vars.setString(name, both[lang]);
+    }
+    this.lang = lang;
+    this.text.relayout(lang);
+    if (this.select.state !== 0 && this.select.texts) this.select.relayout(this.select.texts[lang]);
   }
 
   /** Argument k as written (0x420fd0). */
@@ -299,7 +347,7 @@ export class Game {
         this.ended = true;
         return;
       case 'assign':
-        this.assign(ins.expr);
+        this.assign(ins.expr, e);
         return;
       case 'labelcall':
         this.call(ins.word);
@@ -322,16 +370,22 @@ export class Game {
     if (!n) this.env.report('unhandled', word);
   }
 
-  /** An assignment line (0x41d490), or text into a text variable (0x41f880). */
-  assign(text) {
+  /** An assignment line (0x41d490), or text into a text variable (0x41f880), in both languages. */
+  assign(text, e = null) {
     const parts = splitAssignment(text);
     if (!parts) {
       this.error(`the assignment has no left side: ${text}`);
       return;
     }
     if (text.includes('"')) {
-      const m = /"([^"]*)"?/.exec(parts.value);
-      this.vars.setString(parts.target, m ? m[1] : '');
+      const value = (t) => {
+        const m = /"([^"]*)"?/.exec(splitAssignment(t)?.value ?? '');
+        return m ? m[1] : '';
+      };
+      const both = { en: value(text), ru: e?.ru?.expr ? value(e.ru.expr) : value(text) };
+      this.vars.setString(parts.target, both[this.lang]);
+      if (both.en !== both.ru) this.strings.set(parts.target.toLowerCase(), both);
+      else this.strings.delete(parts.target.toLowerCase());
       return;
     }
     this.vars.setNumber(parts.target, this.eval(parts.value));
@@ -535,6 +589,7 @@ export class Game {
       music: this.sound.musicName,
       levels: sp.levels,
       vars: this.vars.snapshot(),
+      strings: [...this.strings], // text variables in both languages, where a line set them so
     });
   }
 
@@ -555,6 +610,12 @@ export class Game {
     }
     this.load(rec.stem);
     this.vars.restore(rec.vars);
+    // text variables saved in another language take this one's value
+    this.strings = new Map(rec.strings || []);
+    for (const [name, both] of this.strings) {
+      const v = this.vars.get(name);
+      if (v && v.kind === 'string' && v.value === both[rec.lang]) this.vars.setString(name, both[this.lang]);
+    }
     this.stack = stack;
     rec.levels.forEach(([volume, pan], i) => {
       this.sound.volume(i + 1, volume);
@@ -632,7 +693,11 @@ export class Game {
       if (n > 0) this.setWait(null, n);
     });
     on('userwait', () => this.setWait('click'));
-    on('timer.wait', (e) => { this.timer.wait(this.num(e, 1)); this.setWait('timer'); });
+    on('timer.wait', (e) => {
+      if (this.lang !== 'en' && e[this.lang]?.skip) return; // a wait the Russian copy doesn't have (t2103)
+      this.timer.wait(this.num(e, 1));
+      this.setWait('timer');
+    });
     on('timer.delta', (e) => { this.timer.delta(this.num(e, 1)); this.setWait('timer'); });
     on('timer.abs', (e) => { this.timer.abs(this.num(e, 1)); this.setWait('timer'); });
     on('timer.start', () => this.timer.start());
@@ -643,31 +708,44 @@ export class Game {
     on('text.locate', (e) => this.text.locate(this.num(e, 1), this.num(e, 2)));
     on('text.wait', () => this.setWait('text'));
     on('text.flash', () => this.text.reveal(-1));
-    on('text.clear', () => { this.text.add('@c'); this.text.reveal(-1); });
+    on('text.clear', () => {
+      this.text.add('@c');
+      this.text.remember({ en: '@c', ru: '@c' });
+      this.text.reveal(-1);
+    });
     on('text.flash.on', () => { this.text.flashing = true; });
     on('text.flash.off', () => { this.text.flashing = false; });
     on('text.hidden.sw', (e) => { this.text.hidden = this.num(e, 1) !== 0; });
     on('print', (e) => {
-      let s = '';
-      for (const a of e.ins.args) {
-        if (a.type === STRING) s += a.text;
-        else if (a.type === EXPRESSION) s += `${this.eval(a.text)} `;
-        else if (a.text.includes('[')) s += String(this.vars.operand(a.text)); // an element (0x41cd10 → 0x41cca0)
-        else {
-          const v = this.vars.get(a.text);
-          if (!v || v.kind === 'array') {
-            this.error(`undefined variable used: ${a.text}`);
-            s += '0';
-          } else s += String(v.value);
+      const textIn = (lang) => this.inOther(lang, () => {
+        let s = '';
+        for (const a of this.argsOf(e, lang)) {
+          if (a.type === STRING) s += a.text;
+          else if (a.type === EXPRESSION) s += `${this.eval(a.text)} `;
+          else if (a.text.includes('[')) s += String(this.vars.operand(a.text)); // an element (0x41cd10 → 0x41cca0)
+          else {
+            const v = this.vars.get(a.text);
+            if (!v || v.kind === 'array') {
+              this.error(`undefined variable used: ${a.text}`);
+              s += '0';
+            } else s += String(v.kind === 'string' ? this.stringIn(a.text, lang) : v.value);
+          }
         }
-      }
-      this.text.add(s);
+        return s;
+      });
+      const shown = textIn(this.lang);
+      const both = { [this.lang]: shown };
+      for (const lang of ['en', 'ru']) if (!(lang in both)) both[lang] = e.ru || this.strings.size ? textIn(lang) : shown;
+      this.text.add(shown);
+      this.text.remember(both);
       if (!this.typing) this.text.reveal(-1);
     });
     // choices
     on(['select', 'select.ic'], (e) => {
-      const items = e.ins.args.map((_, k) => this.str(e, k + 1));
-      this.select.open(items, e.ins.word === 'select.ic');
+      const itemsIn = (lang) => this.inOther(lang, () => this.argsOf(e, lang).map((_, k) => this.str(e, k + 1, lang)));
+      const texts = { en: itemsIn('en'), ru: itemsIn('ru') };
+      this.select.texts = texts;
+      this.select.open(texts[this.lang], e.ins.word === 'select.ic');
       this.setWait(null, 1);
     });
     on('select.locate', (e) => { this.select.x = this.num(e, 1); this.select.y = this.num(e, 2); });

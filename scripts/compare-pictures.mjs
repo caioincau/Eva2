@@ -1,4 +1,5 @@
 // npm run compare-pictures: how the two copies' pictures differ, and which pictures the English patch changed.
+// The portraits (FACE) are compared too: the page takes them from the English copy in both languages.
 // Writes data/picture-differences.json and prints a summary.
 //   - imgfrm (the menus' art) and event (the story pictures): pictures whose pixels differ between the copies,
 //     and those only one copy has.
@@ -208,6 +209,8 @@ function adler32(fd, at, len) {
 
 const imgfrm = compareArchive('imgfrm');
 const event = compareArchive('event');
+const face = compareArchive('FACE');
+assert.equal(face.differ.length + face.onlyEn.length + face.onlyRu.length, 0, 'the portraits differ between the copies');
 
 // The English patch: a picture it left alone is copied whole, in one piece, from the patch's source file (the
 // release it was made for). One with any byte the patch holds itself was changed. One copied in pieces is reported
@@ -237,6 +240,7 @@ const unpatchedDiffer = event.differ.filter((n) => !patchedNames.includes(n));
 const result = {
   imgfrm: { differInPixels: imgfrm.differ, sameBytes: imgfrm.sameBytes, onlyEn: imgfrm.onlyEn, onlyRu: imgfrm.onlyRu },
   event: { differInPixels: event.differ, sameBytes: event.sameBytes, onlyEn: event.onlyEn, onlyRu: event.onlyRu },
+  FACE: { differInPixels: face.differ, sameBytes: face.sameBytes, onlyEn: face.onlyEn, onlyRu: face.onlyRu },
   englishPatch: { changed: patched, copiedInPieces: pieced.sort(), changedButSameInRussian: outside, differFromRussianButNotChanged: unpatchedDiffer },
 };
 fs.mkdirSync(path.dirname(OUT), { recursive: true });

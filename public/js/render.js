@@ -72,12 +72,23 @@ class Baked {
   }
 }
 
+// An id per picture object, for the baked cache's keys: the English and Russian versions of a picture, or one
+// fetched again after the cache dropped it, are different objects and bake apart. While a dropped source is fetched
+// again, the last copy baked from it is drawn (`lastBaked`).
+const ids = new WeakMap();
+let nextId = 0;
+const idOf = (o) => {
+  if (!ids.has(o)) ids.set(o, ++nextId);
+  return ids.get(o);
+};
+
 export class Renderer {
   constructor(canvas, assets) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.assets = assets;
     this.baked = new Baked();
+    this.lastBaked = new Map(); // picture, mask or key → the key of the copy last baked for it
     this.sceneCopy = this.offscreen(800, AREA_H);
     this.old = this.offscreen(800, AREA_H);
     this.fade = null; // the fade the snapshot was taken for
@@ -107,15 +118,13 @@ export class Renderer {
    * becomes the picture's alpha; a coloured one needs two draws, multiply by the mask then add the picture's share.
    */
   masked(kind, name, mask) {
-    const key = `${kind}|${name}|${mask}`;
-    if (this.baked.has(key)) {
-      this.pic(kind, name); // the files stay in use while their baked copy is drawn
-      this.pic(kind, mask);
-      return this.baked.get(key);
-    }
-    const img = this.pic(kind, name);
+    const img = this.pic(kind, name); // asked for each draw: the files stay in use while their baked copy is drawn
     const m = this.pic(kind, mask);
-    if (!img || !m) return null;
+    const slot = `${kind}|${name}|${mask}`;
+    if (!img || !m) return this.lastOf(slot);
+    const key = `${kind}|${idOf(img)}|${idOf(m)}`;
+    this.lastBaked.set(slot, key);
+    if (this.baked.has(key)) return this.baked.get(key);
     const w = img.width;
     const h = img.height;
     const [pix, mpix] = [img, m].map((b) => {
@@ -147,11 +156,13 @@ export class Renderer {
    * StretchBlt, so no smoothing here), through `alb1msk` as a grey mask.
    */
   thumbnail(name) {
-    const key = `thumb|${name}`;
-    if (this.baked.has(key)) return this.baked.get(key);
     const img = this.pic('event', name);
     const m = this.pic('imgfrm', 'alb1msk');
-    if (!img || !m) return null;
+    const slot = `thumb|${name}`;
+    if (!img || !m) return this.lastOf(slot);
+    const key = `thumb|${idOf(img)}|${idOf(m)}`;
+    this.lastBaked.set(slot, key);
+    if (this.baked.has(key)) return this.baked.get(key);
     const c = this.offscreen(220, 118).getContext('2d', { willReadFrequently: true });
     c.imageSmoothingEnabled = false;
     c.drawImage(img, 0, 0, img.width, img.height, 0, 0, 220, 118);
@@ -167,10 +178,12 @@ export class Renderer {
 
   /** A switch picture with one colour keyed out (magenta on the start panel). */
   keyed(name, rgb) {
-    const key = `key|${name}|${rgb}`;
-    if (this.baked.has(key)) return this.baked.get(key);
     const img = this.pic('imgfrm', name);
-    if (!img) return null;
+    const slot = `key|${name}|${rgb}`;
+    if (!img) return this.lastOf(slot);
+    const key = `key|${idOf(img)}|${rgb}`;
+    this.lastBaked.set(slot, key);
+    if (this.baked.has(key)) return this.baked.get(key);
     const c = this.offscreen(img.width, img.height).getContext('2d', { willReadFrequently: true });
     c.drawImage(img, 0, 0);
     const d = c.getImageData(0, 0, img.width, img.height);
@@ -180,6 +193,12 @@ export class Renderer {
     const out = this.fromData(d);
     this.baked.set(key, out);
     return out;
+  }
+
+  /** The copy last baked for a picture whose source is being fetched again, if it is still kept. */
+  lastOf(slot) {
+    const key = this.lastBaked.get(slot);
+    return key && this.baked.has(key) ? this.baked.get(key) : null;
   }
 
   fromData(data) {

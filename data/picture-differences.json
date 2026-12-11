@@ -265,6 +265,12 @@
    "list.bmp"
   ]
  },
+ "FACE": {
+  "differInPixels": [],
+  "sameBytes": 166,
+  "onlyEn": [],
+  "onlyRu": []
+ },
  "englishPatch": {
   "changed": [
    {
