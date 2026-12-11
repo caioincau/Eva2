@@ -416,7 +416,7 @@ else {
   const shape = (args) => JSON.stringify(args.filter((a) => a.type !== STRING).map((a) => [a.type, a.text.toLowerCase()]));
   // a witness for the unvoiced lines' pairing: a line the English starts with a name opens a speech by one Japanese
   // name, the same for every line of that English name
-  const NAME_EXCEPTIONS = { 't5101:158': 'the English patch names Shinji for Asuka\'s line, whose voice, v14107, is hers, as the Russian copy has it' };
+  const NAME_EXCEPTIONS = {}; // a line the English names the wrong speaker in: none since the t5101 fix (PLAN.md, Decision 8)
   const speakers = new Map(); // English name → Japanese name → lines
   let named = 0;
   for (const [stem] of store.copies.en.scripts) {
@@ -471,7 +471,7 @@ else {
   if (ruCloses < speeches * 0.98) fail(`Japanese speeches end where the Russian closes one at ${ruCloses} of ${speeches}, under 98 %`);
   for (const [en, by] of speakers) if (by.size > 1) fail(`the English ${en} speaks as ${[...by].map(([n, w]) => `${n} (${w.length}, at ${w[0]})`).join(' and ')} in Japanese`);
   console.log(`6. Japanese: ${jaLines} text lines with their Japanese (${paired} paired by hand, ${written} the port's own), every one of ${textLines} but the ${textLines - jaLines} that print a text variable; ${speeches} speeches, each name「…」, ${ruCloses} ending where the Russian closes one`);
-  console.log(`   ${named} lines the English starts with a name, each opening a speech by that name in Japanese, ${speakers.size} English names to one Japanese name each; but ${Object.entries(NAME_EXCEPTIONS).map(([w, why]) => `${w} (${why})`).join(', ')}`);
+  console.log(`   ${named} lines the English starts with a name, each opening a speech by that name in Japanese, ${speakers.size} English names to one Japanese name each${Object.keys(NAME_EXCEPTIONS).length ? `; but ${Object.entries(NAME_EXCEPTIONS).map(([w, why]) => `${w} (${why})`).join(', ')}` : ''}`);
 
   // the same routes and timing as English: only the text differs
   let jaEvents = 0;

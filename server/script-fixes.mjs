@@ -44,6 +44,16 @@ export const SCRIPT_FIXES = [
       + 'shaft, on arriving and on Look. Put in English as the patch words the other points ("It\'s Tunnel Point '
       + 'MM012."), keeping its line break and "……"; the Russian copy has it translated (PLAN.md, Decision 7).',
   })),
+  {
+    lang: 'en',
+    script: 't5101',
+    line: 158,
+    from: 'print"@cShinji: Shinji\'s mobile."',
+    to: 'print"@cAsuka: Shinji\'s mobile."',
+    reason: 'The English patch names Shinji for Asuka\'s answer at #c141: the voice before it, v14107, is hers, and the '
+      + 'Russian copy and the PS2 edition name her (Аска, アスカ). Shinji has just said "Asuka\'s mobile is ringing"; '
+      + 'she answers that it is his (PLAN.md, Decision 8).',
+  },
   ...[
     [86, 'if select.number==3', 'if param[7]==1'],
     [87, '\tgoto start09', '\tload t8103'],
