@@ -7,12 +7,21 @@ export const S = (x) => Math.trunc(Math.sin((x * 2 * Math.PI) / TURN) * 4096);
 export const C = (x) => Math.trunc(Math.cos((x * 2 * Math.PI) / TURN) * 4096);
 const div = (a, b) => Math.trunc(a / b) || 0;
 
+// For the page's drawing between frames (public/js/smooth.js), which the game itself never reads: an id for each
+// run of a motion, since it glides only between two positions the same run gave (a new motion, a restart or a jump
+// to the end gets a new id); and beside each position the game shows, the same point of the curve unrounded
+// (`shownExact`), since a slow motion's whole pixels come a few frames apart.
+let runs = 0;
+export const newRun = () => ++runs;
+const sine = (u) => Math.sin((u * 2 * Math.PI) / TURN); // u in 4096ths of a turn, unrounded
+
 /**
  * One motion from (x0, y0) to (x1, y1) over `steps` ticks on curve `type`. Each tick() returns the position to
  * show on that tick, which is the one worked out on the tick before.
  */
 export class Motion {
   constructor(type, x0, y0, x1, y1, steps) {
+    this.id = newRun();
     this.type = type;
     this.x0 = x0;
     this.y0 = y0;
@@ -36,6 +45,8 @@ export class Motion {
       this.dir = 0;
       this.next = this.circleAt(0);
     }
+    this.nextExact = type === 1 ? this.circleExact(0) : this.next;
+    this.shownExact = this.nextExact;
   }
 
   /** `…Loc01Dir01Rad40960 dir,phase`: a circle's starting phase, in 40960ths of a turn, and its direction. */
@@ -43,11 +54,17 @@ export class Motion {
     this.dir = dir;
     this.phase = phase;
     this.next = this.circleAt(phase);
+    this.nextExact = this.circleExact(phase);
+    this.id = newRun();
   }
 
   circleAt(phi) {
     const a = div(phi, 10);
     return [this.x0 + div(S(a) * this.x1, 4096), this.y0 + div(C(a) * this.y1, 4096)];
+  }
+
+  circleExact(phi) {
+    return [this.x0 + sine(phi / 10) * this.x1, this.y0 + sine(phi / 10 + 1024) * this.y1];
   }
 
   get end() {
@@ -63,23 +80,51 @@ export class Motion {
   }
 
   tick() {
-    if (this.type === 5) return [this.x0, this.y0];
+    if (this.type === 5) {
+      this.shownExact = [this.x0, this.y0];
+      return [this.x0, this.y0];
+    }
     if (this.type === 1) { // a circle runs until stopped
       const shown = this.next;
+      this.shownExact = this.nextExact;
       this.phase += this.dir ? -this.circleStep : this.circleStep;
       if (this.phase > 40846) this.phase -= 40960;
       if (this.phase < 0) this.phase += 40960;
       this.next = this.circleAt(this.phase);
+      this.nextExact = this.circleExact(this.phase);
       return shown;
     }
     if (this.k >= this.steps) { // finished: the counter alone decides (0x424360)
       this.finished = true;
+      this.shownExact = this.end;
       return this.end;
     }
     this.k++;
     const shown = this.next;
+    this.shownExact = this.nextExact;
     this.next = this.compute();
+    this.nextExact = this.exact();
     return shown;
+  }
+
+  /** The point compute() just gave, unrounded: the same curve, phase and step, without the integer cuts. */
+  exact() {
+    const { type, x0, y0, k } = this;
+    const dx = this.x1 - x0;
+    const dy = this.y1 - y0;
+    const along = (s, part = 1) => [x0 + dx * s * part, y0 + dy * s * part];
+    switch (type) {
+      case 2: return [(x0 * 100 + k * this.step[0]) / 100, (y0 * 100 + k * this.step[1]) / 100];
+      case 3: return along(sine(this.phase / 100));
+      case 4: return along(1 - sine(1024 - this.phase / 100));
+      case 6: return along(1 - sine(1024 - this.phase / 100), 0.5);
+      case 8: {
+        if (k < div(this.steps, 2)) return along(Math.abs(sine(2048 - this.phase / 100)), 0.5);
+        const s = Math.abs(sine(this.phase / 100));
+        return [x0 + dx - (dx * s) / 2, y0 + dy - (dy * s) / 2];
+      }
+      default: return this.next; // the shake: stepped, as the game has it
+    }
   }
 
   compute() {

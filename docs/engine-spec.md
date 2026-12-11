@@ -38,6 +38,12 @@ Established, except where marked.
   4. calls `0x40feb0`, which handles the mouse and polls the frame event until it is set, then loops.
 
   So one anime "tick" or "step" below is one frame: 37 ms, or 41 ms in the Russian copy. Ghidra did not mark `0x40d1e0`, `0x40db10` or `0x40ed90` as functions; they were found by scanning for call and jump instructions.
+
+**For the port:** one frame every 37 ms in both languages (PLAN, Decision 4), and the screen drawn at the display's rate (`public/js/main.js`, `public/js/smooth.js`). Before each frame the page notes where the moving things stand, and each draw places them between that and the frame's result, by how far the clock has come toward the next frame. So the display runs up to one frame behind the game.
+- **What glides:** layer scrolls (slots A and B; along each motion's curve unrounded, since a slow pan's whole pixels come several frames apart), the background's `bmp.overlap` fade and its last step, the panels' slides, and the photo windows' scroll, colour fade and overlap.
+- **Only between two values the same motion run gave:** a new motion, a looping slot's restart, `scrollEnd`'s jump to the end, a `locate` or a fade cut short by a load are drawn where the frame has them.
+- **What steps with the frame, as in the original:** shakes (they change direction every frame), animation frames, light flicker, typing, faces, the select box and the blinking marks.
+- Nothing the game reads changes. `npm run check` plays three routes with and without it and gets the same lines, waits and random numbers.
 - **`DDX_DDFLIP_WAIT`** in `girl02.ini` (0 in both copies) has not been traced.
 - Likely: the four countdowns back the script's `timer.*` commands.
 

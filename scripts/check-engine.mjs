@@ -5,6 +5,10 @@
 //   3. Motions, frames and fades: the curves, time tables and bmp.overlap lengths the spec works out.
 //   4. The slice, played headless: tinit → start → t1100 → t1101 → t1102 with no errors, missing files or
 //      commands not done; Esc skips; Load and Album come back to the start panel.
+//   5. A save and its load: the scene comes back to its command bar as it was saved.
+//   6. Drawing between frames (public/js/smooth.js) leaves the game as it was: the same lines, waits and random
+//      draws with it as without; what stood still between two frames is drawn exactly where it stands; and on the
+//      routes played, scrolls, fades and slides do glide.
 import { createStore } from '../server/store.mjs';
 import { evaluate, splitAssignment } from '../public/js/core/expr.js';
 import { TextWindow } from '../public/js/core/text-window.js';
@@ -14,6 +18,7 @@ import { Game } from '../public/js/core/game.js';
 import { KEY } from '../public/js/core/panels.js';
 import { parseScript } from '../server/script-parser.mjs';
 import { play } from './headless-player.mjs';
+import { capture, Between } from '../public/js/smooth.js';
 
 const store = createStore();
 let failures = 0;
@@ -212,6 +217,104 @@ for (const [lang, want] of [['en', { wraps: 63, scrolls: 29 }], ['ru', { wraps: 
   const diff = JSON.parse(before.vars).filter((v, i) => JSON.stringify(v) !== JSON.stringify(JSON.parse(after.vars)[i])).map((v) => v.name);
   check('load: back at the same command bar with the same variables', before.stem === after.stem && before.pc === after.pc && before.stack === after.stack && !diff.length, `${after.stem}:${after.pc} vs ${before.pc}; differ: ${diff.join(', ')}`);
   check('save and load: no errors', !back.reports.error.length, back.reports.error.slice(0, 3).join('; '));
+}
+
+// ---- 6. drawing between frames ----
+{
+  /** A play's record: every text, choice and wait, and the frame, line and random state it ends on. */
+  const run = (opts, smooth) => {
+    const seen = [];
+    const glides = { layers: 0, fades: 0, panels: 0, events: 0 };
+    let still = 0;
+    let moved = 0;
+    let before = null;
+    const out = play(store, { ...opts, until: null, stop: (g) => {
+      if (!g.recording) {
+        g.recording = true;
+        const add = g.text.add.bind(g.text);
+        g.text.add = (t) => (seen.push(`text ${t}`), add(t));
+        const open = g.select.open.bind(g.select);
+        g.select.open = (...a) => (seen.push(`choice ${a[0]}`), open(...a));
+      }
+      if (smooth) {
+        const now = capture(g); // what the draw on this frame stands on, as the page reads it
+        for (const t of [0.25, 0.5, 0.75]) {
+          const b = before && new Between(before, t);
+          const same = new Between(now, t); // read twice with no frame between: nothing may move
+          for (const d of g.stage.drawn) {
+            const [x, y] = same.layer(d);
+            if (x !== d.x || y !== d.y) moved++;
+            else still++;
+            if (b) {
+              const p = b.before.layers.get(d.layer);
+              const [bx, by] = b.layer(d);
+              if (bx !== d.x || by !== d.y) glides.layers++;
+              else if (p && p.runs === d.runs && (p.scroll[0] !== d.scroll[0] || p.scroll[1] !== d.scroll[1])) moved++;
+            }
+          }
+          if (g.stage.bg.fade && same.fadeWeight(g.stage.bg) !== g.stage.bg.fade.w) moved++;
+          if (b && b.fadeWeight(g.stage.bg) !== (g.stage.bg.fade?.w ?? null)) glides.fades++;
+          [g.startPanel, g.systemPanel, g.album].forEach((p, k) => {
+            if (same.panelY(p, k) !== p.y) moved++;
+            if (b && b.panelY(p, k) !== p.y) glides.panels++;
+          });
+          for (const k of [0, 1]) {
+            const d = g.stage.events[k + 2].drawn();
+            if (JSON.stringify(same.event(d, k)) !== JSON.stringify(d)) moved++;
+            if (b && JSON.stringify(b.event(d, k)) !== JSON.stringify(d)) glides.events++;
+          }
+        }
+        before = now;
+      }
+      return false;
+    } });
+    const g = out.game;
+    return { record: `${seen.join('\n')}\n${g.program?.stem}:${g.pc} frame ${g.frames} random ${out.clock.seed}`, glides, still, moved, frames: g.frames };
+  };
+  const routes = [
+    { label: 'tinit to t1102', opts: { frames: 9000 } },
+    { label: 't1502, picks at random', opts: { start: 't1502', pickSeed: 3, frames: 9000 } },
+    { label: 't1104, picks at random', opts: { start: 't1104', pickSeed: 5, frames: 9000 } },
+  ];
+  const total = { layers: 0, fades: 0, panels: 0, events: 0 };
+  for (const { label, opts } of routes) {
+    const plain = run(opts, false);
+    const smooth = run(opts, true);
+    check(`between frames: ${label}, the same lines, waits and random draws (${smooth.frames} frames)`, plain.record === smooth.record);
+    check(`between frames: ${label}, what stood still drawn where it stands (${smooth.still} draws)`, smooth.moved === 0, `${smooth.moved} moved`);
+    for (const k of Object.keys(total)) total[k] += smooth.glides[k];
+  }
+  check('between frames: scrolls, fades and slides glide on the routes played', total.layers > 0 && total.fades > 0 && total.panels > 0,
+    `layer draws ${total.layers}, background fades ${total.fades}, panels ${total.panels}, photo windows ${total.events}`);
+
+  // the photo windows, which the routes above don't open: halfway between two frames, each value is halfway
+  const st = new Stage({ a: [100, 100], b: [100, 100], wide: [1600, 1200] }, { random: () => 0.5, report: () => {} });
+  const shown = { stage: st, startPanel: { y: 0 }, systemPanel: { y: 0 }, album: { y: 0 } };
+  const [ev2, ev3] = [st.events[2], st.events[3]];
+  ev2.load('wide');
+  ev2.open();
+  ev2.scroll(0, 50, 2);
+  ev2.colourFade(0xffffff, true);
+  ev3.load('a');
+  ev3.open();
+  ev3.overlap('b');
+  const half = (a, b) => (a + b) / 2;
+  const n = { scroll: 0, colour: 0, overlap: 0, end: 0, wrong: 0 };
+  let before = capture(shown);
+  for (let k = 0; k < 60; k++) {
+    st.tick();
+    const between = new Between(before, 0.5);
+    const [b2, b3] = before.events;
+    const [d2, d3] = [ev2.drawn(), ev3.drawn()];
+    const [e2, e3] = [between.event(d2, 0), between.event(d3, 1)];
+    if (e2.offset[0] !== d2.offset[0]) e2.offset[0] === half(b2.offset[0], d2.offset[0]) ? n.scroll++ : n.wrong++;
+    if (e2.colour && e2.colour.p !== d2.colour.p) e2.colour.p === half(b2.colour.p, d2.colour.p) ? n.colour++ : n.wrong++;
+    if (d3.fade !== null && b3.fade === d3.fade) e3.w === half(b3.w, d3.w) ? n.overlap++ : n.wrong++;
+    if (d3.fadeEnded !== null) e3.picture === 'a' && e3.next === 'b' && e3.w === half(b3.w, 0) ? n.end++ : n.wrong++;
+    before = capture(shown);
+  }
+  check('between frames: a photo window\'s scroll, colour fade and overlap glide, and the overlap glides out', n.scroll > 0 && n.colour > 0 && n.overlap > 0 && n.end === 1 && !n.wrong,
+    `scroll ${n.scroll}, colour ${n.colour}, overlap ${n.overlap}, end ${n.end}, wrong ${n.wrong}`);
 }
 
 console.log(failures ? `${failures} check(s) failed.` : 'All checks passed.');

@@ -1,13 +1,16 @@
 // The page: loads the catalog and the menus' art, starts the game on the player's first press (so sound may
-// play), runs a tick every 37 ms of game time and draws after each run of ticks. L switches the language shown,
+// play), runs a tick every 37 ms of game time, the original's frame, and draws at the display's rate, with what glides
+// placed between the last two ticks (smooth.js; ?smooth=0 draws each tick as it is). L switches the language shown,
 // English or Russian, mid-scene; the page starts in ?lang=, else the one last shown.
 import { Game, FRAME_MS } from './core/game.js';
 import { KEY } from './core/panels.js';
 import { Assets } from './assets.js';
 import { AudioOut } from './audio.js';
 import { Renderer, uiPictures } from './render.js';
+import { capture, Between } from './smooth.js';
 
 const params = new URLSearchParams(location.search);
+const SMOOTH = params.get('smooth') !== '0';
 const LANGS = ['en', 'ru'];
 const LANG_NAMES = { en: 'English', ru: 'Русский' };
 const kept = (() => {
@@ -124,6 +127,7 @@ const takeInput = () => {
 // ---- the loop ----
 let last = 0;
 let owed = 0;
+let before = null; // the game as it was before its last tick, for drawing between ticks
 function loop() {
   try {
     const t = now();
@@ -131,12 +135,13 @@ function loop() {
     last = t;
     let ran = 0;
     while (owed >= FRAME_MS && ran < 4 && !game.ended) {
+      if (SMOOTH) before = capture(game);
       game.tick(takeInput());
       owed -= FRAME_MS;
       ran++;
     }
     if (owed > FRAME_MS * 4) owed = 0; // too far behind: drop the debt rather than race
-    renderer.draw(game);
+    renderer.draw(game, SMOOTH && before ? new Between(before, owed / FRAME_MS) : null);
   } catch (err) { // a fault in the port: say so on the page rather than freeze
     report('error', err.stack || String(err));
     startButton.textContent = 'The game stopped on an error. Play again';
@@ -196,6 +201,8 @@ async function start() {
   game = new Game({ lang, catalog, env, settings: { typing: storage.get('typing') === '0' ? 0 : 1 } });
   window.game = game; // for checking from the console
   window.assets = assets;
+  window.renderer = renderer;
+  before = null;
   await assets.all([['script', 'tinit'], ['script', 'tsystem'], ...uiPictures(game)]);
   game.start('tinit');
   last = now();

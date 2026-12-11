@@ -1,7 +1,8 @@
 // What is on screen in the picture area: the background, the 30 anime layers and the portraits
 // (docs/engine-spec.md, Layer Tick, Picture Frames, Backgrounds, Portraits). Each frame `tick()` steps them and
-// leaves `drawn`: the layers' draw list for that frame, in draw order, which the page replays as it is.
-import { Motion } from './motion.js';
+// leaves `drawn`: the layers' draw list for that frame, in draw order, which the page replays as it is. Each entry
+// also says which layer drew it and which motion runs moved it, for the page's drawing between frames.
+import { Motion, newRun } from './motion.js';
 import { EventWindow } from './event-window.js';
 
 const LAYERS = 30; // made at start-up, each hidden (0x40dc36 builds the list; layer constructor 0x40e560)
@@ -39,7 +40,9 @@ class Slot {
   }
 
   step() {
+    this.run = this.motion.id; // the run that gives this position, and the position unrounded
     const p = this.motion.tick();
+    this.exact = this.motion.shownExact;
     if (this.motion.finished && this.loop && this.motion.type !== 1) this.motion = this.make();
     return p;
   }
@@ -100,12 +103,19 @@ export class Layer {
     }
     let ox = 0;
     let oy = 0;
+    let runs = null;
+    let glide = null;
     if (this.a) {
       [ox, oy] = this.a.step();
+      runs = `${this.a.run}`;
+      glide = [...this.a.exact];
       if (this.b) {
         const [bx, by] = this.b.step();
         ox += bx;
         oy += by;
+        runs += `/${this.b.run}`;
+        glide[0] += this.b.exact[0];
+        glide[1] += this.b.exact[1];
       }
     }
     const k = Math.min(this.shown, this.frames.length - 1);
@@ -114,6 +124,10 @@ export class Layer {
       mask: this.masks.length ? this.masks[Math.min(k, this.masks.length - 1)] : null,
       x: this.x + sx + ox,
       y: this.y + sy + oy,
+      at: [this.x, this.y], // the layer's place, the scroll (and unrounded) and the runs that gave it (shakes stay stepped)
+      scroll: [ox, oy],
+      glide,
+      runs,
       clip: this.clipOn ? this.clip : null,
       crop: this.crop,
       light: this.light ? lightBlend(this.light, random) : null,
@@ -167,14 +181,16 @@ class Background {
   constructor() {
     this.name = null; // black until the first bmp
     this.fade = null;
-    this.fades = 0;
+    this.ended = null; // the fade that ran out on this frame
   }
 
   step() {
+    this.ended = null;
     const f = this.fade;
     if (!f) return;
     if (f.p >= 100) { // the first frame p reaches 100, the picture is copied whole
       this.fade = null;
+      this.ended = f.id; // ran out, not cut short (for the page's drawing between frames)
       return;
     }
     const L = Math.max(7, Math.trunc(f.p / 4));
@@ -238,10 +254,10 @@ export class Stage {
     this.manager.tick();
     this.drawn = [];
     if (this.manager.state !== 0) {
-      for (const l of this.layers) {
+      this.layers.forEach((l, layer) => {
         const e = l.tick(this.random);
-        if (e) this.drawn.push(e);
-      }
+        if (e) this.drawn.push({ ...e, layer });
+      });
     }
     this.events[2].tick();
     this.events[3].tick();
@@ -337,6 +353,7 @@ export class Stage {
       if (!s || s.motion.type === 1) continue;
       s.loop = false;
       s.motion.k = s.motion.steps;
+      s.motion.id = newRun(); // a jump to the end
     }
   }
 
@@ -413,7 +430,7 @@ export class Stage {
       return;
     }
     this.bg.name = name;
-    this.bg.fade = { id: ++this.bg.fades, p: 0, speed: speed > 0 ? speed : 6, w: 1, blends: 0 };
+    this.bg.fade = { id: newRun(), p: 0, speed: speed > 0 ? speed : 6, w: 1, blends: 0 };
   }
 
   bmpFlash() {

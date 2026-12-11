@@ -2,7 +2,7 @@
 //
 // event2 is framed: frmeve10 (400 × 300, through frmeve10m) with the picture showing through a 320 × 240 view at
 // (40, 30). event3 has no frame: the picture is the window. Both only show things; no wait depends on them.
-import { Motion } from './motion.js';
+import { Motion, newRun } from './motion.js';
 
 const VIEW = [320, 240]; // event2's view (+0x568, +0x56c)
 const sizeOf = (sizes, name) => sizes[String(name).toLowerCase()];
@@ -89,7 +89,7 @@ export class EventWindow {
 
   /** whitein, fadein (0x413ad0): from the colour to the picture; whiteout, fadeout (0x413b00) the other way. */
   colourFade(rgb, inward) {
-    this.colour = { p: inward ? 0 : 100, step: inward ? 10 : -10, rgb, running: true };
+    this.colour = { id: newRun(), p: inward ? 0 : 100, step: inward ? 10 : -10, rgb, running: true };
   }
 
   /** event2.scroll dir,steps[,type] (0x413ba0): the view pans across the picture, edge to edge. */
@@ -112,7 +112,7 @@ export class EventWindow {
     if (this.mode === 4 && this.fade) this.frames[0] = this.frames[1]; // a fade running is finished first (0x413540)
     if (!this.has(name)) return;
     this.frames[1] = name;
-    this.fade = { p: 0, w: 1 };
+    this.fade = { id: newRun(), p: 0, w: 1 };
     this.mode = 4;
   }
 
@@ -123,12 +123,15 @@ export class EventWindow {
 
   /** One frame (0x4141e0). */
   tick() {
+    this.offsetRun = null;
+    this.fadeEnded = null;
     if (this.state === 3) {
       if (--this.count <= 0) this.state = 0;
       return;
     }
     if (this.state === 0) return;
     if (this.scrollMotion) {
+      this.offsetRun = this.scrollMotion.id; // for the page's drawing between frames
       this.offset = this.scrollMotion.tick();
       if (this.scrollMotion.finished) this.scrollMotion = null;
     }
@@ -149,6 +152,7 @@ export class EventWindow {
       if (f.p >= 100) { // the first frame p reaches 100, frame 1 is copied into frame 0
         this.frames[0] = this.frames[1];
         this.fade = null;
+        this.fadeEnded = f.id;
         this.mode = 1;
       } else {
         const L = Math.max(7, Math.trunc(f.p / 4));
@@ -162,8 +166,8 @@ export class EventWindow {
   drawn() {
     if (this.state !== 1) return null;
     if (this.framed) {
-      return { framed: true, x: this.x, y: this.y, picture: this.picture, offset: this.offset, view: VIEW, colour: this.colour && { p: this.colour.p, rgb: this.colour.rgb } };
+      return { framed: true, x: this.x, y: this.y, picture: this.picture, offset: this.offset, offsetRun: this.offsetRun, view: VIEW, colour: this.colour && { id: this.colour.id, p: this.colour.p, rgb: this.colour.rgb } };
     }
-    return { framed: false, x: this.x, y: this.y, picture: this.frames[0], next: this.fade ? this.frames[1] : null, w: this.fade ? this.fade.w : 1 };
+    return { framed: false, x: this.x, y: this.y, picture: this.frames[0], next: this.fade ? this.frames[1] : null, w: this.fade ? this.fade.w : 1, fade: this.fade?.id ?? null, fadeEnded: this.fadeEnded };
   }
 }

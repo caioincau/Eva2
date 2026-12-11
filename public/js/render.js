@@ -247,32 +247,42 @@ export class Renderer {
 
   // ---- the frame ----
 
-  draw(game) {
+  /**
+   * The game as its last frame left it, or, given `between` (smooth.js), with what glides placed between its last
+   * two frames.
+   */
+  draw(game, between = null) {
     const g = this.ctx;
+    const panelY = (p, k) => (between ? between.panelY(p, k) : p.y);
+    const event = (k) => {
+      const d = game.stage.events[k + 2].drawn();
+      return between ? between.event(d, k) : d;
+    };
     g.save();
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
     g.fillStyle = '#000';
     g.fillRect(0, 0, 800, 600);
-    this.drawScene(game.stage);
+    this.drawScene(game.stage, between);
     this.sceneCopy.getContext('2d').drawImage(this.canvas, 0, 0, 800, AREA_H, 0, 0, 800, AREA_H);
-    if (game.startPanel.state !== 0) this.drawStartPanel(game.startPanel);
-    if (game.systemPanel.state !== 0) this.drawSystemPanel(game.systemPanel);
+    if (game.startPanel.state !== 0) this.drawStartPanel(game.startPanel, panelY(game.startPanel, 0));
+    if (game.systemPanel.state !== 0) this.drawSystemPanel(game.systemPanel, panelY(game.systemPanel, 1));
     if (game.text.state === 1 && !game.text.hidden) this.drawText(game.text, game.frames);
     if (game.select.state === 1 || game.select.state === 2) this.drawSelect(game.select);
-    this.drawEvent(game.stage.events[2].drawn());
-    this.drawEvent(game.stage.events[3].drawn());
+    this.drawEvent(event(0));
+    this.drawEvent(event(1));
     this.drawFaces(game.stage);
-    if (game.album.shown()) this.drawAlbum(game.album);
+    if (game.album.shown()) this.drawAlbum(game.album, panelY(game.album, 2));
     if (game.bar.state === 1 || game.bar.state === 2) this.drawBar(game.bar);
     g.restore();
   }
 
   /** The background (or a fade toward it) and the layers' draw list. */
-  drawScene(stage) {
+  drawScene(stage, between) {
     const g = this.ctx;
     const { bg } = stage;
     const fade = bg.fade;
+    const w = between ? between.fadeWeight(bg) : fade ? fade.w : null; // the old scene's weight
     if (fade && fade !== this.fade) { // a new fade starts from the scene as last shown
       this.fade = fade;
       const o = this.old.getContext('2d');
@@ -284,10 +294,10 @@ export class Renderer {
     g.rect(0, 0, 800, AREA_H);
     g.clip();
     const pic = this.pic('event', bg.name);
-    if (fade) {
+    if (w !== null) {
       g.drawImage(this.old, 0, 0);
       if (pic) {
-        g.globalAlpha = 1 - fade.w;
+        g.globalAlpha = 1 - w;
         g.drawImage(pic, 0, 0);
         g.globalAlpha = 1;
       }
@@ -305,15 +315,16 @@ export class Renderer {
       const [cx1, cy1, cx2, cy2] = d.crop || [0, 0, img.width, img.height];
       const sw = Math.min(cx2, img.width) - cx1;
       const sh = Math.min(cy2, img.height) - cy1;
-      if (sw > 0 && sh > 0) this.blit('event', d, cx1, cy1, sw, sh, d.x + cx1, d.y + cy1);
+      const [x, y] = between ? between.layer(d) : [d.x, d.y];
+      if (sw > 0 && sh > 0) this.blit('event', d, cx1, cy1, sw, sh, x + cx1, y + cy1);
       g.restore();
     }
   }
 
-  drawStartPanel(panel) {
-    const dy = panel.y - panel.to;
+  drawStartPanel(panel, y) {
+    const dy = y - panel.to;
     const base = this.pic('imgfrm', 'starbase');
-    if (base) this.ctx.drawImage(base, panel.x, panel.y);
+    if (base) this.ctx.drawImage(base, panel.x, y);
     for (const s of panel.row.switches) {
       const k = this.keyed(s.picture(), [255, 0, 255]);
       if (k) this.ctx.drawImage(k, s.x, s.y + dy);
@@ -423,9 +434,9 @@ export class Renderer {
    * The system panel on `spanel`, opaque, with its lamps and knobs; the switches keyed on black, since their black
    * edges lie over the next row. Held, it is drawn as it last was (the original keeps it in the background).
    */
-  drawSystemPanel(panel) {
+  drawSystemPanel(panel, y) {
     const g = this.ctx;
-    const dy = panel.y - panel.to;
+    const dy = y - panel.to;
     const base = this.pic('imgfrm', 'spanel');
     if (base) g.drawImage(base, 0, dy);
     panel.lamps.forEach((on, i) => {
@@ -443,9 +454,9 @@ export class Renderer {
   }
 
   /** The album on `albm01`: its loaded thumbnails, the highlight ring, the switches (opaque) and the page number. */
-  drawAlbum(album) {
+  drawAlbum(album, y) {
     const g = this.ctx;
-    const dy = album.y - album.to;
+    const dy = y - album.to;
     const base = this.pic('imgfrm', 'albm01');
     if (base) g.drawImage(base, 0, dy);
     THUMBS.forEach((r, k) => {
