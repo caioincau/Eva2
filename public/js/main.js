@@ -1,162 +1,38 @@
 // The page: loads the catalog and the menus' art, starts the game on the player's first press (so sound may
 // play), runs a tick every 37 ms of game time, the original's frame, and draws at the display's rate, with what glides
-// placed between the last two ticks (smooth.js; ?smooth=0 draws each tick as it is). L switches the language shown,
-// English or Russian, mid-scene; the page starts in ?lang=, else the one last shown.
+// placed between the last two ticks (smooth.js; ?smooth=0 draws each tick as it is).
+//
+// The port's extras are worked from here (PLAN.md, phase 6). The original's own keys stay as they are: a click, Enter
+// or Space goes on, and right click or Esc is its skip. So the Pause Panel (pause-panel.js) opens from the strip at
+// the top edge, with P, or with a swipe down; while it is open the game's clock and sound stand still, and they stand
+// still while the page is hidden too, which in a scene also brings the panel up. Skip runs the game ahead on the
+// original's skip until a choice (Ctrl held, two fingers held, or the panel's row); auto-advance clicks a read line
+// on by itself; L switches the language shown mid-scene.
 import { Game, FRAME_MS } from './core/game.js';
 import { KEY } from './core/panels.js';
+import { CHANNEL } from './core/sound.js';
 import { Assets } from './assets.js';
 import { AudioOut } from './audio.js';
 import { Renderer, uiPictures } from './render.js';
 import { capture, Between } from './smooth.js';
+import { PausePanel, Strip } from './pause-panel.js';
+import { Settings, VOLUME_STEPS } from './settings.js';
+import { Records, isStory } from './records.js';
+import { MessageLog } from './log.js';
+import { findHint } from './hint.js';
+import { LANG_NAMES, wordsOf } from './ui-words.js';
+import { WIDE, isWide, wantsPhonePanel } from './layout.js';
+import { initFront } from './front.js';
 
 const params = new URLSearchParams(location.search);
 const SMOOTH = params.get('smooth') !== '0';
+const AHEAD = params.get('ahead') !== '0'; // ?ahead=0: no look-ahead, to measure what it saves
+const AHEAD_FILES = 16; // of each script a `load` line names: the first files its lines name
+const SKIP_TICKS = 24; // game frames a display frame while skipping
+const LONG_PRESS_MS = 500;
+const SWIPE_PX = 70;
 // Japanese is shown when the server has the PS2 edition's files (its catalog lists Japanese's pictures)
 let LANGS = ['en', 'ru', 'ja'];
-const LANG_NAMES = { en: 'English', ru: 'Русский', ja: '日本語' };
-const kept = (() => {
-  try {
-    return localStorage.getItem('gos2.lang');
-  } catch {
-    return null;
-  }
-})();
-let lang = LANGS.includes(params.get('lang')) ? params.get('lang') : LANGS.includes(kept) ? kept : 'en';
-document.documentElement.lang = lang;
-const canvas = document.getElementById('screen');
-const startButton = document.getElementById('start');
-const notices = document.getElementById('notices');
-
-// ---- reports: errors and notices show on the page as well as in the console ----
-const seen = new Set();
-function report(kind, message) {
-  const line = `[${kind}] ${message}`;
-  if (kind === 'error') console.error(line);
-  else console.warn(line);
-  if (kind === 'unhandled' || kind === 'missing' || kind === 'error' || kind === 'notice') {
-    if (kind !== 'error' && seen.has(line)) return;
-    seen.add(line);
-    const p = document.createElement('p');
-    p.textContent = kind === 'unhandled' ? `Not in this build yet: ${message}` : message;
-    p.className = kind;
-    notices.append(p);
-    setTimeout(() => {
-      p.remove();
-      seen.delete(line); // the same notice may show again later
-    }, 6000);
-  }
-}
-
-// ---- the clock: real time that stops while the page is hidden ----
-let hiddenSince = document.hidden ? performance.now() : null;
-let hiddenTotal = 0;
-const now = () => (hiddenSince ?? performance.now()) - hiddenTotal;
-
-const assets = new Assets(lang, report);
-const audio = new AudioOut(assets);
-const renderer = new Renderer(canvas, assets);
-let game = null;
-
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    hiddenSince = performance.now();
-    audio.suspend();
-  } else if (hiddenSince !== null) {
-    hiddenTotal += performance.now() - hiddenSince;
-    hiddenSince = null;
-    audio.resume();
-  }
-});
-
-// ---- input: what happened since the last tick, and where the pointer is ----
-let pending = { keys: [] };
-let pointer = null;
-const toScreen = (e) => {
-  const r = canvas.getBoundingClientRect();
-  return { x: ((e.clientX - r.left) * 800) / r.width, y: ((e.clientY - r.top) * 600) / r.height };
-};
-canvas.addEventListener('pointermove', (e) => { pointer = toScreen(e); });
-canvas.addEventListener('pointerdown', (e) => {
-  pointer = toScreen(e);
-  if (e.button === 0) pending.click = true;
-  if (e.button === 2) pending.rclick = true;
-});
-canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-const KEYS = { ArrowLeft: KEY.left, ArrowRight: KEY.right, ArrowUp: KEY.up, PageUp: KEY.up, ArrowDown: KEY.down, PageDown: KEY.down };
-window.addEventListener('keydown', (e) => {
-  if (!game) return;
-  if (e.key === 'Enter' || e.key === ' ') pending.enter = true;
-  else if (e.key === 'Escape') pending.esc = true;
-  else if (KEYS[e.key]) pending.keys.push(KEYS[e.key]);
-  else if ((e.code === 'KeyL' || e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey) switchLanguage(); // KeyL: the same key with a Russian layout, where it types д
-  else return;
-  e.preventDefault();
-});
-/**
- * The other language from this frame on: the text, the choice open, and the pictures each copy has its own of. The
- * new language's menu art and the pictures the scripts in hand name start loading now; until each is in, the other
- * copy's is drawn.
- */
-let langNotice = null;
-function switchLanguage() {
-  lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
-  assets.setLang(lang);
-  renderer.setLang(lang); // before the game's, which lays an open choice out again at the new font
-  game.setLang(lang);
-  storage.set('lang', lang);
-  document.documentElement.lang = lang;
-  const changes = (kind, name) => assets.differs(kind, name);
-  for (const [kind, name] of uiPictures(game)) if (changes(kind, name)) assets.want(kind, name, true);
-  for (const part of game.program?.parts || []) {
-    const parsed = assets.script(part.stem);
-    if (parsed) assets.prefetchScript(parsed, changes);
-  }
-  langNotice?.remove();
-  langNotice = document.createElement('p');
-  langNotice.className = 'notice';
-  langNotice.textContent = LANG_NAMES[lang];
-  notices.append(langNotice);
-  const shown = langNotice;
-  setTimeout(() => shown.remove(), 2500);
-}
-
-const takeInput = () => {
-  const input = { ...pending, pointer };
-  pending = { keys: [] };
-  return input;
-};
-
-// ---- the loop ----
-let last = 0;
-let owed = 0;
-let before = null; // the game as it was before its last tick, for drawing between ticks
-function loop() {
-  try {
-    const t = now();
-    owed += t - last;
-    last = t;
-    let ran = 0;
-    while (owed >= FRAME_MS && ran < 4 && !game.ended) {
-      if (SMOOTH) before = capture(game);
-      game.tick(takeInput());
-      owed -= FRAME_MS;
-      ran++;
-    }
-    if (owed > FRAME_MS * 4) owed = 0; // too far behind: drop the debt rather than race
-    renderer.draw(game, SMOOTH && before ? new Between(before, owed / FRAME_MS) : null);
-  } catch (err) { // a fault in the port: say so on the page rather than freeze
-    report('error', err.stack || String(err));
-    startButton.textContent = 'The game stopped on an error. Play again';
-    startButton.hidden = false;
-    return;
-  }
-  if (game.ended) {
-    startButton.textContent = 'The game has ended. Play again';
-    startButton.hidden = false;
-    return;
-  }
-  requestAnimationFrame(loop);
-}
 
 /** Saves and settings, kept in the browser (docs/engine-spec.md, Saves, For the port). */
 const storage = {
@@ -181,16 +57,666 @@ const storage = {
       // nothing kept, nothing to remove
     }
   },
+  keys: () => {
+    try {
+      return Object.keys(localStorage).filter((k) => k.startsWith('gos2.')).map((k) => k.slice(5));
+    } catch {
+      return [];
+    }
+  },
 };
 
+const kept = storage.get('lang');
+let lang = LANGS.includes(params.get('lang')) ? params.get('lang') : LANGS.includes(kept) ? kept : 'en';
+document.documentElement.lang = lang;
+const canvas = document.getElementById('screen');
+const stageBox = document.getElementById('stage');
+const frameBox = canvas.parentElement;
+const overlay = document.getElementById('panel-screen'); // the Pause Panel's phone form is drawn on this one (layout.js)
+const overlayCtx = overlay.getContext('2d');
+const startButton = document.getElementById('start');
+const againButton = document.getElementById('again'); // on the picture: after the game's end, or a fault
+const notices = document.getElementById('notices');
+const pauseButton = document.getElementById('pause-button');
+const fullButton = document.getElementById('full-button');
+const importInput = document.getElementById('import-file');
+
+// ---- reports: errors and notices show on the page as well as in the console ----
+const seen = new Set();
+function report(kind, message) {
+  const line = `[${kind}] ${message}`;
+  if (kind === 'error') console.error(line);
+  else console.warn(line);
+  if (kind === 'unhandled' || kind === 'missing' || kind === 'error' || kind === 'notice') {
+    if (kind !== 'error' && seen.has(line)) return;
+    seen.add(line);
+    const p = document.createElement('p');
+    p.textContent = kind === 'unhandled' ? `Not in this build yet: ${message}` : message;
+    p.className = kind;
+    notices.append(p);
+    setTimeout(() => {
+      p.remove();
+      seen.delete(line); // the same notice may show again later
+    }, 6000);
+  }
+}
+
+/** A short notice of the port's own, one at a time. */
+let said = null;
+function say(text, ms = 2500) {
+  said?.remove();
+  const p = document.createElement('p');
+  p.className = 'notice';
+  p.textContent = text;
+  notices.append(p);
+  said = p;
+  if (ms) setTimeout(() => p.remove(), ms);
+  return p;
+}
+
+// ---- the clock: real time that stops while the page is hidden or the Pause Panel is open ----
+const holds = new Set();
+let heldSince = null;
+let heldTotal = 0;
+const now = () => (heldSince ?? performance.now()) - heldTotal;
+
+const assets = new Assets(lang, report);
+const audio = new AudioOut(assets);
+const renderer = new Renderer(canvas, assets);
+const settings = new Settings(storage, (key, value) => applySetting(key, value));
+const records = new Records(storage);
+const log = new MessageLog();
+let game = null;
+let catalog = null;
+
+function hold(why) {
+  if (!holds.size) {
+    heldSince = performance.now();
+    audio.suspend();
+  }
+  holds.add(why);
+}
+
+function release(why) {
+  if (!holds.delete(why) || holds.size) return;
+  heldTotal += performance.now() - heldSince;
+  heldSince = null;
+  audio.resume();
+}
+if (document.hidden) hold('hidden');
+
+function applySetting(key, value) {
+  if (key === 'voice' || key === 'music' || key === 'se') audio.setLevel(key, value / VOLUME_STEPS);
+  if (key === 'font') {
+    renderer.setFont(value);
+    game?.relayout?.();
+  }
+  if (key === 'auto' && !panel.active) say(wordsOf(lang).notes.auto[value ? 1 : 0]);
+}
+for (const key of ['voice', 'music', 'se']) audio.setLevel(key, settings.get(key) / VOLUME_STEPS);
+renderer.setFont(settings.get('font'));
+
+// ---- the Pause Panel and the strip ----
+const inStory = () => !!game && !game.ended && isStory(game.program?.stem);
+let lastPointerType = 'mouse';
+
+const panel = new PausePanel({
+  get sizes() {
+    return catalog.pictures.imgfrm;
+  },
+  renderer,
+  assets,
+  settings,
+  records,
+  log,
+  lang: () => lang,
+  langs: () => LANGS,
+  game: () => game,
+  touch: () => lastPointerType === 'touch',
+  view: () => phone,
+  closed: () => {
+    setPhone(false);
+    release('pause');
+    pending = { keys: [] };
+    last = now();
+    owed = 0;
+    before = null;
+  },
+  do: {
+    skip: () => startSkip(),
+    quickSave,
+    quickLoad,
+    jump,
+    toTitle,
+    setLang: (to) => switchLanguage(to),
+    setTyping: (typing) => game.setTyping(typing),
+    isFull: () => !!document.fullscreenElement,
+    fullscreen: toggleFull,
+    exportFile,
+    importFile,
+    hint: () => findHint(game, { script: (stem) => assets.script(stem) }),
+  },
+});
+const strip = new Strip({ renderer, lang: () => lang, isFull: () => !!document.fullscreenElement });
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)'); // then the panel is there at once, without its slide
+function openPause(instant = false) {
+  if (!game || game.ended || panel.active) return;
+  stopSkip();
+  hold('pause');
+  panel.open(instant || calm.matches);
+  choosePanelForm();
+  canvas.focus({ preventScroll: true }); // opened from the strip's button by the keyboard: the keys go on to the panel
+  uiOwed = 0;
+  pending = { keys: [] };
+}
+
+// ---- the panel's phone form: its own canvas, the screen's size ----
+const coarse = matchMedia('(pointer: coarse)');
+let phone = null; // { w, h, dpr }: the phone canvas's size while the panel is drawn on it
+
+/** Which form the panel has: decided as it opens, and again when the window's size changes under it. */
+function choosePanelForm() {
+  setPhone(panel.active && wantsPhonePanel(stageBox.clientWidth, stageBox.clientHeight, coarse.matches || lastPointerType === 'touch'));
+}
+
+function setPhone(on) {
+  if (on === !overlay.hidden) return;
+  overlay.hidden = !on;
+  phone = null;
+  pauseButton.inert = fullButton.inert = on; // the strip's two buttons lie under the phone's panel
+  (on ? stageBox : frameBox).append(notices); // and the notices go over it
+  // the two forms count their pixels differently: nothing of a touch begun on one carries over to the other
+  pointer = null;
+  for (const f of fingers.values()) f.done = true;
+  pending.scroll = 0;
+  if (on) sizePhone();
+}
+
+/** Keeps the phone canvas as large as it is shown, in the display's own pixels up to two a pixel. */
+function sizePhone() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = overlay.clientWidth;
+  const h = overlay.clientHeight;
+  if (phone && phone.w === w && phone.h === h && phone.dpr === dpr) return;
+  overlay.width = Math.round(w * dpr);
+  overlay.height = Math.round(h * dpr);
+  phone = { w, h, dpr };
+}
+const reform = () => {
+  if (panel.active) choosePanelForm();
+};
+window.addEventListener('resize', reform);
+coarse.addEventListener('change', reform); // a tablet's keyboard and trackpad taken off or put on
+
+function togglePause() {
+  if (panel.active) panel.close();
+  else openPause();
+}
+
+function toggleFull() {
+  if (document.fullscreenElement) return void document.exitFullscreen?.();
+  const refused = () => say(wordsOf(lang).notes.noFull); // an iPhone's browser has none; a frame may not be allowed it
+  if (!stageBox.requestFullscreen) return void refused();
+  stageBox.requestFullscreen().catch(refused);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    hold('hidden');
+    if (inStory()) openPause(true); // back on the page, the game waits in the panel rather than going on unwatched
+  } else release('hidden');
+});
+
+// ---- quick save and load, jumps, the title, and saves as a file ----
+
+function quickSave() {
+  const rec = game.checkpoint;
+  if (!rec || !isStory(rec.stem)) return 'noSave';
+  records.setQuick(rec);
+  return 'saved';
+}
+
+/** Puts a record back, once its script and music are in. Gives a note's name if it can't. */
+async function resume(rec) {
+  await assets.all([['script', rec.stem], ['script', 'tsystem'], ...(rec.music ? [['sound', rec.music]] : [])]);
+  if (!game.resume(rec)) return 'badSave';
+  log.clear();
+  entered(rec.stem);
+  return null;
+}
+
+async function quickLoad() {
+  const rec = records.quick;
+  return rec ? resume(rec) : 'noQuick';
+}
+
+async function jump(stem) {
+  const rec = records.entry(stem);
+  return rec ? resume(rec) : 'noJump';
+}
+
+async function toTitle() {
+  await assets.all([['script', 'start'], ['script', 'tsystem']]);
+  game.toTitle();
+  log.clear();
+  return null;
+}
+
+function exportFile() {
+  const blob = new Blob([records.exportText()], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `girlfriend-of-steel-2nd-saves-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return 'exported';
+}
+
+/** Asks for a file and takes its saves in. Gives the note to show, or nothing if no file was picked. */
+function importFile() {
+  return new Promise((resolve) => {
+    importInput.value = '';
+    let settled = false;
+    const done = (note) => {
+      if (settled) return;
+      settled = true;
+      importInput.removeEventListener('change', picked);
+      importInput.removeEventListener('cancel', cancelled);
+      window.removeEventListener('focus', back);
+      resolve(note);
+    };
+    const cancelled = () => done(undefined);
+    // where the dialog's `cancel` is not sent: the window has the focus again and no file came
+    const back = () => setTimeout(() => { if (!importInput.files.length) done(undefined); }, 600);
+    const picked = async () => {
+      const file = importInput.files[0];
+      if (!file) return done(undefined);
+      let ok = false;
+      try {
+        ok = records.importText(await file.text());
+      } catch {
+        // a file that can't be read is no save file
+      }
+      if (ok) { // what the game read when it started is read again
+        settings.reread();
+        game.saves.rescan();
+        try {
+          for (const i of JSON.parse(storage.get('album') || '[]')) if (i >= 0 && i < 81) game.album.unlocked.add(i);
+        } catch {
+          // no unlocks in the file
+        }
+      }
+      return done(ok ? 'imported' : 'badFile');
+    };
+    importInput.addEventListener('change', picked);
+    importInput.addEventListener('cancel', cancelled);
+    window.addEventListener('focus', back);
+    importInput.click();
+  });
+}
+
+// ---- a script entered: its record for the jumps, the rest of its files, and the scripts it may load ----
+
+function entered(stem, rec = null) {
+  if (rec) records.entered(stem, rec, game.vars.builtins);
+  const parsed = assets.script(stem);
+  if (!parsed) return;
+  assets.prefetchScript(parsed); // all of it: looked ahead to, only its first files were asked for
+  if (!AHEAD) return;
+  for (const ins of parsed.instructions) {
+    const to = ins.word === 'load' && ins.args[0] && ins.args[0].type !== 3 ? ins.args[0].text : null;
+    if (to) assets.ahead(to, AHEAD_FILES);
+  }
+}
+
+// ---- skip and auto-advance ----
+let skipping = false; // the panel's row: until a choice or a click
+let ctrlHeld = false;
+let twoFingers = false;
+let skipNote = null;
+
+function startSkip() {
+  skipping = true;
+  skipNote = say(wordsOf(lang).notes.skipping, 0);
+}
+
+function stopSkip() {
+  if (!skipping) return;
+  skipping = false;
+  skipNote?.remove();
+  skipNote = null;
+}
+
+/** Whether a skip may cut the wait the game is in: not at a choice, and not with a panel up. */
+const canSkip = () => game.select.state === 0 && !game.panelOpen();
+
+let autoAt = null;
+let voiceHeard = false;
+/** Auto-advance: a click of its own once a line has been read, in a text's click wait and nowhere else. */
+function autoClick(input) {
+  const playing = game.sound.playing(CHANNEL.voice);
+  const waiting = game.wait.click && game.text.marker && game.text.state === 1 && game.select.state === 0 && !game.panelOpen();
+  if (!waiting) {
+    if (autoAt !== null) voiceHeard = false; // the line went on
+    else voiceHeard ||= playing;
+    autoAt = null;
+    return;
+  }
+  if (!settings.get('auto')) return;
+  if (playing) {
+    voiceHeard = true;
+    autoAt = null;
+    return;
+  }
+  if (autoAt === null) {
+    const letters = game.text.lines.reduce((n, cells) => n + (cells || []).reduce((m, c) => m + c.text.length, 0), 0);
+    autoAt = now() + (voiceHeard ? 500 : 700 + 55 * letters); // after a voice a beat; with none, time to read
+  }
+  if (now() >= autoAt) {
+    input.click = true;
+    autoAt = null;
+    voiceHeard = false;
+  }
+}
+
+// ---- input: what happened since the last tick, and where the pointer is ----
+let pending = { keys: [] };
+let pointer = null;
+let moved = false;
+let liftPointer = false; // a finger's tap: the pointer goes once the game has seen its click
+const toScreen = (e) => {
+  if (phone) { // the phone's panel: its canvas's own pixels
+    const box = overlay.getBoundingClientRect();
+    return { x: e.clientX - box.left, y: e.clientY - box.top };
+  }
+  const r = canvas.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) * 800) / r.width, y: ((e.clientY - r.top) * canvas.height) / r.height };
+};
+
+/** A click at the pointer: the strip's first, then the game's or the panel's. */
+function press(type) {
+  if (!game) return;
+  if (!panel.active) {
+    const hit = strip.hit(pointer);
+    if (hit === 'pause') return openPause();
+    if (hit === 'full') return toggleFull();
+    if (hit === 'strip') return undefined;
+    if (pointer.y < 36 && !strip.shown) return strip.show(type === 'touch' ? 3500 : 1500); // a click or tap at the top edge, before the strip is down, brings it down and is not the game's
+    if (skipping) return stopSkip();
+  }
+  pending.click = true;
+  return undefined;
+}
+
+const fingers = new Map(); // pointerId → { x, y, at, moved, done }
+let longPress = null;
+/** The game's canvas and the phone panel's take the pointer alike. */
+const onScreens = (type, handler, options) => {
+  for (const el of [canvas, overlay]) el.addEventListener(type, handler, options);
+};
+
+onScreens('pointermove', (e) => {
+  const p = toScreen(e);
+  const f = fingers.get(e.pointerId);
+  if (f) {
+    const dx = p.x - f.x;
+    const dy = p.y - f.y;
+    if (!f.moved && Math.hypot(dx, dy) > 14) {
+      f.moved = true;
+      clearTimeout(longPress);
+    }
+    if (f.moved && !f.done && fingers.size === 1) {
+      if (panel.active) pending.scroll = (pending.scroll || 0) + (pointer ? pointer.y - p.y : 0); // a list moves with the finger
+      else if (dy > SWIPE_PX && Math.abs(dx) < dy * 0.7 && performance.now() - f.at < 700) { // a swipe down
+        f.done = true;
+        openPause();
+      }
+    }
+  }
+  pointer = p;
+  moved = true;
+  lastPointerType = e.pointerType || 'mouse';
+});
+onScreens('pointerdown', (e) => {
+  pointer = toScreen(e);
+  moved = true;
+  lastPointerType = e.pointerType || 'mouse';
+  if (e.pointerType !== 'touch') {
+    if (e.button === 0) press('mouse');
+    if (e.button === 2) pending.rclick = true;
+    return;
+  }
+  try {
+    e.currentTarget.setPointerCapture(e.pointerId); // the finger stays the canvas's when it slides off it
+  } catch {
+    // a finger already lifted can't be captured; its lift still arrives
+  }
+  fingers.set(e.pointerId, { ...pointer, at: performance.now(), moved: false, done: false });
+  clearTimeout(longPress);
+  if (fingers.size === 2) { // two fingers held: skip, as Ctrl held
+    twoFingers = true;
+    for (const f of fingers.values()) f.done = true;
+    return;
+  }
+  const id = e.pointerId;
+  longPress = setTimeout(() => { // one finger held still: the right button
+    const f = fingers.get(id);
+    if (!f || f.moved || f.done || fingers.size !== 1) return;
+    f.done = true;
+    pending.rclick = true;
+    navigator.vibrate?.(15);
+  }, LONG_PRESS_MS);
+});
+const lift = (e) => {
+  const f = fingers.get(e.pointerId);
+  if (!f) return;
+  fingers.delete(e.pointerId);
+  clearTimeout(longPress);
+  if (fingers.size < 2) twoFingers = false;
+  if (e.type === 'pointerup' && !f.moved && !f.done) { // a tap: the click comes as the finger lifts
+    pointer = toScreen(e);
+    moved = true;
+    press('touch');
+  }
+  if (!fingers.size) liftPointer = true;
+};
+onScreens('pointerup', lift);
+onScreens('pointercancel', lift);
+onScreens('pointerleave', (e) => {
+  if (e.pointerType !== 'touch') pointer = null;
+});
+onScreens('contextmenu', (e) => e.preventDefault());
+onScreens('wheel', (e) => {
+  if (!panel.active) return;
+  pending.scroll = (pending.scroll || 0) + (e.deltaMode === 1 ? e.deltaY * 26 : e.deltaY);
+  e.preventDefault();
+}, { passive: false });
+
+const KEYS = { ArrowLeft: KEY.left, ArrowRight: KEY.right, ArrowUp: KEY.up, PageUp: KEY.up, ArrowDown: KEY.down, PageDown: KEY.down };
+window.addEventListener('keydown', (e) => {
+  if (!game) return;
+  if (e.key === 'Control') {
+    ctrlHeld = true;
+    return;
+  }
+  // Enter and Space on a control are the control's own (the strip's buttons); every other key is the game's
+  if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof HTMLElement && e.target.closest('button, a, input, select, textarea')) return;
+  const plain = !e.ctrlKey && !e.metaKey && !e.altKey;
+  if (e.key === 'Enter' && e.altKey) toggleFull();
+  else if (e.key === 'Enter' || e.key === ' ') {
+    if (skipping) stopSkip();
+    else pending.enter = true;
+  } else if (e.key === 'Escape') {
+    if (skipping) stopSkip();
+    else pending.esc = true;
+  } else if (KEYS[e.key]) pending.keys.push(KEYS[e.key]);
+  else if (e.code === 'KeyP' && plain) togglePause();
+  else if ((e.code === 'KeyL' || e.key === 'l' || e.key === 'L') && plain) switchLanguage(); // KeyL: the same key with a Russian layout, where it types д
+  else return;
+  e.preventDefault();
+});
+window.addEventListener('keyup', (e) => {
+  if (e.key === 'Control') ctrlHeld = false;
+});
+window.addEventListener('blur', () => {
+  ctrlHeld = false;
+  twoFingers = false;
+});
+
+// the strip's two buttons for the keyboard and for screen readers: the canvas draws them
+for (const [button, name, act] of [[pauseButton, 'pause', () => togglePause()], [fullButton, 'full', toggleFull]]) {
+  button.addEventListener('click', act);
+  button.addEventListener('focus', () => { strip.focus = name; });
+  button.addEventListener('blur', () => { if (strip.focus === name) strip.focus = null; });
+}
+function labelButtons() {
+  const w = wordsOf(lang).strip;
+  pauseButton.textContent = w.pause;
+  fullButton.textContent = document.fullscreenElement ? w.window : w.full;
+}
+document.addEventListener('fullscreenchange', labelButtons);
+
+/**
+ * Another language from this frame on (the next, or `to`): the text, the choice open, and the pictures each copy
+ * has its own of. The new language's menu art and the pictures the scripts in hand name start loading now; until
+ * each is in, the other copy's is drawn.
+ */
+function switchLanguage(to = null) {
+  lang = to && LANGS.includes(to) ? to : LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+  assets.setLang(lang);
+  renderer.setLang(lang); // before the game's, which lays an open choice out again at the new font
+  game.setLang(lang);
+  storage.set('lang', lang);
+  document.documentElement.lang = lang;
+  const changes = (kind, name) => assets.differs(kind, name);
+  for (const [kind, name] of uiPictures(game)) if (changes(kind, name)) assets.want(kind, name, true);
+  for (const part of game.program?.parts || []) {
+    const parsed = assets.script(part.stem);
+    if (parsed) assets.prefetchScript(parsed, changes);
+  }
+  panel.langChanged();
+  labelButtons();
+  if (!panel.active) say(LANG_NAMES[lang]);
+}
+
+const takeInput = () => {
+  const input = { ...pending, pointer, moved };
+  pending = { keys: [] };
+  moved = false;
+  if (liftPointer) { // the finger is off the screen: nothing stays highlighted under where it was
+    liftPointer = false;
+    pointer = null;
+    input.lifted = true;
+  }
+  return input;
+};
+
+/** The game's own input from the page's: the pointer where the game expects it, a finger's highlight let go. */
+function forGame(input, wide) {
+  const p = input.pointer;
+  const out = { keys: input.keys, click: input.click, rclick: input.rclick, enter: input.enter, esc: input.esc };
+  out.pointer = p ? { x: p.x, y: wide ? p.y - WIDE.shift : p.y } : offScreen;
+  return out;
+}
+const offScreen = { x: -1, y: -1 };
+
+// ---- the loop ----
+let last = 0;
+let owed = 0;
+let uiOwed = 0;
+let lastReal = 0;
+let before = null; // the game as it was before its last tick, for drawing between ticks
+let wide = false;
+
+function setWide(on) {
+  if (wide === on) return;
+  wide = on;
+  canvas.height = on ? WIDE.h : 600;
+  stageBox.classList.toggle('wide', on);
+  renderer.setLang(lang); // a canvas resized forgets its text settings
+}
+
+function loop() {
+  try {
+    const real = performance.now();
+    const passed = Math.min(250, real - lastReal);
+    lastReal = real;
+    uiOwed += passed;
+    let between = null;
+    if (panel.active) {
+      let ran = 0;
+      while (uiOwed >= FRAME_MS && ran < 4) {
+        panel.tick(takeInput());
+        strip.tick(null, true);
+        uiOwed -= FRAME_MS;
+        ran++;
+      }
+      if (uiOwed > FRAME_MS * 4) uiOwed = 0;
+    } else {
+      const t = now();
+      owed += t - last;
+      last = t;
+      const fast = skipping || ctrlHeld || twoFingers;
+      let ran = 0;
+      while ((fast ? ran < SKIP_TICKS : owed >= FRAME_MS && ran < 4) && !game.ended && !panel.active) {
+        if (SMOOTH) before = capture(game);
+        const input = forGame(takeInput(), wide);
+        if (fast) {
+          if (canSkip()) input.rclick = true;
+          else if (skipping) stopSkip(); // a choice: the skip is over
+        } else autoClick(input);
+        game.tick(input);
+        if (!fast) owed -= FRAME_MS;
+        ran++;
+      }
+      if (fast || owed > FRAME_MS * 4) owed = 0; // too far behind: drop the debt rather than race
+      if (!fast && SMOOTH && before) between = new Between(before, owed / FRAME_MS);
+      if (uiOwed >= FRAME_MS) {
+        strip.tick(pointer, false);
+        uiOwed %= FRAME_MS;
+      }
+    }
+    setWide(isWide(game, settings, panel));
+    const over = panel.active ? null : strip.hit(pointer);
+    canvas.style.cursor = over === 'pause' || over === 'full' ? 'pointer' : '';
+    renderer.draw(game, between, wide ? WIDE : null);
+    const part = Math.min(1, uiOwed / FRAME_MS);
+    strip.paint(renderer.ctx, part);
+    if (!overlay.hidden) {
+      sizePhone();
+      overlayCtx.setTransform(1, 0, 0, 1, 0, 0);
+      overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
+      overlayCtx.setTransform(phone.dpr, 0, 0, phone.dpr, 0, 0);
+      panel.paint(overlayCtx, part);
+    } else panel.paint(renderer.ctx, part);
+  } catch (err) { // a fault in the port: say so on the page rather than freeze
+    setPhone(false);
+    report('error', err.stack || String(err));
+    againButton.textContent = 'The game stopped on an error. Play again';
+    againButton.hidden = false;
+    return;
+  }
+  if (game.ended) {
+    againButton.textContent = 'The game has ended. Play again';
+    againButton.hidden = false;
+    return;
+  }
+  requestAnimationFrame(loop);
+}
+
 async function start() {
-  startButton.hidden = true;
+  againButton.hidden = true;
+  document.body.classList.add('playing');
+  if (panel.active) panel.state = 0;
+  setPhone(false);
+  release('pause');
   assets.boot = lang; // its tinit runs: the Russian copy's has the Russian team's credit screens
   if (!audio.ctx) assets.audioContext = audio.start();
-  audio.resume();
+  if (!holds.size) audio.resume();
   // the English copy's catalog serves all three: sizes and lengths are the same in both copies (checked in phase 5),
   // and `languages` lists the pictures Russian and Japanese have their own of, with the two only Russian has
-  const catalog = await fetch('/api/catalog/en').then((r) => r.json());
+  catalog = await catalogReady;
   for (const d of Object.values(catalog.languages || {})) for (const [kind, sizes] of Object.entries(d.only)) Object.assign(catalog.pictures[kind], sizes);
   assets.setLanguages(catalog.languages);
   if (!catalog.languages?.ja) { // the server hasn't the PS2 edition's files
@@ -209,17 +735,49 @@ async function start() {
     script: (stem) => assets.script(stem),
     measure: (text) => renderer.measureItem(text),
     settingsChanged: ({ typing }) => storage.set('typing', String(typing)),
+    entered,
   };
-  game = new Game({ lang, catalog, env, settings: { typing: storage.get('typing') === '0' ? 0 : 1 } });
+  game = new Game({ lang, catalog, env, settings: { typing: storage.get('typing') === '0' ? 0 : 1, extras: true } });
+  game.onPrint = (both) => log.printed(both);
+  game.relayout = () => { // the choice open laid out again at the font now set
+    if (game.select.state !== 0 && game.select.texts) game.select.relayout(game.select.texts[game.lang]);
+  };
+  const open = game.text.open.bind(game.text);
+  game.text.open = () => { // a window opened: the log's next entry is a new one
+    log.opened();
+    open();
+  };
+  log.clear();
   window.game = game; // for checking from the console
   window.assets = assets;
   window.renderer = renderer;
+  window.port = { panel, strip, settings, records, log, openPause, findHint };
   before = null;
-  await assets.all([['script', 'tinit'], ['script', 'tsystem'], ...uiPictures(game)]);
+  labelButtons();
+  pauseButton.hidden = fullButton.hidden = false;
+  await assets.all([['script', 'tinit'], ['script', 'tsystem'], ...uiPictures(game), ['imgfrm', 'frmbar1']]);
   game.start('tinit');
   last = now();
-  owed = 0;
+  lastReal = performance.now();
+  owed = uiOwed = 0;
+  strip.show(4000);
+  canvas.focus({ preventScroll: true });
   requestAnimationFrame(loop);
 }
 
-startButton.addEventListener('click', () => start().catch((err) => report('error', err.stack || String(err))));
+for (const b of [startButton, againButton]) b.addEventListener('click', () => start().catch((err) => report('error', err.stack || String(err))));
+// the catalog is asked for as the page opens: the start page learns from it which languages the server has
+const catalogReady = fetch('/api/catalog/en').then((r) => {
+  if (!r.ok) throw new Error(`the server answered ${r.status} for the catalog`);
+  return r.json();
+});
+initFront({
+  lang,
+  available: catalogReady.then((c) => LANGS.filter((l) => l !== 'ja' || c.languages?.ja)),
+  onLang: (to) => {
+    lang = to;
+    storage.set('lang', lang);
+    document.documentElement.lang = lang;
+    assets.setLang(lang);
+  },
+});

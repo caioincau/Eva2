@@ -11,6 +11,9 @@
     "check": "node scripts/check-engine.mjs",
     "check-languages": "node scripts/check-languages.mjs",
     "play-headless": "node scripts/play-headless.mjs",
-    "explore": "node --max-old-space-size=4096 scripts/explore-routes.mjs"
+    "explore": "node --max-old-space-size=4096 scripts/explore-routes.mjs",
+    "check-extras": "node scripts/check-extras.mjs",
+    "check-hints": "node --max-old-space-size=6000 scripts/check-hints.mjs",
+    "flow": "node scripts/build-flow.mjs"
   }
 }

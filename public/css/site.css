@@ -1,0 +1,352 @@
+/* The page around the game: the start page, and the frame the game's canvas sits in.
+   The start page is drawn after the game's own album panel (imgfrm albm01): a chassis of brushed sage metal, a cream
+   plate with the name in serif capitals, a black screen with amber lettering, and the slanted vents at its foot.
+   Everything inside the canvas is drawn from the game's art by the port (pause-panel.js). */
+
+:root {
+  --metal: #8d9c86;        /* the album panel's chassis */
+  --metal-light: #b7c3ae;  /* its lit edge */
+  --metal-dark: #56624f;   /* its shaded edge and recesses */
+  --plate: #e6e3cf;        /* the title plate */
+  --ink: #2b2d27;          /* the plate's lettering */
+  --screen: #000;
+  --amber: #ffc800;        /* the game's text and its LED digits */
+  --amber-dim: #c08a00;    /* the choice box's second colour, lightened to read on black (5.9:1) */
+  --ground: #442b00;       /* the text window's ground */
+  --serif: "Times New Roman", Times, "Liberation Serif", "Noto Serif", serif; /* the plate's face */
+  --sans: Verdana, "DejaVu Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif; /* the text window's */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: #000; color-scheme: dark; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: #000;
+  color: var(--amber);
+  font: 16px/1.5 var(--sans);
+}
+
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #000; /* a dark ring under the white one, so it shows on the plate and on the metal alike */
+}
+
+/* ---- the start page ---- */
+
+.front {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(12px, 3vw, 32px) clamp(8px, 2.5vw, 24px) 32px;
+}
+body.playing .front { display: none; }
+
+/* the plate: cut at its right end as the album's is, and laid over the chassis's top edge */
+.plate {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 -14px;
+  padding: 8px 40px 8px 16px;
+  background: var(--plate);
+  color: var(--ink);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 22px) 100%, 0 100%, 0 10px);
+}
+.plate h1 {
+  margin: 0;
+  font: bold clamp(22px, 5.2vw, 34px)/1.05 var(--serif);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.plate-sub {
+  margin: 0;
+  font: bold 11px/1.15 Arial, Helvetica, sans-serif;
+}
+
+.chassis {
+  position: relative;
+  padding: 30px clamp(10px, 2.4vw, 22px) 18px;
+  border: 2px solid var(--metal-dark);
+  border-top-color: var(--metal-light);
+  border-left-color: var(--metal-light);
+  border-radius: 6px;
+  /* brushed: the fine horizontal grain of the game's panels */
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
+    var(--metal);
+}
+
+/* the tabs: two plates on the chassis's top rail; the one selected is lit and joined to the screen */
+.tabs {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-right: 8px;
+}
+.tabs [role="tab"] {
+  position: relative;
+  min-width: 112px;
+  min-height: 44px;
+  padding: 0 18px 0 36px;
+  border: 2px solid var(--metal-dark);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background: var(--metal-dark);
+  color: var(--plate);
+  font: bold 17px/1 var(--serif);
+  text-transform: uppercase;
+  text-align: left;
+}
+/* the lamp beside a tab's name: lit on the tab selected, and the tab itself turns to plate */
+.tabs [role="tab"]::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  translate: 0 -50%;
+  border: 2px solid var(--ink);
+  background: #1d1503;
+}
+.tabs [role="tab"][aria-selected="true"] {
+  background: var(--plate);
+  color: var(--ink);
+  border-color: var(--plate);
+  /* a bar under the name as well as the colour and the lamp; a shadow, so the tab keeps its size */
+  box-shadow: inset 0 -4px 0 var(--ink);
+}
+.tabs [role="tab"][aria-selected="true"]:focus-visible { box-shadow: inset 0 -4px 0 var(--ink), 0 0 0 5px #000; }
+.tabs [role="tab"][aria-selected="true"]::before { background: var(--amber); }
+.tabs [role="tab"]:hover:not([aria-selected="true"]) { background: #414b3c; }
+.tabs [role="tab"]:active { background: var(--metal-light); color: var(--ink); }
+
+.screen {
+  display: grid; /* both panels in the one cell */
+  border: 4px solid #1c1f1a;
+  border-radius: 6px;
+  outline: 2px solid var(--metal-dark);
+  background: var(--screen);
+}
+.screen > [role="tabpanel"] { grid-area: 1 / 1; min-width: 0; }
+/* hidden="until-found" hides a panel's contents but keeps its box, which would lie over the panel shown */
+.screen > [role="tabpanel"][hidden] { align-self: start; pointer-events: none; }
+.panel-body { padding: clamp(14px, 3vw, 26px) clamp(14px, 3.4vw, 30px) 26px; }
+
+.lead { margin: 0 0 20px; max-width: 58ch; font-size: 18px; }
+.panel-body p { max-width: 64ch; }
+.panel-body h2 {
+  margin: 28px 0 8px;
+  color: var(--plate);
+  font: bold 20px/1.2 var(--serif);
+  text-transform: uppercase;
+}
+.panel-body h2:first-child { margin-top: 0; }
+.hows { display: flex; flex-direction: column; gap: 28px; margin-top: 28px; }
+/* on a touch screen the touch gestures are read first */
+@media (pointer: coarse) {
+  .how-touch { order: -1; }
+}
+.panel-body ul { margin: 0; padding-left: 1.2em; max-width: 64ch; }
+.panel-body li { margin: 0 0 6px; }
+.panel-body li::marker { color: var(--amber-dim); }
+
+.start-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+.langs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* a lamp: the amber of the game's lit switches, with their bevel */
+.lamp {
+  min-height: 48px;
+  padding: 0 26px;
+  border: 2px solid #7a5c00;
+  border-top-color: #ffe98a;
+  border-left-color: #ffe98a;
+  border-radius: 4px;
+  background: var(--amber);
+  color: #241700;
+  font: bold 19px/1 var(--serif);
+  text-transform: uppercase;
+}
+.lamp:hover { background: #ffdc4d; }
+.lamp:active {
+  background: #d9a900;
+  border-color: #ffe98a;
+  border-top-color: #7a5c00;
+  border-left-color: #7a5c00;
+  translate: 0 1px;
+}
+.lamp.small {
+  min-height: 44px;
+  padding: 0 16px;
+  background: #1d1503;
+  border-color: var(--amber-dim);
+  color: var(--amber);
+  font: 16px/1 var(--sans);
+  text-transform: none;
+}
+.lamp.small:hover { background: var(--ground); }
+.lamp.small:active { background: #5d3c00; }
+/* the language chosen: lit, and marked by a bar under its name as well as by its colour */
+.lamp.small[aria-pressed="true"] {
+  background: var(--ground);
+  border-color: var(--amber);
+  box-shadow: inset 0 -4px 0 var(--amber);
+}
+.lamp.small[aria-pressed="true"]:focus-visible { box-shadow: inset 0 -4px 0 var(--amber), 0 0 0 5px #000; }
+
+.keys { width: 100%; border-collapse: collapse; }
+.keys th, .keys td { padding: 7px 0; border-top: 1px solid #3a2a00; text-align: left; vertical-align: top; }
+.keys tr:first-child th, .keys tr:first-child td { border-top: 0; }
+.keys th { width: 38%; padding-right: 18px; color: var(--plate); font-weight: normal; }
+
+/* the vents at the chassis's foot, as on the album panel */
+.vents {
+  width: 168px;
+  height: 40px;
+  margin-top: 16px;
+  background: repeating-linear-gradient(115deg, #10120e 0 10px, transparent 10px 20px);
+  clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+}
+
+/* under the chassis, on the page's black */
+.foot { margin-top: 14px; color: var(--amber-dim); font-size: 14px; }
+.foot p { margin: 0; max-width: 64ch; }
+
+@media (max-width: 560px) {
+  .tabs { justify-content: stretch; padding-right: 0; }
+  .tabs [role="tab"] { flex: 1; min-width: 0; }
+  .keys th, .keys td { display: block; width: auto; padding-right: 0; }
+  .keys td { border-top: 0; padding-top: 0; }
+  .start-row .lamp:not(.small) { width: 100%; }
+}
+
+/* ---- the game ---- */
+
+#stage {
+  display: none;
+  position: fixed;
+  inset: 0;
+  place-items: center;
+  background: #000;
+  overflow: hidden;
+}
+body.playing { overflow: hidden; overscroll-behavior: none; }
+body.playing #stage { display: grid; }
+
+.frame {
+  position: relative;
+  container-type: inline-size;
+  width: min(100vw, calc(100dvh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  --rows: 600; /* the canvas's height in the game's pixels */
+}
+#stage.wide .frame {
+  width: min(100vw, calc(100dvh * 800 / 436));
+  aspect-ratio: 800 / 436;
+  --rows: 436;
+}
+
+#screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* taps, holds and swipes are the game's */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#screen:focus-visible { outline-offset: -2px; box-shadow: none; }
+
+/* The strip's two buttons, drawn by the canvas; these give them to the keyboard and to screen readers. They lie
+   over where the canvas draws them and show the focus ring. Clicks go through to the canvas. */
+.strip-button {
+  position: absolute;
+  top: calc(4 / var(--rows) * 100%);
+  height: calc(32 / var(--rows) * 100%);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: transparent;
+  overflow: hidden;
+  pointer-events: none;
+}
+#pause-button { left: 2%; width: 16%; }
+#full-button { left: 78.75%; width: 19.25%; }
+
+#again {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  max-width: 90%;
+  height: max-content;
+  padding: 14px 26px;
+}
+
+/* The Pause Panel's phone form (layout.js): a canvas of its own over the game's, as large as the screen inside
+   its safe area, so its plate is clear of a notch and its switches of the home bar. */
+#panel-screen {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  left: env(safe-area-inset-left, 0px);
+  width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  height: calc(min(100%, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#panel-screen[hidden] { display: none; }
+
+/* notices: the text window's amber on its brown ground */
+#notices {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: 3%;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  pointer-events: none;
+  font-size: clamp(12px, 2.1cqw, 17px);
+}
+/* over the phone's panel the notices leave the picture for the screen, above the panel's switches */
+#stage > #notices {
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+  font-size: 15px;
+}
+#notices p {
+  margin: 0;
+  max-width: 100%;
+  padding: 0.3em 0.8em;
+  border: 2px solid var(--amber-dim);
+  border-radius: 4px;
+  background: var(--ground);
+  color: var(--amber);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#notices p.error, #notices p.missing { border-color: #ff7a5c; color: #ffd9cf; background: #3d0f05; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lamp, .tabs [role="tab"] { transition: background-color 0.12s; }
+}

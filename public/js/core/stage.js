@@ -271,6 +271,28 @@ export class Stage {
     }
   }
 
+  /**
+   * The port's: the picture area as a script finds it after `anime.init` on a black screen, with no portrait or photo
+   * window showing. For a load or jump made from outside the scripts (the original's debug reload does the same,
+   * 0x417340).
+   */
+  reset() {
+    this.init();
+    this.bg.name = null;
+    this.bg.fade = null;
+    this.bg.ended = null;
+    for (const f of this.faces) {
+      f.state = 0;
+      f.count = 0;
+      f.style = 0;
+      f.name = null;
+    }
+    this.events[2].reset();
+    this.events[3].reset();
+    this.drawn = [];
+    this.faceDrawn = [];
+  }
+
   // ---- anime.* ----
 
   setAll(hidden) {

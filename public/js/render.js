@@ -3,6 +3,7 @@
 // text window, the choice box, the photo windows, the portraits, the album and the command bar. It only reads
 // the game's state.
 import { THUMBS } from './core/album.js';
+import { clearOutside } from './panel-art.js';
 
 const AREA_H = 436;
 const TEXT_FONT = 24; // px: the original asks for a 25 px cell (internal leading included) at 15 px average width
@@ -16,7 +17,16 @@ const FAMILY = '"Helvetica Neue", Helvetica, Arial, "Segoe UI", "Noto Sans", "De
 // Japanese faces first for Japanese, so its punctuation (…, 、, ！) comes from a Japanese font, not a Latin one
 const JAPANESE_FAMILY = '"Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, '
   + '"Noto Sans CJK JP", "Noto Sans JP", "Source Han Sans JP", sans-serif';
-const familyOf = (lang) => (lang === 'ja' ? JAPANESE_FAMILY : FAMILY);
+// The Font setting's other faces, each from what the computer already has: nothing is downloaded.
+const FAMILIES = {
+  sans: [FAMILY, JAPANESE_FAMILY],
+  serif: ['"Times New Roman", Times, Georgia, "Liberation Serif", "Noto Serif", "DejaVu Serif", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif',
+    '"Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", "Noto Serif CJK JP", "Noto Serif JP", serif'],
+  rounded: ['"Arial Rounded MT Bold", "Varela Round", Nunito, Quicksand, ui-rounded, "Hiragino Maru Gothic ProN", "Segoe UI", "Noto Sans", sans-serif',
+    '"Hiragino Maru Gothic ProN", "Tsukushi B Round Gothic", "Kosugi Maru", ui-rounded, "Yu Gothic", Meiryo, sans-serif'],
+};
+const familyOf = (lang, font = 'sans') => (FAMILIES[font] || FAMILIES.sans)[lang === 'ja' ? 1 : 0];
+const TEXT_W = 618; // the text window's width inside its frame: a line wider than this in the face set is drawn narrower
 const JA_CHAR_PX = 30;
 
 /** The menus' art the frame needs whatever the script does: loaded once, before the game starts. */
@@ -99,13 +109,14 @@ export class Renderer {
     this.fade = null; // the fade the snapshot was taken for
     this.items = this.offscreen(800, 600);
     this.measurer = this.offscreen(4, 4).getContext('2d');
+    this.font = 'sans';
     this.setLang('en');
   }
 
   /** The language the text is in: its fonts, and its glyphs where a character is shared (ja picks Japanese ones). */
   setLang(lang) {
     this.lang = lang;
-    this.family = familyOf(lang);
+    this.family = familyOf(lang, this.font);
     for (const c of [this.ctx, this.measurer, this.items.getContext('2d')]) {
       c.canvas.lang = lang;
       if ('lang' in c) c.lang = lang;
@@ -116,6 +127,12 @@ export class Renderer {
     this.measurer.font = `${TEXT_FONT}px ${this.family}`;
     this.textScale = lang === 'ja' ? JA_CHAR_PX / this.measurer.measureText('あ').width : 1;
     this.measurer.font = `${ITEM_FONT}px ${this.family}`;
+  }
+
+  /** The Font setting: 'sans', 'serif' or 'rounded'. */
+  setFont(font) {
+    this.font = font;
+    this.setLang(this.lang);
   }
 
   offscreen(w, h) {
@@ -216,6 +233,23 @@ export class Renderer {
     return out;
   }
 
+  /** A plate with the black round it made clear: in the wide layout the plates lie on the picture, not on the band. */
+  edged(name) {
+    const img = this.pic('imgfrm', name);
+    const slot = `edge|${name}`;
+    if (!img) return this.lastOf(slot);
+    const key = `edge|${idOf(img)}`;
+    this.lastBaked.set(slot, key);
+    if (this.baked.has(key)) return this.baked.get(key);
+    const c = this.offscreen(img.width, img.height).getContext('2d', { willReadFrequently: true });
+    c.drawImage(img, 0, 0);
+    const d = c.getImageData(0, 0, img.width, img.height);
+    clearOutside(d.data, img.width, img.height);
+    const out = this.fromData(d);
+    this.baked.set(key, out);
+    return out;
+  }
+
   /** The copy last baked for a picture whose source is being fetched again, if it is still kept. */
   lastOf(slot) {
     const key = this.lastBaked.get(slot);
@@ -270,9 +304,10 @@ export class Renderer {
 
   /**
    * The game as its last frame left it, or, given `between` (smooth.js), with what glides placed between its last
-   * two frames.
+   * two frames. `layout` (layout.js) is the wide one's, or null: the text window, the choice box, the portraits and
+   * the command bar are drawn `layout.shift` rows from their places, the text window a little clear.
    */
-  draw(game, between = null) {
+  draw(game, between = null, layout = null) {
     if (game.lang !== this.lang) this.setLang(game.lang);
     const g = this.ctx;
     const panelY = (p, k) => (between ? between.panelY(p, k) : p.y);
@@ -289,13 +324,21 @@ export class Renderer {
     this.sceneCopy.getContext('2d').drawImage(this.canvas, 0, 0, 800, AREA_H, 0, 0, 800, AREA_H);
     if (game.startPanel.state !== 0) this.drawStartPanel(game.startPanel, panelY(game.startPanel, 0));
     if (game.systemPanel.state !== 0) this.drawSystemPanel(game.systemPanel, panelY(game.systemPanel, 1));
-    if (game.text.state === 1 && !game.text.hidden) this.drawText(game.text, game.frames);
-    if (game.select.state === 1 || game.select.state === 2) this.drawSelect(game.select);
+    const moved = (draw) => {
+      if (!layout) return draw();
+      g.save();
+      g.translate(0, layout.shift);
+      draw();
+      g.restore();
+      return undefined;
+    };
+    if (game.text.state === 1 && !game.text.hidden) moved(() => this.drawText(game.text, game.frames, layout ? layout.window : 1));
+    if (game.select.state === 1 || game.select.state === 2) moved(() => this.drawSelect(game.select));
     this.drawEvent(event(0));
     this.drawEvent(event(1));
-    this.drawFaces(game.stage);
+    moved(() => this.drawFaces(game.stage));
     if (game.album.shown()) this.drawAlbum(game.album, panelY(game.album, 2));
-    if (game.bar.state === 1 || game.bar.state === 2) this.drawBar(game.bar);
+    if (game.bar.state === 1 || game.bar.state === 2) moved(() => this.drawBar(game.bar, !!layout));
     g.restore();
   }
 
@@ -353,9 +396,12 @@ export class Renderer {
     }
   }
 
-  drawText(text, frames) {
+  drawText(text, frames, solid = 1) {
     const g = this.ctx;
+    g.save();
+    g.globalAlpha = solid;
     this.put('imgfrm', { name: 'frmmes5', mask: 'frmmes5m' }, text.x, text.y);
+    g.restore();
     g.save();
     g.font = `${TEXT_FONT}px ${this.family}`;
     g.textBaseline = 'top';
@@ -363,11 +409,13 @@ export class Renderer {
     text.lines.forEach((cells, r) => {
       const line = (cells || []).map((c) => c.text).join('');
       if (!line) return;
-      if (this.textScale === 1) g.fillText(line, text.x + 32, text.y + 16 + r * 27 + 2);
+      const width = g.measureText(line).width * this.textScale;
+      const scale = this.textScale * (width > TEXT_W ? TEXT_W / width : 1);
+      if (scale === 1) g.fillText(line, text.x + 32, text.y + 16 + r * 27 + 2);
       else {
         g.save();
         g.translate(text.x + 32, text.y + 16 + r * 27 + 2);
-        g.scale(this.textScale, 1);
+        g.scale(scale, 1);
         g.fillText(line, 0, 0);
         g.restore();
       }
@@ -523,13 +571,13 @@ export class Renderer {
     }
   }
 
-  drawBar(bar) {
+  drawBar(bar, onPicture = false) {
     for (const [plate, x, y] of bar.plates) {
-      const p = this.pic('imgfrm', plate);
+      const p = onPicture ? this.edged(plate) : this.pic('imgfrm', plate);
       if (p) this.ctx.drawImage(p, x, y);
     }
     for (const s of bar.row.switches) {
-      const p = this.pic('imgfrm', s.picture());
+      const p = onPicture ? this.edged(s.picture()) : this.pic('imgfrm', s.picture());
       if (p) this.ctx.drawImage(p, s.x, s.y);
     }
   }

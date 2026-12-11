@@ -26,6 +26,7 @@ export class Sound {
     this.musicName = ''; // the name music.continue compares with
     this.queuedVoice = null; // `voice name`
     this.muted = false;
+    this.musicOn = false; // the port's: music was started and not stopped or faded out since (for its own records)
   }
 
   ch(n) {
@@ -45,6 +46,7 @@ export class Sound {
     if (len === undefined) this.env.report('missing', `sound ${name}`);
     c.name = name;
     c.loop = !!loop;
+    if (n === CHANNEL.music) this.musicOn = true;
     c.until = this.env.now() + (len ?? 0) + 250;
     this.audio?.play(n, name, c.loop, { volume: c.volume, pan: c.pan, fadeIn: c.fade === FADE.in });
     if (c.fade === FADE.in) c.fade = FADE.none;
@@ -54,6 +56,7 @@ export class Sound {
     const c = this.ch(n);
     if (!c) return;
     c.fade = FADE.none;
+    if (n === CHANNEL.music) this.musicOn = false;
     this.audio?.stop(n);
   }
 
@@ -91,6 +94,7 @@ export class Sound {
     const c = this.ch(n);
     if (!c) return;
     c.fade = FADE.out;
+    if (n === CHANNEL.music) this.musicOn = false;
     this.audio?.fadeOut(n);
   }
 
@@ -118,6 +122,13 @@ export class Sound {
   mute(on) {
     this.muted = !!on;
     this.audio?.mute?.(this.muted);
+  }
+
+  /** The port's: every channel silent and none counting as playing, for a load or jump made from outside the scripts. */
+  silence() {
+    this.stopAll();
+    this.queuedVoice = null;
+    for (let n = 1; n <= 4; n++) this.ch(n).until = 0;
   }
 
   /** For a save: each channel's volume and pan. */

@@ -29,6 +29,19 @@ export class EventWindow {
     this.shake = null;
   }
 
+  /** The port's: hidden and empty at its first place, as at start-up (stage.js, reset). */
+  reset() {
+    this.baseX = this.framed ? 0 : 7;
+    this.baseY = this.framed ? 0 : 10;
+    this.settle();
+    this.state = 0;
+    this.count = 0;
+    this.picture = null;
+    this.frames = [null, null];
+    this.mode = 1;
+    this.fade = null;
+  }
+
   has(name) {
     if (sizeOf(this.sizes, name)) return true;
     this.env.report('missing', `picture ${name || '(empty name)'}`);

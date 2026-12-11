@@ -5,12 +5,15 @@
 const FADE_IN_S = 2.8;
 const FADE_OUT_S = 1.8;
 const DIP_LEVEL = 0.4;
+const GROUP = [null, 'voice', 'se', 'se', 'music']; // each channel's volume setting
 
 export class AudioOut {
   constructor(assets) {
     this.assets = assets;
     this.ctx = null;
     this.channels = [];
+    this.levels = { voice: 1, se: 1, music: 1 }; // the player's own volumes, over the scripts' (setLevel)
+    this.groups = null;
   }
 
   /** Called from the start gesture, so the browser lets it play. */
@@ -19,6 +22,13 @@ export class AudioOut {
     this.master = this.ctx.createGain();
     this.master.connect(this.ctx.destination);
     if (this.muted) this.master.gain.value = 0;
+    this.groups = {};
+    for (const [name, level] of Object.entries(this.levels)) {
+      const node = this.ctx.createGain();
+      node.gain.value = level * level;
+      node.connect(this.master);
+      this.groups[name] = node;
+    }
     this.channels = [null, 1, 2, 3, 4].map((n) => {
       if (!n) return null;
       const c = {
@@ -33,10 +43,19 @@ export class AudioOut {
       c.right.connect(c.merger, 0, 1);
       c.merger.connect(c.fade);
       c.fade.connect(c.volume);
-      c.volume.connect(this.master);
+      c.volume.connect(this.groups[GROUP[n]]);
       return c;
     });
     return this.ctx;
+  }
+
+  /**
+   * The port's volume setting for the voices, the sound effects (both channels) or the music: 0 to 1, squared into a
+   * gain so that even steps sound even.
+   */
+  setLevel(group, level) {
+    this.levels[group] = level;
+    if (this.groups) this.groups[group].gain.value = level * level;
   }
 
   /** The sound knob: every channel silent, or not. */

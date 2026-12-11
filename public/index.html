@@ -2,29 +2,102 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Girlfriend of Steel 2nd</title>
-  <style>
-    html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 15px/1.4 system-ui, sans-serif; }
-    body { display: grid; place-items: center; overflow: hidden; }
-    #stage { position: relative; width: min(100vw, calc(100vh * 4 / 3)); aspect-ratio: 4 / 3; }
-    #screen { display: block; width: 100%; height: 100%; image-rendering: auto; }
-    #start {
-      position: absolute; inset: 0; margin: auto; width: max-content; height: max-content;
-      padding: 0.8em 1.6em; font: inherit; font-size: 18px; color: #000; background: #ffc800;
-      border: 0; border-radius: 4px; cursor: pointer;
-    }
-    #start:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-    #notices { position: absolute; left: 8px; top: 8px; right: 8px; pointer-events: none; }
-    #notices p { margin: 0 0 4px; padding: 4px 8px; width: max-content; max-width: 100%; background: rgba(0,0,0,0.75); border-left: 3px solid #ffc800; }
-    #notices p.error, #notices p.missing { border-color: #ff5050; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Girlfriend of Steel 2nd: browser port</title>
+  <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
+  <div id="front" class="front">
+    <header class="plate">
+      <h1>Girlfriend of Steel 2nd</h1>
+      <p class="plate-sub">NEON GENESIS:EVANGELION<br>the IRON MAIDEN 2nd</p>
+    </header>
+
+    <main class="chassis">
+      <div class="tabs" role="tablist" aria-label="Start page" data-t-label="tabsLabel">
+        <button type="button" role="tab" id="tab-play" aria-controls="panel-play" aria-selected="true" data-t="tabPlay">Play</button>
+        <button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1" data-t="tabAbout">About</button>
+      </div>
+
+      <div class="screen">
+        <div role="tabpanel" id="panel-play" aria-labelledby="tab-play">
+          <div class="panel-body">
+            <p class="lead" data-t="lead">A browser port of the 2003 adventure. It runs the game's own scripts, pictures and sound, in English, Russian or Japanese.</p>
+            <div class="start-row">
+              <button type="button" id="start" class="lamp" data-t="start">Start the game</button>
+              <div class="langs" role="group" aria-label="Language" data-t-label="langLabel">
+                <button type="button" class="lamp small" data-lang="en" aria-pressed="true">English</button>
+                <button type="button" class="lamp small" data-lang="ru" aria-pressed="false" lang="ru">Русский</button>
+                <button type="button" class="lamp small" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
+              </div>
+            </div>
+            <div class="hows">
+            <section class="how">
+            <h2 data-t="keysTitle">Mouse and keyboard</h2>
+            <table class="keys">
+              <tbody>
+                <tr><th scope="row" data-t="k1">Click, Enter, Space</th><td data-t="v1">The next line, or the button or choice highlighted</td></tr>
+                <tr><th scope="row" data-t="k2">Right click, Esc</th><td data-t="v2">The game's own skip: cuts a wait, a voice or a line short. In a panel, back</td></tr>
+                <tr><th scope="row" data-t="k3">Ctrl, held</th><td data-t="v3">Skip for as long as it is held; it stops at a choice</td></tr>
+                <tr><th scope="row" data-t="k4">P, or the strip at the top edge</th><td data-t="v4">The Pause Panel</td></tr>
+                <tr><th scope="row" data-t="k5">Arrow keys</th><td data-t="v5">Move through choices, buttons and panels</td></tr>
+                <tr><th scope="row" data-t="k6">L</th><td data-t="v6">The next language, mid-scene</td></tr>
+                <tr><th scope="row" data-t="k7">Alt + Enter</th><td data-t="v7">Full screen</td></tr>
+              </tbody>
+            </table>
+            </section>
+            <section class="how how-touch">
+            <h2 data-t="touchTitle">Touch</h2>
+            <table class="keys">
+              <tbody>
+                <tr><th scope="row" data-t="t1">Tap</th><td data-t="u1">A click</td></tr>
+                <tr><th scope="row" data-t="t2">Touch and hold</th><td data-t="u2">A right click: skip, or back in a panel</td></tr>
+                <tr><th scope="row" data-t="t3">Swipe down</th><td data-t="u3">The Pause Panel. A tap at the top edge brings the strip down</td></tr>
+                <tr><th scope="row" data-t="t4">Two fingers, held</th><td data-t="u4">Skip, as Ctrl held</td></tr>
+                <tr><th scope="row" data-t="t5">Drag</th><td data-t="u5">Moves a list in the Pause Panel: the log, the flowchart</td></tr>
+              </tbody>
+            </table>
+            </section>
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-about" aria-labelledby="tab-about" hidden="until-found">
+          <div class="panel-body">
+            <h2 data-t="aboutTitle">What this is</h2>
+            <p data-t="about1">The engine of Girlfriend of Steel 2nd written again for the browser. It reads the original's scripts line by line and keeps the original's clock of 37 milliseconds a frame, so scenes run as they did; pictures are drawn at the display's rate.</p>
+            <p data-t="about2">English and Russian come from the two translated copies of the game, and the Japanese text from the PlayStation 2 edition. The language can be changed at any line.</p>
+            <h2 data-t="extrasTitle">What the port adds</h2>
+            <ul>
+              <li data-t="x1">A Pause Panel, built from the game's album panel: skip to the next choice, quick save and load, a message log, and the settings.</li>
+              <li data-t="x2">A hint that runs the scene ahead and lists the fewest picks that take the story on.</li>
+              <li data-t="x3">The nine chapters and a flowchart of every scene, to go back to any scene already played.</li>
+              <li data-t="x4">Auto-advance, a choice of typeface, and a wide layout that puts the text on the picture.</li>
+              <li data-t="x5">Saves written to a file and read back, to move them to another browser.</li>
+            </ul>
+            <h2 data-t="dlTitle">Download</h2>
+            <p data-t="dl">Not yet. The desktop and phone apps are a later part of the work; until then the port runs from its development server.</p>
+          </div>
+        </div>
+      </div>
+      <div class="vents" aria-hidden="true"></div>
+    </main>
+
+    <footer class="foot">
+      <p data-t="foot">An unofficial port by fans. It holds none of the game's files: the server reads them from your own copies.</p>
+    </footer>
+  </div>
+
   <div id="stage">
-    <canvas id="screen" width="800" height="600"></canvas>
-    <button id="start" type="button">Start</button>
-    <div id="notices" aria-live="polite"></div>
+    <div class="frame">
+      <canvas id="screen" width="800" height="600" tabindex="0" aria-label="Game screen" data-t-label="screenLabel"></canvas>
+      <button type="button" id="pause-button" class="strip-button" hidden>Pause</button>
+      <button type="button" id="full-button" class="strip-button" hidden>Fullscreen</button>
+      <button type="button" id="again" class="lamp" hidden>Play again</button>
+      <div id="notices" aria-live="polite"></div>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+    <canvas id="panel-screen" hidden aria-hidden="true"></canvas>
   </div>
   <script type="module" src="/js/main.js"></script>
 </body>

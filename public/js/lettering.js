@@ -144,4 +144,4 @@ export async function letter(name, bitmap) {
   return createImageBitmap(canvas);
 }
 
-export { isLettered };
+export { isLettered, erase };

@@ -99,6 +99,16 @@ export class Assets {
     return fresh;
   }
 
+  /**
+   * Looks ahead: a script the one running may load next is fetched now, and with it the first `files` files its lines
+   * name, so the `load` line and the scene's first lines don't wait. The rest of its files are asked for when the
+   * game enters it (main.js), not before: one script's files can be over 200 MB.
+   */
+  ahead(stem, files) {
+    if (this.items.has(this.key('script', stem))) return;
+    this.want('script', stem).ahead = files;
+  }
+
   pump() {
     while (this.running < PARALLEL && this.queue.length) {
       const item = this.queue.shift();
@@ -112,7 +122,10 @@ export class Assets {
           item.loaded = item.used = now();
           item.touched = false;
           this.bytes += item.bytes;
-          if (item.kind === 'script') this.prefetchScript(value);
+          if (item.kind === 'script') {
+            let left = item.ahead ?? Infinity; // looked ahead to: only its first files, until the game enters it
+            this.prefetchScript(value, item.ahead === undefined ? null : () => left-- > 0);
+          }
           if (this.bytes > BUDGET) this.trim();
         })
         .catch((err) => {

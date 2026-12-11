@@ -1,0 +1,84 @@
+// The start page: its two tabs, its language buttons, and its words in the three languages. The page's HTML holds
+// the English, so it reads before any script runs; the other two are set over it from FRONT_WORDS.
+//
+// The tabs are the ARIA pattern worked by hand: one tab in the Tab order, Left / Right / Home / End move between
+// them and select as they go, and each tab's panel is the element its aria-controls names. The panel not shown is
+// hidden="until-found", so the browser's find-in-page still reaches its text; `beforematch` then selects its tab.
+import { FRONT_WORDS } from './front-words.js';
+
+const ENGLISH = new Map(); // element → its English, as the HTML has it
+
+function translate(root, lang) {
+  const words = FRONT_WORDS[lang] || {};
+  for (const el of root.querySelectorAll('[data-t]')) {
+    if (!ENGLISH.has(el)) ENGLISH.set(el, el.textContent);
+    el.textContent = words[el.dataset.t] ?? ENGLISH.get(el);
+  }
+  for (const el of document.querySelectorAll('[data-t-label]')) {
+    const key = `label:${el.dataset.tLabel}`;
+    if (!ENGLISH.has(key)) ENGLISH.set(key, new Map());
+    const kept = ENGLISH.get(key);
+    if (!kept.has(el)) kept.set(el, el.getAttribute('aria-label'));
+    el.setAttribute('aria-label', words[el.dataset.tLabel] ?? kept.get(el));
+  }
+  document.title = words.title ?? 'Girlfriend of Steel 2nd: browser port';
+}
+
+function initTabs(list) {
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  const panelOf = (tab) => document.getElementById(tab.getAttribute('aria-controls'));
+  const select = (tab, focus = false) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      const panel = panelOf(t);
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on) {
+        panel.removeAttribute('hidden');
+        // a panel with nothing to focus in it is itself a stop, so a keyboard can reach and scroll its text
+        if (panel.querySelector('a[href], button, input, select, textarea')) panel.removeAttribute('tabindex');
+        else panel.tabIndex = 0;
+      } else {
+        panel.setAttribute('hidden', 'until-found'); // plain `hidden` where until-found is not known
+        panel.removeAttribute('tabindex');
+      }
+    }
+    if (focus) tab.focus();
+  };
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => select(tab));
+    panelOf(tab).addEventListener('beforematch', () => select(tab)); // find-in-page found text in this tab's panel
+  }
+  list.addEventListener('keydown', (e) => {
+    const at = tabs.indexOf(document.activeElement);
+    if (at < 0) return;
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    select(tabs[(to + tabs.length) % tabs.length], true);
+  });
+}
+
+/**
+ * `lang` is the language chosen so far; `available` resolves to the languages the server has; `onLang(lang)` is told
+ * of a change.
+ */
+export function initFront({ lang, available, onLang }) {
+  const front = document.getElementById('front');
+  initTabs(front.querySelector('[role="tablist"]'));
+  const buttons = [...front.querySelectorAll('[data-lang]')];
+  const show = (to) => {
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.lang === to));
+    translate(front, to);
+  };
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      show(b.dataset.lang);
+      onLang(b.dataset.lang);
+    });
+  }
+  show(lang);
+  available.then((langs) => {
+    for (const b of buttons) b.hidden = !langs.includes(b.dataset.lang);
+  }).catch(() => {}); // the start button reports a server that doesn't answer
+}

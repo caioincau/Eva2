@@ -38,13 +38,17 @@ export class Game {
    * @param catalog  { pictures: { event, FACE, imgfrm: { stem: [w, h] } }, sounds: { stem: ms } }
    * @param env      see above
    * @param settings { typing: MOJIOKURI_MODE (1 types out, 0 shows at once) }; the text knob changes it and calls
-   *                 env.settingsChanged?.({ typing }) to keep it
+   *                 env.settingsChanged?.({ typing }) to keep it. { extras: true } turns on the port's checkpoints
+   *                 (see Checkpoints, below), which the page's quick save and jumps use; off, the game keeps none
    */
   constructor({ lang, catalog, env, settings = {} }) {
     this.lang = lang;
     this.catalog = catalog;
     this.env = env;
     this.typing = settings.typing ?? 1;
+    this.extras = !!settings.extras;
+    this.checkpoint = null; // the port's: the last consistent place, as a record (Checkpoints, below)
+    this.onPrint = null; // the port's: (texts by language) for each print, for the page's log
     this.vars = new Variables((s) => this.error(s));
     this.text = new TextWindow(lang);
     this.timer = new Timer(() => env.now());
@@ -137,6 +141,7 @@ export class Game {
 
   start(stem) {
     this.load(stem);
+    if (this.extras) this.mark(true);
   }
 
   // ---- fork state: what decides where the script goes, for the route explorer ----
@@ -588,18 +593,97 @@ export class Game {
       this.error('saveload.save with no savepoint run yet');
       return;
     }
+    this.saves.write(n, this.recordOf(sp, this.sound.musicName));
+  }
+
+  /** A save's record: the place `sp` with the call stack cut to its depth, and every variable as it is now. */
+  recordOf(sp, music) {
     const program = this.programOf(sp.stem);
     const at = (pc) => ({ pc, line: program.ins[pc]?.ins.line, word: program.ins[pc]?.ins.word || program.ins[pc]?.ins.op });
-    this.saves.write(n, {
+    return {
       lang: this.lang,
       stem: sp.stem,
       at: at(sp.pc),
       stack: this.stack.slice(0, sp.depth).map(at),
-      music: this.sound.musicName,
+      music,
       levels: sp.levels,
       vars: this.vars.snapshot(),
-      strings: [...this.strings], // text variables in both languages, where a line set them so
-    });
+      strings: [...this.strings].map(([name, both]) => [name, { ...both }]), // text variables in each language, where a line set them so
+    };
+  }
+
+  // ---- checkpoints: the port's, kept only with settings.extras ----
+  //
+  // The original saves from the command bar alone, where what is saved (the last savepoint's place, the variables as
+  // they are) loads back into the same scene. The port's quick save and its chapter and flowchart jumps work from
+  // anywhere, so the game notes a record at each place a load can start from with nothing done twice: a script's
+  // first line (`entry`: every script begins a scene), each savepoint, and each command bar as it waits for a pick,
+  // which is the original's own save. A record made mid-scene is the last of these, not the line the scene is at.
+
+  /** Notes the checkpoint: this script's first line (`entry`), or the last savepoint with the variables as they are. */
+  mark(entry) {
+    const sp = entry ? { stem: this.program.stem, pc: 0, depth: 0, levels: this.sound.levels() } : this.lastSavepoint;
+    if (!sp || sp.stem !== this.program.stem) return;
+    // the music only if it is still playing: the original restarts the last one named even after it has stopped
+    this.checkpoint = { ...this.recordOf(sp, this.sound.musicOn ? this.sound.musicName : ''), entry };
+    if (entry) this.env.entered?.(this.program.stem, this.checkpoint);
+  }
+
+  /**
+   * Everything shown and heard put back as at start-up, and no wait pending: the screen black, no window, portrait,
+   * panel or sound. A load made by the scripts needs none of this (`tsystem` fades to black first); one made from
+   * outside them does.
+   */
+  resetPresentation() {
+    this.stage.reset();
+    const t = this.text;
+    Object.assign(t, { state: 0, closing: 0, hidden: false, flashing: false, marker: false, pending: [], history: [], nextAt: [80, 440] });
+    t.clear();
+    this.select.state = 0;
+    for (const panel of [this.bar, this.startPanel, this.systemPanel, this.album]) panel.shut();
+    this.sound.silence();
+    this.timer.end();
+    this.timer.stopped = 0;
+    this.timer.target = 0;
+    this.clearWait();
+    this.lineDue = false;
+    this.inFrames = false;
+    this.skipTarget = null;
+    this.selectResult = -1;
+  }
+
+  /** Whether a record still fits its script, which must be loaded. */
+  fits(rec) {
+    const program = this.programOf(rec.stem);
+    return !!program && this.placeIn(program, rec.at) !== null && !rec.stack.some((x) => this.placeIn(program, x) === null);
+  }
+
+  /**
+   * A record loaded from outside the scripts (the port's quick load and jumps): the screen cleared, then the record
+   * put back as saveload.load does it, and the script going on from the line after its savepoint, or from its first
+   * line for an entry record. False, with nothing changed, if the record doesn't fit its script any more.
+   */
+  resume(rec) {
+    if (!this.fits(rec)) return false;
+    this.resetPresentation();
+    this.applyRecord(rec);
+    if (!rec.entry) this.pc++; // past the savepoint, as the runner steps past it after saveload.load
+    this.ended = false;
+    this.checkpoint = rec;
+    return true;
+  }
+
+  /** Back to the title as a fresh start of the game finds it: the screen cleared, every variable at its start value. */
+  toTitle() {
+    this.resetPresentation();
+    for (let n = 1; n <= 4; n++) this.sound.reset(n);
+    this.sound.musicName = '';
+    this.vars = new Variables((s) => this.error(s));
+    this.strings.clear();
+    this.lastSavepoint = null;
+    this.load('start');
+    this.ended = false;
+    if (this.extras) this.mark(true);
   }
 
   /**
@@ -610,13 +694,20 @@ export class Game {
   loadSave(n) {
     const rec = this.saves.read(n);
     if (!rec) return;
-    const program = this.programOf(rec.stem);
-    const pc = program ? this.placeIn(program, rec.at) : null;
-    const stack = program ? rec.stack.map((x) => this.placeIn(program, x)) : [];
-    if (pc === null || stack.includes(null)) {
+    if (!this.fits(rec)) {
       this.error(`save ${n} doesn't fit script ${rec.stem} any more`);
       return;
     }
+    this.applyRecord(rec);
+    this.jumped = false; // the runner steps past the savepoint (0x41aca0)
+    if (this.extras) this.checkpoint = { ...rec, entry: false };
+  }
+
+  /** A record that fits put back: the script, the variables, the stack, the levels and the music. */
+  applyRecord(rec) {
+    const program = this.programOf(rec.stem);
+    const pc = this.placeIn(program, rec.at);
+    const stack = rec.stack.map((x) => this.placeIn(program, x));
     this.load(rec.stem);
     this.vars.restore(rec.vars);
     // text variables saved in another language take this one's value; a save from before Japanese holds only en
@@ -635,12 +726,11 @@ export class Game {
     this.sound.effect(CHANNEL.music, 4); // the fade cleared unless fading in, then the music at once, looped
     this.sound.musicName = rec.music || '';
     if (rec.music) this.sound.play(CHANNEL.music, rec.music, true);
-    this.vars.setIfPresent('savepoint.flag', 1);
+    if (!rec.entry) this.vars.setIfPresent('savepoint.flag', 1);
     this.vars.setIfPresent('flagSYSPANSTART', 0);
     this.vars.setIfPresent('flagSYSTEMPANEL', 0);
-    this.lastSavepoint = { stem: rec.stem, pc, depth: stack.length, levels: rec.levels };
+    this.lastSavepoint = rec.entry ? null : { stem: rec.stem, pc, depth: stack.length, levels: rec.levels };
     this.pc = pc;
-    this.jumped = false; // the runner steps past the savepoint (0x41aca0)
   }
 
   // ---- commands ----
@@ -687,7 +777,10 @@ export class Game {
       if (e.ins.word === 'select.goto') this.goto(label.text);
       else this.call(label.text);
     });
-    on('load', (e) => this.load(this.str(e, 1)));
+    on('load', (e) => {
+      this.load(this.str(e, 1));
+      if (this.extras && !this.ended) this.mark(true);
+    });
     on(['end', 'stop'], () => { this.ended = true; });
     on('random', (e) => {
       const n = Math.max(1, this.num(e, 1));
@@ -697,6 +790,7 @@ export class Game {
     on('off.skip', () => { this.skipTarget = null; });
     on('savepoint', () => {
       this.lastSavepoint = { stem: this.program.stem, pc: this.pc, depth: this.stack.length, levels: this.sound.levels() };
+      if (this.extras) this.mark(false);
     });
     // waits
     on('wait', (e) => {
@@ -749,6 +843,7 @@ export class Game {
       for (const lang of LANGS) if (!(lang in both)) both[lang] = OTHER_LANGS.some((l) => e[l]) || this.strings.size ? textIn(lang) : shown;
       this.text.add(shown);
       this.text.remember(both);
+      this.onPrint?.(both);
       if (!this.typing) this.text.reveal(-1);
     });
     // choices
@@ -762,7 +857,10 @@ export class Game {
     on('select.locate', (e) => { this.select.x = this.num(e, 1); this.select.y = this.num(e, 2); });
     // the command bar and the start panel
     on('command.open', () => { this.bar.open(); this.vars.setIfPresent('savepoint.flag', 0); });
-    on('command.select', () => this.setWait(null, 1)); // only the wait: the open bar takes the pick (0x419162)
+    on('command.select', () => {
+      this.setWait(null, 1); // only the wait: the open bar takes the pick (0x419162)
+      if (this.extras) this.mark(false); // where the original saves from
+    });
     on('command.close', () => {
       this.bar.close();
       this.vars.setIfPresent('savepoint.flag', 0);
