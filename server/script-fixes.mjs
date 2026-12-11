@@ -24,6 +24,16 @@ export const SCRIPT_FIXES = [
     reason: 'The English patch left the quote open, so the original shows an error box and then "0" in the '
       + 'text window, with the voice playing (PLAN.md, Decision 6).',
   },
+  ...['en', 'ru'].flatMap((lang) => [1, 2, 3].map((k) => ({
+    lang,
+    script: 't1105',
+    line: [984, 989, 994][k - 1],
+    from: `if countSchool[10]=${k}`,
+    to: `if countSchool[10]==${k}`,
+    reason: 'The rooftop (#DLG_MG010) has a remark for each of the first visits, but the writers typed = for == in '
+      + 'three of its tests, which this engine reads as true whatever the count (spec, Expressions), so the original '
+      + 'shows the first three remarks in a row on every visit. Fixed, so each visit has its own (PLAN.md, Decision 5).',
+  }))),
   ...[
     [86, 'if select.number==3', 'if param[7]==1'],
     [87, '\tgoto start09', '\tload t8103'],

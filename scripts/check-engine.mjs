@@ -24,7 +24,8 @@ function check(name, ok, detail = '') {
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // ---- 1. expressions ----
-const KNOWN_TYPOS = ['t1105:984', 't1105:989', 't1105:994', 't2104:113', 't3102:1102'];
+// the two that work as meant; t1105's three are fixed (server/script-fixes.mjs, PLAN Decision 5)
+const KNOWN_TYPOS = ['t2104:113', 't3102:1102'];
 {
   let seed = 7;
   const rand = () => {

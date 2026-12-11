@@ -488,11 +488,11 @@ Established, from the parser (`0x41ca40`: tokens `0x41bbe0`, the `* / %` pass `0
 **Assignments.** `x=expr`, `x[i]=expr`. The part before `=` is the target. A line with no `=` is an error ("the assignment has no left side", `0x4014e0`).
 
 **A lone `=` inside a condition** is not an assignment and not an error. The parser opens a group at the `=` and never closes it, and the value is what stands before the `=`. So `if x=1` is true whenever `x` isn't 0, and assigns nothing. Three typos in the scripts hit this, the same in both copies:
-- `t1105` lines 984, 989, 994, in `#DLG_MG010`: `if countSchool[10]=1`, `=2`, `=3`. The count was just raised, so all three are true: on each of the first three visits the player sees all three remarks in a row, and from the fourth visit on, a fourth follows them. This is read from the code, not seen running; playing that scene in the original would confirm it.
+- `t1105` lines 984, 989, 994, in `#DLG_MG010`: `if countSchool[10]=1`, `=2`, `=3`. The count was just raised, so all three are true: on each of the first three visits the player sees all three remarks in a row, and from the fourth visit on, a fourth follows them. This is read from the code, not seen running; playing that scene in the original would confirm it. The port fixes these three (below).
 - `t2104` line 113: `if countma005=>3` (`=>`, not `>=`). It reads as `countma005`, which is 3 or more whenever this line is reached, so it works as meant.
 - `t3102` line 1102: `if flagAYANAMIiru=1`. The flag is 0 or 1, so it works as meant.
 
-**For the port:** evaluate with these rules, not the first port's. Same results for every expression in the scripts, and the three typos behave as in the original. Whether to fix `t1105` is in PLAN's Decisions.
+**For the port:** evaluate with these rules, not the first port's. Same results for every expression in the scripts. `t1105`'s three are fixed to `==` in both languages (`server/script-fixes.mjs`, PLAN Decision 5), so each rooftop visit has its own remark; the other two typos stay, as they work as meant.
 
 ## Waits
 
