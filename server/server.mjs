@@ -1,5 +1,6 @@
 // The development server: the game's files of both copies, served from where they lie, and public/.
 //   GET /api/info                 what each copy holds
+//   GET /api/catalog/:lang        every picture's size and every sound's length (JSON)
 //   GET /api/script/:lang/:name   a parsed script (JSON)
 //   GET /api/img/:lang/:name      a picture from `event` (PNG)
 //   GET /api/frm/:lang/:name      a picture from `imgfrm`, the menus' art (PNG)
@@ -34,6 +35,7 @@ export function respond(store, pathname) {
   const parts = pathname.slice('/api/'.length).split('/').map(decodeURIComponent);
   const [route, lang, name] = parts;
   if (route === 'info' && parts.length === 1) return json(store.info());
+  if (route === 'catalog' && parts.length === 2 && store.copies[parts[1]]) return json(store.catalog(parts[1]));
   if (parts.length !== 3 || !LANGS.includes(lang) || !store.copies[lang]) return notFound(pathname);
   if (route === 'script') {
     const parsed = store.script(lang, name);

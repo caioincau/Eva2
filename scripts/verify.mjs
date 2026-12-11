@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { decodeBp3, readMpiHeader, readSlice } from '../server/decoders.mjs';
 import { EXPRESSION, parseScript, WORD } from '../server/script-parser.mjs';
 import { SCRIPT_FIXES } from '../server/script-fixes.mjs';
-import { EXE_COMMANDS, MERGED_SCRIPT, NAME_ARGS } from '../server/commands.mjs';
+import { EXE_COMMANDS, MERGED_SCRIPT, NAME_ARGS } from '../public/js/core/commands.js';
 import { createStore } from '../server/store.mjs';
 import { respond } from '../server/server.mjs';
 

@@ -1,0 +1,78 @@
+// The choice box (docs/engine-spec.md, Choices): select and select.ic. State 2 on opening, 1 from the next frame,
+// 3 for 2 frames while closing. Picks and cancels still work while it closes.
+import { KEY } from './panels.js';
+
+const ROW = 29;
+
+export class SelectBox {
+  /** `measure(text)` gives an item's width in pixels at the item font. */
+  constructor(measure) {
+    this.measure = measure;
+    this.x = 400;
+    this.y = 270;
+    this.state = 0;
+    this.items = [];
+    this.cancellable = false;
+    this.highlight = -1;
+    this.keyboard = false; // carries over to the next box
+    this.lastRow = -1;
+    this.anim = 0; // the highlight's 30-tick loop, which only steps while a box shows
+    this.closing = 0;
+  }
+
+  open(items, cancellable) {
+    this.items = items;
+    this.cancellable = cancellable;
+    this.state = 2;
+    this.highlight = this.keyboard && this.lastRow >= 0 ? Math.min(this.lastRow, items.length - 1) : -1;
+    const widest = Math.max(0, ...items.map((t) => this.measure(t)));
+    this.ncols = Math.ceil(Math.max(widest - 185, 0) / 15);
+    this.nrows = Math.floor((29 * items.length) / 16);
+    this.width = 256 + 16 * this.ncols;
+    this.height = 80 + 16 * this.nrows; // drawn; the mouse area is 16 px shorter
+    this.highlightWidth = 32 + 16 * Math.max(Math.ceil(widest / 17), 9);
+  }
+
+  close() {
+    this.state = 3;
+    this.closing = 2;
+  }
+
+  /** The item under (px, py), or -1. */
+  itemAt(px, py) {
+    const top = this.y + 28;
+    if (px < this.x || px >= this.x + this.width || py < top || py >= this.y + this.height - 16) return -1;
+    const i = Math.floor((py - top) / ROW);
+    return i >= 0 && i < this.items.length ? i : -1;
+  }
+
+  tick(input) {
+    if (this.state === 0) return;
+    this.anim = (this.anim + 1) % 30;
+    if (this.state === 3) {
+      if (--this.closing <= 0) this.state = 0;
+      return;
+    }
+    if (this.state === 2) this.state = 1;
+    for (const k of input?.keys || []) {
+      if (k !== KEY.up && k !== KEY.down) continue;
+      this.keyboard = true;
+      if (this.highlight < 0) this.highlight = 0;
+      else this.highlight = Math.max(0, Math.min(this.items.length - 1, this.highlight + (k === KEY.down ? 1 : -1)));
+    }
+    const p = input?.pointer;
+    if (p) {
+      const under = this.itemAt(p.x, p.y);
+      if (!this.keyboard || under >= 0) {
+        if (under >= 0) this.keyboard = false;
+        this.highlight = under;
+      }
+    }
+    this.lastRow = this.highlight;
+  }
+
+  /** The highlight's frame: 5 frames of 6 ticks (frmslcm1–5). */
+  get highlightFrame() {
+    return Math.floor(this.anim / 6);
+  }
+}

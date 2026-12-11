@@ -91,6 +91,12 @@ Established, from the loader `0x42bec0` and the savers `0x42c1e0` and `0x42c110`
 - The anime manager is the object at `0x448834`.
 - `anime.c n` / `anime.current n` selects layer `n`. Most commands then act on that layer, reached as `[[mgr+0x10]+8]`.
 - Each layer embeds a picture object at `+0x5c` (class constructor `0x4042b0`). A field at layer `+X` is at `+(X − 0x5c)` in that object's own methods.
+- **There are 30 layers**, 0–29, made once at start-up (`0x40db40`, called at `0x40dc36` with 30) as a linked list at manager `+0xc`. Nothing adds or removes layers later; `anime.c` past the end selects the last.
+- **A new layer starts hidden**: the layer constructor (`0x40e560`) sets hidden (`+0`) to 1 and state (`+4`) to 0. So nothing draws until `anime.init` (which shows them all) or `SetShow`.
+- **The layers draw in list order, 0 at the back** (`0x40d1e0` walks the list from its head and calls the layer tick `0x40ed90` on each).
+- **Show and hide** (`0x40cf20`, on a layer or the manager): showing sets hidden 0 and state 1; hiding sets hidden 1, state 3 and a count of 2.
+- **`anime.init`** (`0x40dc40`): `DeleteAll`; then every layer is reset (`0x40e6d0`: both scroll slots and the shake off, position 0,0), its crop and screen clip are switched off (`0x40cfa0`, `0x40d040`) and its light mode cleared; the manager is shown (`0x40d080`); the handler then sets `viewport 0,0,800,436` and shows every layer.
+- **`DeleteAll`** (`0x40d2d0`) hides the manager (`0x40d090`), so no layer draws until `init` or `DrawEnable`, and clears every layer's frames, masks and time table (`0x40e710` → `0x4028f0`), selecting layer 0. It leaves positions and motions alone.
 
 ### `anime.*` Command Map
 
@@ -128,7 +134,7 @@ Established, from the loader `0x42bec0` and the savers `0x42c1e0` and `0x42c110`
 
 Established, from `0x40ed90`, which Ghidra did not mark as a function; it was read from Hopper and the raw bytes. Each tick:
 
-0. **Skip.** The layer does nothing this tick if it is hidden (`+0`, set by `SetHidden`), if its state (`+4`) is 0 (`SetShow` sets it to 1; its starting value has not been read), or if it has no frames (`0x40ea00` returns 1 when the frame list is empty).
+0. **Skip.** The layer does nothing this tick if it is hidden (`+0`, set by `SetHidden`), if its state (`+4`) is 0 (`SetShow` sets it to 1; a new layer starts at 0, see Layers), or if it has no frames (`0x40ea00` returns 1 when the frame list is empty).
    - So a hidden layer's shake, scrolls and frame animation are paused, not just invisible. They carry on from where they were when it is shown again. A scroll set on a hidden layer starts when the layer is shown.
    - `SetHidden` also sets state 3 with a 2-tick countdown that ends in state 0. Since the hidden flag already stops the tick, this changes nothing visible.
    - If `CurrentViewPort` is set (`+0x34`), the picture crop is applied to every frame and mask (`0x403b00`); otherwise any crop is cleared (`0x4020d0`). See Viewports.
@@ -512,7 +518,7 @@ Established, from the frame loop `0x405330` (disassembled `0x405330`–`0x405b01
      - a click wait ends.
 2. **Text wait** (`+0x10`): nothing else is checked until the text window reports it is done (`0x411a60`: no cell pending). Then the text wait turns into a click wait (`+0x14`), and `0x411a50(1)` shows the click marker.
 3. **Sound wait** (`+0x1c`): ends when none of the listed channels is playing (`0x420e70`; a sound counts as playing until 250 ms after its end, see Sound). Only the voice channel is ever listed (`voice.wait` and `voice name`). When it ends, a voice queued by `voice name` starts (`0x419500`).
-4. **Choices and panels.** While the select box is up (`0x44bcf4` is not 0, its 2 closing frames included), a left click or Enter / Space with an item highlighted (`0x44bcfc` is not −1) picks it (see Choices) and ends the wait (`0x405ace`). Otherwise the wait goes on. Then, if a panel holds the wait (the album, then the command bar, the start panel and the system panel; see Panels for when each does), it takes the input: a pick ends the wait, and otherwise the next frame comes, so no later step runs.
+4. **Choices and panels.** While the select box is up (`0x44bcf4` is not 0, its 2 closing frames included), a left click or Enter / Space with an item highlighted (`0x44bcfc` is not −1) picks it (see Choices) and ends the wait (`0x405ace`), leaving the wait state at 1 (see After a choice). Otherwise the wait goes on, with no countdown. Then, if a panel holds the wait (the album, then the command bar, the start panel and the system panel; see Panels for when each does), it takes the input: a pick ends the wait, and otherwise the next frame comes, so no later step runs.
 5. **Timer wait** (`+0x3c`): ends when the timer event is set.
 6. **Click wait** (`+0x14`): ends on a left click or Enter / Space, and `0x411a50(0)` hides the click marker.
 7. **Otherwise** the wait state counts down by 1, and the wait ends at 0.
@@ -677,6 +683,7 @@ Established, from `select.*` (`0x417a20`), the select box at `0x44bba0` and the 
 
 - In every English use, the items are strings in quotes. There are at most 8 (the box holds 14, `0x406e60(14, 40)`), of at most 36 bytes (the limit is 40).
 - The script goes on only when a choice is made; the frame loop holds the wait.
+- **After a choice.** `select` and `select.ic` set the wait state to 1 (`0x404bc0`), and neither the pick (`0x405ace`) nor the cancel (`0x405548`–`0x40558d`) clears it: they only start the box closing (`0x414730`: state 3, 2 frames) and leave the frame loop. So the next line runs (usually `text.close`). Then the frame loop holds while the box closes (step 4 of the frame loop, no countdown), and one more frame passes (the countdown) before the line after it, unless that next line starts a wait of its own. It is the same as after a command bar pick.
 - **The result.**
   - A pick sets the variable `select.number` to the item's number, counting from 1. It also sets the interpreter's `+4` (`0x44bd2c`) to the same number.
   - A cancel sets `select.number` to 0 and `+4` to −1.

@@ -7,6 +7,8 @@
     "start": "node server/server.mjs",
     "dev": "node server/server.mjs",
     "verify": "node scripts/verify.mjs",
-    "compare-pictures": "node scripts/compare-pictures.mjs"
+    "compare-pictures": "node scripts/compare-pictures.mjs",
+    "check": "node scripts/check-engine.mjs",
+    "play-headless": "node scripts/play-headless.mjs"
   }
 }

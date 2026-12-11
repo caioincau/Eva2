@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  ARCHIVES, SOUND_DIRS, decodeBp3, decryptScript, encodePng, mpiToWav, readLb5Index, readSlice,
+  ARCHIVES, SOUND_DIRS, decodeBp3, decryptScript, encodePng, mpiToWav, readLb5Index, readMpiHeader, readSlice,
 } from './decoders.mjs';
 import { parseScript } from './script-parser.mjs';
 import { applyScriptFixes } from './script-fixes.mjs';
@@ -138,6 +138,36 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     return copy(lang).scripts.get(name.toLowerCase())?.parsed || null;
   }
 
+  /**
+   * The sizes of every picture and the length of every sound, from their headers: { pictures: { event, FACE,
+   * imgfrm: { stem: [width, height] } }, sounds: { stem: ms } }. A sound's length is its data over its byte rate.
+   */
+  const catalogs = {};
+  function catalog(lang) {
+    if (catalogs[lang]) return catalogs[lang];
+    const c = copy(lang);
+    const pictures = {};
+    const head = Buffer.alloc(12);
+    for (const base of ['event', 'FACE', 'imgfrm']) {
+      pictures[base] = {};
+      for (const e of c.archives[base].list) {
+        fs.readSync(c.fds[base], head, 0, 12, e.offset);
+        pictures[base][e.stem] = [head.readUInt32LE(4), head.readUInt32LE(8)];
+      }
+    }
+    const sounds = {};
+    const buf = Buffer.alloc(256);
+    for (const s of c.sounds.values()) {
+      const fd = fs.openSync(s.file, 'r');
+      const n = fs.readSync(fd, buf, 0, 256, 0);
+      fs.closeSync(fd);
+      const h = readMpiHeader(buf.subarray(0, n));
+      sounds[s.stem] = Math.round((h.dataSize * 1000) / (h.rate * h.channels * (h.bits / 8)));
+    }
+    catalogs[lang] = { pictures, sounds };
+    return catalogs[lang];
+  }
+
   /** What each copy holds. */
   function info() {
     return Object.fromEntries(Object.values(copies).map((c) => [c.lang, {
@@ -148,5 +178,5 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     }]));
   }
 
-  return { copies, entry, picture, picturePng, sound, soundWav, script, info };
+  return { copies, entry, picture, picturePng, sound, soundWav, script, info, catalog };
 }

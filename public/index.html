@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Girlfriend of Steel 2nd</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 15px/1.4 system-ui, sans-serif; }
+    body { display: grid; place-items: center; overflow: hidden; }
+    #stage { position: relative; width: min(100vw, calc(100vh * 4 / 3)); aspect-ratio: 4 / 3; }
+    #screen { display: block; width: 100%; height: 100%; image-rendering: auto; }
+    #start {
+      position: absolute; inset: 0; margin: auto; width: max-content; height: max-content;
+      padding: 0.8em 1.6em; font: inherit; font-size: 18px; color: #000; background: #ffc800;
+      border: 0; border-radius: 4px; cursor: pointer;
+    }
+    #start:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    #notices { position: absolute; left: 8px; top: 8px; right: 8px; pointer-events: none; }
+    #notices p { margin: 0 0 4px; padding: 4px 8px; width: max-content; max-width: 100%; background: rgba(0,0,0,0.75); border-left: 3px solid #ffc800; }
+    #notices p.error, #notices p.missing { border-color: #ff5050; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="screen" width="800" height="600"></canvas>
+    <button id="start" type="button">Start</button>
+    <div id="notices" aria-live="polite"></div>
+  </div>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
