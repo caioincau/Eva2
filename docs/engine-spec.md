@@ -1236,6 +1236,8 @@ The port's own: the original shows one language, the one its scripts were writte
 - **Lines** go on from where they are: the next text, choice and wait are the other language's.
 - **Pictures**: the 97 story pictures and 152 menu pictures the Russian copy relettered (`data/picture-differences.json`), and its two credit screens, come from the Russian copy while Russian is shown; until each is in, the other copy's is drawn. The 166 portraits are the same in both copies.
 
+**English lettering.** The English copy kept the original's Japanese menu art. Three of its labels have no English beside them: 終了 under the End switch, on the command bar (`syspnl01`, the top of its plate in the switch's frames `syspen01`–`14` and `syspend1`–`3`) and on the system panel (`spanel`, and `spands01`–`14`, `spandsop`, `spandscl`, `spandsdn`), and the panel's knob labels 音声出力 (sound out) and 文字送り遅延 (text delay). The page letters them END, SOUND and TEXT DELAY in the English pictures as they arrive (`public/js/lettering.js`). The switch's shadow falls across the top of the End plate differently in each frame, so the strokes are taken out row by row from the plate on either side, and the English is shaded as the plate under it.
+
 **Checked** by `npm run check-languages`: the native Russian scripts and the English ones showing Russian give the same text, choices and waits over random routes from every script; switches after prints and at choices lay out what a run in the other language holds; a switch that stays gives what a run in Russian all along gives; and a save loads in the other language with its text variables in that language.
 
 ## Still To Read

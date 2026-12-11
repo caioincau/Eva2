@@ -4,8 +4,10 @@
 // Languages: the English scripts run in both, with their Russian lines (server/line-map.mjs); a picture the Russian
 // copy has its own of (its signs, maps, title cards and menu art) comes from it while Russian is shown, and the
 // English copy's comes back when English is. A game started in Russian runs the Russian copy's tinit, with the
-// Russian team's credit screens.
+// Russian team's credit screens. The English copy's menu pictures with Japanese-only labels are lettered in English
+// as they arrive (lettering.js).
 import { NAME_ARGS } from './core/commands.js';
+import { letter, isLettered } from './lettering.js';
 
 const PICTURE_ROUTE = { event: 'img', imgfrm: 'frm', FACE: 'face' };
 const PARALLEL = 6;
@@ -131,7 +133,8 @@ export class Assets {
       const data = await res.arrayBuffer();
       return this.audioContext.decodeAudioData(data);
     }
-    return createImageBitmap(await res.blob());
+    const bitmap = await createImageBitmap(await res.blob());
+    return item.kind === 'imgfrm' && item.src === 'en' && isLettered(item.name) ? letter(item.name, bitmap) : bitmap;
   }
 
   /** The runner's check: every file `needs` names is in, or has failed. */

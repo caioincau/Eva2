@@ -2,7 +2,8 @@
 //   1. Both copies have the same scripts; every text line of the English scripts has its Russian twin, and every
 //      line of the Russian scripts is some English line's twin, but in tinit, which the page runs as it is. The
 //      English climax, with the Kaworu-kun Ending Patch taken out (server/script-fixes.mjs), is the Russian copy's
-//      instruction for instruction.
+//      instruction for instruction. And every menu picture the page letters in English has its own Russian
+//      version, so Russian never shows it.
 //   2. Played from the start of every script with the same random picks, once on the Russian copy's own scripts
 //      and once on the English scripts showing Russian as the page does, every text added to the text window,
 //      every choice offered and every timer wait must be the same. tinit is left out, as the page runs the Russian
@@ -23,6 +24,8 @@ import { createStore } from '../server/store.mjs';
 import { lineMap, align, isTextAssign } from '../server/line-map.mjs';
 import { play } from './headless-player.mjs';
 import { TextWindow } from '../public/js/core/text-window.js';
+import { LETTERED } from '../public/js/lettering.js';
+import fs from 'node:fs';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => {
@@ -67,6 +70,10 @@ for (const [stem] of store.copies.en.scripts) {
   if (A.some((i) => /start09/i.test(i.args?.map((a) => a.text).join(' ') || ''))) fail('t8101: still goes to #start09');
 }
 console.log(`1. Text lines: ${textLines} in ${store.copies.en.scripts.size} scripts, each with its Russian twin, and every Russian line some English line's twin (tinit runs as the Russian copy has it); the climax, t8101, the Russian copy's instruction for instruction, with two answers`);
+const differences = JSON.parse(fs.readFileSync(new URL('../data/picture-differences.json', import.meta.url), 'utf8'));
+const ownRussian = new Set(differences.imgfrm.differInPixels.map((n) => n.replace(/\.[^.]+$/, '').toLowerCase()));
+for (const n of LETTERED) if (!ownRussian.has(n)) fail(`${n}: lettered in English, but the Russian copy has no picture of its own, so Russian would show the lettering`);
+console.log(`   Menu pictures lettered in English: ${LETTERED.length}, each with its own Russian version`);
 
 // ---- 2. the same picks, natively and through the lines ----
 /** Every text, choice and wait, with the script it came in, from a play; `each(game, events)` runs every frame. */
