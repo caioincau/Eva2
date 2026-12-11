@@ -1,6 +1,6 @@
 // Fixes to the original scripts, applied to the decrypted bytes before they are parsed. The game's files are left
 // as they are. Each fix names the exact line it replaces: if that line is not there, the fix fails, and
-// `npm run verify` says so. A fix may also cut a script's last lines (`cut`, from a first line through the last,
+// `npm run verify` says so. What a fix puts in is ASCII, the same bytes in either copy's code page. A fix may also cut a script's last lines (`cut`, from a first line through the last,
 // which must be the script's last) or leave a whole script out (`drop`).
 import { decodeText } from './decoders.mjs';
 import { splitLines } from './script-parser.mjs';
@@ -34,6 +34,16 @@ export const SCRIPT_FIXES = [
       + 'three of its tests, which this engine reads as true whatever the count (spec, Expressions), so the original '
       + 'shows the first three remarks in a row on every visit. Fixed, so each visit has its own (PLAN.md, Decision 5).',
   }))),
+  ...[[622, ''], [634, '\t']].map(([line, indent]) => ({
+    lang: 'en',
+    script: 't2205',
+    line,
+    from: `${indent}print "坑道・ＭＭ０１１地点だ。@nフダが壊れてるけど……"`,
+    to: `${indent}print "It's Tunnel Point MM011.@nThe sign's broken, though……"`,
+    reason: 'The English patch left this line in Japanese, the one narration line it missed: at #MM017 in the mine '
+      + 'shaft, on arriving and on Look. Put in English as the patch words the other points ("It\'s Tunnel Point '
+      + 'MM012."), keeping its line break and "……"; the Russian copy has it translated (PLAN.md, Decision 7).',
+  })),
   ...[
     [86, 'if select.number==3', 'if param[7]==1'],
     [87, '\tgoto start09', '\tload t8103'],
@@ -76,16 +86,14 @@ function byteLengthOf(lineBytes, lang, chars) {
   throw new Error(`no byte boundary for ${JSON.stringify(chars)}`);
 }
 
-/** The line's bytes with `from` changed to `to`, where the change itself is ASCII. */
+/** The line's bytes with `from` changed to `to`, where what the change puts in is ASCII. */
 function encodeChange(lineBytes, lang, from, to) {
   let a = 0;
   while (a < from.length && a < to.length && from[a] === to[a]) a++;
   let b = 0;
   while (b < from.length - a && b < to.length - a && from[from.length - 1 - b] === to[to.length - 1 - b]) b++;
   const added = to.slice(a, to.length - b);
-  if (/[^\t\x20-\x7e]/.test(from.slice(a, from.length - b) + added)) {
-    throw new Error('a script fix may only change ASCII characters');
-  }
+  if (/[^\t\x20-\x7e]/.test(added)) throw new Error('a script fix may only put in ASCII characters');
   const head = byteLengthOf(lineBytes, lang, from.slice(0, a));
   const tail = byteLengthOf(lineBytes, lang, from.slice(0, from.length - b));
   return Buffer.concat([lineBytes.subarray(0, head), Buffer.from(added, 'latin1'), lineBytes.subarray(tail)]);
