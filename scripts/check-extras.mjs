@@ -8,6 +8,8 @@ import path from 'node:path';
 import { controlsLayout, dialHit, dialTurn, moveControl } from '../public/js/pause-controls.js';
 import { PausePanel } from '../public/js/pause-panel.js';
 import { MainMenu, menuLayout } from '../public/js/main-menu.js';
+import { AlbumView, albumLayout, anchorOf, cropOf, CELL_RATIO } from '../public/js/album-view.js';
+import { ALBUM_PICTURES } from '../public/js/core/album.js';
 import { menuFrames } from '../public/js/core/timing.js';
 import { FlowView } from '../public/js/flow-view.js';
 import { NODES, CHAPTERS } from '../public/js/flow-data.js';
@@ -122,10 +124,12 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('log, cleared', log.textsIn('en'), []);
 }
 
-// The fourth switch stays in the browser. The other three return the original script numbers.
+// The fourth switch stays in the browser, and so does Start until New game is chosen. The three return the original
+// script numbers.
 {
   let opened = 0;
-  const menu = new MainMenu(() => { opened++; });
+  let asked = 0;
+  const menu = new MainMenu(() => { opened++; }, null, () => { asked++; });
   const step = (input = {}) => {
     menu.tick(input);
     return menu.input(input);
@@ -138,16 +142,104 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
     let picks = 0;
     for (let k = 0; k <= menu.pressFrames; k++) if (step()) picks++;
     if (i === 3) same('start menu, Settings leaves the script waiting', [opened, picks, menu.state], [1, 0, 1]);
-    else same('start menu, script selection ' + i, [picks, menu.number], [1, i + 1]);
+    else if (i === 0) {
+      same('start menu, Start asks and leaves the script waiting', [asked, picks, menu.state], [1, 0, 1]);
+      same('start menu, nothing is picked while the question is up', [step(), step()], [false, false]);
+      menu.startNow();
+      same('start menu, New game is the script\'s Start', [step(), menu.number, asked], [true, 1, 1]);
+      same('start menu, and it is picked once', step(), false);
+    } else same('start menu, script selection ' + i, [picks, menu.number], [1, i + 1]);
   }
+  // Load goes to the script, which closes the menu and calls the system panel: the menu is drawn on behind it
+  {
+    const load = menu.row.switches[1];
+    const at = (stem, panel) => ({ pc: 0, program: { stem: 'start', ins: [{ stem }] }, systemPanel: { state: panel } });
+    menu.openNow();
+    step({ pointer: { x: 275, y: load.y + 50 }, click: true });
+    for (let k = 0; k <= menu.pressFrames; k++) step();
+    menu.close();
+    same('start menu, Load: closed where it stands', [menu.state, menu.y, menu.stays], [0, menu.to, true]);
+    same('start menu, Load: still shown before the panel, and under it', [menu.presence(at('start', 0), 0), menu.presence(at('tsystem', 1), 0)], [1, 1]);
+    same('start menu, Load: there while the panel closes by its box', [menu.presence(at('tsystem', 0), 1000), menu.presence(at('tsystem', 0), 1300), menu.presence(at('start', 0), 1310)], [1, 1, 1]);
+    menu.presence(at('tsystem', 0), 2000);
+    same('start menu, Load: gone once the panel has closed for good', [menu.presence(at('tsystem', 0), 2650) < 1, menu.presence(at('tsystem', 0), 3000)], [true, 0]);
+    same('start menu, Load: not there in the game loaded', [menu.presence(at('t1102', 0), 3100), menu.stays], [0, false]);
+    menu.stays = true;
+    menu.open();
+    same('start menu, back from Load: no slide', [menu.y, menu.motion, menu.stays, menu.presence(at('start', 0))], [menu.to, null, false, 1]);
+    menu.shut();
+    menu.open();
+    same('start menu, opened anew: it slides in', [menu.y, !!menu.motion], [menu.from, true]);
+    menu.openNow();
+    step({ pointer: { x: 275, y: menu.row.switches[2].y + 50 }, click: true });
+    for (let k = 0; k <= menu.pressFrames; k++) step();
+    menu.close();
+    same('start menu, Album: it slides away as before', [menu.state, menu.stays, menu.presence(at('start', 0))], [3, false, 1]);
+  }
+  const plain = new MainMenu(() => {});
+  plain.openNow();
+  plain.tick({ pointer: { x: 275, y: plain.row.switches[0].y + 50 }, click: true });
+  plain.input({ pointer: { x: 275, y: plain.row.switches[0].y + 50 }, click: true });
+  let straight = 0;
+  for (let k = 0; k <= plain.pressFrames; k++) {
+    plain.tick({});
+    if (plain.input({})) straight++;
+  }
+  same('start menu, with no question Start starts at once', [straight, plain.number], [1, 1]);
   step({ keys: [KEY.up] });
   step({ pointer: { x: -1, y: -1 }, click: true });
   same('start menu, a background click cannot activate keyboard focus', menu.press, null);
   const panel = new PausePanel({ closed() {} });
-  panel.open(true, true);
-  same('start menu, opens Settings directly', panel.page.name, 'settings');
+  panel.open(true, 'settings');
+  same('start menu, opens Settings directly', [panel.page.name, panel.overMenu], ['settings', true]);
   panel.back();
   same('start menu, Settings back closes the overlay', panel.state, 3);
+  panel.state = 0;
+  panel.open(true);
+  same('the Pause Panel in a game is not over the menu', [panel.page.name, panel.overMenu], ['main', false]);
+}
+
+// Start's question: New game or Continue, Continue lit first where there is a save and off where there is none.
+{
+  let save = null;
+  let fresh = 0;
+  let continued = 0;
+  const panel = new PausePanel({
+    closed() {},
+    lang: () => 'en',
+    do: { latest: () => save, newGame: () => { fresh++; }, continueGame: async () => { continued++; return null; } },
+  });
+  const answer = async (input) => {
+    panel.tick(input);
+    for (let i = 0; i < menuFrames(2); i++) panel.tick({});
+    await null;
+    await null;
+  };
+  const reopen = () => {
+    panel.state = 0;
+    panel.open(true, 'begin');
+  };
+  reopen();
+  same('start question, no save: New game is lit', [panel.page.name, panel.page.control, panel.overMenu], ['begin', 'fresh', true]);
+  panel.tick({ keys: [KEY.down] });
+  await answer({ enter: true });
+  same('start question, no save: Continue only says so', [continued, panel.state, panel.note?.text], [0, 1, wordsOf('en').begin.none]);
+  panel.tick({ keys: [KEY.up] });
+  await answer({ enter: true });
+  same('start question, New game starts and closes', [fresh, continued, panel.state], [1, 0, 3]);
+  save = { stem: 't1102' };
+  reopen();
+  same('start question, a save: Continue is lit', panel.page.control, 'continue');
+  await answer({ esc: true });
+  same('start question, Escape goes back to the menu', [fresh, continued, panel.state], [1, 0, 3]);
+  reopen();
+  await answer({ enter: true });
+  same('start question, Continue loads and closes', [fresh, continued, panel.state], [1, 1, 3]);
+  reopen();
+  const { x, y } = panel.m.controls.confirm.yes;
+  await answer({ click: true, pointer: { x: x + 20, y: y + 20 } });
+  same('start question, a click on New game', [fresh, continued, panel.state], [2, 1, 3]);
+  for (const lang of ['ru', 'ja']) same(`start question words, ${lang}`, Object.keys(wordsOf(lang).begin).sort(), Object.keys(wordsOf('en').begin).sort());
 }
 
 // A second Enter must not accidentally abandon the current game.
@@ -225,6 +317,14 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('file, another program\'s', there.importText('{"app":"x","version":1,"keys":{"save0":"z"}}'), false);
   same('file, nothing of ours in it', there.importText(JSON.stringify({ app: file.app, version: file.version, keys: { evil: 'x' } })), false);
   same('file, a refused file changes nothing', other.get('save0'), '{"a":1}');
+  // which save was made last (main.js notes it as each is written) goes with the file, and a file from before it
+  // was noted leaves no stale note behind
+  other.set('latest', 'save3');
+  there.importText(text);
+  same('file, one with no note of the last save clears the note kept', other.get('latest'), null);
+  storage.set('latest', 'quick');
+  there.importText(records.exportText());
+  same('file, the note of the last save comes with it', other.get('latest'), 'quick');
 }
 
 // ---- the words: every language has every key English has ----
@@ -261,6 +361,20 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
 // ---- the phone's Pause Panel: at every screen, each control a finger's size, on the screen, clear of the others ----
 {
   const sizes = [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [568, 320], [667, 320], [667, 375], [844, 390], [932, 430], [768, 1024], [1024, 768]];
+  // The system panel that the main menu's Load brings stands in the room to the menu's left, whole and clear of it
+  for (const [W, H, touch] of [[1280, 720, false], [1470, 956, false], [1920, 1080, false], [812, 375, true], [844, 390, true], [1024, 768, false]]) {
+    const menu = menuLayout(W, H);
+    const plain = arrange(W, H, { touch, story: false, panelUp: true });
+    const { panel, hud, select, slide } = arrange(W, H, { touch, story: false, panelUp: true, beside: menu });
+    const left = panel.x + 4 * panel.s;
+    const right = panel.x + 796 * panel.s;
+    same(`load panel beside the menu at ${W} × ${H}`, [left >= 0, right <= menu.x, panel.y >= -1e-9, panel.y + 600 * panel.s <= H + 1e-9, panel.s <= plain.panel.s, hud === panel, select === panel], [true, true, true, true, true, true, true]);
+    same(`load panel beside the menu at ${W} × ${H}: it slides in from the top edge`, Math.abs(panel.y - 600 * slide + 600 * panel.s) < 1e-6, true);
+  }
+  {
+    const tall = menuLayout(768, 1024);
+    same('load panel over a menu under its title: in the middle as ever', [tall.tall, arrange(768, 1024, { story: false, panelUp: true, beside: tall }).panel], [true, arrange(768, 1024, { story: false, panelUp: true }).panel]);
+  }
   // On the main page, the same rectangles position the switches and take input.
   const actions = Object.keys(wordsOf('en').main).sort();
   same('pause switch descriptions', Object.keys(wordsOf('en').help).sort(), actions);
@@ -367,6 +481,93 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('across a branch with the keyboard', NODES[chart.at].stem, 't1401');
   chart.tick({ scroll: 100000 });
   same('selection follows the chart to its end', NODES[chart.at].row >= 60, true);
+}
+
+// ---- the album: laid out for the window, its pictures cut to their cells and never squeezed ----
+{
+  // a picture of any shape fills a cell with a part of itself that has the cell's shape
+  for (const [iw, ih] of [[800, 436], [800, 1161], [523, 466], [1145, 603], [800, 448], [993, 436]]) {
+    const c = cropOf(iw, ih, CELL_RATIO, 0.5, 0.12);
+    same(`a ${iw} × ${ih} picture cut to a cell`,
+      [Math.abs(c.w / c.h - CELL_RATIO) < 1e-9, c.x >= 0, c.y >= 0, c.x + c.w <= iw + 1e-9, c.y + c.h <= ih + 1e-9, c.w === iw || c.h === ih],
+      [true, true, true, true, true, true]);
+  }
+  same('where a picture is cut from: a scene\'s from its middle, a tall one from near its top, some from their own faces',
+    [anchorOf('c006', 800, 436), anchorOf('c010a1', 800, 454), anchorOf('c149', 1145, 603), anchorOf('c048', 800, 1161), anchorOf('c021', 800, 1084), anchorOf('C058', 800, 680)],
+    [0.5, 0.5, 0.5, 0.12, 0, 0.4]);
+
+  const sizes = [[1280, 720], [1470, 956], [1920, 1080], [2560, 1440], [1024, 768], [768, 1024], [500, 900], [852, 393], [844, 390], [932, 430], [667, 375], [568, 320]];
+  const within = (r, box) => r.x >= box.x - 1e-6 && r.y >= box.y - 1e-6 && r.x + r.w <= box.x + box.w + 1e-6 && r.y + r.h <= box.y + box.h + 1e-6;
+  const apart = (a, b) => a.x + a.w <= b.x + 1e-6 || b.x + b.w <= a.x + 1e-6 || a.y + a.h <= b.y + 1e-6 || b.y + b.h <= a.y + 1e-6;
+  for (const [W, H] of sizes) {
+    const L = albumLayout(W, H);
+    const win = { x: 0, y: 0, w: W, h: H };
+    const faults = [];
+    if (!within(L, win)) faults.push('chassis off the window');
+    L.cells.forEach((c, k) => {
+      if (Math.abs(c.w / c.h - CELL_RATIO) > 0.012) faults.push(`cell ${k} is not a picture's shape`);
+      if (!within(c, L.screen)) faults.push(`cell ${k} off the screen`);
+      for (let j = 0; j < k; j++) if (!apart(c, L.cells[j])) faults.push(`cells ${j} and ${k} overlap`);
+    });
+    for (const name of ['close', 'prevHit', 'nextHit']) {
+      if (!within(L[name], win)) faults.push(`${name} off the window`);
+      if (L.short && (L[name].w < PHONE.tap || L[name].h < PHONE.tap)) faults.push(`${name} under a finger's size`);
+      for (const c of L.cells) if (!apart(L[name], c)) faults.push(`${name} over a cell`);
+    }
+    if (!apart(L.close, L.nextHit) || !apart(L.prevHit, L.nextHit) || !apart(L.close, L.prevHit)) faults.push('controls overlap');
+    // no smaller than the original's 220 × 118 would be on this window
+    const old = 220 * Math.min(1, W / 800, H / 600);
+    if (L.cells[0].w < old) faults.push(`cells smaller than the original's (${L.cells[0].w} < ${old.toFixed(0)})`);
+    same(`album at ${W} × ${H}`, faults, []);
+  }
+  same('album on a desktop: a foot with the housing; on a phone on its side: none', [albumLayout(1280, 720).short, albumLayout(852, 393).short, albumLayout(768, 1024).short], [false, true, false]);
+
+  // the album's own picks, by where the port draws it
+  const made = () => {
+    const album = new AlbumView({}, memory(), () => true, true);
+    for (let n = 1; n <= 9; n++) album.prefile(n, ALBUM_PICTURES.slice((n - 1) * 9, n * 9));
+    album.unlocked.add(4);
+    album.unlocked.add(13);
+    album.lay = albumLayout(1280, 720);
+    album.start();
+    for (let i = 0; i < 80; i++) album.tick();
+    album.awaiting = true;
+    return album;
+  };
+  const mid = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+  /** A click at `p`, then frames with the pointer left there, until the album gives a pick or `most` frames pass. */
+  const click = (album, p, most = 80) => {
+    for (let i = 0; i < most; i++) {
+      album.tick();
+      if (album.input({ keys: [], pointer: p, click: i === 0 })) return album.pick;
+    }
+    return null;
+  };
+  {
+    const album = made();
+    const L = album.lay;
+    same('album hit test', [...L.cells.map((c) => album.at(mid(c)).thumb), album.at(mid(L.nextHit)).sw, album.at(mid(L.prevHit)).sw, album.at(mid(L.close)).sw, album.at({ x: 2, y: 2 })],
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, { sw: -1, thumb: -1 }]);
+    same('album opened: page 1, the seen picture loaded', [album.state, album.page, album.loaded], [1, 1, [false, false, false, false, true, false, false, false, false]]);
+    same('a picture not yet seen is not picked', click(album, mid(L.cells[0]), 30), null);
+    same('what a click may do', [album.over(mid(L.cells[0])), album.over(mid(L.cells[4])), album.over(mid(L.prevHit)), album.over(mid(L.nextHit)), album.over(mid(L.close))], [false, true, false, true, true]);
+    same('a seen picture is picked by its cell', click(album, mid(L.cells[4])), { cancel: 0, number: 4, s1: 'c013', s2: 'd13' });
+  }
+  {
+    const album = made();
+    const L = album.lay;
+    same('no page before the first', [click(album, mid(L.prevHit), 30), album.page], [null, 1]);
+    same('the next switch turns the page', [click(album, mid(L.nextHit), 30), album.page, album.loaded[4]], [null, 2, true]);
+    same('a picture on the second page', click(album, mid(L.cells[4])), { cancel: 0, number: 13, s1: 'c038', s2: 'd38' });
+  }
+  {
+    const album = made();
+    same('the close box leaves the album', click(album, mid(album.lay.close)), { cancel: 1 });
+    const phone = made();
+    phone.lay = albumLayout(852, 393);
+    same('on a phone the switches are in the top band and work the same', [phone.lay.nextHit.y < 10, click(phone, mid(phone.lay.nextHit), 30), phone.page, click(phone, mid(phone.lay.close))], [true, null, 2, { cancel: 1 }]);
+  }
+  same('album plate in each language', ['en', 'ru', 'ja'].map((l) => wordsOf(l).albumPlate), ['ALBUM PANEL', 'АЛЬБОМ', 'アルバム']);
 }
 
 // ---- the flowchart's data is what the scripts give now ----

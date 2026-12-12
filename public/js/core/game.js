@@ -67,7 +67,10 @@ export class Game {
       else this.setTyping(on ? 1 : 0);
     };
     this.saves = new Saves(env.storage);
-    this.album = new Album(catalog.pictures.imgfrm, env.storage, (name) => env.ready([{ kind: 'event', name }]), this.separateMenus);
+    // the page may bring an album of its own make (`env.album`, given what Album's constructor takes): the same
+    // album, drawn and hit its own way
+    const albumArgs = [catalog.pictures.imgfrm, env.storage, (name) => env.ready([{ kind: 'event', name }]), this.separateMenus];
+    this.album = env.album ? env.album(...albumArgs) : new Album(...albumArgs);
     this.stage = new Stage(catalog.pictures.event, env); // the background, the anime layers and the portraits
     this.wait = { state: 0, text: false, click: false, sound: false, timer: false };
     this.lineDue = false;

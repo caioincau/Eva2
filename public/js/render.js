@@ -10,8 +10,8 @@
 // in pieces (the choice box, the highlight bars) without seams between them. Where the interface's size is itself a
 // whole number of the display's pixels, as layout.js chooses it wherever the screen has room, its art goes down
 // pixel for pixel and its letters are drawn at the display's sharpness.
-import { THUMBS } from './core/album.js';
 import { CITY, MENU_SCENES } from './main-menu.js';
+import { anchorOf, cropOf } from './album-view.js';
 import { clearOutside } from './panel-art.js';
 import { flow, reflows } from './reflow.js';
 import { AMBER, ROWS } from './core/text-window.js';
@@ -202,8 +202,12 @@ export class Renderer {
       this.canvas.width = cw;
       this.canvas.height = ch;
     }
-    this.q = q;
-    return q;
+    // What is drawn is placed by the pixels the canvas has. Where the browser's own count of them is not the ratio
+    // it gives (a phone emulated in the developer tools on a display of another ratio: 3 said, 2 there), going by
+    // the ratio drew every part half as large again and off the window's edge.
+    const had = cw / w;
+    this.q = own && Math.abs(had - q) > 0.01 * q ? had : q;
+    return this.q;
   }
 
   /** The window, black, before a frame's parts go on it. */
@@ -358,8 +362,9 @@ export class Renderer {
   }
 
   /**
-   * An album thumbnail: the entry's picture scaled to 220 × 118 (the original stretches it with GDI, likely
-   * StretchBlt, so no smoothing here), through `alb1msk` as a grey mask.
+   * A thumbnail as the original's album has them (the flowchart's now; the album draws its own, album-view.js):
+   * the picture brought to 220 × 118 with no smoothing, as the original does (GDI, likely StretchBlt), through
+   * `alb1msk` as a grey mask.
    */
   thumbnail(name) {
     const img = this.pic('event', name);
@@ -371,7 +376,9 @@ export class Renderer {
     if (this.baked.has(key)) return this.baked.get(key);
     const c = this.offscreen(220, 118).getContext('2d', { willReadFrequently: true });
     c.imageSmoothingEnabled = false;
-    c.drawImage(img, 0, 0, img.width, img.height, 0, 0, 220, 118);
+    // a picture of another shape is cut to it, not squeezed, from where the album cuts it
+    const cut = cropOf(img.width, img.height, 220 / 118, 0.5, anchorOf(name, img.width, img.height, 220 / 118));
+    c.drawImage(img, cut.x, cut.y, cut.w, cut.h, 0, 0, 220, 118);
     const d = c.getImageData(0, 0, 220, 118);
     const mc = this.offscreen(220, 118).getContext('2d', { willReadFrequently: true });
     mc.drawImage(m, 0, 0);
@@ -488,8 +495,8 @@ export class Renderer {
     };
     // a panel is drawn at its own place and laid on the window as far from it as its slide has it
     const panel = (p, k) => this.begin(view.panel, { dy: (panelY(p, k) - p.to) * view.slide });
-    // The system panel and the album filled the original's screen, black round their plates. Smaller than the
-    // window here, they lose that black (`edged`) and the game round them is darkened instead, as far as they are in.
+    // The system panel filled the original's screen, black round its plate. Smaller than the window here, it loses
+    // that black (`edged`) and the game round it is darkened instead, as far as it is in.
     const shade = (p, k) => this.dim(0.6 * Math.max(0, 1 - Math.abs(panelY(p, k) - p.to) / 600));
     this.clear();
     this.begin(view.scene, { rows: view.scene.rows, crisp: false });
@@ -501,9 +508,16 @@ export class Renderer {
     const copy = this.sceneCopy.getContext('2d');
     copy.clearRect(0, 0, 800, AREA_H);
     copy.drawImage(this.scratch, 0, 0, 800 * k, AREA_H * k, 0, 0, 800, AREA_H);
-    if (game.startPanel.state !== 0) {
+    // the album's city, kept on while its script hands back to the menu (album-view.js)
+    if (!game.album.shown() && game.album.lingers?.(game)) {
       this.flush();
-      game.startPanel.paint(this, view.start, panelY(game.startPanel, 0));
+      game.album.paintBehind(this, view.album);
+    }
+    // the main menu: open, or still there behind the system panel that its Load switch brought
+    const solid = game.startPanel.presence(game);
+    if (solid > 0) {
+      this.flush();
+      game.startPanel.paint(this, view.start, panelY(game.startPanel, 0), solid);
     }
     if (game.systemPanel.state !== 0) {
       shade(game.systemPanel, 1);
@@ -527,10 +541,9 @@ export class Renderer {
       this.begin(view.hud);
       this.drawFaces(game.stage);
     }
-    if (game.album.shown()) {
-      shade(game.album, 2);
-      panel(game.album, 2);
-      this.drawAlbum(game.album, game.album.to);
+    if (game.album.shown()) { // the port's own, on the window (album-view.js)
+      this.flush();
+      game.album.paint(this, view.album, panelY(game.album, 2));
     }
     if (game.bar.state === 1 || game.bar.state === 2) {
       this.begin(view.hud);
@@ -801,38 +814,6 @@ export class Renderer {
     for (const n of panel.knobPictures()) {
       const p = this.pic('imgfrm', n.name);
       if (p) g.drawImage(p, n.x, n.y + dy);
-    }
-  }
-
-  /** The album on `albm01`: its loaded thumbnails, the highlight ring, the switches (opaque) and the page number. */
-  drawAlbum(album, y) {
-    const g = this.ctx;
-    const dy = y - album.to;
-    const base = this.edged('albm01');
-    if (base) g.drawImage(base, 0, dy);
-    THUMBS.forEach((r, k) => {
-      const t = album.loaded[k] && this.thumbnail(album.entry(album.page, k));
-      if (t) g.drawImage(t, r.x, r.y + dy);
-    });
-    if (album.state === 1 && album.thumb >= 0) {
-      const r = THUMBS[album.thumb];
-      this.put('imgfrm', { name: 'albcrs1', mask: 'albcrs1m' }, r.x, r.y + dy);
-    }
-    for (const s of album.switches) {
-      const p = this.pic('imgfrm', s.picture());
-      if (p) g.drawImage(p, s.x, s.y + dy);
-    }
-    // two cells of the digit strip `alb1sj1`, a leading zero filled black (0x415670), once the slide is over
-    const strip = this.pic('imgfrm', 'alb1sj1');
-    if (strip && (album.state === 1 || (album.state === 2 && (!album.motion || album.motion.finished)))) {
-      const tens = Math.trunc(album.page / 10) % 10;
-      const ones = album.page % 10;
-      if (tens) g.drawImage(strip, 24 * tens, 0, 24, 32, 590, 522 + dy, 24, 32);
-      else {
-        g.fillStyle = '#000';
-        g.fillRect(590, 522 + dy, 24, 32);
-      }
-      g.drawImage(strip, 24 * ones, 0, 24, 32, 614, 522 + dy, 24, 32);
     }
   }
 

@@ -182,6 +182,17 @@ export class Album extends Panel {
     this.press = { left: this.pressFrames, done: false, sw: this.thumb >= 0 ? -1 : this.sw };
   }
 
+  /**
+   * What of the album is at `p`: a switch (`sw`) or a thumbnail's place (`thumb`), -1 where there is none. On the
+   * original's picture here; a page that draws the album its own way (the port's album-view.js) says where its are.
+   */
+  at(p) {
+    const dy = this.y - this.to;
+    const sw = this.switches.findIndex((w) => w.contains(p.x, p.y, 0, dy));
+    if (sw >= 0) return { sw, thumb: -1 };
+    return { sw: -1, thumb: THUMBS.findIndex((r) => p.x >= r.x && p.y >= r.y + dy && p.x < r.x + 220 && p.y < r.y + dy + 118) };
+  }
+
   /** The pointer and the keys (0x406a40): only while a pick is awaited. */
   point(inp) {
     if (!this.awaiting) return;
@@ -189,15 +200,13 @@ export class Album extends Panel {
     if (!keys.length) {
       const p = inp.pointer;
       if (!p || this.press) return;
-      const dy = this.y - this.to;
-      const s = this.switches.findIndex((w) => w.contains(p.x, p.y, 0, dy));
+      const { sw: s, thumb: t } = this.at(p);
       if (s >= 0) {
         this.thumb = -1;
         this.keyboard = false;
         this.sw = s;
         return;
       }
-      const t = THUMBS.findIndex((r) => p.x >= r.x && p.y >= r.y + dy && p.x < r.x + 220 && p.y < r.y + dy + 118);
       if (t >= 0) {
         this.sw = -1;
         this.keyboard = false;

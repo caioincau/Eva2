@@ -333,7 +333,7 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
-  width: clamp(138px, 15vw, 214px);
+  width: clamp(196px, 24vw, 330px);
   padding: 8px 10px clamp(12px, 1.9svh, 22px);
 }
 .team img {
@@ -385,7 +385,7 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
   .title-art p:first-of-type { letter-spacing: 0.1em; }
 }
 html:lang(ru) .front {
-  padding-top: calc(env(safe-area-inset-top) + clamp(46px, 2.5vw + 31px, 70px));
+  padding-top: calc(env(safe-area-inset-top) + clamp(58px, 4vw + 30px, 92px)); /* room for the logo over the title */
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .front { flex-direction: row; gap: 3vw; padding: 21px 12px 10px; }
@@ -395,6 +395,6 @@ html:lang(ru) .front {
   .console { width: min(47vw, 398px); margin-top: 0; padding-inline: 12px; }
   .langs button { font-size: clamp(11px, 1.9vw, 15px); padding-inline: 3px; }
   html:lang(ru) .front { padding-top: 21px; }
-  .title-art[data-title="ru"] { margin-top: calc(26px + env(safe-area-inset-top)); }
-  .team { width: 138px; }
+  .title-art[data-title="ru"] { margin-top: calc(36px + env(safe-area-inset-top)); }
+  .team { width: 196px; }
 }

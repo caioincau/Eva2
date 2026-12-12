@@ -5,8 +5,11 @@
 
 const VERSION = 1;
 const FILE_APP = 'girlfriend-of-steel-2nd';
-// what a save file may bring in: the slots, the quick save, the entries, the album's unlocks and the settings
-const FILE_KEYS = /^(save[0-7]|quick|entries|album|settings|typing|lang)$/;
+// what a save file may bring in: the slots, the quick save, which of them was made last, the entries, the album's
+// unlocks and the settings
+const FILE_KEYS = /^(save[0-7]|quick|latest|entries|album|settings|typing|lang)$/;
+/** The keys a save is kept under: the eight slots and the quick save. */
+export const SAVE_KEY = /^(save[0-7]|quick)$/;
 /** Scripts that are not story scenes: nothing goes back to them. */
 const NOT_STORY = new Set(['tinit', 'start', 'talbum', 'tsystem', 'tstaff', 't9999']);
 
@@ -79,6 +82,9 @@ export class Records {
     const entries = Object.entries(file.keys).filter(([k, v]) => FILE_KEYS.test(k) && typeof v === 'string');
     if (!entries.length) return false;
     for (const [key, value] of entries) this.storage.set(key, value);
+    // which save is the last made is the file's to say, not the order its keys were written in here
+    if (typeof file.keys.latest === 'string') this.storage.set('latest', file.keys.latest);
+    else if (entries.some(([key]) => SAVE_KEY.test(key))) this.storage.remove('latest');
     this.read();
     return true;
   }

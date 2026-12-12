@@ -6,9 +6,10 @@ export const LANG_NAMES = { en: 'English', ru: 'Русский', ja: '日本語'
 const WORDS = {
   en: {
     plate: 'PAUSE PANEL',
+    albumPlate: 'ALBUM PANEL',
     strip: { pause: 'Pause', full: 'Fullscreen', window: 'Window' },
     pages: {
-      main: 'PAUSE', log: 'MESSAGE LOG', chapters: 'CHAPTERS', flow: 'FLOWCHART', settings: 'SETTINGS', data: 'SAVE DATA', hint: 'HINT', confirm: 'CONFIRM',
+      main: 'PAUSE', log: 'MESSAGE LOG', chapters: 'CHAPTERS', flow: 'FLOWCHART', settings: 'SETTINGS', data: 'SAVE DATA', hint: 'HINT', confirm: 'CONFIRM', begin: 'START',
     },
     main: {
       resume: 'Resume', skip: 'Skip', save: 'Quick save', load: 'Quick load', hint: 'Hint', log: 'Message log',
@@ -51,14 +52,16 @@ const WORDS = {
     route: { story: 'Story', explore: 'Explore', choice: 'Choice', scene: 'Scene', card: 'Chapter', current: 'Current scene' },
     flow: { chapter: ['Preface', 'Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8'], over: 'Game over', here: 'The game is here', end: 'Ending' },
     phone: { back: 'Back' },
+    begin: { fresh: 'New game', continue: 'Continue', ask: 'Start a new game or continue?', from: 'Last save', none: 'There is no save to continue yet.' },
     log: { first: 'Oldest', earlier: 'Page up', later: 'Page down', last: 'Latest', help: 'Scroll to review messages.' },
     foot: { back: 'Right click or Esc goes back', backTouch: 'Touch and hold goes back', pages: 'Left and Right turn the page', change: 'Left and Right change a setting', volume: 'Turn the dial along the arc or use − and +.' },
   },
   ru: {
     plate: 'ПАНЕЛЬ ПАУЗЫ',
+    albumPlate: 'АЛЬБОМ',
     strip: { pause: 'Пауза', full: 'Во весь экран', window: 'В окне' },
     pages: {
-      main: 'ПАУЗА', log: 'ЖУРНАЛ ТЕКСТА', chapters: 'ГЛАВЫ', flow: 'СХЕМА СЮЖЕТА', settings: 'НАСТРОЙКИ', data: 'СОХРАНЕНИЯ', hint: 'ПОДСКАЗКА', confirm: 'ПОДТВЕРЖДЕНИЕ',
+      main: 'ПАУЗА', log: 'ЖУРНАЛ ТЕКСТА', chapters: 'ГЛАВЫ', flow: 'СХЕМА СЮЖЕТА', settings: 'НАСТРОЙКИ', data: 'СОХРАНЕНИЯ', hint: 'ПОДСКАЗКА', confirm: 'ПОДТВЕРЖДЕНИЕ', begin: 'СТАРТ',
     },
     main: {
       resume: 'Продолжить', skip: 'Пропуск', save: 'Быстр. запись', load: 'Быстр. загрузка', hint: 'Подсказка', log: 'Журнал текста',
@@ -102,14 +105,16 @@ const WORDS = {
     route: { story: 'Сюжет', explore: 'Поиск', choice: 'Выбор', scene: 'Сцена', card: 'Глава', current: 'Текущая сцена' },
     flow: { chapter: ['Предисловие', 'Глава 1', 'Глава 2', 'Глава 3', 'Глава 4', 'Глава 5', 'Глава 6', 'Глава 7', 'Глава 8'], over: 'Конец игры', here: 'Игра сейчас здесь', end: 'Финал' },
     phone: { back: 'Назад' },
+    begin: { fresh: 'Новая игра', continue: 'Продолжить', ask: 'Начать новую игру или продолжить?', from: 'Последнее сохранение', none: 'Сохранений для продолжения пока нет.' },
     log: { first: 'В начало', earlier: 'Стр. вверх', later: 'Стр. вниз', last: 'В конец', help: 'Прокручивайте текст колёсиком или пальцем.' },
     foot: { back: 'Правый щелчок или Esc: назад', backTouch: 'Долгое касание: назад', pages: 'Влево и вправо: листать', change: 'Влево и вправо: изменить', volume: 'Ведите по дуге или нажимайте − и +.' },
   },
   ja: {
     plate: 'PAUSE PANEL',
+    albumPlate: 'アルバム',
     strip: { pause: 'ポーズ', full: 'フルスクリーン', window: 'ウィンドウ' },
     pages: {
-      main: 'ポーズ', log: 'メッセージログ', chapters: 'チャプター', flow: 'フローチャート', settings: '設定', data: 'セーブデータ', hint: 'ヒント', confirm: '確認',
+      main: 'ポーズ', log: 'メッセージログ', chapters: 'チャプター', flow: 'フローチャート', settings: '設定', data: 'セーブデータ', hint: 'ヒント', confirm: '確認', begin: 'スタート',
     },
     main: {
       resume: 'ゲームに戻る', skip: 'スキップ', save: 'クイックセーブ', load: 'クイックロード', hint: 'ヒント', log: 'メッセージログ',
@@ -153,6 +158,7 @@ const WORDS = {
     route: { story: '物語', explore: '探索', choice: '選択', scene: 'シーン', card: '章', current: '現在地' },
     flow: { chapter: ['序章', '第１章', '第２章', '第３章', '第４章', '第５章', '第６章', '第７章', '第８章'], over: 'ゲームオーバー', here: 'いまここ', end: 'エンディング' },
     phone: { back: '戻る' },
+    begin: { fresh: 'はじめから', continue: 'つづきから', ask: 'はじめから始めますか？　つづきから再開しますか？', from: '最後のセーブ', none: 'つづきから再開できるセーブがありません。' },
     log: { first: '最初へ', earlier: '前のページ', later: '次のページ', last: '最新へ', help: 'スクロールでログを読み返せます。' },
     foot: { back: '右クリックか Esc で戻る', backTouch: '長押しで戻る', pages: '左右でページ送り', change: '左右で設定を変更', volume: 'つまみを回すか、− と ＋ で音量を調整' },
   },

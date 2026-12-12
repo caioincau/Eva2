@@ -328,6 +328,48 @@ export function paintControls(panel, g, art, actions, drawBody, counter) {
 }
 
 // A warning lamp framed by the same slanted bars as the display heading.
+/** Start's question on the main menu: New game or Continue, and under it where the last save is. */
+export function paintBegin(panel, g, art) {
+  const { control, last } = panel.page;
+  const { phone, controls } = panel.m;
+  const { body, compact, confirm } = controls;
+  const words = panel.words;
+  const caps = paintCase(panel, g, art, '');
+  const cx = body.x + body.w / 2;
+  const width = body.w - (phone ? 12 : 36);
+  const askSize = phone ? 20 : 28;
+  const lastSize = phone ? 16 : 20;
+  const askFace = `700 ${askSize}px ${FACE}`;
+  const lastFace = `400 ${lastSize}px ${panel.family}`;
+  const node = last && NODES.find(n => n.stem === String(last.stem).toLowerCase());
+  g.font = askFace;
+  const ask = wrap(g, words.begin.ask, width);
+  g.font = lastFace;
+  const where = !last ? wrap(g, words.begin.none, width)
+    : node ? [words.begin.from, panel.flow.label(node)] : [];
+  const gap = compact ? 8 : 16;
+  const height = ask.length * (askSize + 6) + (where.length ? gap + where.length * (lastSize + 6) : 0);
+  let y = body.y + (body.h - height) / 2;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = askFace;
+  g.fillStyle = WHITE;
+  for (const line of ask) {
+    g.fillText(line, cx, y + (askSize + 6) / 2, width);
+    y += askSize + 6;
+  }
+  y += gap;
+  g.font = lastFace;
+  g.fillStyle = GOLD;
+  for (const line of where) {
+    g.fillText(line, cx, y + (lastSize + 6) / 2, width);
+    y += lastSize + 6;
+  }
+  lamp(g, confirm.yes, caps(words.begin.fresh), control === 'fresh', false, panel.press?.control === 'fresh');
+  lamp(g, confirm.no, caps(words.begin.continue), control === 'continue', !last, panel.press?.control === 'continue');
+  footer(panel, g, panel.host.touch() ? words.foot.backTouch : words.foot.back);
+}
+
 function caution(g, cx, cy, size, width) {
   g.save();
   g.translate(cx, cy);

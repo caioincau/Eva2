@@ -1,7 +1,7 @@
 // The display and side switches share a case. The flowchart takes the whole window.
 // On touch screens the same controls are laid out on a separate canvas at finger size.
 // The panel does nothing to the game itself. Its host in main.js provides the actions.
-import { controlsLayout, dialHit, dialTurn, metalTab, moveControl, paintChapters, paintConfirm, paintControls, paintLog, paintSettings, valueCentre, LAMPS, legend } from './pause-controls.js';
+import { controlsLayout, dialHit, dialTurn, metalTab, moveControl, paintBegin, paintChapters, paintConfirm, paintControls, paintLog, paintSettings, valueCentre, LAMPS, legend } from './pause-controls.js';
 import { Motion } from './core/motion.js';
 import { FRAME_MS, MENU_MS, menuFrames } from './core/timing.js';
 import { KEY, Switch } from './core/panels.js';
@@ -92,6 +92,11 @@ export class PausePanel {
     return this.state !== 0;
   }
 
+  /** Open over the main menu, not over a game: on Settings or on Start's question. */
+  get overMenu() {
+    return this.pages[0]?.name !== 'main';
+  }
+
   get chartOpen() {
     return this.active && this.page.name === 'flow';
   }
@@ -124,9 +129,16 @@ export class PausePanel {
 
   // ---- opening and closing ----
 
-  open(instant = false, settingsOnly = false) {
+  /**
+   * `root`, the page it opens on: 'main', the Pause Panel in a game; or, over the main menu, 'settings' (its fourth
+   * switch) or 'begin' (Start: New game or Continue, the latter lit first where there is a save to continue).
+   */
+  open(instant = false, root = 'main') {
     if (this.state === 1 || this.state === 2) return;
-    this.pages = settingsOnly ? [{ name: 'settings', at: 0, keyboard: true }] : [{ name: 'main', control: 'resume', keyboard: true }];
+    if (root === 'begin') {
+      const last = this.host.do.latest();
+      this.pages = [{ name: 'begin', control: last ? 'continue' : 'fresh', last, keyboard: true }];
+    } else this.pages = root === 'settings' ? [{ name: 'settings', at: 0, keyboard: true }] : [{ name: 'main', control: 'resume', keyboard: true }];
     this.note = null;
     this.busy = false;
     this.press = null;
@@ -273,7 +285,7 @@ export class PausePanel {
 
   art() {
     const lang = this.host.lang();
-    const plate = this.pages[0].name === 'settings' ? menuTitle(lang) : this.words.plate;
+    const plate = this.overMenu ? menuTitle(lang) : this.words.plate;
     const albm = this.host.renderer.pic('imgfrm', 'albm01');
     if (!albm) return this.chassis;
     if (!this.chassis || this.chassis.lang !== lang || this.chassis.plate !== plate || this.chassis.from !== albm) {
@@ -305,7 +317,7 @@ export class PausePanel {
     if (!art) return;
     const y = placed ? 0 : this.offset(between);
     g.save();
-    if (m.phone && (this.pages[0].name === 'settings' || m.lay.w < m.view.w || m.lay.h < m.view.h)) {
+    if (m.phone && (this.overMenu || m.lay.w < m.view.w || m.lay.h < m.view.h)) {
       g.fillStyle = `rgba(0,0,0,${(0.72 * (1 - Math.min(1, Math.abs(y) / m.view.h))).toFixed(3)})`;
       g.fillRect(0, 0, m.view.w, m.view.h);
     }
@@ -507,6 +519,34 @@ const PAGES = {
     paint(panel, g, art) {
       paintControls(panel, g, art, PAGES.data.actions(panel));
     },
+  },
+
+  // Start on the main menu: New game, which the script takes as the original's Start, or Continue, the last save
+  // made (the quick save or one of the eight slots) loaded as a quick load is. Its two keys are the confirm page's.
+  begin: {
+    keys: (panel) => ({ fresh: panel.m.controls.confirm.yes, continue: panel.m.controls.confirm.no }),
+    tick(panel, inp) {
+      const { page } = panel;
+      const keys = PAGES.begin.keys(panel);
+      const previous = page.control;
+      for (const k of inp.keys || []) {
+        page.control = k === KEY.up || k === KEY.left ? 'fresh' : 'continue';
+        page.keyboard = true;
+      }
+      const under = inp.pointer && (inp.moved || inp.click) && Object.keys(keys).find(id => inside(inp.pointer, keys[id]));
+      if (under) {
+        page.control = under;
+        page.keyboard = false;
+      }
+      if (page.control !== previous) panel.note = null;
+      if (inp.click ? !under : !inp.enter) return;
+      const { do: act } = panel.host;
+      const then = page.control === 'fresh' ? () => { act.newGame(); panel.close(); }
+        : page.last ? () => panel.run(act.continueGame, { close: true })
+          : () => panel.say(panel.words.begin.none);
+      panel.press = { control: page.control, left: PRESS_FRAMES, then };
+    },
+    paint: paintBegin,
   },
 
   confirm: {

@@ -18,9 +18,11 @@ import { Renderer, uiPictures } from './render.js';
 import { capture, capturePanels, Between } from './smooth.js';
 import { PausePanel, Strip } from './pause-panel.js';
 import { MainMenu, menuLayout } from './main-menu.js';
+import { AlbumView, albumLayout } from './album-view.js';
 import { STRIP } from './panel-art.js';
 import { Settings, VOLUME_STEPS } from './settings.js';
-import { Records, isStory } from './records.js';
+import { Records, SAVE_KEY, isStory } from './records.js';
+import { SLOTS } from './core/saves.js';
 import { MessageLog } from './log.js';
 import { findHint } from './hint.js';
 import { LANG_NAMES, wordsOf } from './ui-words.js';
@@ -57,6 +59,8 @@ const storage = {
   set: (key, text) => {
     try {
       localStorage.setItem(`gos2.${key}`, text);
+      // which save was made last, the quick save or a slot: what the main menu's Continue loads (latestSave)
+      if (SAVE_KEY.test(key)) localStorage.setItem('gos2.latest', key);
     } catch (err) {
       report('error', `couldn't keep ${key}: ${err.message}`);
     }
@@ -197,6 +201,9 @@ const panel = new PausePanel({
     skip: () => startSkip(),
     quickSave,
     quickLoad,
+    latest: latestSave,
+    continueGame,
+    newGame: () => game.startPanel.startNow(),
     jump,
     toTitle,
     setLang: (to) => switchLanguage(to),
@@ -211,11 +218,11 @@ const panel = new PausePanel({
 const strip = new Strip({ lang: () => lang, isFull, touch: () => touching(), scale: () => view.strip.s });
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)'); // then the panel is there at once, without its slide
-function openPause(instant = false, settingsOnly = false) {
+function openPause(instant = false, root = 'main') {
   if (!game || game.ended || panel.active) return;
   stopSkip();
   hold('pause');
-  panel.open(instant || calm.matches, settingsOnly);
+  panel.open(instant || calm.matches, root);
   beforeMenus = null;
   choosePanelForm();
   canvas.focus({ preventScroll: true }); // opened from the strip's button by the keyboard: the keys go on to the panel
@@ -302,6 +309,28 @@ async function resume(rec) {
 
 async function quickLoad() {
   const rec = records.quick;
+  return rec ? resume(rec) : 'noQuick';
+}
+
+/**
+ * The save made last, the quick save or one of the eight slots: storage notes the key of each as it is written.
+ * Saves from before that was noted, or a slot since deleted: the quick save, else the first slot that holds one.
+ */
+function latestSave() {
+  const read = (key) => (key === 'quick' ? records.quick : SAVE_KEY.test(key || '') ? game.saves.read(Number(key.slice(4))) : null);
+  const last = read(storage.get('latest'));
+  if (last) return last;
+  if (records.quick) return records.quick;
+  for (let n = 0; n < SLOTS; n++) {
+    const rec = game.saves.read(n);
+    if (rec) return rec;
+  }
+  return null;
+}
+
+/** The main menu's Continue: the last save loaded as a quick load is. */
+async function continueGame() {
+  const rec = latestSave();
   return rec ? resume(rec) : 'noQuick';
 }
 
@@ -454,8 +483,14 @@ function look() {
   const w = canvas.clientWidth || 800;
   const h = canvas.clientHeight || 600;
   // by the display's own pixels even where the canvas has fewer (a 5K display), so a size is the same on every display
-  view = arrange(w, h, { dpr: window.devicePixelRatio || 1, touch: touching(), story: isScene(game), wide: settings.get('layout') === 'wide', panelUp: panelUp(game) });
-  view.start = menuLayout(w, h);
+  const start = menuLayout(w, h);
+  // the system panel that the main menu's Load brought stands beside the menu, which is still drawn (main-menu.js)
+  const beside = game && game.systemPanel.state !== 0 && game.startPanel.presence(game) > 0 ? start : null;
+  view = arrange(w, h, { dpr: window.devicePixelRatio || 1, touch: touching(), story: isScene(game), wide: settings.get('layout') === 'wide', panelUp: panelUp(game), beside });
+  view.start = start;
+  // the album is laid out for the window it is on, and takes the pointer by the same numbers (album-view.js)
+  view.album = albumLayout(w, h);
+  if (game) game.album.lay = view.album;
   // the two tabs' buttons for the keyboard lie over where the canvas draws them
   const { x, s } = view.strip;
   const at = `${x}|${s}`;
@@ -472,16 +507,26 @@ const onStrip = () => pointOn(view.strip, pointer);
 /** The tab under the pointer. */
 const stripHit = () => strip.hit(onStrip());
 
+/**
+ * A phone on its side has the album's switches and close box along the top edge, where the tabs come down: while
+ * the album is up there the tabs stay out, and the edge is the album's alone.
+ */
+const tabsOut = () => !!game && game.album.shown() && !!view.album?.short;
+
 /** A click at the pointer: the strip's first, then the game's or the panel's. */
 function press(type) {
   if (!game) return;
   if (!panel.active) {
-    const hit = stripHit();
-    if (hit === 'pause') return openPause();
-    if (hit === 'full') return toggleFull();
-    // a tap at the top edge, or a click there while the tabs are on their way down, brings them down and is not the game's
-    const p = onStrip();
-    if (p && strip.y < 0 && p.y >= 0 && p.y < (type === 'touch' ? STRIP.h + 10 : 14)) return strip.show(type === 'touch' ? 3500 : 1500);
+    // where the album has a control (its close box is by the top edge on every screen), the click is the album's
+    const albums = game.album.shown() && game.album.at(pointer).sw >= 0;
+    if (!albums) {
+      const hit = stripHit();
+      if (hit === 'pause') return openPause();
+      if (hit === 'full') return toggleFull();
+      // a tap at the top edge, or a click there while the tabs are on their way down, brings them down and is not the game's
+      const p = onStrip();
+      if (!tabsOut() && p && strip.y < 0 && p.y >= 0 && p.y < (type === 'touch' ? STRIP.h + 10 : 14)) return strip.show(type === 'touch' ? 3500 : 1500);
+    }
     if (skipping) return stopSkip();
   }
   pending.click = true;
@@ -691,7 +736,8 @@ function forGame(input) {
   // the choice box has a size of its own (layout.js); while it is up it alone takes the pointer
   const start = game.startPanel.state !== 0 && game.select.state === 0;
   const part = start ? view.start : game.select.state !== 0 ? view.select : view.hud;
-  out.pointer = pointOn(part, input.pointer) || offScreen;
+  // the album is on the window itself, in the page's pixels
+  out.pointer = (game.album.shown() ? input.pointer : pointOn(part, input.pointer)) || offScreen;
   if (start && !input.moved && !input.click && (game.startPanel.row.keyboard || input.keys.length)) out.pointer = null;
   return out;
 }
@@ -725,7 +771,7 @@ function loop(real) {
       } else {
         if (SMOOTH) beforeMenus = { panels: capturePanels(game) };
         game.menuFrame(game.menuWaiting() ? forGame(takeInput()) : undefined);
-        strip.tick(onStrip(), false);
+        strip.tick(onStrip(), tabsOut());
       }
     }
     let between = null;
@@ -759,7 +805,7 @@ function loop(real) {
     const over = panel.active ? null : stripHit();
     const dial = panel.active && panel.dialAt(forPanel({ pointer }).pointer);
     const chartControl = panel.chartOpen && panel.flow.hover !== null;
-    const startControl = !panel.active && game.startPanel.under(pointOn(view.start, pointer));
+    const startControl = !panel.active && (game.startPanel.under(pointOn(view.start, pointer)) || game.album.over(pointer));
     const cursor = dialDrag ? 'grabbing' : dial?.step === 0 ? 'grab'
       : chartControl || startControl || dial || over === 'pause' || over === 'full' ? 'pointer' : '';
     canvas.style.cursor = cursor;
@@ -827,7 +873,8 @@ async function start(card) {
   renderer.setLang(lang);
   const env = {
     now, report, audio, random: Math.random, storage,
-    startPanel: new MainMenu(() => openPause(false, true), document.querySelector('.team img')),
+    startPanel: new MainMenu(() => openPause(false, 'settings'), document.querySelector('.team img'), () => openPause(false, 'begin')),
+    album: (...args) => new AlbumView(...args),
     ready: (needs) => assets.ready(needs),
     script: (stem) => assets.script(stem),
     measure: (text) => renderer.measureItem(text),

@@ -53,6 +53,9 @@ body.playing .front { display: none; }
     transform: rotate(90deg);
   }
 }
+/* A browser on a touch screen tints what was tapped, and the canvas is the whole screen and takes the keys
+   (tabindex), so every tap on one of the game's switches flashed the screen blue. The game lights its own switches. */
+#stage, #stage * { -webkit-tap-highlight-color: transparent; }
 body.playing { overflow: hidden; overscroll-behavior: none; }
 body.playing #stage { display: grid; }
 

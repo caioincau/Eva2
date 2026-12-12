@@ -26,6 +26,8 @@ export const PHONE = { tap: 44, maxW: 640, maxH: 920 };
 const BAND_SIZE = 1.5; // the band's things beside the panels, where the window has room: they are read and worked all through a scene
 const SELECT_SIZE = 0.85; // the choice box beside the rest of the band's things, where they are larger than the panels
 const DESK_ROW = 29; // a row of the choice box and of the desktop's Pause Panel, in the game's rows
+const SYSTEM_ART = { x: 4, w: 792 }; // the columns of its 800 that the system panel's art takes (`spanel`)
+const BESIDE_GAP = 8; // CSS pixels between the system panel and the main menu it stands beside, and the window's edge
 
 /**
  * The interface's size on a window `W` × `H` (CSS pixels) of a display with `dpr` pixels to each: the page's pixels
@@ -57,7 +59,8 @@ export function uiScale(W, H, dpr = 1, touch = false) {
  *   select  the choice box: a little smaller than the rest of the band's things (SELECT_SIZE) where they are larger
  *           than the panels, and never smaller than the panels; about the middle of the band's top edge, so it
  *           stays as near the text window. Under a finger it keeps the band's size, its rows being what is hit
- *   panel   the start panel, the system panel, the album, the Pause Panel: 800 × 600 in the window's middle
+ *   panel   the start panel, the system panel, the Pause Panel: 800 × 600 in the window's middle (the album is
+ *           laid out for the window by album-view.js)
  *   strip   the two tabs that hang from the top edge: 800 columns that end at the picture's right edge, so the tabs
  *           are at its corner; no smaller than a finger can read and hit
  *   slide   how far a panel that the game has 600 rows from its place is drawn from it, so that it comes in from
@@ -65,13 +68,20 @@ export function uiScale(W, H, dpr = 1, touch = false) {
  *   text    the text window's size within the hud, and how solid it is. On the picture (`onPicture`) the renderer
  *           draws its lines alone, with no window (render.js, drawText); `solid` is for the window with a panel up
  * `story`: a story scene, whose picture is 436 rows; `wide`: the wide layout; `panelUp`: one of the game's own panels
- * is up, and the band's things go where it is, as on the original's one screen.
+ * is up, and the band's things go where it is, as on the original's one screen. `beside`: the main menu's place
+ * (main-menu.js, `menuLayout`) while the system panel that its Load brought is up over it: the panel goes in the
+ * room to the menu's left, in the middle of it and as large as fits there, so the menu is still seen. A menu that
+ * is under its title (`tall`: a window taller than wide) has no such room, and the panel is in the middle as ever.
  */
-export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = false, panelUp = false } = {}) {
+export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = false, panelUp = false, beside = null } = {}) {
   const u = uiScale(W, H, dpr, touch);
   const fit = Math.min(W / 800, H / 600);
-  const panel = { x: (W - 800 * u) / 2, y: (H - 600 * u) / 2, s: u };
-  const slide = (H / 2 + 300 * u) / 600;
+  let panel = { x: (W - 800 * u) / 2, y: (H - 600 * u) / 2, s: u };
+  if (beside && !beside.tall && beside.x > 4 * BESIDE_GAP) {
+    const s = Math.min(u, (beside.x - 2 * BESIDE_GAP) / SYSTEM_ART.w);
+    panel = { x: beside.x / 2 - (SYSTEM_ART.x + SYSTEM_ART.w / 2) * s, y: (H - 600 * s) / 2, s };
+  }
+  const slide = (H / 2 + 300 * panel.s) / 600;
   let scene;
   let hud;
   let text = { scale: 1, solid: 1 };

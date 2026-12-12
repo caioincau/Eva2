@@ -1,5 +1,8 @@
 // The in-game start menu. Its three original results still go to the start script.
-// Settings opens over the menu without ending the script's wait for a pick.
+// Settings opens over the menu without ending the script's wait for a pick. So does Start, where the page gives
+// the menu a `begin`: it asks New game or Continue, and only New game goes on to the script as the original's pick.
+// Load goes to the script, which closes the menu and opens the system panel on a black screen; here the menu stays
+// where it is behind that panel (`stays`), and goes only when a save is loaded.
 import { KEY, LIFT_FRAMES, Panel, Row, Switch, frameNames } from './core/panels.js';
 
 export const CITY = 'c220bg';
@@ -14,6 +17,10 @@ const LABELS = {
 const PITCH = 148, W = 444, H = 600 + PITCH;
 const SERIF = '"Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif';
 const SANS = 'Helvetica, Arial, sans-serif';
+const AT_TITLE = new Set(['start', 'tsystem']); // the scripts the menu and Load's panel are worked from
+// ms: the menu going once Load's panel has closed for good. Closed by its own box the script is back at the menu
+// in some 220 ms (`wait 6`), well inside `after`; a load waits 2.5 s on black, the end of the game 0.5 s and a line.
+const FADE = { after: 400, over: 500 };
 const TITLES = { en: 'MAIN MENU', ru: 'ГЛАВНОЕ МЕНЮ', ja: 'メインメニュー' };
 export const menuTitle = lang => TITLES[lang];
 
@@ -45,9 +52,13 @@ class Rocker extends Switch {
 }
 
 export class MainMenu extends Panel {
-  constructor(settings, teamLogo) {
+  constructor(settings, teamLogo, begin) {
     super({ slide: 10, from: -600, pressFrames: 5, menuClock: true });
     this.settings = settings;
+    this.begin = begin; // asks New game or Continue; without it Start starts a new game at once
+    this.confirmed = false; // New game was chosen: Start's pick goes to the script
+    this.stays = false; // Load was picked: the menu is drawn on, closed, behind the system panel
+    this.gone = null; // when that panel was first seen closed with the script still in it
     this.teamLogo = teamLogo;
     this.row = new Row([
       new Rocker('starst', 0, 29),
@@ -58,7 +69,15 @@ export class MainMenu extends Panel {
   }
 
   open() {
+    const stayed = this.stays;
     super.open();
+    if (stayed) { // back from Load's panel: it never left, so it does not slide in again
+      this.motion = null;
+      this.y = this.to;
+    }
+    this.stays = false;
+    this.gone = null;
+    this.confirmed = false;
     this.row.keyboard = false;
     for (const sw of this.row.switches) {
       sw.phase = 0;
@@ -76,15 +95,61 @@ export class MainMenu extends Panel {
     if (!this.state) this.back = this.console = null;
   }
 
+  /** The script closes the menu before it calls the system panel. After Load it is closed at once, where it stands. */
+  close() {
+    if (!this.stays || this.state === 0) return super.close();
+    this.state = 0;
+    this.motion = null;
+    this.press = null;
+    this.y = this.to;
+  }
+
+  /**
+   * How solid the menu is drawn, 0 to 1: whole while it is open, and while Load's panel is over it. That panel
+   * closed with its script still running means a save is being loaded, or the game ended: the menu fades out.
+   */
+  presence(game, now = performance.now()) {
+    if (this.state !== 0) return 1;
+    if (!this.stays) return 0;
+    // the script the line at pc is from: the system panel's is merged into the one that calls it
+    const stem = String(game.program?.ins[game.pc]?.stem ?? game.program?.stem ?? '').toLowerCase();
+    if (!AT_TITLE.has(stem)) { // the save is in: the game is in its scene
+      this.stays = false;
+      return 0;
+    }
+    if (stem === 'start' || game.systemPanel.state !== 0) {
+      this.gone = null;
+      return 1;
+    }
+    this.gone ??= now;
+    return 1 - Math.min(1, Math.max(0, (now - this.gone - FADE.after) / FADE.over));
+  }
+
   shut() {
     super.shut();
+    this.confirmed = false;
+    this.stays = false;
+    this.gone = null;
     this.back = this.console = null;
+  }
+
+  /** New game, chosen where `begin` asked: the script gets Start's pick on the menu's next frame. */
+  startNow() {
+    if (this.state !== 1) return;
+    this.result = 0;
+    this.picked = this.confirmed = true;
   }
 
   input(input) {
     if (this.state !== 1) return false;
     if (!this.picked && input.click && !this.under(input.pointer)) return false;
     if (!super.input(input)) return false;
+    if (this.result === 0 && this.begin && !this.confirmed) {
+      this.begin();
+      return false;
+    }
+    this.confirmed = false;
+    this.stays = this.result === 1; // Load: its panel comes over the menu
     if (this.result !== 3) return true;
     this.settings();
     return false;
@@ -94,7 +159,8 @@ export class MainMenu extends Panel {
     return this.result === undefined ? 0 : this.result + 1;
   }
 
-  paint(renderer, layout, y) {
+  /** `solid`: `presence`, how much of the menu is still there. */
+  paint(renderer, layout, y, solid = 1) {
     const { out: g, canvas, lang } = renderer;
     const { width, height, x, s } = layout;
     const city = renderer.pic('event', CITY);
@@ -127,7 +193,7 @@ export class MainMenu extends Panel {
       }
     }
     g.save();
-    g.globalAlpha = Math.min(1, (y + 600) / 240);
+    g.globalAlpha = solid * Math.min(1, (y + 600) / 240);
     g.drawImage(this.back.image, 0, 0);
     g.scale(canvas.width / width, canvas.height / height);
     g.imageSmoothingEnabled = true;
@@ -153,7 +219,8 @@ function ramp(g, x, y, w, h, colors) {
   return fill;
 }
 
-function skyline(g, city, { width: w, height: h, tall }) {
+/** The night city behind the menu, on a window `width` × `height`; the album has it behind it too. */
+export function skyline(g, city, { width: w, height: h, tall }) {
   g.fillStyle = '#030719';
   g.fillRect(0, 0, w, h);
   if (!city) return;
