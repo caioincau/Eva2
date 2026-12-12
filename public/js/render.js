@@ -1,15 +1,26 @@
-// Draws a frame of the game on an 800 × 600 canvas, the whole frame every time, back to front in the original's
-// order (docs/engine-spec.md, Drawing): the background and the anime layers, the start and system panels, the
-// text window, the choice box, the photo windows, the portraits, the album and the command bar. It only reads
-// the game's state.
+// Draws a frame of the game, the whole frame every time, back to front in the original's order
+// (docs/engine-spec.md, Drawing): the background and the anime layers, the start and system panels, the text
+// window, the choice box, the photo windows, the portraits, the album and the command bar. It only reads the
+// game's state.
+//
+// The canvas is the window, in the display's own pixels. The frame's parts each have a place and a size on it
+// (layout.js, `arrange`): the picture as large as the window allows, the interface at its own, smaller size. A part
+// is drawn in the game's 800 × 600 on a second canvas, the scratch, with a whole number of pixels to each of the
+// game's, and that is laid on the window at the part's place (`begin`, `flush`). A whole number keeps what is drawn
+// in pieces (the choice box, the highlight bars) without seams between them. Where the interface's size is itself a
+// whole number of the display's pixels, as layout.js chooses it wherever the screen has room, its art goes down
+// pixel for pixel and its letters are drawn at the display's sharpness.
 import { THUMBS } from './core/album.js';
 import { clearOutside } from './panel-art.js';
+import { flow, reflows } from './reflow.js';
+import { AMBER, ROWS } from './core/text-window.js';
 
 const AREA_H = 436;
+const MAX_SCALE = 4; // the scratch's pixels to one of the game's, at most: the rest of the way it is enlarged
+const PICTURE_SCALE = 2; // the same for the picture, which has no letters and no more detail than its 800 × 436
+const BUDGET = 3840 * 2400; // the canvas's pixels, at most (a 4K display's own, and more); a larger display's are shared out:
+// at a 5K display's 14.7 million a laptop's graphics drew 40 frames a second where it draws 60 at these
 const TEXT_FONT = 24; // px: the original asks for a 25 px cell (internal leading included) at 15 px average width
-const ITEM_FONT = 21;
-const ITEM_YELLOW = 'rgb(255,230,0)';
-const ITEM_OLIVE = 'rgb(168,168,0)';
 const BOX_COLS = [222, 16, 34];
 const BOX_ROWS = [40, 16, 40];
 const FAMILY = '"Helvetica Neue", Helvetica, Arial, "Segoe UI", "Noto Sans", "DejaVu Sans", '
@@ -25,8 +36,22 @@ const FAMILIES = {
   rounded: ['"Arial Rounded MT Bold", "Varela Round", Nunito, Quicksand, ui-rounded, "Hiragino Maru Gothic ProN", "Segoe UI", "Noto Sans", sans-serif',
     '"Hiragino Maru Gothic ProN", "Tsukushi B Round Gothic", "Kosugi Maru", ui-rounded, "Yu Gothic", Meiryo, sans-serif'],
 };
+
 const familyOf = (lang, font = 'sans') => (FAMILIES[font] || FAMILIES.sans)[lang === 'ja' ? 1 : 0];
-const TEXT_W = 618; // the text window's width inside its frame: a line wider than this in the face set is drawn narrower
+const TEXT_W = 618; // the width the original gives a line: one wider than this in the face set is drawn narrower
+// The original starts its letters at the very corner of the window's brown ground (33 to 641 across and 17 to 137
+// down the window's picture), a pixel outside it at the left. Here they keep clear of the ground's edges: the lines
+// are drawn a little smaller, all alike, so that the widest still ends as far from the right edge as it starts from
+// the left one, and four rows still fit.
+const GROUND = { x: 33, y: 17, w: 608 };
+const TEXT_PAD = { x: 14, y: 7 };
+const TEXT_FIT = (GROUND.w - 2 * TEXT_PAD.x) / TEXT_W;
+// The choice box's letters are the text window's: its face at the size it comes out there, its amber, and Japanese
+// widened the same. The original lettered its choices olive with a yellow edge in a heavy face
+// (docs/engine-spec.md, Choices, Look); in the faces here that was a lighter yellow with a shadow, smaller than the
+// window's, and the two windows, up together, did not match.
+const ITEM_FONT = TEXT_FONT * TEXT_FIT;
+const ITEM_TOP = 30; // an item's letters from the top of the box: their middle on the highlight's
 const JA_CHAR_PX = 30;
 
 /** The menus' art the frame needs whatever the script does: loaded once, before the game starts. */
@@ -100,14 +125,26 @@ const idOf = (o) => {
 export class Renderer {
   constructor(canvas, assets) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.out = canvas.getContext('2d'); // the window
+    this.scratch = this.offscreen(800, 600);
+    this.ctx = this.scratch.getContext('2d'); // what the frame's parts are drawn on, in the game's pixels
     this.assets = assets;
     this.baked = new Baked();
     this.lastBaked = new Map(); // picture, mask or key → the key of the copy last baked for it
+    this.q = 1; // the canvas's pixels to one of the page's (fit)
+    this.open = null; // the part being drawn on the scratch: { part, rows, dy, k, exact }
+    this.box = null; // the canvas's box as last told: its size on the page (w, h) and in the display's pixels (pw, ph)
+    if (typeof ResizeObserver === 'function') {
+      try {
+        new ResizeObserver(([entry]) => {
+          const px = entry.devicePixelContentBoxSize?.[0];
+          this.box = px ? { w: canvas.clientWidth, h: canvas.clientHeight, pw: px.inlineSize, ph: px.blockSize } : null;
+        }).observe(canvas, { box: 'device-pixel-content-box' });
+      } catch { /* a browser without that box: the arithmetic serves */ }
+    }
     this.sceneCopy = this.offscreen(800, AREA_H);
     this.old = this.offscreen(800, AREA_H);
     this.fade = null; // the fade the snapshot was taken for
-    this.items = this.offscreen(800, 600);
     this.measurer = this.offscreen(4, 4).getContext('2d');
     this.font = 'sans';
     this.setLang('en');
@@ -117,7 +154,7 @@ export class Renderer {
   setLang(lang) {
     this.lang = lang;
     this.family = familyOf(lang, this.font);
-    for (const c of [this.ctx, this.measurer, this.items.getContext('2d')]) {
+    for (const c of [this.ctx, this.measurer]) {
       c.canvas.lang = lang;
       if ('lang' in c) c.lang = lang;
     }
@@ -142,8 +179,135 @@ export class Renderer {
     return c;
   }
 
+  /**
+   * Sizes the canvas to the window, in the display's own pixels (as many as BUDGET allows), and gives how many of
+   * them there are to one of the page's: what layout.js chooses the interface's size by. Cheap when nothing changed.
+   */
+  fit() {
+    const w = this.canvas.clientWidth; // 0 while the game isn't on the page
+    const h = this.canvas.clientHeight;
+    if (!w || !h) return this.q;
+    const dpr = window.devicePixelRatio || 1;
+    const q = Math.min(dpr, Math.sqrt(BUDGET / (w * h)));
+    // the display's own pixels under the canvas where the browser tells them (a page zoomed, or a display at 125 %,
+    // has a box that is no whole number of them by the arithmetic); else the nearest
+    const own = q === dpr && this.box && this.box.w === w && this.box.h === h;
+    const cw = own ? this.box.pw : Math.round(w * q);
+    const ch = own ? this.box.ph : Math.round(h * q);
+    if (cw !== this.canvas.width || ch !== this.canvas.height) {
+      this.canvas.width = cw;
+      this.canvas.height = ch;
+    }
+    this.q = q;
+    return q;
+  }
+
+  /** The window, black, before a frame's parts go on it. */
+  clear() {
+    this.open = null;
+    const out = this.out;
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.globalAlpha = 1;
+    out.globalCompositeOperation = 'source-over';
+    out.fillStyle = '#000';
+    out.fillRect(0, 0, this.canvas.width, this.canvas.height);
+  }
+
+  /**
+   * What is drawn on `this.ctx` from here on is the part `part` ({ x, y, s }, layout.js): placed in the game's
+   * pixels, `rows` of them tall, and laid on the window `dy` of the page's pixels from the part's place (a panel's
+   * slide). Parts that follow one another at the same place share a scratch. `crisp`: art and letters, shown pixel
+   * for pixel where the part's size is a whole number of the display's pixels; a picture is smoothed either way.
+   */
+  begin(part, { rows = 600, dy = 0, crisp = true } = {}) {
+    const o = this.open;
+    if (o && o.part === part && o.rows === rows && o.dy === dy && o.crisp === crisp) return;
+    this.flush();
+    const size = part.s * this.q;
+    const k = Math.max(1, Math.min(crisp ? MAX_SCALE : PICTURE_SCALE, Math.ceil(size - 0.02)));
+    const exact = crisp && Math.abs(size - k) < 0.02;
+    if (this.scratch.width < 800 * k || this.scratch.height < 600 * k) {
+      this.scratch.width = 800 * k;
+      this.scratch.height = 600 * k;
+      this.setLang(this.lang); // a canvas resized forgets its text settings
+    }
+    const g = this.ctx;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, 800 * k, rows * k);
+    g.setTransform(k, 0, 0, k, 0, 0);
+    // the interface's art goes on the scratch pixel for pixel, and is smoothed only on its way to the window, if at all
+    g.imageSmoothingEnabled = !crisp;
+    this.open = { part, rows, dy, crisp, k, exact };
+  }
+
+  /** Lays the part drawn so far on the window. */
+  flush() {
+    const o = this.open;
+    if (!o) return;
+    this.open = null;
+    const { part, rows, k } = o;
+    const out = this.out;
+    const size = part.s * this.q;
+    const x = part.x * this.q;
+    const y = (part.y + o.dy) * this.q;
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.globalAlpha = 1;
+    out.globalCompositeOperation = 'source-over';
+    if (o.exact) {
+      out.imageSmoothingEnabled = false;
+      out.drawImage(this.scratch, 0, 0, 800 * k, rows * k, Math.round(x), Math.round(y), 800 * k, rows * k);
+    } else {
+      out.imageSmoothingEnabled = true;
+      // enlarged further (a display finer than MAX_SCALE), the better filter; brought down a little, the plain one will do
+      out.imageSmoothingQuality = size > k ? 'high' : 'low';
+      out.drawImage(this.scratch, 0, 0, 800 * k, rows * k, x, y, 800 * size, rows * size);
+    }
+  }
+
+  /**
+   * Draws straight on the window, at the open part's place and size, what must blend with all that lies under it
+   * (a portrait's frame of light): a part's scratch is clear where the part has drawn nothing, and has nothing
+   * under it to blend with. What the part has drawn so far goes on the window first.
+   */
+  onWindow(draw) {
+    const o = this.open;
+    if (!o) return;
+    this.flush();
+    const out = this.out;
+    const size = o.part.s * this.q;
+    const x = o.part.x * this.q;
+    const y = (o.part.y + o.dy) * this.q;
+    const scratch = this.ctx;
+    out.save();
+    if (o.exact) out.setTransform(o.k, 0, 0, o.k, Math.round(x), Math.round(y));
+    else out.setTransform(size, 0, 0, size, x, y);
+    out.imageSmoothingEnabled = !o.exact;
+    this.ctx = out;
+    try {
+      draw();
+    } finally {
+      this.ctx = scratch;
+      out.restore();
+    }
+    this.begin(o.part, o);
+  }
+
+  /** Darkens the window as it stands: the game round a panel smaller than it. */
+  dim(alpha) {
+    this.flush();
+    if (!(alpha > 0)) return;
+    const out = this.out;
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.globalAlpha = 1;
+    out.globalCompositeOperation = 'source-over';
+    out.fillStyle = `rgba(0,0,0,${Math.min(1, alpha).toFixed(3)})`;
+    out.fillRect(0, 0, this.canvas.width, this.canvas.height);
+  }
+
   /** A choice's width in pixels at the item font, for the box's size. */
-  measureItem = (text) => this.measurer.measureText(text).width;
+  measureItem = (text) => this.measurer.measureText(text).width * this.textScale;
 
   pic(kind, name) {
     return name ? this.assets.picture(kind, name) : null;
@@ -233,7 +397,10 @@ export class Renderer {
     return out;
   }
 
-  /** A plate with the black round it made clear: in the wide layout the plates lie on the picture, not on the band. */
+  /**
+   * A plate with the black round it made clear: the command bar's in the wide layout, where they lie on the picture
+   * and not on the band, and the panels', which lie on a window larger than they are.
+   */
   edged(name) {
     const img = this.pic('imgfrm', name);
     const slot = `edge|${name}`;
@@ -304,42 +471,76 @@ export class Renderer {
 
   /**
    * The game as its last frame left it, or, given `between` (smooth.js), with what glides placed between its last
-   * two frames. `layout` (layout.js) is the wide one's, or null: the text window, the choice box, the portraits and
-   * the command bar are drawn `layout.shift` rows from their places, the text window a little clear.
+   * two frames. `view` (layout.js, `arrange`) says where each part goes on the window and how large. The window is
+   * left with the last part still on the scratch, for the page's strip and Pause Panel to follow (`begin`), and for
+   * the page to end the frame (`flush`).
    */
-  draw(game, between = null, layout = null) {
+  draw(game, between, view) {
     if (game.lang !== this.lang) this.setLang(game.lang);
-    const g = this.ctx;
     const panelY = (p, k) => (between ? between.panelY(p, k) : p.y);
     const event = (k) => {
       const d = game.stage.events[k + 2].drawn();
       return between ? between.event(d, k) : d;
     };
-    g.save();
-    g.globalCompositeOperation = 'source-over';
-    g.globalAlpha = 1;
-    g.fillStyle = '#000';
-    g.fillRect(0, 0, 800, 600);
+    // a panel is drawn at its own place and laid on the window as far from it as its slide has it
+    const panel = (p, k) => this.begin(view.panel, { dy: (panelY(p, k) - p.to) * view.slide });
+    // The system panel and the album filled the original's screen, black round their plates. Smaller than the
+    // window here, they lose that black (`edged`) and the game round them is darkened instead, as far as they are in.
+    const shade = (p, k) => this.dim(0.6 * Math.max(0, 1 - Math.abs(panelY(p, k) - p.to) / 600));
+    this.clear();
+    this.begin(view.scene, { rows: view.scene.rows, crisp: false });
+    this.ctx.fillStyle = '#000';
+    this.ctx.fillRect(0, 0, 800, view.scene.rows);
     this.drawScene(game.stage, between);
-    this.sceneCopy.getContext('2d').drawImage(this.canvas, 0, 0, 800, AREA_H, 0, 0, 800, AREA_H);
-    if (game.startPanel.state !== 0) this.drawStartPanel(game.startPanel, panelY(game.startPanel, 0));
-    if (game.systemPanel.state !== 0) this.drawSystemPanel(game.systemPanel, panelY(game.systemPanel, 1));
-    const moved = (draw) => {
-      if (!layout) return draw();
+    // the scene as shown, for a fade to start from: a picture, no letters, so kept at the game's own size
+    const k = this.open.k;
+    const copy = this.sceneCopy.getContext('2d');
+    copy.clearRect(0, 0, 800, AREA_H);
+    copy.drawImage(this.scratch, 0, 0, 800 * k, AREA_H * k, 0, 0, 800, AREA_H);
+    if (game.startPanel.state !== 0) {
+      panel(game.startPanel, 0);
+      this.drawStartPanel(game.startPanel, game.startPanel.to);
+    }
+    if (game.systemPanel.state !== 0) {
+      shade(game.systemPanel, 1);
+      panel(game.systemPanel, 1);
+      this.drawSystemPanel(game.systemPanel, game.systemPanel.to);
+    }
+    if (game.text.state === 1 && !game.text.hidden) {
+      this.begin(view.hud);
+      const g = this.ctx;
+      const s = view.text.scale;
       g.save();
-      g.translate(0, layout.shift);
-      draw();
+      if (s !== 1) { // smaller about the middle of its foot
+        g.translate(400 * (1 - s), 600 * (1 - s));
+        g.scale(s, s);
+        g.imageSmoothingEnabled = true;
+      }
+      this.drawText(game.text, game.frames, view.text.solid);
       g.restore();
-      return undefined;
-    };
-    if (game.text.state === 1 && !game.text.hidden) moved(() => this.drawText(game.text, game.frames, layout ? layout.window : 1));
-    if (game.select.state === 1 || game.select.state === 2) moved(() => this.drawSelect(game.select));
-    this.drawEvent(event(0));
-    this.drawEvent(event(1));
-    moved(() => this.drawFaces(game.stage));
-    if (game.album.shown()) this.drawAlbum(game.album, panelY(game.album, 2));
-    if (game.bar.state === 1 || game.bar.state === 2) moved(() => this.drawBar(game.bar, !!layout));
-    g.restore();
+    }
+    if (game.select.state === 1 || game.select.state === 2) {
+      this.begin(view.hud);
+      this.drawSelect(game.select);
+    }
+    for (const d of [event(0), event(1)]) {
+      if (!d) continue;
+      this.begin(view.scene, { crisp: false }); // a photo window lies on the picture, at the picture's size
+      this.drawEvent(d);
+    }
+    if (game.stage.faceDrawn.length) {
+      this.begin(view.hud);
+      this.drawFaces(game.stage);
+    }
+    if (game.album.shown()) {
+      shade(game.album, 2);
+      panel(game.album, 2);
+      this.drawAlbum(game.album, game.album.to);
+    }
+    if (game.bar.state === 1 || game.bar.state === 2) {
+      this.begin(view.bar);
+      this.drawBar(game.bar, view.barOnPicture);
+    }
   }
 
   /** The background (or a fade toward it) and the layers' draw list. */
@@ -388,12 +589,39 @@ export class Renderer {
 
   drawStartPanel(panel, y) {
     const dy = y - panel.to;
-    const base = this.pic('imgfrm', 'starbase');
+    const base = this.edged('starbase');
     if (base) this.ctx.drawImage(base, panel.x, y);
     for (const s of panel.row.switches) {
       const k = this.keyed(s.picture(), [255, 0, 255]);
       if (k) this.ctx.drawImage(k, s.x, s.y + dy);
     }
+  }
+
+  /**
+   * What each of the text window's rows shows: the game's own rows, or for English and Russian those rows wrapped
+   * again for the width their letters have (reflow.js). `g` has the text's font set.
+   */
+  textRows(text, g) {
+    const rows = text.lines.map((cells) => ({ text: (cells || []).map((c) => c.text).join(''), wrap: !!cells?.[0]?.wrap }));
+    const plain = () => rows.map((row) => row.text);
+    if (!reflows(text.lang)) return plain();
+    // the rest of the word being typed, so that it is wrapped as the whole word it will be
+    let ahead = '';
+    if (!text.newlinePending) {
+      for (const c of text.pending) {
+        if (c.kind === 'none') continue;
+        if (c.kind !== 'ch') break;
+        const space = c.text.indexOf(' ');
+        ahead += space < 0 ? c.text : c.text.slice(0, space);
+        if (space >= 0) break;
+      }
+    }
+    const key = `${g.font}|${text.lang}|${ahead}|${rows.map((row) => (row.wrap ? '\t' : '') + row.text).join('\n')}`;
+    if (this.flowed?.key !== key) {
+      const fits = (line) => g.measureText(line).width * this.textScale <= TEXT_W;
+      this.flowed = { key, lines: flow(rows, ahead, text.lang, fits, ROWS) || plain() };
+    }
+    return this.flowed.lines;
   }
 
   drawText(text, frames, solid = 1) {
@@ -406,15 +634,16 @@ export class Renderer {
     g.font = `${TEXT_FONT}px ${this.family}`;
     g.textBaseline = 'top';
     g.fillStyle = `rgb(${text.color.join(',')})`;
-    text.lines.forEach((cells, r) => {
-      const line = (cells || []).map((c) => c.text).join('');
+    g.translate(text.x + GROUND.x + TEXT_PAD.x, text.y + GROUND.y + TEXT_PAD.y);
+    g.scale(TEXT_FIT, TEXT_FIT);
+    this.textRows(text, g).forEach((line, r) => {
       if (!line) return;
       const width = g.measureText(line).width * this.textScale;
       const scale = this.textScale * (width > TEXT_W ? TEXT_W / width : 1);
-      if (scale === 1) g.fillText(line, text.x + 32, text.y + 16 + r * 27 + 2);
+      if (scale === 1) g.fillText(line, 0, r * 27);
       else {
         g.save();
-        g.translate(text.x + 32, text.y + 16 + r * 27 + 2);
+        g.translate(0, r * 27);
         g.scale(scale, 1);
         g.fillText(line, 0, 0);
         g.restore();
@@ -459,19 +688,15 @@ export class Renderer {
         this.nineSlice(hl.canvas, box.x + 21, box.y + 25 + 29 * box.highlight, [16, 16, 16], [32, 0, 0], middle, 0);
       }
     }
-    // olive letters with a yellow edge: yellow at (2, 1), then olive at (4, 3) only where the yellow is
-    const c = this.items.getContext('2d');
-    c.clearRect(0, 0, 800, 600);
-    c.font = `${ITEM_FONT}px ${this.family}`;
-    c.textBaseline = 'top';
-    c.globalCompositeOperation = 'source-over';
-    c.fillStyle = ITEM_YELLOW;
-    box.items.forEach((t, i) => c.fillText(t, box.x + 34, box.y + 29 + 29 * i + 2));
-    c.globalCompositeOperation = 'source-atop';
-    c.fillStyle = ITEM_OLIVE;
-    box.items.forEach((t, i) => c.fillText(t, box.x + 36, box.y + 31 + 29 * i + 2));
-    c.globalCompositeOperation = 'source-over';
-    this.ctx.drawImage(this.items, 0, 0);
+    const g = this.ctx;
+    g.save();
+    g.font = `${ITEM_FONT}px ${this.family}`;
+    g.textBaseline = 'top';
+    g.fillStyle = `rgb(${AMBER.join(',')})`;
+    g.translate(box.x + 34, box.y + ITEM_TOP);
+    g.scale(this.textScale, 1);
+    box.items.forEach((t, i) => g.fillText(t, 0, 29 * i));
+    g.restore();
   }
 
   /** A photo window (docs/engine-spec.md, Event Windows). */
@@ -515,7 +740,7 @@ export class Renderer {
   drawSystemPanel(panel, y) {
     const g = this.ctx;
     const dy = y - panel.to;
-    const base = this.pic('imgfrm', 'spanel');
+    const base = this.edged('spanel');
     if (base) g.drawImage(base, 0, dy);
     panel.lamps.forEach((on, i) => {
       const p = this.pic('imgfrm', `span${i}${on ? 'on' : 'of'}`);
@@ -535,7 +760,7 @@ export class Renderer {
   drawAlbum(album, y) {
     const g = this.ctx;
     const dy = y - album.to;
-    const base = this.pic('imgfrm', 'albm01');
+    const base = this.edged('albm01');
     if (base) g.drawImage(base, 0, dy);
     THUMBS.forEach((r, k) => {
       const t = album.loaded[k] && this.thumbnail(album.entry(album.page, k));
@@ -565,7 +790,9 @@ export class Renderer {
 
   drawFaces(stage) {
     for (const f of stage.faceDrawn) {
-      this.put('imgfrm', { name: f.frame, mask: f.mask, light: f.light }, f.x, f.y);
+      const frame = () => this.put('imgfrm', { name: f.frame, mask: f.mask, light: f.light }, f.x, f.y);
+      if (f.light) this.onWindow(frame); // a frame of light blends with the picture under it
+      else frame();
       const p = this.pic('FACE', f.name);
       if (p) this.ctx.drawImage(p, f.x + f.inset[0], f.y + f.inset[1]);
     }

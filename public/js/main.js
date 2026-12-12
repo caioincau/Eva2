@@ -3,7 +3,7 @@
 // placed between the last two ticks (smooth.js; ?smooth=0 draws each tick as it is).
 //
 // The port's extras are worked from here (PLAN.md, phase 6). The original's own keys stay as they are: a click, Enter
-// or Space goes on, and right click or Esc is its skip. So the Pause Panel (pause-panel.js) opens from the strip at
+// or Space goes on, and right click or Esc is its skip. So the Pause Panel (pause-panel.js) opens from the tab at
 // the top edge, with P, or with a swipe down; while it is open the game's clock and sound stand still, and they stand
 // still while the page is hidden too, which in a scene also brings the panel up. Skip runs the game ahead on the
 // original's skip until a choice (Ctrl held, two fingers held, or the panel's row); auto-advance clicks a read line
@@ -16,13 +16,15 @@ import { AudioOut } from './audio.js';
 import { Renderer, uiPictures } from './render.js';
 import { capture, Between } from './smooth.js';
 import { PausePanel, Strip } from './pause-panel.js';
+import { STRIP } from './panel-art.js';
 import { Settings, VOLUME_STEPS } from './settings.js';
 import { Records, isStory } from './records.js';
 import { MessageLog } from './log.js';
 import { findHint } from './hint.js';
 import { LANG_NAMES, wordsOf } from './ui-words.js';
-import { WIDE, isWide, wantsPhonePanel } from './layout.js';
+import { arrange, isScene, panelUp, pointOn, wantsPhonePanel } from './layout.js';
 import { initFront } from './front.js';
+import { holdLandscape, isFull, pointIn, toggleFull as switchFull } from './orientation.js';
 
 const params = new URLSearchParams(location.search);
 const SMOOTH = params.get('smooth') !== '0';
@@ -190,14 +192,14 @@ const panel = new PausePanel({
     toTitle,
     setLang: (to) => switchLanguage(to),
     setTyping: (typing) => game.setTyping(typing),
-    isFull: () => !!document.fullscreenElement,
+    isFull,
     fullscreen: toggleFull,
     exportFile,
     importFile,
     hint: () => findHint(game, { script: (stem) => assets.script(stem) }),
   },
 });
-const strip = new Strip({ renderer, lang: () => lang, isFull: () => !!document.fullscreenElement });
+const strip = new Strip({ lang: () => lang, isFull, touch: () => touching(), scale: () => view.strip.s });
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)'); // then the panel is there at once, without its slide
 function openPause(instant = false) {
@@ -255,10 +257,8 @@ function togglePause() {
 }
 
 function toggleFull() {
-  if (document.fullscreenElement) return void document.exitFullscreen?.();
-  const refused = () => say(wordsOf(lang).notes.noFull); // an iPhone's browser has none; a frame may not be allowed it
-  if (!stageBox.requestFullscreen) return void refused();
-  stageBox.requestFullscreen().catch(refused);
+  settings.set('full', isFull() ? 0 : 1); // the player's own choice: on a touch screen Start goes by it from now on
+  switchFull(() => say(wordsOf(lang).notes.noFull)); // an iPhone's browser has none; a frame may not be allowed it
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -425,24 +425,48 @@ let pending = { keys: [] };
 let pointer = null;
 let moved = false;
 let liftPointer = false; // a finger's tap: the pointer goes once the game has seen its click
+// `pointer` is in the page's pixels on the canvas (or on the phone panel's): each part of the frame is given it in
+// its own, the game's (layout.js, `pointOn`), since the parts differ in place and size
 const toScreen = (e) => {
-  if (phone) { // the phone's panel: its canvas's own pixels
-    const box = overlay.getBoundingClientRect();
-    return { x: e.clientX - box.left, y: e.clientY - box.top };
-  }
-  const r = canvas.getBoundingClientRect();
-  return { x: ((e.clientX - r.left) * 800) / r.width, y: ((e.clientY - r.top) * canvas.height) / r.height };
+  const { x, y } = pointIn(phone ? overlay : canvas, e);
+  return { x, y };
 };
+
+// Where the frame's parts are on the window (layout.js): worked out again before each frame is drawn
+let view = arrange(800, 600);
+const touching = () => coarse.matches || lastPointerType === 'touch';
+function look() {
+  renderer.fit(); // as many of the screen's pixels as it shows
+  const w = canvas.clientWidth || 800;
+  const h = canvas.clientHeight || 600;
+  // by the display's own pixels even where the canvas has fewer (a 5K display), so a size is the same on every display
+  view = arrange(w, h, { dpr: window.devicePixelRatio || 1, touch: touching(), story: isScene(game), wide: settings.get('layout') === 'wide', panelUp: panelUp(game) });
+  // the two tabs' buttons for the keyboard lie over where the canvas draws them
+  const { x, s } = view.strip;
+  const at = `${x}|${s}`;
+  if (at !== stageBox.dataset.strip) {
+    stageBox.dataset.strip = at;
+    for (const [button, b] of [[pauseButton, STRIP.pause], [fullButton, STRIP.full]]) {
+      Object.assign(button.style, { left: `${x + b.x * s}px`, top: `${b.y * s}px`, width: `${b.w * s}px`, height: `${b.h * s}px` });
+    }
+  }
+}
+
+/** The pointer in the strip's pixels: the two tabs are at its right end. */
+const onStrip = () => pointOn(view.strip, pointer);
+/** The tab under the pointer. */
+const stripHit = () => strip.hit(onStrip());
 
 /** A click at the pointer: the strip's first, then the game's or the panel's. */
 function press(type) {
   if (!game) return;
   if (!panel.active) {
-    const hit = strip.hit(pointer);
+    const hit = stripHit();
     if (hit === 'pause') return openPause();
     if (hit === 'full') return toggleFull();
-    if (hit === 'strip') return undefined;
-    if (pointer.y < 36 && !strip.shown) return strip.show(type === 'touch' ? 3500 : 1500); // a click or tap at the top edge, before the strip is down, brings it down and is not the game's
+    // a tap at the top edge, or a click there while the tabs are on their way down, brings them down and is not the game's
+    const p = onStrip();
+    if (p && strip.y < 0 && p.y >= 0 && p.y < (type === 'touch' ? STRIP.h + 10 : 14)) return strip.show(type === 'touch' ? 3500 : 1500);
     if (skipping) return stopSkip();
   }
   pending.click = true;
@@ -467,7 +491,7 @@ onScreens('pointermove', (e) => {
       clearTimeout(longPress);
     }
     if (f.moved && !f.done && fingers.size === 1) {
-      if (panel.active) pending.scroll = (pending.scroll || 0) + (pointer ? pointer.y - p.y : 0); // a list moves with the finger
+      if (panel.active) pending.scroll = (pending.scroll || 0) + (pointer ? (pointer.y - p.y) / (phone ? 1 : view.panel.s) : 0); // a list moves with the finger
       else if (dy > SWIPE_PX && Math.abs(dx) < dy * 0.7 && performance.now() - f.at < 700) { // a swipe down
         f.done = true;
         openPause();
@@ -564,7 +588,7 @@ window.addEventListener('blur', () => {
   twoFingers = false;
 });
 
-// the strip's two buttons for the keyboard and for screen readers: the canvas draws them
+// the two tabs' buttons for the keyboard and for screen readers: the canvas draws them
 for (const [button, name, act] of [[pauseButton, 'pause', () => togglePause()], [fullButton, 'full', toggleFull]]) {
   button.addEventListener('click', act);
   button.addEventListener('focus', () => { strip.focus = name; });
@@ -573,7 +597,7 @@ for (const [button, name, act] of [[pauseButton, 'pause', () => togglePause()], 
 function labelButtons() {
   const w = wordsOf(lang).strip;
   pauseButton.textContent = w.pause;
-  fullButton.textContent = document.fullscreenElement ? w.window : w.full;
+  fullButton.textContent = isFull() ? w.window : w.full;
 }
 document.addEventListener('fullscreenchange', labelButtons);
 
@@ -612,14 +636,22 @@ const takeInput = () => {
   return input;
 };
 
-/** The game's own input from the page's: the pointer where the game expects it, a finger's highlight let go. */
-function forGame(input, wide) {
-  const p = input.pointer;
+/**
+ * The game's own input from the page's: the pointer where the game expects it, a finger's highlight let go. What
+ * the game hit-tests (the choice box, the command bar, its panels) is on one part of the frame at a time.
+ */
+function forGame(input) {
   const out = { keys: input.keys, click: input.click, rclick: input.rclick, enter: input.enter, esc: input.esc };
-  out.pointer = p ? { x: p.x, y: wide ? p.y - WIDE.shift : p.y } : offScreen;
+  // the command bar has a size of its own (layout.js); while it is up nothing else of the band's takes the pointer
+  out.pointer = pointOn(game && game.bar.state !== 0 ? view.bar : view.hud, input.pointer) || offScreen;
   return out;
 }
 const offScreen = { x: -1, y: -1 };
+
+/** The Pause Panel's: the pointer in the panel's pixels (the phone's panel counts in its canvas's own). */
+function forPanel(input) {
+  return phone ? input : { ...input, pointer: pointOn(view.panel, input.pointer) };
+}
 
 // ---- the loop ----
 let last = 0;
@@ -627,15 +659,7 @@ let owed = 0;
 let uiOwed = 0;
 let lastReal = 0;
 let before = null; // the game as it was before its last tick, for drawing between ticks
-let wide = false;
-
-function setWide(on) {
-  if (wide === on) return;
-  wide = on;
-  canvas.height = on ? WIDE.h : 600;
-  stageBox.classList.toggle('wide', on);
-  renderer.setLang(lang); // a canvas resized forgets its text settings
-}
+let introduced = false; // whether the tabs have shown themselves since the game started
 
 function loop() {
   try {
@@ -647,7 +671,7 @@ function loop() {
     if (panel.active) {
       let ran = 0;
       while (uiOwed >= FRAME_MS && ran < 4) {
-        panel.tick(takeInput());
+        panel.tick(forPanel(takeInput()));
         strip.tick(null, true);
         uiOwed -= FRAME_MS;
         ran++;
@@ -661,7 +685,7 @@ function loop() {
       let ran = 0;
       while ((fast ? ran < SKIP_TICKS : owed >= FRAME_MS && ran < 4) && !game.ended && !panel.active) {
         if (SMOOTH) before = capture(game);
-        const input = forGame(takeInput(), wide);
+        const input = forGame(takeInput());
         if (fast) {
           if (canSkip()) input.rclick = true;
           else if (skipping) stopSkip(); // a choice: the skip is over
@@ -673,15 +697,20 @@ function loop() {
       if (fast || owed > FRAME_MS * 4) owed = 0; // too far behind: drop the debt rather than race
       if (!fast && SMOOTH && before) between = new Between(before, owed / FRAME_MS);
       if (uiOwed >= FRAME_MS) {
-        strip.tick(pointer, false);
+        strip.tick(onStrip(), false); // the pointer anywhere along the window's top edge brings the tabs down
         uiOwed %= FRAME_MS;
       }
     }
-    setWide(isWide(game, settings, panel));
-    const over = panel.active ? null : strip.hit(pointer);
+    look();
+    if (!introduced && isStory(game.program?.stem)) { // the tabs show themselves once, over the first scene and not the start panel
+      introduced = true;
+      strip.show(4000);
+    }
+    const over = panel.active ? null : stripHit();
     canvas.style.cursor = over === 'pause' || over === 'full' ? 'pointer' : '';
-    renderer.draw(game, between, wide ? WIDE : null);
+    renderer.draw(game, between, view);
     const part = Math.min(1, uiOwed / FRAME_MS);
+    renderer.begin(view.strip, { rows: STRIP.h + 2 }); // the two tabs
     strip.paint(renderer.ctx, part);
     if (!overlay.hidden) {
       sizePhone();
@@ -689,7 +718,14 @@ function loop() {
       overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
       overlayCtx.setTransform(phone.dpr, 0, 0, phone.dpr, 0, 0);
       panel.paint(overlayCtx, part);
-    } else panel.paint(renderer.ctx, part);
+    } else if (panel.active) {
+      // the panel is smaller than the window: the game round it goes dark as it comes in, and it comes from the window's edge
+      const off = panel.offset(part);
+      renderer.dim(0.55 * (1 - Math.min(1, Math.abs(off) / 600)));
+      renderer.begin(view.panel, { dy: off * view.slide });
+      panel.paint(renderer.ctx, part, true);
+    }
+    renderer.flush();
   } catch (err) { // a fault in the port: say so on the page rather than freeze
     setPhone(false);
     report('error', err.stack || String(err));
@@ -711,7 +747,6 @@ async function start() {
   if (panel.active) panel.state = 0;
   setPhone(false);
   release('pause');
-  assets.boot = lang; // its tinit runs: the Russian copy's has the Russian team's credit screens
   if (!audio.ctx) assets.audioContext = audio.start();
   if (!holds.size) audio.resume();
   // the English copy's catalog serves all three: sizes and lengths are the same in both copies (checked in phase 5),
@@ -727,7 +762,6 @@ async function start() {
       document.documentElement.lang = lang;
     }
   }
-  assets.boot = lang; // a game started in Japanese without the PS2 files starts in English after all
   renderer.setLang(lang);
   const env = {
     now, report, audio, random: Math.random, storage,
@@ -751,21 +785,27 @@ async function start() {
   window.game = game; // for checking from the console
   window.assets = assets;
   window.renderer = renderer;
-  window.port = { panel, strip, settings, records, log, openPause, findHint };
+  window.port = { panel, strip, settings, records, log, openPause, findHint, view: () => view };
   before = null;
   labelButtons();
   pauseButton.hidden = fullButton.hidden = false;
-  await assets.all([['script', 'tinit'], ['script', 'tsystem'], ...uiPictures(game), ['imgfrm', 'frmbar1']]);
-  game.start('tinit');
+  await assets.all([['script', 'start'], ['script', 'tsystem'], ...uiPictures(game)]);
+  game.start('start'); // straight to the start panel: the original runs tinit first, whose cards it waits 8 s on
   last = now();
   lastReal = performance.now();
   owed = uiOwed = 0;
-  strip.show(4000);
+  introduced = false;
+  look();
   canvas.focus({ preventScroll: true });
   requestAnimationFrame(loop);
 }
 
-for (const b of [startButton, againButton]) b.addEventListener('click', () => start().catch((err) => report('error', err.stack || String(err))));
+for (const b of [startButton, againButton]) {
+  b.addEventListener('click', () => {
+    holdLandscape(!!settings.get('full')); // a phone's game is landscape and has the whole screen, unless the player turned that off
+    start().catch((err) => report('error', err.stack || String(err)));
+  });
+}
 // the catalog is asked for as the page opens: the start page learns from it which languages the server has
 const catalogReady = fetch('/api/catalog/en').then((r) => {
   if (!r.ok) throw new Error(`the server answered ${r.status} for the catalog`);

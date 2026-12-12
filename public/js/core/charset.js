@@ -50,6 +50,13 @@ export function cellsOf(text, lang) {
   return out;
 }
 
+/** The columns `text` takes on a line in `lang`: its bytes, as the window counts them. */
+export function columnsOf(text, lang) {
+  let n = 0;
+  for (const ch of text) n += lang === 'ru' ? 1 : sjisCols(ch);
+  return n;
+}
+
 /** Columns a line holds: 41, or 38 on the Russian exe (0x413089). */
 export const LINE_COLUMNS = { en: 41, ru: 38, ja: 41 };
 

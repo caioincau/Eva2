@@ -4,10 +4,9 @@
 //   - the plate reads PAUSE PANEL: ALBUM is taken out of the plate as lettering.js takes Japanese out, and the new
 //     words are set in its place, in the Russian copy's art in its own bold sans face;
 //   - one large screen for lists, made by joining the album's nine: their frames' outer edges are carried across
-//     the gaps between them, and the inside takes the text window's brown;
+//     the gaps between them, and the inside is a display's dark ground, which pause-panel.js draws on;
 //   - the black round the panel is made clear, so the scene shows behind it.
-// And the strip at the top edge, the original's own full-screen strip (`frmbar1`, Exit and Fullscreen): its two
-// buttons are taken out, each row carried across them, and the port draws its own in their place (pause-panel.js).
+// And where the two tabs at the window's top edge go (pause-panel.js draws them).
 import { erase } from './lettering.js';
 
 /** The album panel's nine screens: the black inside each, and the big screen that joins them. */
@@ -15,7 +14,7 @@ export const CELL_X = [49, 292, 535];
 export const CELL_Y = [80, 222, 363];
 export const CELL = { w: 220, h: 119 };
 export const SCREEN = { x: 49, y: 80, w: 706, h: 402 };
-const BROWN = [68, 43, 0]; // the text window's and the choice box's ground
+export const GROUND = [6, 9, 7]; // the screen's ground: a display switched on, near black
 
 // The plate's lettering: the box the old words are taken out of, and how the new ones are set.
 const PLATE = { box: [16, 27, 250, 62], japanese: 'dark' };
@@ -69,7 +68,7 @@ function joinScreens(d, w) {
   for (let y = SCREEN.y; y < SCREEN.y + SCREEN.h; y++) {
     for (let x = SCREEN.x; x < SCREEN.x + SCREEN.w; x++) {
       const k = (y * w + x) * 4;
-      d[k] = BROWN[0]; d[k + 1] = BROWN[1]; d[k + 2] = BROWN[2];
+      d[k] = GROUND[0]; d[k + 1] = GROUND[1]; d[k + 2] = GROUND[2];
     }
   }
 }
@@ -194,7 +193,7 @@ export function makePhoneChassis(plain, lay, dpr, lang, text) {
   const { x, y, w, h, top, bottom, ft, frame: f, screen } = lay;
   const right = x + w;
   // the screen and its frame
-  g.fillStyle = `rgb(${BROWN.join(',')})`;
+  g.fillStyle = `rgb(${GROUND.join(',')})`;
   g.fillRect(screen.x - 1, screen.y - 1, screen.w + 2, screen.h + 2);
   const F = PIECE.frame;
   const k = F.corner;
@@ -234,30 +233,6 @@ export function makePhoneChassis(plain, lay, dpr, lang, text) {
   return c;
 }
 
-
-// The strip's two buttons, as `frmbar1` has them, and where the port draws its own.
-const STRIP_BUTTONS = [[10, 0, 150, 42], [650, 0, 796, 42]];
-export const STRIP = { h: 49, pause: { x: 16, y: 4, w: 128, h: 32 }, full: { x: 630, y: 4, w: 154, h: 32 } };
-
-/** The strip's ground: `frmbar1` with its buttons taken out, each row carried across them. */
-export function makeStrip(bar) {
-  const { width: w, height: h } = bar;
-  const c = canvasOf(w, h);
-  const g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(bar, 0, 0);
-  const image = g.getImageData(0, 0, w, h);
-  const d = image.data;
-  for (const [x0, y0, x1, y1] of STRIP_BUTTONS) {
-    for (let y = y0; y < Math.min(y1, h); y++) {
-      const a = (y * w + x0 - 1) * 4;
-      const b = (y * w + Math.min(x1, w - 1)) * 4;
-      for (let x = x0; x < x1 && x < w; x++) {
-        const k = (y * w + x) * 4;
-        const t = (x - x0 + 1) / (x1 - x0 + 1);
-        for (let ch = 0; ch < 3; ch++) d[k + ch] = Math.round(d[a + ch] + (d[b + ch] - d[a + ch]) * t);
-      }
-    }
-  }
-  g.putImageData(image, 0, 0);
-  return c;
-}
+// The two tabs that hang from the window's top edge, at its right corner (layout.js, `strip`): where each is in the
+// strip's 800 columns, and how far the strip comes down.
+export const STRIP = { h: 34, pause: { x: 536, y: 0, w: 108, h: 28 }, full: { x: 650, y: 0, w: 136, h: 28 } };

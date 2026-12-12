@@ -5,7 +5,8 @@
 export const FONTS = ['sans', 'serif', 'rounded'];
 export const LAYOUTS = ['original', 'wide'];
 export const VOLUME_STEPS = 10;
-const DEFAULTS = { auto: 0, font: 'sans', layout: 'original', voice: VOLUME_STEPS, music: VOLUME_STEPS, se: VOLUME_STEPS };
+// `full`: on a touch screen Start takes the whole screen, until the player turns it off (orientation.js)
+const DEFAULTS = { auto: 0, full: 1, font: 'sans', layout: 'original', voice: VOLUME_STEPS, music: VOLUME_STEPS, se: VOLUME_STEPS };
 
 export class Settings {
   /** `storage`: { get(key), set(key, text) }; `changed(key, value)` is called after each change. */
@@ -35,7 +36,7 @@ export class Settings {
   valid(key, v) {
     if (key === 'font') return FONTS.includes(v);
     if (key === 'layout') return LAYOUTS.includes(v);
-    if (key === 'auto') return v === 0 || v === 1;
+    if (key === 'auto' || key === 'full') return v === 0 || v === 1;
     return Number.isInteger(v) && v >= 0 && v <= VOLUME_STEPS;
   }
 

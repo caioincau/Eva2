@@ -5,6 +5,7 @@
 // them and select as they go, and each tab's panel is the element its aria-controls names. The panel not shown is
 // hidden="until-found", so the browser's find-in-page still reaches its text; `beforematch` then selects its tab.
 import { FRONT_WORDS } from './front-words.js';
+import { initCast } from './front-cast.js';
 
 const ENGLISH = new Map(); // element → its English, as the HTML has it
 
@@ -66,6 +67,7 @@ function initTabs(list) {
 export function initFront({ lang, available, onLang }) {
   const front = document.getElementById('front');
   initTabs(front.querySelector('[role="tablist"]'));
+  initCast(front);
   const buttons = [...front.querySelectorAll('[data-lang]')];
   const show = (to) => {
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.lang === to));

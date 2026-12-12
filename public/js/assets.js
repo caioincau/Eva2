@@ -4,9 +4,8 @@
 // Languages: the English scripts run in all three, with their Russian and Japanese lines (server/line-map.mjs,
 // japanese.mjs); a picture the Russian copy has its own of (its signs, maps, title cards and menu art) comes from it
 // while Russian is shown, and the English copy's comes back when English is. Japanese's own: the PS2 edition's
-// title and chapter cards, and the menu art as the English copy has it, unlettered. A game started in Russian runs
-// the Russian copy's tinit, with the Russian team's credit screens. The English copy's menu pictures with
-// Japanese-only labels are lettered in English as they arrive (lettering.js), when they come as English's.
+// title and chapter cards, and the menu art as the English copy has it, unlettered. The English copy's menu pictures
+// with Japanese-only labels are lettered in English as they arrive (lettering.js), when they come as English's.
 import { NAME_ARGS } from './core/commands.js';
 import { letter, isLettered } from './lettering.js';
 
@@ -29,7 +28,6 @@ const now = () => performance.now();
 export class Assets {
   constructor(lang, report) {
     this.lang = lang; // the language shown
-    this.boot = lang; // the language the game started in
     this.own = {}; // per language: the pictures it has its own of, { differ: { kind: Set }, only: { kind: Set } }
     this.report = report;
     this.audioContext = null; // set once the player has pressed start
@@ -53,10 +51,10 @@ export class Assets {
     this.lang = lang;
   }
 
-  /** The copy a file comes from: 'en' but for the pictures another language has its own of, and tinit. */
+  /** The copy a file comes from: 'en' but for the pictures another language has its own of. */
   sourceOf(kind, name) {
     const n = String(name).toLowerCase();
-    if (kind === 'script') return n === 'tinit' ? this.boot : 'en';
+    if (kind === 'script') return 'en'; // each with its Russian and Japanese lines
     if (kind === 'sound' || kind === 'FACE') return 'en'; // the same in both copies (npm run compare-pictures)
     for (const [lang, o] of Object.entries(this.own)) if (o.only[kind]?.has(n)) return lang;
     return this.own[this.lang]?.differ[kind]?.has(n) ? this.lang : 'en';

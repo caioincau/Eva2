@@ -151,6 +151,7 @@ export class TextWindow {
     }
     if (cell.kind === 'none') return;
     const w = cell.cols;
+    let wrapped = false;
     if (this.newlinePending) {
       this.newlinePending = false;
       this.newline();
@@ -161,9 +162,11 @@ export class TextWindow {
       if (!hangs) {
         this.newline();
         this.wraps++;
+        wrapped = true;
       }
     }
-    this.lines[this.row].push({ text: cell.text, col: this.col });
+    // `wrap`: the line ran past its last column and this cell starts the next, mid-word (the port's reflow.js joins it back on)
+    this.lines[this.row].push(wrapped ? { text: cell.text, col: this.col, wrap: true } : { text: cell.text, col: this.col });
     this.col += w;
   }
 

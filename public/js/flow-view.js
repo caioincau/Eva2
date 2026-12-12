@@ -6,11 +6,14 @@ import { KEY } from './core/panels.js';
 import { NODES, EDGES, CHAPTERS } from './flow-data.js';
 import { SCREEN } from './panel-art.js';
 
-const AMBER = 'rgb(255,200,0)';
-const DIM = 'rgb(208,152,24)'; // scenes not yet played: 5.1:1 on the screen's brown
-const LINE = 'rgb(112,78,0)';
-const RED = 'rgb(226,84,54)';
-const RED_DIM = 'rgb(128,52,34)';
+// the Pause Panel's colours (pause-panel.js): amber for the scenes played, a dimmer one for those not yet
+const AMBER = 'rgb(255,156,26)';
+const DIM = 'rgb(176,112,34)'; // 5.4:1 on the screen's ground
+const LINE = 'rgb(104,62,10)';
+const RED = 'rgb(255,78,48)';
+const RED_DIM = 'rgb(150,54,36)';
+const BONE = 'rgb(241,236,217)';
+const INK = 'rgb(12,9,3)';
 const byStem = new Map(NODES.map((n) => [n.stem, n]));
 const ROWS = Math.max(...NODES.map((n) => n.row)) + 1;
 const LANES = Math.max(...NODES.map((n) => n.lane)) + 1;
@@ -96,12 +99,22 @@ export class FlowView {
     this.scroll = Math.max(0, Math.min(this.height - this.geo.view.h, this.scroll));
   }
 
-  /** The chapter of the highlighted scene, for the panel's digits. */
-  get chapter() {
-    const n = NODES[this.at];
+  /** The chapter a scene is in: a game over has none of its own and takes that of the scenes before it. */
+  chapterOf(n) {
     if (n.chapter >= 0) return n.chapter;
     const near = NODES.filter((m) => m.chapter >= 0 && m.row <= n.row).pop();
     return near ? near.chapter : 0;
+  }
+
+  /** The chapter of the highlighted scene, for the panel's digits. */
+  get chapter() {
+    return this.chapterOf(NODES[this.at]);
+  }
+
+  /** The scene the game is in, and its chapter's name; null where the game is in none of the chart's. */
+  here() {
+    const node = byStem.get(this.host.current());
+    return node ? { node, chapter: this.host.words().flow.chapter[this.chapterOf(node)] } : null;
   }
 
   /** The chapter before or after: to its card. */
@@ -203,7 +216,7 @@ export class FlowView {
       const lit = k === this.at;
       const over = n.kind === 'over';
       const colour = over ? (played ? RED : RED_DIM) : played ? AMBER : DIM;
-      g.fillStyle = lit ? colour : played ? (over ? 'rgba(226,84,54,0.2)' : 'rgba(255,200,0,0.16)') : 'rgba(0,0,0,0.25)';
+      g.fillStyle = lit ? colour : played ? (over ? 'rgba(255,78,48,0.18)' : 'rgba(255,156,26,0.15)') : 'rgba(255,255,255,0.03)';
       g.strokeStyle = colour;
       g.lineWidth = n.kind === 'card' || n.kind === 'end' ? 2 : 1;
       g.beginPath();
@@ -211,7 +224,7 @@ export class FlowView {
       g.fill();
       g.stroke();
       g.font = `${n.kind === 'scene' ? 400 : 700} ${NODE.font}px ${family}`;
-      g.fillStyle = lit ? 'rgb(68,43,0)' : colour;
+      g.fillStyle = lit ? INK : colour;
       g.fillText(this.label(n, words), x + NODE.w / 2, y + NODE.h / 2 + 1, NODE.w - 8);
       if (n.stem === here && Math.floor(this.blink / 8) % 2 === 0) { // where the game is: a mark that blinks
         g.fillStyle = AMBER;
@@ -242,11 +255,16 @@ export class FlowView {
     g.fillStyle = '#000';
     g.fillRect(SIDE.x, SIDE.y, SIDE.w, SIDE.h);
     const pic = played && n.picture ? this.host.picture(n.picture) : null;
-    if (pic) g.drawImage(pic, 0, 0, pic.width, pic.height, SIDE.x, SIDE.y, SIDE.w, SIDE.h);
+    if (pic) {
+      const crisp = g.imageSmoothingEnabled; // a picture made smaller is smoothed, whatever the panel's art is
+      g.imageSmoothingEnabled = true;
+      g.drawImage(pic, 0, 0, pic.width, pic.height, SIDE.x, SIDE.y, SIDE.w, SIDE.h);
+      g.imageSmoothingEnabled = crisp;
+    }
     g.textAlign = 'left';
     g.textBaseline = 'top';
     g.font = `700 16px ${family}`;
-    g.fillStyle = AMBER;
+    g.fillStyle = BONE;
     const chapter = n.chapter >= 0 ? words.flow.chapter[n.chapter] : words.flow.over;
     g.fillText(chapter, TEXT.x, TEXT.y, TEXT.w);
     g.font = `400 15px ${family}`;

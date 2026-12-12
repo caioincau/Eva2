@@ -14,23 +14,28 @@
     </header>
 
     <main class="chassis">
-      <div class="tabs" role="tablist" aria-label="Start page" data-t-label="tabsLabel">
-        <button type="button" role="tab" id="tab-play" aria-controls="panel-play" aria-selected="true" data-t="tabPlay">Play</button>
-        <button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1" data-t="tabAbout">About</button>
+      <div class="deck">
+        <p class="lead" data-t="lead">A browser port of the 2003 game. It runs the game's own scripts, pictures and sound, in English, Russian or Japanese.</p>
+        <div class="start-row">
+          <button type="button" id="start" class="lamp" data-t="start">Start the game</button>
+          <div class="langs" role="group" aria-label="Language" data-t-label="langLabel">
+            <button type="button" class="lamp small" data-lang="en" aria-pressed="true">English</button>
+            <button type="button" class="lamp small" data-lang="ru" aria-pressed="false" lang="ru">Русский</button>
+            <button type="button" class="lamp small" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
+          </div>
+        </div>
+      </div>
+      <div class="rail">
+        <a class="team" href="https://evanotend.com/" target="_blank" rel="noopener"><img src="/img/evanotend.png" width="216" height="36" alt="EvaNotEnd.com"></a>
+        <div class="tabs" role="tablist" aria-label="Start page" data-t-label="tabsLabel">
+          <button type="button" role="tab" id="tab-play" aria-controls="panel-play" aria-selected="true" data-t="tabPlay">Play</button>
+          <button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1" data-t="tabAbout">About</button>
+        </div>
       </div>
 
       <div class="screen">
         <div role="tabpanel" id="panel-play" aria-labelledby="tab-play">
           <div class="panel-body">
-            <p class="lead" data-t="lead">A browser port of the 2003 adventure. It runs the game's own scripts, pictures and sound, in English, Russian or Japanese.</p>
-            <div class="start-row">
-              <button type="button" id="start" class="lamp" data-t="start">Start the game</button>
-              <div class="langs" role="group" aria-label="Language" data-t-label="langLabel">
-                <button type="button" class="lamp small" data-lang="en" aria-pressed="true">English</button>
-                <button type="button" class="lamp small" data-lang="ru" aria-pressed="false" lang="ru">Русский</button>
-                <button type="button" class="lamp small" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
-              </div>
-            </div>
             <div class="hows">
             <section class="how">
             <h2 data-t="keysTitle">Mouse and keyboard</h2>
@@ -39,7 +44,7 @@
                 <tr><th scope="row" data-t="k1">Click, Enter, Space</th><td data-t="v1">The next line, or the button or choice highlighted</td></tr>
                 <tr><th scope="row" data-t="k2">Right click, Esc</th><td data-t="v2">The game's own skip: cuts a wait, a voice or a line short. In a panel, back</td></tr>
                 <tr><th scope="row" data-t="k3">Ctrl, held</th><td data-t="v3">Skip for as long as it is held; it stops at a choice</td></tr>
-                <tr><th scope="row" data-t="k4">P, or the strip at the top edge</th><td data-t="v4">The Pause Panel</td></tr>
+                <tr><th scope="row" data-t="k4">P, or the Pause tab at the top edge</th><td data-t="v4">The Pause Panel</td></tr>
                 <tr><th scope="row" data-t="k5">Arrow keys</th><td data-t="v5">Move through choices, buttons and panels</td></tr>
                 <tr><th scope="row" data-t="k6">L</th><td data-t="v6">The next language, mid-scene</td></tr>
                 <tr><th scope="row" data-t="k7">Alt + Enter</th><td data-t="v7">Full screen</td></tr>
@@ -52,7 +57,7 @@
               <tbody>
                 <tr><th scope="row" data-t="t1">Tap</th><td data-t="u1">A click</td></tr>
                 <tr><th scope="row" data-t="t2">Touch and hold</th><td data-t="u2">A right click: skip, or back in a panel</td></tr>
-                <tr><th scope="row" data-t="t3">Swipe down</th><td data-t="u3">The Pause Panel. A tap at the top edge brings the strip down</td></tr>
+                <tr><th scope="row" data-t="t3">Swipe down</th><td data-t="u3">The Pause Panel. A tap at the top edge brings the Pause and Fullscreen tabs down</td></tr>
                 <tr><th scope="row" data-t="t4">Two fingers, held</th><td data-t="u4">Skip, as Ctrl held</td></tr>
                 <tr><th scope="row" data-t="t5">Drag</th><td data-t="u5">Moves a list in the Pause Panel: the log, the flowchart</td></tr>
               </tbody>

@@ -722,9 +722,13 @@ Established, from `select.*` (`0x417a20`), the select box at `0x44bba0` and the 
   - the drawn size is `256 + 16·ncols` by `80 + 16·nrows`. The size the box reports, which bounds the mouse, is 16 px shorter, because `0x415ed0` counts `nrows − 1`.
   - So, for short items: 1 item gives 256 × 96, 2 give 256 × 128, 3 give 256 × 160, 4 give 256 × 192, and 8 give 256 × 304.
 - **The items.**
-  - Item `i` (from 0) sits at box + (32, 28 + 29·i), and its letters start at (2, 1) inside that.
+  - Item `i` (from 0) sits at box + (32, 28 + 29·i), and its letters start at (1, 0) inside that.
   - The item font is `FONTNAME`, 25 px high with a 16 px average width, and each item is 29 px tall.
-  - Likely: each item is lettered twice, in RGB(255, 230, 0) at (2, 1) and RGB(168, 168, 0) at (4, 3), through a mask that has only the first. That gives olive letters with a yellow edge (`0x422d50`; the mask fill was not read).
+  - **Lettering** (`0x422d50`, set up by `0x422bd0`): olive letters with a yellow edge.
+    - Two white bitmaps, one of colours and one a mask (`0x4271e0`, fill 2). The colours get the item in RGB(255, 230, 0) at (2, 1), then in RGB(168, 168, 0) at (4, 3) on top. The mask gets it in black at (2, 1).
+    - They are copied to the item's picture and mask from different corners (`0x427080`): the colours from (2, 1), the mask from (1, 1). So, from the letter's own shape, the yellow is at (−1, 0) and the olive at (1, 2).
+    - The yellow shows only where the olive leaves it: along the left and top of each stroke, 2 px at most. The rest is olive. That takes thick strokes, which the English copy's face has (`ＤＦＰPOP1体W9`, its heaviest weight).
+    - **The port** letters the choices as it letters the text window: the same face and size, the window's amber, no second colour (`drawSelect` in `render.js`). Its faces are thinner than the original's, where olive on yellow left specks at the curves and crossings, and a yellow of its own beside the text window's amber read as a mismatch.
 - **The highlight:** magenta (`frmslcc1`, `#ff00c6`) through the masks `frmslcm1`–`frmslcm5`, 48 × 32 each, which show an arrow at the left and an outline.
   - It sits at box + (21, 25 + 29·i).
   - It is sliced like the box and is `32 + 16·max(ceil(widest / 17), 9)` px wide.
@@ -1233,7 +1237,7 @@ The port's own: the original shows one language, the one its scripts were writte
 - A paired `print`, `select`, `select.ic` or `timer.wait` gets the Russian arguments, whole (the Russian `tsystem` builds its messages from other arguments). A text assignment (`str1="…"`, in `t1502`) gets the Russian expression. A `timer.wait` the Russian script lacks (four in `t2103`) is skipped in Russian.
 - Every English text line has its Russian twin, and every Russian line is some English line's twin but those of `tinit`.
 
-**`tinit`** runs as the copy of the language the game starts in has it: the Russian one shows the Russian team's credit screens (`ene` and `list`, through `anime.load`) before `z1`.
+**`tinit`**, the original's first script, shows the copyright card (`z1`) and loads `start`, 8 s later; the Russian copy's shows the Russian team's credit screens before it (`ene` and `list`, through `anime.load`). It sets nothing, and **the port's page leaves it out**: it begins at `start`, so pressing Start on the page leads straight to the start panel. The headless checks still begin at `tinit`.
 
 **A switch** (the `L` key; the original's own `L`, a debug reload, is off in both copies, see Saves):
 - **The text window** lays out its text again in the other language, in that language's columns, by printing again each language's text of every print since it opened (a long record is cut at an older print that clears the window in every language). A print may clear the window in one language and not another (62 do, either way, between English and Russian, among them every `tsystem` message, which the Russian copy doesn't clear with), so each language's own clears are kept. Typing stands as far through the same print as it was, by its share of the print's characters, and goes on. Switched back to a language shown since anything was typed (`L` goes English, Russian, Japanese and round), it stands exactly where it was in it.
