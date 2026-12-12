@@ -13,6 +13,7 @@ import { MENU_MS } from './core/timing.js';
 import { KEY } from './core/panels.js';
 import { CHANNEL } from './core/sound.js';
 import { Assets } from './assets.js';
+import { at } from './site.js';
 import { AudioOut } from './audio.js';
 import { Renderer, uiPictures } from './render.js';
 import { capture, capturePanels, Between } from './smooth.js';
@@ -987,7 +988,7 @@ for (const b of [startButton, againButton]) {
   });
 }
 // the catalog is asked for as the page opens: the start page learns from it which languages the server has
-const catalogReady = fetch('/api/catalog/en').then((r) => {
+const catalogReady = fetch(at('/api/catalog/en')).then((r) => {
   if (!r.ok) throw new Error(`the server answered ${r.status} for the catalog`);
   return r.json();
 });

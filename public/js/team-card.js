@@ -3,10 +3,12 @@
 // screens (`ene` and `list`; docs/engine-spec.md, tinit), which the port does not run. The first is the team's
 // card as it is now, the port's own file; the second is the copy's own `list`.
 
+import { at } from './site.js';
+
 const FADE = 450; // ms a picture takes to come and to go
 const SCREENS = [
   { src: '/img/evanotend-card.webp', alt: 'Evangelion Not End, evanotend.com', shown: 2400 },
-  { src: '/api/img/ru/list', alt: 'Авторы русского перевода', shown: 4500 },
+  { src: at('/api/img/ru/list'), alt: 'Авторы русского перевода', shown: 4500 },
 ]; // `shown`: ms each stays between its fades
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
