@@ -301,7 +301,7 @@ export class Game {
       if (rec?.music) out.push({ kind: 'sound', name: rec.music });
     }
     for (const spec of NAME_ARGS[ins.word] || []) {
-      if (spec.from === 'label' || spec.from === 'script') continue;
+      if (spec.from === 'label' || spec.from === 'script' || spec.later) continue;
       const last = spec.rest ? ins.args.length : spec.arg;
       for (let k = spec.arg; k <= last; k++) {
         if (!ins.args[k - 1] || ins.args[k - 1].type === EXPRESSION) continue;

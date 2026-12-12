@@ -135,6 +135,7 @@ export class Renderer {
     this.assets = assets;
     this.baked = new Baked();
     this.lastBaked = new Map(); // picture, mask or key → the key of the copy last baked for it
+    this.heldFor = new WeakMap(); // switch → the picture last drawn for it (`held`)
     this.q = 1; // the canvas's pixels to one of the page's (fit)
     this.open = null; // the part being drawn on the scratch: { part, rows, dy, k, exact }
     this.box = null; // the canvas's box as last told: its size on the page (w, h) and in the display's pixels (pw, ph)
@@ -319,6 +320,16 @@ export class Renderer {
 
   pic(kind, name) {
     return name ? this.assets.picture(kind, name) : null;
+  }
+
+  /**
+   * A switch's picture, or while that one is not in hand the one last drawn for it: a frame of a lift that has yet
+   * to arrive (the other language's, just asked for) leaves the frame before it up, not the panel's own drawing of
+   * the switch underneath.
+   */
+  held(sw, picture) {
+    if (picture) this.heldFor.set(sw, picture);
+    return picture || this.heldFor.get(sw) || null;
   }
 
   // ---- masks and keys, worked out once per picture ----
@@ -808,7 +819,7 @@ export class Renderer {
       if (p) g.drawImage(p, 128 + 64 * i, 120 + dy);
     });
     for (const s of panel.row.switches) {
-      const k = this.keyed(s.picture(), [0, 0, 0]);
+      const k = this.held(s, this.keyed(s.picture(), [0, 0, 0]));
       if (k) g.drawImage(k, s.x, s.y + dy);
     }
     for (const n of panel.knobPictures()) {
@@ -833,7 +844,7 @@ export class Renderer {
       if (p) this.ctx.drawImage(p, x, y);
     }
     for (const s of bar.row.switches) {
-      const p = onPicture ? this.edged(s.picture()) : this.pic('imgfrm', s.picture());
+      const p = this.held(s, onPicture ? this.edged(s.picture()) : this.pic('imgfrm', s.picture()));
       if (p) this.ctx.drawImage(p, s.x, s.y);
     }
   }

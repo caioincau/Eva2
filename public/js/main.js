@@ -35,6 +35,8 @@ const params = new URLSearchParams(location.search);
 const SMOOTH = params.get('smooth') !== '0';
 const AHEAD = params.get('ahead') !== '0'; // ?ahead=0: no look-ahead, to measure what it saves
 const AHEAD_FILES = 16; // of each script a `load` line names: the first files its lines name
+const ALBUM_SCRIPT = 'talbum';
+const ALBUM_SWITCH = 2; // the main menu's
 // Skipping runs the game ahead on the original's skip, which cuts each wait as it comes. The Pause Panel's row goes
 // to the next choice as fast as it can: SKIP_TICKS game frames a display frame. Held (Ctrl, two fingers) it goes by
 // the clock, SKIP_SPEED times the game's own pace, the same on every display: some 15 lines a second, each up long
@@ -405,12 +407,30 @@ function entered(stem, rec = null) {
   if (rec) records.entered(stem, rec, game.vars.builtins);
   const parsed = assets.script(stem);
   if (!parsed) return;
-  assets.prefetchScript(parsed); // all of it: looked ahead to, only its first files were asked for
+  // All of it: looked ahead to, only its first files were asked for. Not the album's script, which holds the scene
+  // of every one of its 81 pictures (over 500 MB decoded, measured) and shows one only when it is picked: that
+  // scene's files are asked for at the pick (`albumScene`).
+  if (stem !== ALBUM_SCRIPT) assets.prefetchScript(parsed);
   if (!AHEAD) return;
   for (const ins of parsed.instructions) {
     const to = ins.word === 'load' && ins.args[0] && ins.args[0].type !== 3 ? ins.args[0].text : null;
     if (to) assets.ahead(to, AHEAD_FILES);
   }
+}
+
+/**
+ * The album's picture `number` picked: the files of its scene start loading, ahead of the lines that wait for
+ * them. The script's `on.goto` lines list the scenes' labels in the album's order; a scene runs from its label to
+ * the next label in the script.
+ */
+function albumScene(number) {
+  const parsed = game.program?.stem === ALBUM_SCRIPT ? assets.script(ALBUM_SCRIPT) : null;
+  if (!parsed) return;
+  const labels = parsed.instructions.filter((i) => i.word === 'on.goto').flatMap((i) => i.args.slice(1).map((a) => a.text.toLowerCase()));
+  const from = parsed.labels[labels[number]];
+  if (from === undefined) return;
+  const to = Math.min(...Object.values(parsed.labels).filter((at) => at > from), parsed.instructions.length);
+  assets.prefetchScript(parsed, null, from, to);
 }
 
 // ---- skip and auto-advance ----
@@ -484,9 +504,12 @@ function look() {
   const h = canvas.clientHeight || 600;
   // by the display's own pixels even where the canvas has fewer (a 5K display), so a size is the same on every display
   const start = menuLayout(w, h);
-  // the system panel that the main menu's Load brought stands beside the menu, which is still drawn (main-menu.js)
-  const beside = game && game.systemPanel.state !== 0 && game.startPanel.presence(game) > 0 ? start : null;
-  view = arrange(w, h, { dpr: window.devicePixelRatio || 1, touch: touching(), story: isScene(game), wide: settings.get('layout') === 'wide', panelUp: panelUp(game), beside });
+  // the system panel that the main menu's Load brought stands beside the menu, which is still drawn (main-menu.js);
+  // so does the Pause Panel that its Start and Settings bring, until it has gone: the menu leaves first when a
+  // game starts or a save comes in, and the panel slides out from where it stood. Opened in a game, it is in the middle
+  const pause = panel.active && panel.overMenu;
+  const beside = game && (pause || (game.systemPanel.state !== 0 && game.startPanel.presence(game) > 0)) ? start : null;
+  view = arrange(w, h, { dpr: window.devicePixelRatio || 1, touch: touching(), story: isScene(game), wide: settings.get('layout') === 'wide', panelUp: panelUp(game), beside, pause });
   view.start = start;
   // the album is laid out for the window it is on, and takes the pointer by the same numbers (album-view.js)
   view.album = albumLayout(w, h);
@@ -748,6 +771,17 @@ function forPanel(input) {
   return phone || panel.chartOpen ? input : { ...input, pointer: pointOn(view.panel, input.pointer) };
 }
 
+/**
+ * The album closed by its box: its script fades the music out and waits 60 frames (2.2 s) for that before it
+ * hands back to the menu. The fade runs on the sound's own clock here and needs no waiting for, so that wait is
+ * over as soon as the album has slid away, and the menu comes in while the music is still going down.
+ */
+function albumGone() {
+  const w = game.wait;
+  if (!game.album.leaving || game.album.state !== 0 || game.program?.stem !== ALBUM_SCRIPT) return;
+  if (w.state > 1 && !w.text && !w.click && !w.sound && !w.timer) w.state = 1;
+}
+
 // ---- the loop ----
 let last = 0;
 let owed = 0;
@@ -771,6 +805,8 @@ function loop(real) {
       } else {
         if (SMOOTH) beforeMenus = { panels: capturePanels(game) };
         game.menuFrame(game.menuWaiting() ? forGame(takeInput()) : undefined);
+        // the Album switch under the pointer or pressed: its first page is asked for while the menu slides away
+        if (game.startPanel.state !== 0 && game.startPanel.row.highlight === ALBUM_SWITCH) game.album.ask(1);
         strip.tick(onStrip(), tabsOut());
       }
     }
@@ -794,6 +830,7 @@ function loop(real) {
         if (!skipping) owed -= frame;
         ran++;
       }
+      albumGone();
       if (skipping || owed > frame * most) owed = 0; // too far behind: drop the debt rather than race
       if (!fast && SMOOTH && before) between = new Between(before, owed / FRAME_MS);
     }
@@ -882,6 +919,7 @@ async function start(card) {
     entered,
   };
   game = new Game({ lang, catalog, env, settings: { typing: storage.get('typing') === '0' ? 0 : 1, extras: true, separateMenus: true } });
+  game.album.onPick = albumScene;
   game.onPrint = (both) => log.printed(both);
   game.relayout = () => { // the choice open laid out again at the font now set
     if (game.select.state !== 0 && game.select.texts) game.select.relayout(game.select.texts[game.lang]);
@@ -900,6 +938,7 @@ async function start(card) {
   beforeMenus = null;
   labelButtons();
   pauseButton.hidden = fullButton.hidden = false;
+  assets.keep(uiPictures(game)); // in for good: a switch under the pointer never waits on its pictures
   await Promise.all([assets.all([['script', 'start'], ['script', 'tsystem'], ...uiPictures(game)]), card]);
   game.start('start'); // straight to the start panel: the original runs tinit first, whose cards it waits 8 s on
   last = now();

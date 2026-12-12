@@ -10,10 +10,12 @@ import { PausePanel } from '../public/js/pause-panel.js';
 import { MainMenu, menuLayout } from '../public/js/main-menu.js';
 import { AlbumView, albumLayout, anchorOf, cropOf, CELL_RATIO } from '../public/js/album-view.js';
 import { ALBUM_PICTURES } from '../public/js/core/album.js';
+import { Assets } from '../public/js/assets.js';
 import { menuFrames } from '../public/js/core/timing.js';
 import { FlowView } from '../public/js/flow-view.js';
 import { NODES, CHAPTERS } from '../public/js/flow-data.js';
 import { KEY } from '../public/js/core/panels.js';
+import { NAME_ARGS } from '../public/js/core/commands.js';
 import { MessageLog } from '../public/js/log.js';
 import { Settings, VOLUME_STEPS } from '../public/js/settings.js';
 import { Records, isStory } from '../public/js/records.js';
@@ -375,6 +377,27 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
     const tall = menuLayout(768, 1024);
     same('load panel over a menu under its title: in the middle as ever', [tall.tall, arrange(768, 1024, { story: false, panelUp: true, beside: tall }).panel], [true, arrange(768, 1024, { story: false, panelUp: true }).panel]);
   }
+  // The Pause Panel that the menu's Start and Settings bring stands there too: whole and clear of the menu where
+  // the room is, never under a readable size, and then from the window's left edge over the menu's
+  for (const [W, H] of [[1280, 720], [1389, 799], [1470, 956], [1920, 1080], [1024, 768]]) {
+    const menu = menuLayout(W, H);
+    const plain = arrange(W, H, { story: false });
+    const { panel } = arrange(W, H, { story: false, beside: menu, pause: true });
+    const left = panel.x + 2 * panel.s;
+    const right = panel.x + 788 * panel.s;
+    same(`pause panel beside the menu at ${W} × ${H}`, [left >= 0, right <= menu.x, panel.s <= plain.panel.s, panel.s >= 0.66, Math.abs((left + right) / 2 - menu.x / 2) < 1e-6], [true, true, true, true, true]);
+  }
+  {
+    const menu = menuLayout(800, 600);
+    const { panel } = arrange(800, 600, { story: false, beside: menu, pause: true });
+    same('pause panel beside the menu at 800 × 600: no smaller than can be read, from the left edge', [panel.s, Math.round(panel.x + 2 * panel.s), panel.x + 788 * panel.s > menu.x], [0.66, 8, true]);
+    const pad = menuLayout(1366, 1024);
+    const touch = arrange(1366, 1024, { dpr: 2, touch: true, story: false, beside: pad, pause: true }).panel;
+    same('pause panel beside the menu under a finger: its rows stay a finger tall', 29 * touch.s >= 44 - 1e-6, true);
+    const tall = menuLayout(768, 1024);
+    same('pause panel over a menu under its title: in the middle as ever', arrange(768, 1024, { story: false, beside: tall, pause: true }).panel, arrange(768, 1024, { story: false }).panel);
+    same('pause panel in a game: in the middle', arrange(1280, 720, { pause: true }).panel, arrange(1280, 720).panel);
+  }
   // On the main page, the same rectangles position the switches and take input.
   const actions = Object.keys(wordsOf('en').main).sort();
   same('pause switch descriptions', Object.keys(wordsOf('en').help).sort(), actions);
@@ -568,6 +591,63 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
     same('on a phone the switches are in the top band and work the same', [phone.lay.nextHit.y < 10, click(phone, mid(phone.lay.nextHit), 30), phone.page, click(phone, mid(phone.lay.close))], [true, null, 2, { cancel: 1 }]);
   }
   same('album plate in each language', ['en', 'ru', 'ja'].map((l) => wordsOf(l).albumPlate), ['ALBUM PANEL', 'АЛЬБОМ', 'アルバム']);
+}
+
+// ---- the album opens on the pictures of its page, not on all 81 ----
+{
+  const asked = [];
+  const there = new Set();
+  const album = new AlbumView({}, memory(), (name) => { asked.push(name); return there.has(name); }, true);
+  for (const i of [0, 2, 4, 9, 13, 30]) album.unlocked.add(i);
+  album.ask(1);
+  same('before the script has named the pages, page 1\'s seen pictures can be asked for', asked.splice(0), ['c002a1', 'c010a1', 'c013']);
+  for (let n = 1; n <= 9; n++) album.prefile(n, ALBUM_PICTURES.slice((n - 1) * 9, n * 9));
+  album.lay = albumLayout(1280, 720);
+  album.start();
+  for (let i = 0; i < 60; i++) album.tick();
+  same('a page asks for its seen pictures together and for no others', [[...new Set(asked.splice(0))], album.loading < 9, album.loaded.some(Boolean)], [['c002a1', 'c010a1', 'c013'], true, false]);
+  there.add('c013');
+  album.tick();
+  same('a picture is shown as it arrives, whatever its place', [album.loaded[4], album.loaded[0], album.loading < 9], [true, false, true]);
+  there.add('c002a1').add('c010a1');
+  asked.length = 0;
+  album.tick();
+  same('the page whole, the next page\'s seen pictures are asked for', [album.loading, album.loaded.filter(Boolean).length, asked.includes('c026'), asked.includes('c038'), asked.includes('c027b')], [9, 3, true, true, false]);
+
+  same('a line that names the album\'s pictures does not wait for them', NAME_ARGS['album.prefile'].map((spec) => !!spec.later), [true]);
+  const assets = new Assets('en', () => {});
+  const wanted = [];
+  assets.want = (kind, name) => { wanted.push(`${kind} ${name}`); return { state: 'done' }; };
+  const arg = (text) => ({ text, type: 1 });
+  const parsed = { instructions: [
+    { word: 'album.prefile', args: [arg('1'), arg('c002a1'), arg('c006')] },
+    { word: 'bmp.load', args: [arg('c013')] },
+    { word: 'se', args: [arg('se001')] },
+    { word: 'bmp.load', args: [arg('c022')] },
+  ] };
+  assets.prefetchScript(parsed);
+  const whole = wanted.splice(0);
+  assets.prefetchScript(parsed, null, 3, 4);
+  same('nor are they fetched ahead; a part of a script can be', [whole, wanted], [['event c013', 'sound se001', 'event c022'], ['event c022']]);
+}
+
+// ---- the menus' art stays in when the cache is trimmed ----
+{
+  const assets = new Assets('en', () => {});
+  const MB = 1024 * 1024;
+  const put = (kind, name, bytes, used, touched) => {
+    const key = assets.key(kind, name);
+    assets.items.set(key, { kind, name, key, state: 'done', value: {}, bytes, used, loaded: used, touched });
+    assets.bytes += bytes;
+  };
+  assets.keep([['imgfrm', 'SPSW1_07'], ['event', 'c220bg']]);
+  put('imgfrm', 'spsw1_07', 1 * MB, -60000, true); // a switch's lift frame, idle for a minute
+  put('event', 'c220bg', 2 * MB, -60000, true);
+  put('event', 'c013', 200 * MB, -50000, true); // a scene's picture, used after them
+  put('sound', 'bgm01', 200 * MB, -40000, false);
+  assets.trim();
+  const has = (kind, name) => assets.items.has(assets.key(kind, name));
+  same('a trim drops the scene\'s files and passes the menus\' art by', [has('imgfrm', 'spsw1_07'), has('event', 'c220bg'), has('event', 'c013'), assets.dropped > 0], [true, true, false, true]);
 }
 
 // ---- the flowchart's data is what the scripts give now ----

@@ -137,6 +137,17 @@ export class Album extends Panel {
     return this.shown() && (this.awaiting || !!this.press);
   }
 
+  /** The page's thumbnails: one place a frame, in reading order (0x407640); a locked one isn't loaded. */
+  load() {
+    const k = this.loading;
+    const name = this.entry(this.page, k);
+    const unlocked = this.unlocked.has((this.page - 1) * 9 + k);
+    if (!unlocked || !name || this.ready(name)) {
+      this.loaded[k] = unlocked && !!name;
+      this.loading++;
+    }
+  }
+
   tick() {
     if (!this.shown()) return;
     if (this.motion && !this.motion.finished) {
@@ -157,15 +168,7 @@ export class Album extends Panel {
       this.loaded.fill(false);
       this.loading = 0;
     }
-    if (this.loading < 9) { // one place a frame, in reading order (0x407640); a locked one isn't loaded
-      const k = this.loading;
-      const name = this.entry(this.page, k);
-      const unlocked = this.unlocked.has((this.page - 1) * 9 + k);
-      if (!unlocked || !name || this.ready(name)) {
-        this.loaded[k] = unlocked && !!name;
-        this.loading++;
-      }
-    }
+    if (this.loading < 9) this.load();
     this.switches.forEach((s, i) => { s.highlighted = i === this.sw; });
     for (const s of this.switches) s.tick();
     const p = this.press; // lit for 2 open frames, over on the third (0x4079c0)

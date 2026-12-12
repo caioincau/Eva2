@@ -11,7 +11,7 @@
 //
 // albumLayout says where everything goes; the album is drawn by it and takes the pointer by it, so what is drawn
 // is what is hit.
-import { Album } from './core/album.js';
+import { Album, ALBUM_PICTURES } from './core/album.js';
 import { makeChassis, makePhoneChassis } from './panel-art.js';
 import { CITY, skyline } from './main-menu.js';
 import { wordsOf } from './ui-words.js';
@@ -161,7 +161,34 @@ export class AlbumView extends Album {
   input(inp) {
     const picked = super.input(inp);
     if (picked) this.leaving = this.pick?.cancel === 1;
+    if (picked && this.pick?.cancel === 0) this.onPick?.(this.pick.number);
     return picked;
+  }
+
+  /**
+   * The page's pictures, all asked for at once and each shown as it arrives, where the original read one a frame
+   * from the disc: here they come over the network, and a slow one is not to hold the eight after it. The page
+   * whole, the pages either side are asked for, so a turn finds its pictures in.
+   */
+  load() {
+    let left = 0;
+    for (let k = 0; k < 9; k++) {
+      const name = this.entry(this.page, k);
+      if (!name || !this.unlocked.has((this.page - 1) * 9 + k)) continue;
+      if (this.ready(name)) this.loaded[k] = true;
+      else left++;
+    }
+    if (left) return;
+    this.loading = 9;
+    for (const page of [this.page + 1, this.page - 1]) this.ask(page);
+  }
+
+  /** Starts a page's seen pictures loading, without waiting for them. */
+  ask(page) {
+    for (let k = 0; k < 9; k++) {
+      const name = this.entry(page, k) ?? (this.pages.length ? null : ALBUM_PICTURES[(page - 1) * 9 + k]);
+      if (name && page >= 1 && this.unlocked.has((page - 1) * 9 + k)) this.ready(name);
+    }
   }
 
   /**
@@ -362,7 +389,7 @@ export class AlbumView extends Album {
 
     // the two page switches, greyed where there is no page that way
     for (const [i, box, can] of [[PREV, L.prev, this.page > 1], [NEXT, L.next, this.page < this.pages.length]]) {
-      const p = renderer.pic('imgfrm', this.switches[i].picture());
+      const p = renderer.held(this.switches[i], renderer.pic('imgfrm', this.switches[i].picture()));
       if (p) g.drawImage(p, box.x, box.y, p.width * L.fb, p.height * L.fb);
       if (!can && this.page > 0) {
         g.fillStyle = 'rgba(96,104,90,0.6)';

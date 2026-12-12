@@ -86,7 +86,9 @@ export const NAME_ARGS = {
   'event3.loadAtField': [{ arg: 1, from: 'event', read: 'string' }, { arg: 2, from: 'event', read: 'string' }],
   'event3.loadFadeColor': [{ arg: 1, from: 'event', read: 'string', likely: true }],
   'event3.loadFadeColor2': [{ arg: 1, from: 'event', read: 'string', likely: true }],
-  'album.prefile': [{ arg: 2, from: 'event', read: 'token', rest: true }],
+  // `later`: the line only names them. The album reads each when it shows it (0x407640), so the line does not wait
+  // for them and they are not fetched ahead: 81 pictures, of which a page shows nine and only those seen.
+  'album.prefile': [{ arg: 2, from: 'event', read: 'token', rest: true, later: true }],
   'face.open': [{ arg: 2, from: 'FACE', read: 'token', likely: true }],
   'face.load': [{ arg: 2, from: 'FACE', read: 'token' }],
   se: [{ arg: 1, from: 'sound', read: 'token' }],

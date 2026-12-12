@@ -203,8 +203,8 @@ export class MainMenu extends Panel {
     if (this.console) g.drawImage(this.console.image, 0, 0);
     for (const [i, sw] of this.row.switches.entries()) {
       const sprite = renderer.keyed(sw.picture(), [255, 0, 255]);
-      if (!sprite) continue;
-      const pic = switchCover(renderer, sprite, sw, i);
+      const pic = renderer.held(sw, sprite && switchCover(renderer, sprite, sw, i)); // never the bare bay
+      if (!pic) continue;
       // The Album picture contains the shadow on the bottom rail. Only the final row keeps it.
       const h = i === 2 ? 512 - sw.spriteY : pic.height;
       g.drawImage(pic, 0, 0, pic.width, h, sw.x, sw.spriteY, pic.width, h);

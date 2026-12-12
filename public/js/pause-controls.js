@@ -250,7 +250,7 @@ function paintCase(panel, g, art, counter) {
   g.drawImage(panel.controlsArt.canvas, lay?.x ?? 0, lay?.y ?? 0);
   if (phone) panel.closeBox(g, lay.close);
   else {
-    const cross = panel.host.renderer.pic('imgfrm', panel.closeSwitch.picture());
+    const cross = panel.host.renderer.held(panel.closeSwitch, panel.host.renderer.pic('imgfrm', panel.closeSwitch.picture()));
     if (cross) g.drawImage(cross, panel.closeSwitch.x, panel.closeSwitch.y);
   }
   g.fillStyle = 'rgba(6,7,6,0.87)';

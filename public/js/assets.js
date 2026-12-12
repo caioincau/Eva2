@@ -14,7 +14,9 @@ const PARALLEL = 6;
 // Decoded pictures and sounds kept at most, in bytes. Past it some are dropped, and fetched again (from the browser's
 // cache) when a line or a draw asks for them: first files already used and idle longest, then prefetched files not
 // used yet, the last prefetched first (the furthest ahead in the script). Nothing used or loaded in the last KEEP_MS
-// is dropped. One script's prefetch can be over 200 MB, most of it music.
+// is dropped, nor are the files `keep` names: the menus' art (some 20 MB), which is idle for as long as a scene
+// plays and so would go first, to be fetched back a frame at a time under the pointer as a switch lifts, the bare
+// panel showing where each frame was not in yet. One script's prefetch can be over 200 MB, most of it music.
 const BUDGET = 384 * 1024 * 1024;
 const KEEP_MS = 5000;
 const sizeOf = (v) => {
@@ -35,6 +37,7 @@ export class Assets {
     this.queue = [];
     this.running = 0;
     this.bytes = 0; // decoded bytes held
+    this.kept = new Set(); // 'kind:name' of the files never dropped, in whichever language's copy
     this.dropped = 0; // files dropped to keep under BUDGET
   }
 
@@ -77,6 +80,11 @@ export class Assets {
     if (kind === 'script') return `/api/script/${src}/${n}`;
     if (kind === 'sound') return `/api/audio/${src}/${n}`;
     return `/api/${PICTURE_ROUTE[kind]}/${src}/${n}`;
+  }
+
+  /** The files of `list` ([kind, name] each) stay in once loaded: `trim` passes them by. */
+  keep(list) {
+    for (const [kind, name] of list) this.kept.add(`${kind}:${String(name).toLowerCase()}`);
   }
 
   /** Starts loading a file unless it is loading or loaded; `first` puts it ahead of prefetches. */
@@ -185,7 +193,8 @@ export class Assets {
   /** Drops decoded files, in the order BUDGET's note gives, until the cache is a quarter under its budget. */
   trim() {
     const old = now() - KEEP_MS;
-    const idle = [...this.items.values()].filter((i) => i.state === 'done' && i.bytes && i.used < old);
+    const idle = [...this.items.values()].filter((i) => i.state === 'done' && i.bytes && i.used < old
+      && !this.kept.has(`${i.kind}:${String(i.name).toLowerCase()}`));
     const used = idle.filter((i) => i.touched).sort((a, b) => a.used - b.used);
     const ahead = idle.filter((i) => !i.touched).sort((a, b) => b.loaded - a.loaded);
     for (const item of [...used, ...ahead]) {
@@ -202,12 +211,13 @@ export class Assets {
 
   /**
    * On a script's arrival, every picture and sound its lines name literally starts loading, in order; with `only`,
-   * those it lets through (on a language switch, the pictures it changes).
+   * those it lets through (on a language switch, the pictures it changes); with `from` and `to`, those of the
+   * instructions from the one to before the other. Not the files a line only names for later (the album's).
    */
-  prefetchScript(parsed, only = null) {
-    for (const ins of parsed.instructions) {
+  prefetchScript(parsed, only = null, from = 0, to = parsed.instructions.length) {
+    for (const ins of parsed.instructions.slice(from, to)) {
       for (const spec of NAME_ARGS[ins.word] || []) {
-        if (!['event', 'FACE', 'sound'].includes(spec.from)) continue;
+        if (!['event', 'FACE', 'sound'].includes(spec.from) || spec.later) continue;
         const last = spec.rest ? ins.args.length : spec.arg;
         for (let k = spec.arg; k <= last; k++) {
           const a = ins.args[k - 1];

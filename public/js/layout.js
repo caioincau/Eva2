@@ -27,6 +27,7 @@ const BAND_SIZE = 1.5; // the band's things beside the panels, where the window 
 const SELECT_SIZE = 0.85; // the choice box beside the rest of the band's things, where they are larger than the panels
 const DESK_ROW = 29; // a row of the choice box and of the desktop's Pause Panel, in the game's rows
 const SYSTEM_ART = { x: 4, w: 792 }; // the columns of its 800 that the system panel's art takes (`spanel`)
+const PAUSE_ART = { x: 2, w: 786 }; // and the Pause Panel's (panel-art.js)
 const BESIDE_GAP = 8; // CSS pixels between the system panel and the main menu it stands beside, and the window's edge
 
 /**
@@ -72,14 +73,20 @@ export function uiScale(W, H, dpr = 1, touch = false) {
  * (main-menu.js, `menuLayout`) while the system panel that its Load brought is up over it: the panel goes in the
  * room to the menu's left, in the middle of it and as large as fits there, so the menu is still seen. A menu that
  * is under its title (`tall`: a window taller than wide) has no such room, and the panel is in the middle as ever.
+ * `pause`: the panel beside the menu is the Pause Panel, on Start's question or the menu's Settings. Its rows are
+ * read and worked one by one, so it is never smaller than a row may be (16 px letters, a finger's row under a
+ * finger): where the room is less than that it starts at the window's left edge and lies over the menu's.
  */
-export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = false, panelUp = false, beside = null } = {}) {
+export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = false, panelUp = false, beside = null, pause = false } = {}) {
   const u = uiScale(W, H, dpr, touch);
   const fit = Math.min(W / 800, H / 600);
   let panel = { x: (W - 800 * u) / 2, y: (H - 600 * u) / 2, s: u };
   if (beside && !beside.tall && beside.x > 4 * BESIDE_GAP) {
-    const s = Math.min(u, (beside.x - 2 * BESIDE_GAP) / SYSTEM_ART.w);
-    panel = { x: beside.x / 2 - (SYSTEM_ART.x + SYSTEM_ART.w / 2) * s, y: (H - 600 * s) / 2, s };
+    const art = pause ? PAUSE_ART : SYSTEM_ART;
+    const room = (beside.x - 2 * BESIDE_GAP) / art.w;
+    const s = Math.min(u, pause ? Math.max(room, touch ? PHONE.tap / DESK_ROW : SMALLEST) : room);
+    const middle = Math.max(beside.x / 2, BESIDE_GAP + (art.w * s) / 2);
+    panel = { x: middle - (art.x + art.w / 2) * s, y: (H - 600 * s) / 2, s };
   }
   const slide = (H / 2 + 300 * panel.s) / 600;
   let scene;
