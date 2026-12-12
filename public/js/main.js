@@ -26,7 +26,7 @@ import { SLOTS } from './core/saves.js';
 import { MessageLog } from './log.js';
 import { findHint } from './hint.js';
 import { LANG_NAMES, wordsOf } from './ui-words.js';
-import { arrange, isScene, panelUp, pointOn, wantsPhonePanel, SYSTEM_CLOSE } from './layout.js';
+import { arrange, isAlbumPicture, isScene, panelUp, pointOn, wantsPhonePanel, SYSTEM_CLOSE } from './layout.js';
 import { initFront } from './front.js';
 import { holdLandscape, isFull, pointIn, toggleFull as switchFull } from './orientation.js';
 import { showTeamCard } from './team-card.js';
@@ -509,8 +509,9 @@ function look() {
   // game starts or a save comes in, and the panel slides out from where it stood. Opened in a game, it is in the middle
   const pause = panel.active && panel.overMenu;
   const beside = game && (pause || (game.systemPanel.state !== 0 && game.startPanel.presence(game) > 0)) ? start : null;
-  view = arrange(w, h, { dpr: window.devicePixelRatio || 1, touch: touching(), story: isScene(game), wide: settings.get('layout') === 'wide', panelUp: panelUp(game), beside, pause, system: !!game && game.systemPanel.state !== 0 });
+  view = arrange(w, h, { dpr: window.devicePixelRatio || 1, touch: touching(), story: isScene(game), wide: settings.get('layout') === 'wide', panelUp: panelUp(game), beside, pause, system: !!game && game.systemPanel.state !== 0, picture: isAlbumPicture(game) });
   view.start = start;
+  view.quiet = view.picture && albumHint; // the text up is the album's hint under a picture, which is not drawn
   // the album is laid out for the window it is on, and takes the pointer by the same numbers (album-view.js)
   view.album = albumLayout(w, h);
   if (game) game.album.lay = view.album;
@@ -781,6 +782,19 @@ function forPanel(input) {
 }
 
 /**
+ * Whether the line being printed is one of the album's own two hints ("Interrupt by right-clicking.", "Close by
+ * left-clicking."): the prints of the routine every entry is shown by (`visual01`, up to `visual01jump`), not a
+ * line of an entry's own scene (one has one: "Pen Pen multiplies with a click."). A picture shown in full goes
+ * without them (layout.js, `picture`; render.js).
+ */
+let albumHint = false;
+function isAlbumHint() {
+  if (game.program?.stem !== ALBUM_SCRIPT) return false;
+  const { visual01: from, visual01jump: to } = game.program.labels || {};
+  return from !== undefined && to !== undefined && game.pc >= from && game.pc < to;
+}
+
+/**
  * The album closed by its box: its script fades the music out and waits 60 frames (2.2 s) for that before it
  * hands back to the menu. The fade runs on the sound's own clock here and needs no waiting for, so that wait is
  * over as soon as the album has slid away, and the menu comes in while the music is still going down.
@@ -931,7 +945,10 @@ async function start(card) {
   game.album.onPick = albumScene;
   // the system panel's close box is drawn larger than the art's (render.js), and is hit where it is drawn
   game.systemPanel.row.switches.find((s) => s.pics.closed === 'spanrt1').hit = SYSTEM_CLOSE.hit;
-  game.onPrint = (both) => log.printed(both);
+  game.onPrint = (both) => {
+    albumHint = isAlbumHint();
+    if (!albumHint) log.printed(both); // a hint that is not shown is not in the log either
+  };
   game.relayout = () => { // the choice open laid out again at the font now set
     if (game.select.state !== 0 && game.select.texts) game.select.relayout(game.select.texts[game.lang]);
   };

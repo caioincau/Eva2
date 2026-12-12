@@ -6,7 +6,11 @@ export const FONTS = ['sans', 'serif', 'rounded'];
 export const LAYOUTS = ['original', 'wide'];
 export const VOLUME_STEPS = 10;
 // `full`: on a touch screen Start takes the whole screen, until the player turns it off (orientation.js)
-const DEFAULTS = { auto: 0, full: 1, font: 'sans', layout: 'original', voice: VOLUME_STEPS, music: VOLUME_STEPS, se: VOLUME_STEPS };
+const DEFAULTS = { auto: 0, full: 1, font: 'sans', layout: 'wide', voice: VOLUME_STEPS, music: VOLUME_STEPS, se: VOLUME_STEPS };
+// What is kept says which defaults it was written under (`v`). Every setting is written at each change, so settings
+// kept while Original was the layout at first say 'original' whether or not it was ever picked; those are read as
+// no choice, and the layout is Wide until Original is picked again.
+const VERSION = 2;
 
 export class Settings {
   /** `storage`: { get(key), set(key, text) }; `changed(key, value)` is called after each change. */
@@ -20,7 +24,12 @@ export class Settings {
   read() {
     try {
       const kept = JSON.parse(this.storage.get('settings') || '{}');
-      for (const [k, v] of Object.entries(kept)) if (k in DEFAULTS && this.valid(k, v)) this.values[k] = v;
+      const early = !(kept.v >= VERSION);
+      for (const [k, v] of Object.entries(kept)) {
+        if (!(k in DEFAULTS) || !this.valid(k, v)) continue;
+        if (early && k === 'layout' && v === 'original') continue;
+        this.values[k] = v;
+      }
     } catch {
       // nothing kept yet, or not ours: what is set stands
     }
@@ -47,7 +56,7 @@ export class Settings {
   set(key, v) {
     if (!(key in DEFAULTS) || !this.valid(key, v) || this.values[key] === v) return;
     this.values[key] = v;
-    this.storage.set('settings', JSON.stringify(this.values));
+    this.storage.set('settings', JSON.stringify({ ...this.values, v: VERSION }));
     this.changed(key, v);
   }
 }

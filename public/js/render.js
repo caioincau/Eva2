@@ -537,9 +537,12 @@ export class Renderer {
       panel(game.systemPanel, 1);
       this.drawSystemPanel(game.systemPanel, game.systemPanel.to);
     }
-    if (game.text.state === 1 && !game.text.hidden) {
+    // An album entry's picture is shown alone: the hints the album's script prints under it are not drawn
+    // (`quiet`), and a line of the entry's own is on the picture with no window, as the wide layout has a scene's
+    if (game.text.state === 1 && !game.text.hidden && !view.quiet) {
+      const bare = view.onPicture || view.picture;
       this.begin(view.hud);
-      this.drawText(game.text, game.frames, view.text, view.onPicture, view.onPicture ? game.printsAhead() : '');
+      this.drawText(game.text, game.frames, view.text, bare, bare ? game.printsAhead() : '');
     }
     if (game.select.state === 1 || game.select.state === 2) {
       this.begin(view.select);

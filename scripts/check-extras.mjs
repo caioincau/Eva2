@@ -21,7 +21,7 @@ import { Settings, VOLUME_STEPS } from '../public/js/settings.js';
 import { Records, isStory } from '../public/js/records.js';
 import { wordsOf } from '../public/js/ui-words.js';
 import { FRONT_WORDS } from '../public/js/front-words.js';
-import { arrange, phoneLayout, pointOn, uiScale, wantsPhonePanel, PHONE, SYSTEM_CLOSE } from '../public/js/layout.js';
+import { arrange, phoneLayout, pointOn, uiScale, wantsPhonePanel, PHONE, SYSTEM_CLOSE, isAlbumPicture } from '../public/js/layout.js';
 import { dialogue, flow, unwrap } from '../public/js/reflow.js';
 
 /** How far the phone panel's plate (279 wide in the art) stops short of its close box. */
@@ -275,21 +275,33 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   const storage = memory();
   const changes = [];
   const s = new Settings(storage, (k, v) => changes.push([k, v]));
-  same('settings, defaults', [s.get('auto'), s.get('font'), s.get('layout'), s.get('full'), s.get('voice')], [0, 'sans', 'original', 1, VOLUME_STEPS]);
+  same('settings, defaults', [s.get('auto'), s.get('font'), s.get('layout'), s.get('full'), s.get('voice')], [0, 'sans', 'wide', 1, VOLUME_STEPS]);
   s.set('font', 'serif');
   s.set('font', 'comic'); // not a font
   s.set('voice', 4);
   s.set('voice', 11); // past the top step
-  s.set('layout', 'wide');
-  same('settings, changes told', changes, [['font', 'serif'], ['voice', 4], ['layout', 'wide']]);
+  s.set('layout', 'wide'); // as it is already: no change
+  s.set('layout', 'original');
+  same('settings, changes told', changes, [['font', 'serif'], ['voice', 4], ['layout', 'original']]);
   const again = new Settings(storage);
-  same('settings, read back', [again.get('font'), again.get('voice'), again.get('layout')], ['serif', 4, 'wide']);
+  same('settings, read back', [again.get('font'), again.get('voice'), again.get('layout')], ['serif', 4, 'original']);
+  // settings kept while Original was the layout at first say 'original' whether or not it was picked: no choice
+  const early = memory({ settings: '{"auto":0,"full":1,"font":"serif","layout":"original","voice":7,"music":10,"se":10}' });
+  const from = new Settings(early);
+  same('settings, kept before Wide was the layout at first: Original is read as no choice, the rest kept', [from.get('layout'), from.get('font'), from.get('voice')], ['wide', 'serif', 7]);
+  from.set('layout', 'original');
+  same('settings, Original picked since is kept', new Settings(early).get('layout'), 'original');
+  const picked = new Settings(memory({ settings: '{"layout":"wide","font":"sans"}' }));
+  same('settings, Wide kept before is Wide', picked.get('layout'), 'wide');
+  const fresh = memory();
+  new Settings(fresh).set('voice', 3);
+  same('settings, a change to another setting keeps Wide', new Settings(fresh).get('layout'), 'wide');
   const spoiled = new Settings(memory({ settings: '{"font":"x","voice":"loud","auto":1,"other":3}' }));
   same('settings, bad values left at their defaults', [spoiled.get('font'), spoiled.get('voice'), spoiled.get('auto')], ['sans', VOLUME_STEPS, 1]);
   same('settings, text that is not JSON', new Settings(memory({ settings: 'no' })).get('font'), 'sans');
   const told = [];
   const live = new Settings(storage, (k, v) => told.push([k, v]));
-  storage.set('settings', '{"font":"rounded","voice":4,"layout":"wide"}'); // as a save file read in leaves it
+  storage.set('settings', '{"font":"rounded","voice":4,"layout":"original","v":2}'); // as a save file read in leaves it
   live.reread();
   same('settings, read again after a file came in', [live.get('font'), told], ['rounded', [['font', 'rounded']]]);
 }
@@ -394,6 +406,23 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
     }
   }
   same('system panel on a desktop or a tablet: not in full', [arrange(1280, 720, { panelUp: true, system: true }).full, arrange(1366, 1024, { dpr: 2, touch: true, panelUp: true, system: true }).full], [false, false]);
+  // an album entry's picture has the window: its 436 rows as large as fit, in the middle
+  for (const [W, H, touch] of [[1280, 720, false], [1920, 1080, false], [1024, 768, false], [852, 393, true], [667, 375, true], [1366, 1024, true]]) {
+    const { scene, picture } = arrange(W, H, { dpr: 2, touch, story: false, picture: true });
+    const [w, h] = [800 * scene.s, scene.rows * scene.s];
+    same(`album picture in full ${W} × ${H}: 436 rows, touching two of the window's sides, in its middle`,
+      [picture, scene.rows, Math.abs(w - W) < 1e-6 || Math.abs(h - H) < 1e-6, w <= W + 1e-6 && h <= H + 1e-6, Math.abs(scene.x - (W - w) / 2) < 1e-6, Math.abs(scene.y - (H - h) / 2) < 1e-6],
+      [true, 436, true, true, true, true]);
+    const page = arrange(W, H, { dpr: 2, touch, story: false });
+    same(`album picture in full ${W} × ${H}: the album's own page is as it was`, [page.picture, page.scene.rows, page.scene.s], [false, 600, Math.min(W / 800, H / 600)]);
+    same(`album picture in full ${W} × ${H}: a story scene is not one`, arrange(W, H, { dpr: 2, touch, story: true, picture: true }).picture, false);
+  }
+  {
+    const at = (stem, state, disabled) => isAlbumPicture({ program: { stem }, album: { state, disabled } });
+    same('album picture in full: only while the album is put away for an entry, in its own script',
+      [at('talbum', 1, true), at('talbum', 1, false), at('talbum', 0, true), at('start', 1, true), at('t1100', 1, true), isAlbumPicture(null)],
+      [true, false, false, false, false, false]);
+  }
   same('the Pause Panel over the menu is never the system panel in full', arrange(852, 393, { dpr: 3, touch: true, story: false, pause: true, system: true }).full, false);
   {
     // the system panel's close box: drawn larger than the art's and red, inside the tab's cream, hit over more than it shows

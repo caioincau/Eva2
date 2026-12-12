@@ -26,6 +26,7 @@ export const PHONE = { tap: 44, maxW: 640, maxH: 920 };
 const BAND_SIZE = 1.5; // the band's things beside the panels, where the window has room: they are read and worked all through a scene
 const SELECT_SIZE = 0.85; // the choice box beside the rest of the band's things, where they are larger than the panels
 const DESK_ROW = 29; // a row of the choice box and of the desktop's Pause Panel, in the game's rows
+const ALBUM_STEM = 'talbum'; // the album's script, which shows an entry's picture
 const SYSTEM_ART = { x: 4, w: 792, y: 67, h: 482 }; // the columns and rows of its 800 × 600 that the system panel's art takes (`spanel`)
 const FULL_GAP = 4; // CSS pixels between the system panel in full and the window's edges
 const PAUSE_ART = { x: 2, w: 786 }; // and the Pause Panel's (panel-art.js)
@@ -94,7 +95,7 @@ export function uiScale(W, H, dpr = 1, touch = false) {
  * of its questions keep its size, and where their rows would fall under the window's foot they are moved up to end
  * at it (`hud`), so the page reads the panel's pointer through `panel` and not through `hud`.
  */
-export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = false, panelUp = false, beside = null, pause = false, system = false } = {}) {
+export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = false, panelUp = false, beside = null, pause = false, system = false, picture = false } = {}) {
   const u = uiScale(W, H, dpr, touch);
   const fit = Math.min(W / 800, H / 600);
   const full = system && !pause && wantsPhonePanel(W, H, touch);
@@ -114,10 +115,14 @@ export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = fal
   let hud;
   let text = { scale: 1, solid: 1 };
   if (!story) {
-    scene = { x: (W - 800 * fit) / 2, y: (H - 600 * fit) / 2, s: fit, rows: 600 };
-    // the band's things at the foot of the whole picture, where its band is (the album shows a picture this way)
+    // An album entry's picture (`picture`) has the window to itself: its 436 rows as large as fit, and the band's
+    // hint under it ("Close by left-clicking.") is not drawn (render.js), so there is no band to leave room for
+    const s = picture ? Math.min(W / 800, H / WIDE.h) : fit;
+    const rows = picture ? WIDE.h : 600;
+    scene = { x: (W - 800 * s) / 2, y: (H - rows * s) / 2, s, rows };
+    // the band's things at the foot of the whole picture, where its band is
     const h = Math.min(BAND_SIZE * u, fit);
-    hud = { x: (W - 800 * h) / 2, y: scene.y + 600 * fit - 600 * h, s: h };
+    hud = { x: (W - 800 * h) / 2, y: (H + 600 * fit) / 2 - 600 * h, s: h };
   } else if (wide) {
     const s = Math.min(W / 800, H / WIDE.h);
     scene = { x: (W - 800 * s) / 2, y: (H - WIDE.h * s) / 2, s, rows: WIDE.h };
@@ -147,7 +152,7 @@ export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = fal
   if (panelUp) hud = full ? { x: panel.x, y: Math.min(panel.y, H - 600 * panel.s), s: panel.s } : panel;
   const k = touch ? hud.s : Math.max(Math.min(hud.s, u), SELECT_SIZE * hud.s);
   const select = k === hud.s ? hud : { x: hud.x + 400 * (hud.s - k), y: hud.y + WIDE.h * (hud.s - k), s: k };
-  return { u, scene, hud, select, panel, strip, slide, text, full, onPicture: story && wide && !panelUp };
+  return { u, scene, hud, select, panel, strip, slide, text, full, picture: !story && picture, onPicture: story && wide && !panelUp };
 }
 
 /** A point of the page (CSS pixels on the canvas) in a part's own pixels, the game's. */
@@ -158,6 +163,15 @@ export function pointOn(part, p) {
 /** Whether the frame about to be drawn is a story scene's, whose picture is 436 rows and may be wide. */
 export function isScene(game) {
   return !!game && isStory(game.program?.stem);
+}
+
+/**
+ * Whether an album entry's picture is being shown: the album is open, and put away while its scene runs, in the
+ * album's own script (a scene left for the title or a save from the Pause Panel is no longer one, whatever the
+ * album was left as).
+ */
+export function isAlbumPicture(game) {
+  return !!game && game.program?.stem === ALBUM_STEM && game.album.state !== 0 && !!game.album.disabled;
 }
 
 /** Whether one of the game's own panels is up: the start panel, the system panel or the album. */
