@@ -1,11 +1,10 @@
-// The start page: its two tabs, its language buttons, and its words in the three languages. The page's HTML holds
+// The title screen, guide and language switches. The page's HTML holds
 // the English, so it reads before any script runs; the other two are set over it from FRONT_WORDS.
 //
 // The tabs are the ARIA pattern worked by hand: one tab in the Tab order, Left / Right / Home / End move between
 // them and select as they go, and each tab's panel is the element its aria-controls names. The panel not shown is
 // hidden="until-found", so the browser's find-in-page still reaches its text; `beforematch` then selects its tab.
 import { FRONT_WORDS } from './front-words.js';
-import { initCast } from './front-cast.js';
 
 const ENGLISH = new Map(); // element → its English, as the HTML has it
 
@@ -36,9 +35,8 @@ function initTabs(list) {
       t.tabIndex = on ? 0 : -1;
       if (on) {
         panel.removeAttribute('hidden');
-        // a panel with nothing to focus in it is itself a stop, so a keyboard can reach and scroll its text
-        if (panel.querySelector('a[href], button, input, select, textarea')) panel.removeAttribute('tabindex');
-        else panel.tabIndex = 0;
+        panel.tabIndex = 0;
+        panel.scrollTop = 0;
       } else {
         panel.setAttribute('hidden', 'until-found'); // plain `hidden` where until-found is not known
         panel.removeAttribute('tabindex');
@@ -58,6 +56,41 @@ function initTabs(list) {
     e.preventDefault();
     select(tabs[(to + tabs.length) % tabs.length], true);
   });
+  return select;
+}
+
+function initMenu(front) {
+  const guide = front.querySelector('#guide');
+  const select = initTabs(guide.querySelector('[role="tablist"]'));
+  for (const button of front.querySelectorAll('[data-guide]')) {
+    button.addEventListener('click', () => {
+      const tab = document.getElementById(button.dataset.guide);
+      select(tab);
+      guide.showModal();
+      tab.focus({ preventScroll: true });
+    });
+  }
+  guide.querySelector('.close-guide').addEventListener('click', () => guide.close());
+  const menu = front.querySelector('.console');
+  menu.addEventListener('keydown', event => {
+    const button = event.target;
+    if (!button.matches('button') || event.altKey || event.ctrlKey || event.metaKey) return;
+    const keys = [...button.parentElement.querySelectorAll('button:enabled:not([hidden])')];
+    const i = keys.indexOf(button);
+    const direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+    let next;
+    if (direction) next = keys[(i + direction + keys.length) % keys.length];
+    else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      if (button.dataset.lang && getComputedStyle(button.parentElement).flexDirection === 'row') {
+        next = keys[(i + (event.key === 'ArrowRight' ? 1 : -1) + keys.length) % keys.length];
+      } else {
+        next = button.dataset.lang ? menu.querySelector('.choices button:enabled') : menu.querySelector('[aria-pressed="true"]:not([hidden])');
+      }
+    }
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+  });
 }
 
 /**
@@ -66,8 +99,7 @@ function initTabs(list) {
  */
 export function initFront({ lang, available, onLang }) {
   const front = document.getElementById('front');
-  initTabs(front.querySelector('[role="tablist"]'));
-  initCast(front);
+  initMenu(front);
   const buttons = [...front.querySelectorAll('[data-lang]')];
   const show = (to) => {
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.lang === to));
@@ -82,5 +114,8 @@ export function initFront({ lang, available, onLang }) {
   show(lang);
   available.then((langs) => {
     for (const b of buttons) b.hidden = !langs.includes(b.dataset.lang);
-  }).catch(() => {}); // the start button reports a server that doesn't answer
+  }).catch(() => {
+    front.querySelector('#start').disabled = true;
+    front.querySelector('.launch-error').hidden = false;
+  });
 }

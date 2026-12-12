@@ -25,6 +25,7 @@ import { LANG_NAMES, wordsOf } from './ui-words.js';
 import { arrange, isScene, panelUp, pointOn, wantsPhonePanel } from './layout.js';
 import { initFront } from './front.js';
 import { holdLandscape, isFull, pointIn, toggleFull as switchFull } from './orientation.js';
+import { showTeamCard } from './team-card.js';
 
 const params = new URLSearchParams(location.search);
 const SMOOTH = params.get('smooth') !== '0';
@@ -246,6 +247,7 @@ function sizePhone() {
   phone = { w, h, dpr };
 }
 const reform = () => {
+  releaseDial();
   if (panel.active) choosePanelForm();
 };
 window.addEventListener('resize', reform);
@@ -474,6 +476,11 @@ function press(type) {
 }
 
 const fingers = new Map(); // pointerId → { x, y, at, moved, done }
+let dialDrag = null;
+function releaseDial(point = null) {
+  dialDrag?.adjust(point, true);
+  dialDrag = null;
+}
 let longPress = null;
 /** The game's canvas and the phone panel's take the pointer alike. */
 const onScreens = (type, handler, options) => {
@@ -482,6 +489,10 @@ const onScreens = (type, handler, options) => {
 
 onScreens('pointermove', (e) => {
   const p = toScreen(e);
+  if (dialDrag) {
+    if (e.pointerId === dialDrag.id) dialDrag.adjust(forPanel({ pointer: p }).pointer, false);
+    return;
+  }
   const f = fingers.get(e.pointerId);
   if (f) {
     const dx = p.x - f.x;
@@ -491,7 +502,7 @@ onScreens('pointermove', (e) => {
       clearTimeout(longPress);
     }
     if (f.moved && !f.done && fingers.size === 1) {
-      if (panel.active) pending.scroll = (pending.scroll || 0) + (pointer ? (pointer.y - p.y) / (phone ? 1 : view.panel.s) : 0); // a list moves with the finger
+      if (panel.active) pending.scroll = (pending.scroll || 0) + (pointer ? (pointer.y - p.y) / (phone || panel.chartOpen ? 1 : view.panel.s) : 0); // a list moves with the finger
       else if (dy > SWIPE_PX && Math.abs(dx) < dy * 0.7 && performance.now() - f.at < 700) { // a swipe down
         f.done = true;
         openPause();
@@ -503,10 +514,12 @@ onScreens('pointermove', (e) => {
   lastPointerType = e.pointerType || 'mouse';
 });
 onScreens('pointerdown', (e) => {
+  if (dialDrag) return;
   pointer = toScreen(e);
   moved = true;
   lastPointerType = e.pointerType || 'mouse';
-  if (e.pointerType !== 'touch') {
+  const adjust = e.button === 0 && !fingers.size && panel.startDial(forPanel({ pointer }).pointer);
+  if (!adjust && e.pointerType !== 'touch') {
     if (e.button === 0) press('mouse');
     if (e.button === 2) pending.rclick = true;
     return;
@@ -515,6 +528,10 @@ onScreens('pointerdown', (e) => {
     e.currentTarget.setPointerCapture(e.pointerId); // the finger stays the canvas's when it slides off it
   } catch {
     // a finger already lifted can't be captured; its lift still arrives
+  }
+  if (adjust) {
+    dialDrag = { id: e.pointerId, adjust };
+    return;
   }
   fingers.set(e.pointerId, { ...pointer, at: performance.now(), moved: false, done: false });
   clearTimeout(longPress);
@@ -533,6 +550,12 @@ onScreens('pointerdown', (e) => {
   }, LONG_PRESS_MS);
 });
 const lift = (e) => {
+  if (dialDrag?.id === e.pointerId) {
+    pointer = e.type === 'pointerup' ? toScreen(e) : null;
+    releaseDial(forPanel({ pointer }).pointer);
+    if (e.pointerType === 'touch') liftPointer = true;
+    return;
+  }
   const f = fingers.get(e.pointerId);
   if (!f) return;
   fingers.delete(e.pointerId);
@@ -547,6 +570,9 @@ const lift = (e) => {
 };
 onScreens('pointerup', lift);
 onScreens('pointercancel', lift);
+onScreens('lostpointercapture', (e) => {
+  if (dialDrag?.id === e.pointerId) releaseDial();
+});
 onScreens('pointerleave', (e) => {
   if (e.pointerType !== 'touch') pointer = null;
 });
@@ -572,8 +598,11 @@ window.addEventListener('keydown', (e) => {
     if (skipping) stopSkip();
     else pending.enter = true;
   } else if (e.key === 'Escape') {
+    // Esc is the way out and back everywhere: out of a skip, back a page in the Pause Panel, out of the game's
+    // system panel or album as in the original, and from the game itself (its start panel too) into the Pause Panel
     if (skipping) stopSkip();
-    else pending.esc = true;
+    else if (panel.active || game.systemPanel.state !== 0 || game.album.shown()) pending.esc = true;
+    else openPause();
   } else if (KEYS[e.key]) pending.keys.push(KEYS[e.key]);
   else if (e.code === 'KeyP' && plain) togglePause();
   else if ((e.code === 'KeyL' || e.key === 'l' || e.key === 'L') && plain) switchLanguage(); // KeyL: the same key with a Russian layout, where it types д
@@ -584,6 +613,7 @@ window.addEventListener('keyup', (e) => {
   if (e.key === 'Control') ctrlHeld = false;
 });
 window.addEventListener('blur', () => {
+  releaseDial();
   ctrlHeld = false;
   twoFingers = false;
 });
@@ -641,16 +671,19 @@ const takeInput = () => {
  * the game hit-tests (the choice box, the command bar, its panels) is on one part of the frame at a time.
  */
 function forGame(input) {
-  const out = { keys: input.keys, click: input.click, rclick: input.rclick, enter: input.enter, esc: input.esc };
-  // the command bar has a size of its own (layout.js); while it is up nothing else of the band's takes the pointer
-  out.pointer = pointOn(game && game.bar.state !== 0 ? view.bar : view.hud, input.pointer) || offScreen;
+  // The original's Esc was its skip, as right click is, and alone jumped past the opening and the credits
+  // (on.skip). Esc opens the Pause Panel here, so right click has that jump as well.
+  const esc = input.esc || (input.rclick && !!game?.skipTarget);
+  const out = { keys: input.keys, click: input.click, rclick: input.rclick, enter: input.enter, esc };
+  // the choice box has a size of its own (layout.js); while it is up it alone takes the pointer
+  out.pointer = pointOn(game && game.select.state !== 0 ? view.select : view.hud, input.pointer) || offScreen;
   return out;
 }
 const offScreen = { x: -1, y: -1 };
 
 /** The Pause Panel's: the pointer in the panel's pixels (the phone's panel counts in its canvas's own). */
 function forPanel(input) {
-  return phone ? input : { ...input, pointer: pointOn(view.panel, input.pointer) };
+  return phone || panel.chartOpen ? input : { ...input, pointer: pointOn(view.panel, input.pointer) };
 }
 
 // ---- the loop ----
@@ -707,7 +740,12 @@ function loop() {
       strip.show(4000);
     }
     const over = panel.active ? null : stripHit();
-    canvas.style.cursor = over === 'pause' || over === 'full' ? 'pointer' : '';
+    const dial = panel.active && panel.dialAt(forPanel({ pointer }).pointer);
+    const chartControl = panel.chartOpen && panel.flow.hover !== null;
+    const cursor = dialDrag ? 'grabbing' : dial?.step === 0 ? 'grab'
+      : chartControl || dial || over === 'pause' || over === 'full' ? 'pointer' : '';
+    canvas.style.cursor = cursor;
+    if (phone) overlay.style.cursor = cursor;
     renderer.draw(game, between, view);
     const part = Math.min(1, uiOwed / FRAME_MS);
     renderer.begin(view.strip, { rows: STRIP.h + 2 }); // the two tabs
@@ -717,7 +755,11 @@ function loop() {
       overlayCtx.setTransform(1, 0, 0, 1, 0, 0);
       overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
       overlayCtx.setTransform(phone.dpr, 0, 0, phone.dpr, 0, 0);
-      panel.paint(overlayCtx, part);
+      if (panel.chartOpen) panel.paintChart(overlayCtx, phone.w, phone.h, phone.dpr);
+      else panel.paint(overlayCtx, part);
+    } else if (panel.chartOpen) {
+      renderer.flush();
+      panel.paintChart(renderer.out, canvas.clientWidth, canvas.clientHeight, renderer.q);
     } else if (panel.active) {
       // the panel is smaller than the window: the game round it goes dark as it comes in, and it comes from the window's edge
       const off = panel.offset(part);
@@ -741,7 +783,8 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-async function start() {
+/** Starts the game. `card` is the translators' screens if they are up: the game waits for them to go. */
+async function start(card) {
   againButton.hidden = true;
   document.body.classList.add('playing');
   if (panel.active) panel.state = 0;
@@ -789,7 +832,7 @@ async function start() {
   before = null;
   labelButtons();
   pauseButton.hidden = fullButton.hidden = false;
-  await assets.all([['script', 'start'], ['script', 'tsystem'], ...uiPictures(game)]);
+  await Promise.all([assets.all([['script', 'start'], ['script', 'tsystem'], ...uiPictures(game)]), card]);
   game.start('start'); // straight to the start panel: the original runs tinit first, whose cards it waits 8 s on
   last = now();
   lastReal = performance.now();
@@ -803,7 +846,9 @@ async function start() {
 for (const b of [startButton, againButton]) {
   b.addEventListener('click', () => {
     holdLandscape(!!settings.get('full')); // a phone's game is landscape and has the whole screen, unless the player turned that off
-    start().catch((err) => report('error', err.stack || String(err)));
+    const loading = say(wordsOf(lang).notes.loading, 0);
+    const card = b === startButton && lang === 'ru' ? showTeamCard(stageBox) : null; // a game started in Russian opens with the translators' screens
+    start(card).catch((err) => report('error', err.stack || String(err))).finally(() => loading.remove());
   });
 }
 // the catalog is asked for as the page opens: the start page learns from it which languages the server has

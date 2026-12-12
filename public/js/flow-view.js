@@ -1,275 +1,344 @@
-// The flowchart page of the Pause Panel: the story's scripts as a chart running down the panel's screen
-// (flow-data.js, made from the scripts' `load` lines), the scenes played lit, the one the game is in marked, and
-// the picture of the scene under the highlight beside it. A pick on a scene played goes back to its first line, with
-// the variables as they were when the game last entered it (records.js).
+// A full-window route map. The game still jumps to script entries, so each box
+// corresponds to one record, even when several branches share the same row.
 import { KEY } from './core/panels.js';
 import { NODES, EDGES, CHAPTERS } from './flow-data.js';
-import { SCREEN } from './panel-art.js';
+import { legend, outline, screenTitle } from './pause-controls.js';
 
-// the Pause Panel's colours (pause-panel.js): amber for the scenes played, a dimmer one for those not yet
-const AMBER = 'rgb(255,156,26)';
-const DIM = 'rgb(176,112,34)'; // 5.4:1 on the screen's ground
-const LINE = 'rgb(104,62,10)';
-const RED = 'rgb(255,78,48)';
-const RED_DIM = 'rgb(150,54,36)';
-const BONE = 'rgb(241,236,217)';
-const INK = 'rgb(12,9,3)';
-const byStem = new Map(NODES.map((n) => [n.stem, n]));
-const ROWS = Math.max(...NODES.map((n) => n.row)) + 1;
-const LANES = Math.max(...NODES.map((n) => n.lane)) + 1;
+const AMBER = '#ffae37', BRASS = '#a26b27', MINT = '#89e1b0', WHITE = '#fff4dc';
+const rows = [];
+const byStem = new Map();
+const number = new Map();
+const counts = [];
+NODES.forEach((n, i) => {
+  byStem.set(n.stem, i);
+  (rows[n.row] ??= []).push(i);
+  if (n.kind === 'scene') number.set(n, counts[n.chapter] = (counts[n.chapter] || 0) + 1);
+});
+const inside = (p, r) => p && p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
+const centre = (r) => r.x + r.w / 2;
 
-// Where the chart's parts go: `view` the window on the chart, `node` a scene's box and the lanes' and rows' pitch,
-// `side` the highlighted scene's picture and `text` the three lines about it, `reach` how far past a box a pick
-// still counts. On the desktop's panel:
-const DESK = {
-  view: { x: SCREEN.x + 8, y: SCREEN.y + 46, w: 520, h: SCREEN.h - 78 },
-  node: { w: 112, h: 22, lane: 130, row: 34, left: 10, top: 8, font: 14 },
-  side: { x: SCREEN.x + 536, y: SCREEN.y + 50, w: 160, h: 87 },
-  text: { x: SCREEN.x + 536, y: SCREEN.y + 50 + 87 + 10, w: 160, step: 22 },
-  reach: 4,
-};
+// Light the current path without carrying the glow over to the lettering.
+function light(g, colour, fill) {
+  g.save();
+  g.fillStyle = fill;
+  g.fill();
+  g.lineWidth = 2;
+  g.strokeStyle = g.shadowColor = colour;
+  g.shadowBlur = 8;
+  g.stroke();
+  g.restore();
+}
 
-/**
- * The same for the phone's panel, on its `screen` (layout.js): boxes a finger can hit, the lanes as wide as the
- * screen lets them be, and the picture beside the chart where there is room, else in a strip under it.
- */
-export function phoneFlow(screen) {
-  const beside = screen.w >= 520;
-  const view = beside
-    ? { x: screen.x + 4, y: screen.y + 6, w: screen.w - 176, h: screen.h - 12 }
-    : { x: screen.x + 4, y: screen.y + 6, w: screen.w - 12, h: screen.h - 12 - 66 };
-  const lane = Math.min(130, Math.floor((view.w - 22) / LANES));
-  const node = { w: lane - 8, h: 34, lane, row: 48, left: 16, top: 10, font: lane < 96 ? 13 : 14 };
-  const side = beside ? { x: screen.x + screen.w - 164, y: screen.y + 10, w: 154, h: 83 } : { x: screen.x + 8, y: screen.y + screen.h - 60, w: 96, h: 52 };
-  const text = beside ? { x: side.x, y: side.y + side.h + 10, w: side.w, step: 22 } : { x: side.x + side.w + 10, y: side.y, w: screen.w - side.w - 30, step: 18 };
-  const rule = beside ? null : { x: screen.x + 8, y: side.y - 8, w: screen.w - 16 };
-  return { view, node, side, text, rule, reach: 7 };
+// Centre the linear parts and spread only the rows where the story branches.
+// Measurements and hit testing are both in the window's CSS pixels.
+export function flowLayout(w, h) {
+  const small = h < 510 || w < 700;
+  const scale = small ? 1 : Math.min(1.65, Math.max(1, Math.min(w / 1060, h / 700)));
+  const pad = small ? 12 : Math.round(34 * scale);
+  const head = small ? 48 : Math.round(72 * scale);
+  const foot = small ? 48 : Math.round(62 * scale);
+  const pitch = small ? 55 : Math.round(72 * scale);
+  const height = small ? 38 : Math.round(46 * scale);
+  const view = { x: pad, y: head, w: w - pad * 2, h: h - head - foot };
+  const back = { x: w - pad - 90 * scale, y: 0, w: 90 * scale, h: head - 4 };
+  const prev = { x: w - pad - 96 * scale, y: h - foot, w: 44 * scale, h: foot };
+  const next = { ...prev, x: w - pad - 44 * scale };
+  const track = { x: w - pad - 22, y: head + 4, w: 22, h: view.h - 8 };
+  const room = view.w - (small ? 36 : 80);
+  const boxes = NODES.map((n, i) => {
+    const peers = rows[n.row];
+    const gap = small ? 6 : 18;
+    const width = Math.floor(Math.min((peers.length > 1 ? 330 : 484) * scale, (room - gap * (peers.length - 1)) / peers.length));
+    const x = (w - width) / 2 + (peers.indexOf(i) - (peers.length - 1) / 2) * (width + gap);
+    return { x: Math.round(x - (small ? 9 : 0)), y: n.row * pitch + (pitch - height) / 2, w: width, h: height };
+  });
+  return { w, h, scale, small, pad, view, back, prev, next, track, boxes, pitch, height: pitch * rows.length };
 }
 
 export class FlowView {
-  /** `host`: { records, words(), current(): the stem the game is in, picture(name): a thumbnail canvas or null }. */
   constructor(host) {
     this.host = host;
+    this.at = 0;
     this.scroll = 0;
-    this.at = 0; // the highlighted node's index in NODES
+    this.hover = null;
     this.keyboard = false;
-    this.blink = 0;
-    this.geo = DESK;
+    this.geo = flowLayout(800, 600);
   }
 
-  /** Lays the chart out for a phone's screen (`geo` from phoneFlow), or with nothing for the desktop's panel. */
-  use(geo) {
-    geo ||= DESK;
-    if (geo === this.geo) return;
-    this.geo = geo;
-    this.show(this.at, true);
+  resize(w, h) {
+    if (w === this.geo.w && h === this.geo.h) return;
+    this.hover = null;
+    this.geo = flowLayout(w, h);
+    this.show(true);
   }
 
-  x(n) {
-    return this.geo.view.x + this.geo.node.left + n.lane * this.geo.node.lane;
-  }
-
-  y(n) {
-    return this.geo.node.top + n.row * this.geo.node.row;
-  }
-
-  get height() {
-    return ROWS * this.geo.node.row + this.geo.node.top * 2;
-  }
-
-  /** Opens at the scene the game is in. */
   open() {
-    const k = NODES.findIndex((n) => n.stem === this.host.current());
-    this.at = k >= 0 ? k : 0;
-    this.keyboard = true;
-    this.show(this.at, true);
-  }
-
-  /** Scrolls so that node `k` is in view; `centre` puts it mid-screen. */
-  show(k, centre = false) {
-    const { view: VIEW, node: NODE } = this.geo;
-    const y = this.y(NODES[k]);
-    if (centre) this.scroll = y - VIEW.h / 2;
-    else if (y < this.scroll + NODE.row) this.scroll = y - NODE.row;
-    else if (y + NODE.h > this.scroll + VIEW.h - NODE.row) this.scroll = y + NODE.h - VIEW.h + NODE.row;
-    this.clamp();
+    this.hover = null;
+    this.keyboard = false;
+    this.at = byStem.get(this.host.current()) ?? 0;
+    this.show(true);
   }
 
   clamp() {
-    this.scroll = Math.max(0, Math.min(this.height - this.geo.view.h, this.scroll));
+    this.scroll = Math.round(Math.max(0, Math.min(this.geo.height - this.geo.view.h, this.scroll)));
   }
 
-  /** The chapter a scene is in: a game over has none of its own and takes that of the scenes before it. */
-  chapterOf(n) {
-    if (n.chapter >= 0) return n.chapter;
-    const near = NODES.filter((m) => m.chapter >= 0 && m.row <= n.row).pop();
-    return near ? near.chapter : 0;
-  }
-
-  /** The chapter of the highlighted scene, for the panel's digits. */
-  get chapter() {
-    return this.chapterOf(NODES[this.at]);
-  }
-
-  /** The scene the game is in, and its chapter's name; null where the game is in none of the chart's. */
-  here() {
-    const node = byStem.get(this.host.current());
-    return node ? { node, chapter: this.host.words().flow.chapter[this.chapterOf(node)] } : null;
-  }
-
-  /** The chapter before or after: to its card. */
-  turn(d) {
-    const want = Math.max(0, Math.min(CHAPTERS.length - 1, this.chapter + d));
-    const k = NODES.findIndex((n) => n.stem === CHAPTERS[want].stem);
-    if (k < 0) return;
-    this.at = k;
-    this.keyboard = true;
-    this.scroll = this.y(NODES[k]) - this.geo.node.row;
+  show(centre = false) {
+    const { boxes, view, pitch } = this.geo;
+    const box = boxes[this.at];
+    if (centre) this.scroll = box.y + (box.h - view.h) / 2;
+    else if (box.y < this.scroll) this.scroll = box.y - pitch / 2;
+    else if (box.y + box.h > this.scroll + view.h) this.scroll = box.y + box.h - view.h + pitch / 2;
     this.clamp();
   }
 
-  under(p) {
-    const { view: VIEW, node: NODE, reach } = this.geo;
-    if (!p || p.x < VIEW.x || p.x >= VIEW.x + VIEW.w || p.y < VIEW.y || p.y >= VIEW.y + VIEW.h) return -1;
-    const y = p.y - VIEW.y + this.scroll;
-    return NODES.findIndex((n) => p.x >= this.x(n) && p.x < this.x(n) + NODE.w && y >= this.y(n) - reach && y < this.y(n) + NODE.h + reach);
+  chapterOf(n) {
+    if (n.chapter >= 0) return n.chapter;
+    return NODES[rows[n.row][0]].chapter;
   }
 
-  /** One frame of input. Returns the stem picked, or null. */
+  here() {
+    const node = NODES[byStem.get(this.host.current())];
+    return node ? { node, chapter: this.host.words().flow.chapter[this.chapterOf(node)] } : null;
+  }
+
+  turn(direction) {
+    const index = this.chapterOf(NODES[this.at]) + direction;
+    if (!CHAPTERS[index]) return;
+    this.at = byStem.get(CHAPTERS[index].stem);
+    this.scroll = this.geo.boxes[this.at].y - this.geo.pitch / 2;
+    this.clamp();
+  }
+
+  canTurn(direction) {
+    return !!CHAPTERS[this.chapterOf(NODES[this.at]) + direction];
+  }
+
+  hoverAt(p) {
+    const { back, prev, next, track } = this.geo;
+    if (inside(p, back)) return 'back';
+    if (inside(p, prev) && this.canTurn(-1)) return 'prev';
+    if (inside(p, next) && this.canTurn(1)) return 'next';
+    if (inside(p, track)) return 'track';
+    const i = this.under(p);
+    return i >= 0 && this.host.records.visited(NODES[i].stem) ? i : null;
+  }
+
+  under(p) {
+    const { view, boxes } = this.geo;
+    if (!inside(p, view)) return -1;
+    const y = p.y - view.y + this.scroll;
+    return boxes.findIndex((b) => p.x >= b.x && p.x < b.x + b.w && y >= b.y - 4 && y < b.y + b.h + 4);
+  }
+
+  // Keep Enter and the chapter switches tied to the part of the chart on screen.
+  focusVisible() {
+    const { boxes, view, pitch } = this.geo;
+    const box = boxes[this.at];
+    if (box.y >= this.scroll && box.y + box.h <= this.scroll + view.h) return;
+    const row = rows[Math.floor((this.scroll + view.h / 2) / pitch)];
+    this.at = row[0];
+  }
+
   tick(input) {
-    this.blink++;
+    const { prev, next, back, track, height, view } = this.geo;
+    const p = input.pointer;
+    if (input.keys?.length) this.keyboard = true;
+    if (input.moved || input.click || input.scroll) this.keyboard = false;
+    this.hover = this.keyboard || input.lifted ? null : this.hoverAt(p);
+    if (input.click) {
+      if (inside(p, back)) return 'back';
+      if (inside(p, prev)) return this.turn(-1);
+      if (inside(p, next)) return this.turn(1);
+      if (inside(p, track)) {
+        this.scroll = (p.y - track.y) / track.h * height - view.h / 2;
+        this.clamp();
+        this.focusVisible();
+        return;
+      }
+    }
     if (input.scroll) {
       this.scroll += input.scroll;
       this.clamp();
+      this.focusVisible();
+      this.hover = this.hoverAt(p);
     }
-    for (const k of input.keys || []) {
-      if (k === KEY.left) this.turn(-1);
-      else if (k === KEY.right) this.turn(1);
-      else {
-        const n = NODES[this.at];
-        const d = k === KEY.down ? 1 : -1;
-        // the nearest scene on the next row that has one, keeping to the lane where it can
-        let best = -1;
-        for (let r = n.row + d; r >= 0 && r < ROWS && best < 0; r += d) {
-          const row = NODES.map((m, i) => [m, i]).filter(([m]) => m.row === r);
-          if (row.length) best = row.reduce((a, b) => (Math.abs(a[0].lane - n.lane) <= Math.abs(b[0].lane - n.lane) ? a : b))[1];
-        }
-        if (best >= 0) this.at = best;
-        this.keyboard = true;
-        this.show(this.at);
+    for (const key of input.keys || []) {
+      const row = rows[NODES[this.at].row];
+      const col = row.indexOf(this.at);
+      if (key === KEY.left || key === KEY.right) {
+        const d = key === KEY.left ? -1 : 1;
+        if (row[col + d] !== undefined) this.at = row[col + d];
+        else this.turn(d);
+      } else {
+        const adjacent = rows[NODES[this.at].row + (key === KEY.down ? 1 : -1)];
+        if (adjacent) this.at = adjacent[Math.min(col, adjacent.length - 1)];
+      }
+      this.show();
+    }
+    if (input.moved || input.click) {
+      const i = this.under(p);
+      if (i >= 0) this.at = i;
+      if (input.click) return i < 0 ? null : NODES[i].stem;
+    }
+    return input.enter ? NODES[this.at].stem : null;
+  }
+
+  label(n, short = false) {
+    const { flow, route } = this.host.words();
+    if (n.kind === 'over') return flow.over;
+    if (n.kind === 'end') return `${flow.end} ${n.stem === 't8103' ? 1 : 2}`;
+    if (n.kind === 'card') return flow.chapter[n.chapter];
+    const scene = `${route.scene} ${String(number.get(n)).padStart(2, '0')}`;
+    return short ? scene : `${flow.chapter[n.chapter]}  ·  ${scene}`;
+  }
+
+  lines(g) {
+    const { boxes, view, pitch } = this.geo;
+    for (const [from, to] of EDGES) {
+      const a = boxes[byStem.get(from)], b = boxes[byStem.get(to)];
+      if (b.y < a.y || b.y < this.scroll || a.y > this.scroll + view.h) continue;
+      const same = a.y === b.y;
+      const lit = this.host.records.visited(from) && this.host.records.visited(to);
+      g.strokeStyle = lit ? AMBER : '#805522';
+      g.lineWidth = lit ? 2 : 1.5;
+      g.beginPath();
+      const x = centre(a), tx = centre(b), y = a.y + a.h;
+      if (same) {
+        // A game over beside its source. Route it above any intervening lanes.
+        const top = a.y - (pitch - a.h) * 0.28;
+        g.moveTo(x + a.w / 4, a.y);
+        g.lineTo(x + a.w / 4, top);
+        g.lineTo(tx, top);
+      } else if (b.y - a.y > pitch) {
+        // Take long links round the outside of the intervening boxes.
+        const side = x < view.x + view.w / 2 ? view.x + 3 : view.x + view.w - 27;
+        g.moveTo(x, y);
+        g.lineTo(x, y + 6);
+        g.lineTo(side, y + 6);
+        g.lineTo(side, b.y - 10);
+        g.lineTo(tx, b.y - 10);
+      } else {
+        const mid = (y + b.y) / 2;
+        g.moveTo(x, y);
+        g.lineTo(x, mid);
+        g.lineTo(tx, mid);
+      }
+      g.lineTo(tx, b.y);
+      g.moveTo(tx - 4, b.y - 6);
+      g.lineTo(tx, b.y - 1);
+      g.lineTo(tx + 4, b.y - 6);
+      g.stroke();
+    }
+  }
+
+  node(g, n, i) {
+    const { boxes, scale, small } = this.geo;
+    const { x, y, w, h } = boxes[i];
+    const words = this.host.words();
+    const current = this.host.current() === n.stem;
+    const played = this.host.records.visited(n.stem);
+    const hovered = i === this.hover;
+    const selected = hovered || (this.keyboard && i === this.at);
+    const colour = current ? MINT : selected ? AMBER : !played ? '#795629' : n.kind === 'over' ? '#e57151' : '#dc9030';
+    const cy = y + h / 2;
+    outline(g, x, y, w, h, 7);
+    if (hovered) light(g, colour, current ? '#20523c' : '#57370f');
+    else {
+      g.fillStyle = current ? '#10241d' : selected ? '#2d210f' : '#090907';
+      g.fill();
+      g.lineWidth = selected || current ? 2.5 : 1;
+      g.strokeStyle = colour;
+      g.stroke();
+    }
+    if (current || selected) {
+      g.fillStyle = current ? MINT : AMBER;
+      g.beginPath();
+      g.moveTo(x - 12, cy - 7);
+      g.lineTo(x - 3, cy);
+      g.lineTo(x - 12, cy + 7);
+      g.fill();
+    }
+    const narrow = w < 235;
+    const size = (small ? 16 : 20) * scale;
+    const label = played ? this.label(n, w < 305) : words.notes.unread;
+    const tag = n.kind === 'card' ? words.route.card : words.route[n.mode];
+    let left = x + (small ? 9 : 14);
+    let right = x + w - 10;
+    if (!narrow) {
+      const tw = Math.min(w * 0.28, 92 * scale);
+      g.strokeStyle = colour;
+      g.lineWidth = 1;
+      g.strokeRect(left, cy - 11 * scale, tw, 22 * scale);
+      legend(g, tag.toUpperCase(), left + tw / 2, cy, tw - 8, 14 * scale, played ? colour : '#b88b53', 'center');
+      left += tw + 13;
+      const picture = n.kind === 'card' ? CHAPTERS[n.chapter].card : n.picture;
+      const pic = played && w >= 360 && picture && this.host.picture(picture);
+      if (pic) {
+        const ph = h - 10;
+        const pw = Math.round(ph * 1.84);
+        right -= pw;
+        g.drawImage(pic, right, y + 5, pw, ph);
+        right -= 10;
       }
     }
-    const under = this.under(input.pointer);
-    if (under >= 0 && (input.moved || input.click)) {
-      this.at = under;
-      this.keyboard = false;
-    }
-    if ((input.click && under >= 0) || input.enter) return NODES[this.at].stem;
-    return null;
+    legend(g, label, narrow ? x + w / 2 : left, cy, right - left, size, played ? WHITE : '#a39a87', narrow ? 'center' : 'left');
   }
 
-  label(n, words) {
-    if (n.kind === 'card') return words.flow.chapter[n.chapter];
-    if (n.kind === 'over') return words.flow.over;
-    if (n.kind === 'end') return `${words.flow.end} ${n.stem === 't8103' ? 1 : 2}`;
-    return n.stem.slice(1).toUpperCase();
-  }
-
-  paint(g, family) {
-    const { records } = this.host;
+  paint(g, note) {
+    const { w, h, view, boxes, scale, small, pad, back, track, height, prev, next } = this.geo;
     const words = this.host.words();
-    const here = this.host.current();
-    const { view: VIEW, node: NODE, side: SIDE, text: TEXT } = this.geo;
-    const HEIGHT = this.height;
-    const nodeX = (n) => this.x(n);
-    const nodeY = (n) => this.y(n);
+    const n = NODES[this.at];
+    const current = this.host.current() === n.stem;
+    const chapter = words.flow.chapter[this.chapterOf(n)];
+    screenTitle(g, pad, (view.y - 8) / 2, back.x - pad - 18, words.pages.flow, w < 465 ? '' : chapter.toUpperCase(), small);
+    g.strokeStyle = BRASS;
+    g.lineWidth = 1.5;
+    outline(g, back.x, 7, back.w, back.h - 14, 5);
+    const overBack = this.hover === 'back';
+    if (overBack) light(g, AMBER, '#57370f');
+    else g.stroke();
+    legend(g, '‹  ' + words.phone.back.toUpperCase(), centre(back), back.h / 2, back.w - 12, 16 * scale, overBack ? WHITE : AMBER, 'center');
     g.save();
     g.beginPath();
-    g.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h);
+    g.rect(view.x, view.y, view.w, view.h);
     g.clip();
-    g.translate(0, VIEW.y - Math.round(this.scroll));
-    g.lineWidth = 2;
-    for (const [from, to] of EDGES) {
-      const a = byStem.get(from);
-      const b = byStem.get(to);
-      if (!a || !b || b.row <= a.row || b.row - a.row > 6) continue; // a game over far from this scene is drawn by its first
-      const x1 = nodeX(a) + NODE.w / 2;
-      const x2 = nodeX(b) + NODE.w / 2;
-      const y1 = nodeY(a) + NODE.h;
-      const y2 = nodeY(b);
-      const turnAt = b.kind === 'over' ? y1 + 5 : y2 - 7;
-      g.strokeStyle = b.kind === 'over' ? RED_DIM : records.visited(from) && records.visited(to) ? DIM : LINE;
-      g.beginPath();
-      g.moveTo(x1, y1);
-      g.lineTo(x1, turnAt);
-      g.lineTo(x2, turnAt);
-      g.lineTo(x2, y2);
-      g.stroke();
-    }
-    g.textBaseline = 'middle';
-    g.textAlign = 'center';
-    NODES.forEach((n, k) => {
-      const x = nodeX(n);
-      const y = nodeY(n);
-      if (y + NODE.h < this.scroll - 4 || y > this.scroll + VIEW.h + 4) return;
-      const played = records.visited(n.stem);
-      const lit = k === this.at;
-      const over = n.kind === 'over';
-      const colour = over ? (played ? RED : RED_DIM) : played ? AMBER : DIM;
-      g.fillStyle = lit ? colour : played ? (over ? 'rgba(255,78,48,0.18)' : 'rgba(255,156,26,0.15)') : 'rgba(255,255,255,0.03)';
-      g.strokeStyle = colour;
-      g.lineWidth = n.kind === 'card' || n.kind === 'end' ? 2 : 1;
-      g.beginPath();
-      g.rect(x + 0.5, y + 0.5, NODE.w - 1, NODE.h - 1);
-      g.fill();
-      g.stroke();
-      g.font = `${n.kind === 'scene' ? 400 : 700} ${NODE.font}px ${family}`;
-      g.fillStyle = lit ? INK : colour;
-      g.fillText(this.label(n, words), x + NODE.w / 2, y + NODE.h / 2 + 1, NODE.w - 8);
-      if (n.stem === here && Math.floor(this.blink / 8) % 2 === 0) { // where the game is: a mark that blinks
-        g.fillStyle = AMBER;
-        g.beginPath();
-        g.moveTo(x - 9, y + 4);
-        g.lineTo(x - 2, y + NODE.h / 2);
-        g.lineTo(x - 9, y + NODE.h - 4);
-        g.fill();
-      }
+    g.translate(0, view.y - this.scroll);
+    this.lines(g);
+    NODES.forEach((node, i) => {
+      const box = boxes[i];
+      if (box.y + box.h >= this.scroll && box.y < this.scroll + view.h) this.node(g, node, i);
     });
     g.restore();
-    // the bar that says how far down the chart the view is
-    const track = { x: VIEW.x + VIEW.w + 1, y: VIEW.y, h: VIEW.h };
-    g.fillStyle = LINE;
-    g.fillRect(track.x, track.y, 2, track.h);
-    g.fillStyle = AMBER;
-    g.fillRect(track.x - 1, track.y + (this.scroll / HEIGHT) * track.h, 4, Math.max(12, (VIEW.h / HEIGHT) * track.h));
-    // beside the chart: the highlighted scene's picture, its name and whether it has been played
-    if (this.geo.rule) {
-      g.fillStyle = LINE;
-      g.fillRect(this.geo.rule.x, this.geo.rule.y, this.geo.rule.w, 1);
+    const thumb = Math.max(22, track.h * view.h / height);
+    const top = track.y + this.scroll / (height - view.h) * (track.h - thumb);
+    g.strokeStyle = this.hover === 'track' ? AMBER : BRASS;
+    g.strokeRect(track.x + 4, track.y, 14, track.h);
+    g.fillStyle = this.hover === 'track' ? WHITE : AMBER;
+    g.fillRect(track.x + 6, top, 10, thumb);
+    g.fillStyle = '#5e360d';
+    for (let i = 4; i < thumb; i += 4) g.fillRect(track.x + 6, top + i, 10, 1);
+    const foot = view.y + view.h + 2;
+    g.fillStyle = BRASS;
+    g.fillRect(pad, foot, w - pad * 2, 1);
+    const played = this.host.records.visited(n.stem);
+    const text = current ? words.route.current : played ? this.label(n) : words.notes.unread;
+    // Multi-lane boxes have less room for a thumbnail. Put that preview in the footer.
+    const pic = played && boxes[this.at].w < 360 && n.picture && this.host.picture(n.picture);
+    const offset = pic ? (h - foot - 12) * 1.84 + 12 : 0;
+    if (pic) g.drawImage(pic, pad, foot + 6, offset - 12, h - foot - 12);
+    legend(g, note || text, pad + offset, (foot + h) / 2, prev.x - pad - 10 - offset, 17 * scale, current && !note ? MINT : AMBER);
+    for (const [box, glyph, direction, id] of [[prev, '◀', -1, 'prev'], [next, '▶', 1, 'next']]) {
+      const enabled = this.canTurn(direction);
+      const hot = enabled && this.hover === id;
+      g.beginPath();
+      g.rect(box.x + 3, foot + 7, box.w - 6, h - foot - 14);
+      if (hot) light(g, AMBER, '#57370f');
+      else {
+        g.strokeStyle = enabled ? BRASS : '#56432a';
+        g.stroke();
+      }
+      legend(g, glyph, centre(box), (foot + h) / 2, box.w - 12, 15 * scale, hot ? WHITE : enabled ? AMBER : '#786044', 'center');
     }
-    const n = NODES[this.at];
-    const played = records.visited(n.stem);
-    g.strokeStyle = LINE;
-    g.lineWidth = 1;
-    g.strokeRect(SIDE.x - 0.5, SIDE.y - 0.5, SIDE.w + 1, SIDE.h + 1);
-    g.fillStyle = '#000';
-    g.fillRect(SIDE.x, SIDE.y, SIDE.w, SIDE.h);
-    const pic = played && n.picture ? this.host.picture(n.picture) : null;
-    if (pic) {
-      const crisp = g.imageSmoothingEnabled; // a picture made smaller is smoothed, whatever the panel's art is
-      g.imageSmoothingEnabled = true;
-      g.drawImage(pic, 0, 0, pic.width, pic.height, SIDE.x, SIDE.y, SIDE.w, SIDE.h);
-      g.imageSmoothingEnabled = crisp;
-    }
-    g.textAlign = 'left';
-    g.textBaseline = 'top';
-    g.font = `700 16px ${family}`;
-    g.fillStyle = BONE;
-    const chapter = n.chapter >= 0 ? words.flow.chapter[n.chapter] : words.flow.over;
-    g.fillText(chapter, TEXT.x, TEXT.y, TEXT.w);
-    g.font = `400 15px ${family}`;
-    if (n.kind !== 'card' && n.kind !== 'over') g.fillText(this.label(n, words), TEXT.x, TEXT.y + TEXT.step, TEXT.w);
-    g.fillStyle = played ? AMBER : DIM;
-    g.fillText(n.stem === here ? words.flow.here : played ? '' : words.notes.unread, TEXT.x, TEXT.y + TEXT.step * 2, TEXT.w);
   }
 }

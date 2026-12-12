@@ -520,7 +520,7 @@ export class Renderer {
       g.restore();
     }
     if (game.select.state === 1 || game.select.state === 2) {
-      this.begin(view.hud);
+      this.begin(view.select);
       this.drawSelect(game.select);
     }
     for (const d of [event(0), event(1)]) {
@@ -538,8 +538,8 @@ export class Renderer {
       this.drawAlbum(game.album, game.album.to);
     }
     if (game.bar.state === 1 || game.bar.state === 2) {
-      this.begin(view.bar);
-      this.drawBar(game.bar, view.barOnPicture);
+      this.begin(view.hud);
+      this.drawBar(game.bar, view.onPicture);
     }
   }
 

@@ -1,0 +1,398 @@
+/* The GeoFront at sunset behind the title. */
+.front {
+  --ivory: #fff5dc;
+  --gold: #ffb03d;
+  --steel: #87917d;
+  --bolt: radial-gradient(circle, #4a5041 1px, #d7ddca 2px, #969f8b 4px, #303628 5px, transparent 6px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 36px;
+  min-height: 100svh;
+  padding: max(36px, env(safe-area-inset-top)) 16px max(42px, env(safe-area-inset-bottom));
+  color: var(--ivory);
+  background: #250f19;
+}
+.scenery, .scenery::after, .geofront {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.scenery { z-index: -1; overflow: hidden; }
+.geofront { object-fit: cover; object-position: 50% 45%; }
+.scenery::after {
+  content: "";
+  background: linear-gradient(#120816ad, #2a0d1599 25%, #4517171a 58%, #11081066 95%, #100b13b0);
+}
+
+/* A two-line title in the compressed serif lettering of the menu plates. */
+.title-art {
+  font-size: min(8.9vw, 13.4svh, 156px);
+  font-family: var(--serif);
+  text-align: center;
+  color: #fff6df;
+  text-shadow: 0 2px 4px #230812, 0 0 18px #200312;
+}
+.title-art p {
+  margin: 0;
+  font-weight: bold;
+  line-height: 1.2;
+  font-size: max(12px, 0.195em);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.title-art p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+.title-art p:first-child::before, .title-art p:first-child::after {
+  content: "";
+  height: 3px;
+  border-block: 1px solid #ffe2aa;
+  flex: 1;
+}
+.title-art p:last-child {
+  font-size: max(13px, 0.17em);
+  letter-spacing: 0.26em;
+  text-shadow: 0 0 3px #290910, 0 1px 5px #240914, 0 1px 10px #150507;
+}
+.title-art h1 {
+  margin: 0.12em 0 0.19em;
+  font-size: 1em;
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  text-shadow: 0 0.032em #641917, 0 0.052em #300909, 0 0.07em 0.1em #220711;
+}
+.title-art h1 span { display: block; white-space: nowrap; }
+.title-art i {
+  font-size: 0.61em;
+  text-transform: lowercase;
+  vertical-align: 0.14em;
+  letter-spacing: -0.08em;
+}
+.title-art em {
+  display: inline-block;
+  font-size: 1.1em;
+  color: #ef4125;
+  text-transform: lowercase;
+  -webkit-text-stroke: 0.023em #ffefd0;
+  paint-order: stroke fill;
+}
+.title-art sup { font-size: 0.47em; vertical-align: 0.79em; margin-left: 0.055em; }
+/* The title is lettered three times, and the page's language shows one. Russian is the name the Russian copy's
+   window has, Стальная подружка 2. Japanese is set in Mincho, whose letters fill their squares: smaller, with
+   room between its lines, and under it the English name where the other two have the Japanese. */
+.title-art { display: none; }
+html:lang(en) .title-art[data-title="en"],
+html:lang(ru) .title-art[data-title="ru"],
+html:lang(ja) .title-art[data-title="ja"] { display: block; }
+.title-art[data-title="ja"] p:first-child { letter-spacing: 0.34em; }
+.title-art[data-title="ja"] h1 { font-size: 0.72em; line-height: 1.06; letter-spacing: -0.03em; margin: 0.2em 0 0.26em; }
+.title-art[data-title="ja"] i { font-style: normal; font-size: 0.76em; vertical-align: 0.07em; letter-spacing: 0; }
+.launch-error {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  background: #190e12;
+  border: 1px solid var(--gold);
+  padding: 6px;
+}
+.launch-error:not([hidden]) + #start { display: none; }
+
+/* Brushed housing, cut nameplate and switch bank follow the Pause Panel. */
+.chassis {
+  position: relative;
+  border: 1px solid #11140f;
+  border-radius: 7px;
+  background:
+    var(--bolt) right 9px top 9px / 12px 12px no-repeat,
+    var(--bolt) left 9px bottom 9px / 12px 12px no-repeat,
+    var(--bolt) right 9px bottom 9px / 12px 12px no-repeat,
+    repeating-linear-gradient(#fff1 0 1px, #0001 1px 2px, transparent 2px 3px),
+    linear-gradient(120deg, #b0bda4, var(--steel) 60%, #737c6c);
+  box-shadow: inset 2px 2px #dce5cb, inset -3px -3px #46503f, 0 8px 18px #16070bb3;
+}
+.chassis::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid;
+  border-color: #485142 #cad0b9 #cad0b9 #485142;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.console {
+  display: grid;
+  grid-template-columns: 1fr 29%;
+  gap: 20px;
+  width: min(590px, 94%, 70svh + 120px);
+  margin-top: 16px;
+  padding: 35px 23px 32px;
+}
+.plate {
+  position: absolute;
+  top: -16px;
+  left: -6px;
+  margin: 0;
+  padding: 5px 44px 5px 18px;
+  color: #33352d;
+  font: bold 27px/1.05 var(--serif);
+  text-transform: uppercase;
+  filter: drop-shadow(1px 2px 1px #171914cb);
+}
+.plate::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(110deg, #fffff6, #eae7d2 65%, #d0cdb9);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 20px) 100%, 0 100%, 0 10px);
+}
+.vents {
+  position: absolute;
+  bottom: 10px;
+  left: 32px;
+  width: 154px;
+  height: 14px;
+  background: repeating-linear-gradient(122deg, #242820 0 6px, #cad1b8 6px 7px, transparent 7px 13px);
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+}
+.screen {
+  background: #0d0d0b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='51' height='29.44' viewBox='0 0 51 29.44'%3E%3Cpath fill='none' stroke='%232a1e0e' stroke-width='1' d='M0 0h17l8.5 14.72L17 29.44H0M25.5 14.72h17L51 0M42.5 14.72 51 29.44'/%3E%3C/svg%3E");
+  border: 4px solid #262622;
+  box-shadow: inset 0 0 0 2px #080706, -1px -1px 0 1px #3f453b, 1px 1px 0 1px #c1cbb4;
+}
+.choices {
+  display: grid;
+  grid-template-rows: auto 1fr 1fr;
+  padding: 14px;
+  gap: 4px;
+}
+.choices button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 20px;
+  color: var(--ivory);
+  font: bold 24px/1.15 var(--serif);
+  text-transform: uppercase;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  position: relative;
+}
+.choices button::after {
+  content: "";
+  border: 7px solid transparent;
+  border-left: 10px solid var(--gold);
+  border-right: 0;
+}
+.choices #start::after {
+  border: 0;
+  width: 30px;
+  height: 18px;
+  transform: skewX(-30deg);
+  background: repeating-linear-gradient(90deg, var(--gold) 0 6px, transparent 6px 10px);
+}
+.choices button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #ffb446;
+  background:
+    linear-gradient(135deg, #ffb446 7px, transparent 7px),
+    linear-gradient(315deg, #ffb446 7px, transparent 7px), #ffa11c17;
+  background-origin: border-box;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  opacity: 0;
+}
+.choices button:enabled:is(:hover, :focus-visible), .choices:not(:has(:hover, :focus-visible)) #start:enabled {
+  filter: drop-shadow(0 0 4px #e4791359);
+}
+.choices button:enabled:is(:hover, :focus-visible)::before, .choices:not(:has(:hover, :focus-visible)) #start:enabled::before { opacity: 1; }
+.choices button:enabled:active::before { background-color: #ffb33966; }
+.choices button:disabled { opacity: 0.55; }
+.langs {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+  font: bold 16px/1.1 var(--serif);
+  text-transform: uppercase;
+  color: #1d221b;
+  text-shadow: 0 1px #e0e9d180;
+}
+.langs button {
+  flex: 1;
+  min-height: 52px;
+  padding: 13px 6px 5px;
+  color: #251e12;
+  font: bold 17px/1 var(--serif);
+  text-transform: uppercase;
+  border: 2px solid;
+  border-color: #cbd2bb #3a3d32 #3a3d32 #cbd2bb;
+  background:
+    linear-gradient(90deg, #cec9ad 16%, #34382e 16% 84%, #cec9ad 84%) center 5px / 80% 3px no-repeat,
+    linear-gradient(#e2dabb, #ada67e 55%, #93885e) content-box,
+    linear-gradient(#161515, #312f2e) center bottom 3px / calc(100% - 6px) calc(100% - 13px) no-repeat,
+    #626959;
+}
+.langs button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background:
+    linear-gradient(90deg, #ffcf58 16%, #34382e 16% 84%, #ffcf58 84%) center 5px / 80% 3px no-repeat,
+    linear-gradient(#fffbc1, #ffdd6a, #eea630) content-box,
+    linear-gradient(#161515, #312f2e) center bottom 3px / calc(100% - 6px) calc(100% - 13px) no-repeat,
+    #626959;
+}
+.langs button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
+.langs button:hover { filter: brightness(1.12); }
+.langs button:active { translate: 0 2px; }
+
+/* Keep the guide tabs and close switch in reach while the text scrolls. */
+#guide {
+  color: var(--ivory);
+  width: min(780px, 95vw);
+  max-width: none;
+  max-height: none;
+  padding: 16px 22px 24px;
+}
+#guide::backdrop { background: #0a0407bc; }
+.rail, .tabs { display: flex; align-items: center; gap: 6px; }
+.rail { justify-content: space-between; margin-bottom: 12px; }
+.rail button {
+  min-height: 44px;
+  padding: 0 22px;
+  background: linear-gradient(#f8f5e6, #c6c6af);
+  font: bold 18px/1.1 var(--serif);
+  text-transform: uppercase;
+  color: #28291f;
+  border: 2px solid;
+  border-color: white #34342e #34342e white;
+  box-shadow: 0 0 0 1px #38392c;
+}
+.rail button[aria-selected="true"] {
+  color: var(--gold);
+  background: #15140e;
+  border-color: #111 #cdceb7 #cdceb7 #111;
+  box-shadow: inset 0 -3px var(--gold);
+}
+.rail .close-guide { width: 44px; padding: 0; font-size: 30px; }
+.rail button:hover { filter: brightness(1.2); text-decoration: underline; }
+.rail button:active { translate: 0 2px; }
+#guide .screen { display: grid; }
+#guide [role="tabpanel"] {
+  grid-area: 1 / 1;
+  min-width: 0;
+  max-height: calc(94dvh - 108px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--gold) #211c13;
+}
+#guide [role="tabpanel"][hidden] { align-self: start; pointer-events: none; }
+.panel-body { padding: clamp(14px, 3vw, 26px); font-size: clamp(14px, 1.5vw, 16px); line-height: 1.55; }
+.panel-body h2 {
+  font: bold 1.35em/1.2 var(--serif);
+  text-transform: uppercase;
+  margin: 1.25em 0 0.55em;
+  padding-bottom: 0.32em;
+  border-bottom: 1px solid #975b1f;
+}
+.panel-body h2::before {
+  content: "";
+  display: inline-block;
+  width: 1.1em;
+  height: 0.78em;
+  margin: 0 0.6em 0 0.26em;
+  background: repeating-linear-gradient(90deg, var(--gold) 0 20%, transparent 20% 40%);
+  transform: skewX(-30deg);
+}
+.panel-body h2:first-child { margin-top: 0; }
+.panel-body p { margin: 0 0 0.8em; }
+.panel-body ul { padding-left: 1.3em; }
+.panel-body li { margin-bottom: 0.4em; }
+.panel-body li::marker { color: var(--gold); }
+.hows { display: grid; gap: 24px; }
+.keys { width: 100%; border-collapse: collapse; }
+.keys th, .keys td { padding: 7px 0; text-align: left; vertical-align: top; }
+.keys th { width: 34%; padding-right: 15px; color: var(--gold); }
+.keys tr + tr { border-top: 1px solid #543712; }
+/* The team that translated the game into Russian: its logo at the screen's top left, and only while Russian is
+   chosen. The logo is black line art, so it is turned to white here and given the title's shadow. */
+.team { display: none; }
+html:lang(ru) .team {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  top: max(6px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  width: clamp(124px, 15vw + 20px, 236px);
+  padding: 10px;
+}
+.team img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: invert(1) drop-shadow(0 1px 2px #230812) drop-shadow(0 0 8px #200312);
+}
+.team:hover img { filter: invert(1) sepia(1) saturate(4) hue-rotate(-12deg) drop-shadow(0 1px 2px #230812); }
+.team:active { opacity: 0.8; }
+@media (pointer: coarse) { .how-touch { order: -1; } }
+
+@media (max-width: 1220px) {
+  .console { width: min(540px, 90%); }
+}
+@media (min-width: 601px) and (max-width: 920px) and (orientation: landscape) {
+  .front { padding-block: 24px; gap: 12px; }
+  .console { width: min(61vw, 490px); padding-inline: 16px; gap: 14px; }
+  .choices { padding: 7px; }
+  .choices button { font-size: 19px; padding-inline: 12px; min-height: 44px; }
+  .langs button { font-size: 14px; min-height: 46px; }
+}
+@media (orientation: portrait), (max-width: 600px) and (min-height: 521px) {
+  .front { justify-content: flex-start; gap: 12px; padding-block: 4svh; }
+  html:lang(ru) .front { padding-top: max(4svh, 46px); } /* the title starts under the translators' logo */
+  .title-art { font-size: min(12vw, 10svh); }
+  .console { width: min(540px, 100%); margin-block: auto; } /* in the middle of the room under the title */
+}
+@media (max-width: 600px), (max-height: 520px) {
+  .console {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 27px 16px 25px;
+    gap: 11px;
+  }
+  .plate { font-size: 21px; top: -12px; padding-left: 13px; padding-right: 30px; }
+  .choices { padding: 5px; gap: 0; }
+  .choices button { min-height: 44px; font-size: 19px; padding-inline: 14px; }
+  .langs { flex-direction: row; gap: 4px; }
+  #language-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .langs button { min-height: 46px; min-width: 0; font-size: clamp(12px, 3.7vw, 16px); }
+  .vents { height: 10px; width: 100px; bottom: 9px; }
+  #guide { padding: 13px 12px 16px; }
+  .rail button[role="tab"] { padding-inline: clamp(6px, 2vw, 13px); font-size: 15px; }
+  .keys th, .keys td { display: block; width: auto; padding: 0 0 6px; }
+  .keys th { padding-top: 6px; }
+}
+@media (max-width: 600px) and (min-height: 521px) {
+  .front { padding: 4svh 12px max(16px, 3svh); }
+  html:lang(ru) .front { padding-top: max(4svh, 46px); }
+  .title-art { font-size: min(14vw, 8svh); }
+  .title-art p:first-child { letter-spacing: 0.1em; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .front { flex-direction: row; gap: 3vw; padding: 21px 12px 10px; }
+  .title-art { font-size: min(7.3vw, 10.4svh); align-self: flex-start; margin-top: 0; }
+  html:lang(ru) .title-art { margin-top: 24px; } /* the title is at the top left here, where the translators' logo is */
+  .title-art p { font-size: max(10px, 1.6vw); letter-spacing: 0.07em; }
+  .title-art p:last-child { font-size: max(10px, 1.6vw); }
+  .console { width: min(47vw, 398px); margin-top: 0; padding-inline: 12px; }
+  .langs button { font-size: clamp(11px, 1.9vw, 15px); padding-inline: 3px; }
+}

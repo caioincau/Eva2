@@ -1,33 +1,21 @@
-// The Pause Panel and the two tabs that open it: the port's own, drawn on the game's canvas. The panel is the album's
-// chassis (panel-art.js) with one large screen, and it slides in as the album does; the album's switches work it: the
-// close box goes back to the game, the arrows turn a page or change the value highlighted, and the digits between
-// them show the page or the value. Right click or Esc goes back a page.
-//
-// What the screen shows is drawn as the displays of the series are (NERV's and the MAGI's: looked at before this was
-// drawn, as the first port's panel was): line work on a dark ground over a faint honeycomb, a head with warning
-// stripes, labels in capitals in a narrow heavy face, and the row the highlight is on turned to a solid amber block
-// with dark letters, its corners cut, as a boxed label lit. Amber is what can be worked, green what only tells, red
-// a warning. It is all paths and letters, nothing baked to a picture, so it is as sharp as the display at any size.
-//
-// It has two forms. The desktop's is drawn on the game's 800 × 600 picture, on the album panel as it is. The phone's
-// (layout.js says when and where) is the same chassis at the screen's own size on a canvas of its own: the plate
-// names the page, the rows are a finger tall and lists longer than the screen move with it, and a Back plate and a
-// larger close box stand in for the right button. The pages are the same; each is laid out by `panel.m`.
-//
-// The panel does nothing to the game itself: `host.do` does (main.js), and the game stands still while it is open.
+// Pause, Save Data, Settings and Hint share a display and a side rail of switches. The flowchart takes
+// the whole window. The other pages use the album's screen and page switches.
+// On touch screens the same controls are laid out on a separate canvas at finger size.
+// The panel does nothing to the game itself. Its host in main.js provides the actions.
+import { controlsLayout, dialHit, dialTurn, metalTab, moveControl, paintControls, paintSettings, valueCentre, LAMPS, legend } from './pause-controls.js';
 import { Motion } from './core/motion.js';
 import { KEY, Switch, frameNames } from './core/panels.js';
 import { CELL, CELL_X, CELL_Y, GROUND, SCREEN, STRIP, makeChassis, makePhoneChassis } from './panel-art.js';
 import { phoneLayout } from './layout.js';
 import { wordsOf, LANG_NAMES } from './ui-words.js';
 import { CHAPTERS } from './flow-data.js';
-import { FlowView, phoneFlow } from './flow-view.js';
+import { FlowView } from './flow-view.js';
 import { unwrap } from './reflow.js';
 import { FONTS, LAYOUTS, VOLUME_STEPS } from './settings.js';
 import { isStory } from './records.js';
 
 export const AMBER = 'rgb(255,156,26)'; // what can be worked: the highlight, values, line work
-export const AMBER_DEEP = 'rgb(138,80,8)'; // rules, tracks, a gauge's empty part
+export const AMBER_DEEP = 'rgb(138,80,8)'; // rules and tracks
 export const BONE = 'rgb(241,236,217)'; // letters
 export const GREEN = 'rgb(88,208,146)'; // what only tells: the foot's line, the head's small print
 const GREEN_DEEP = 'rgb(30,92,62)';
@@ -45,7 +33,8 @@ const ODD = [1, 3, 5, 7, 9, 11, 13];
 const NEXT = 0;
 const PREV = 1;
 const CLOSE = 2;
-const BACK = 3; // the phone's Back plate: not one of the album's switches
+const BACK = 3;
+const BACK_PLATE = { x: 366, y: 513, w: 86, h: 50 };
 const NOTE_FRAMES = 110; // about four seconds
 const PLATE = { body: 'rgb(246,243,219)', light: 'rgb(255,255,244)', shade: 'rgb(180,176,159)', ink: 'rgb(75,74,66)', edge: 'rgb(119,117,105)' };
 const PLATE_FACE = {
@@ -58,9 +47,9 @@ const PLATE_FACE = {
 // has no end, as its lists all fit.
 const DESK = {
   phone: false,
+  controls: controlsLayout(),
   row: { x: ROW.x, w: ROW.w, top: ROW.top, bottom: Infinity, pitch: ROW.pitch, font: ROW.font, bar: 1, barH: 27, hit: 0, inset: 30 },
   body: BODY,
-  flow: null,
 };
 
 /** And on the phone's, for its canvas `view` ({ w, h, dpr }). */
@@ -69,11 +58,11 @@ function phoneMetrics(view) {
   const { pitch } = lay.row;
   return {
     phone: true,
+    controls: controlsLayout(lay),
     view,
     lay,
     row: { ...lay.row, font: 19, bar: 2, barH: pitch - 4, hit: 0, inset: 28 },
     body: lay.body,
-    flow: phoneFlow(lay.screen),
   };
 }
 const inside = (p, r) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
@@ -183,9 +172,10 @@ export class PausePanel {
     this.anim = 0;
     this.note = null; // { text, left }
     this.busy = false; // an action is waiting for files
-    this.press = null; // { sw, left, then }
+    this.press = null; // { sw or control, left, then }
     this.hover = -1; // the switch under the pointer
-    this.chassis = null; // { key, grid, screen, plain }
+    this.chassis = null; // { lang, from, grid, screen, plain }
+    this.controlsArt = null; // the main page, cached for this layout and language
     this.phoneArt = null; // { key, canvas }: the phone's chassis as last put together
     this.phoneM = null; // { key, m }
     this.measurer = document.createElement('canvas').getContext('2d'); // for wrapping lines outside a paint
@@ -212,6 +202,27 @@ export class PausePanel {
     return this.state !== 0;
   }
 
+  get chartOpen() {
+    return this.active && this.page.name === 'flow';
+  }
+
+  paintChart(g, width, height, scale) {
+    g.save();
+    g.setTransform(scale, 0, 0, scale, 0, 0);
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.fillStyle = '#070806';
+    g.fillRect(0, 0, width, height);
+    this.ground(g, { x: 0, y: 0, w: width, h: height });
+    this.flow.resize(width, height);
+    this.flow.paint(g, this.note?.text);
+    g.restore();
+  }
+
+  get closeSwitch() {
+    return this.switches[CLOSE];
+  }
+
   get page() {
     return this.pages[this.pages.length - 1];
   }
@@ -229,7 +240,7 @@ export class PausePanel {
 
   open(instant = false) {
     if (this.state === 1 || this.state === 2) return;
-    this.pages = [{ name: 'main', at: 0, keyboard: true }];
+    this.pages = [{ name: 'main', control: 'resume', keyboard: true }];
     this.note = null;
     this.busy = false;
     this.press = null;
@@ -243,6 +254,7 @@ export class PausePanel {
 
   close() {
     if (this.state === 0 || this.state === 3) return;
+    if (this.chartOpen) this.pages.length = 1;
     this.state = 3;
     this.motion = new Motion(4, 0, 0, 0, -600, 8);
   }
@@ -280,6 +292,7 @@ export class PausePanel {
 
   /** The language changed: what was laid out in the old one is laid out again. */
   langChanged() {
+    this.note = null;
     this.chassis = null;
     this.log.key = '';
   }
@@ -341,10 +354,41 @@ export class PausePanel {
     };
   }
 
-  /** The switch under a point: NEXT, PREV, CLOSE, the phone's BACK, or -1. The arrows count only where they turn. */
+  dialAt(point) {
+    if (!point || this.state !== 1 || this.busy || this.press || this.page?.name !== 'settings') return null;
+    const { rows, dials } = this.m.controls.settings;
+    const i = dials.findIndex(r => inside(point, r));
+    if (i < 0) return null;
+    const step = dialHit(dials[i], point);
+    return step === null ? null : { index: rows.length + i, step, box: dials[i] };
+  }
+
+  /** Turn the cap continuously, saving only whole volume steps. */
+  startDial(start) {
+    const hit = this.dialAt(start);
+    if (hit?.step !== 0) return null;
+    const page = this.page;
+    page.at = hit.index;
+    this.hover = -1;
+    const volume = PAGES.settings.list(this)[page.at];
+    const drag = page.drag = { index: hit.index, position: volume.level };
+    const turn = dialTurn(hit.box, start, volume.level);
+    return (point, released) => {
+      if (released) page.drag = null;
+      if (!point || this.page !== page || this.state !== 1) return;
+      drag.position = turn(point);
+      volume.set(Math.round(drag.position));
+    };
+  }
+
+  /** The switch under a point. The arrows count only where they turn. */
   controlAt(p, page) {
     const turns = !!this.turnOf(page);
     const m = this.m;
+    if (page === PAGES.flow) return -1;
+    if (page === PAGES.settings && inside(p, m.controls.settings.back)) return BACK;
+    if (page.glass) return inside(p, m.controls.close) ? CLOSE : -1;
+    if (!m.phone && inside(p, BACK_PLATE)) return BACK;
     if (!m.phone) return this.switches.findIndex((s, i) => (i === CLOSE || turns) && s.contains(p.x, p.y));
     if (inside(p, m.lay.close)) return CLOSE;
     if (inside(p, m.lay.back)) return BACK;
@@ -410,10 +454,10 @@ export class PausePanel {
   /** `between`: as for `offset`. `placed`: the caller has moved the panel by its offset already (render.js, `begin`). */
   paint(g, between = 1, placed = false) {
     if (this.state === 0) return;
-    const art = this.art();
-    if (!art) return;
     const page = PAGES[this.page.name];
     const m = this.m;
+    const art = this.art();
+    if (!art) return;
     const y = placed ? 0 : this.offset(between);
     g.save();
     if (m.phone && (m.lay.w < m.view.w || m.lay.h < m.view.h)) { // a screen larger than the panel: the game's picture round it goes dark
@@ -426,12 +470,19 @@ export class PausePanel {
       g.restore();
       return;
     }
+    if (page.glass) {
+      page.paint(this, g, art);
+      g.restore();
+      return;
+    }
     g.drawImage(page.grid ? art.grid : art.screen, 0, 0);
     if (!page.grid) this.ground(g, SCREEN);
     g.save();
     page.paint(this, g);
     g.restore();
     if (!page.grid) this.paintFrame(g, page);
+    const lang = this.host.lang();
+    this.backPlate(g, BACK_PLATE, this.words.phone.back.toLocaleUpperCase(lang), lang);
     const r = this.host.renderer;
     this.switches.forEach((s) => {
       const pic = r.pic('imgfrm', s.picture());
@@ -455,10 +506,16 @@ export class PausePanel {
     const w = this.words;
     const r = this.host.renderer;
     const lang = this.host.lang();
-    const name = this.page.name === 'main' ? w.plate : w.pages[this.page.name].toLocaleUpperCase(lang);
+    const name = page.glass ? w.plate : w.pages[this.page.name].toLocaleUpperCase(lang);
     const key = `${lang}|${name}|${this.phoneM.key}`;
     if (this.phoneArt?.key !== key || this.phoneArt.from !== art.plain) {
       this.phoneArt = { key, from: art.plain, canvas: makePhoneChassis(art.plain, lay, view.dpr, lang, name) };
+    }
+    if (page.glass) {
+      const c = this.phoneArt.canvas;
+      g.drawImage(c, 0, 0, c.width, lay.top * view.dpr, lay.x, lay.y, lay.w, lay.top);
+      page.paint(this, g, art);
+      return;
     }
     g.drawImage(this.phoneArt.canvas, lay.x, lay.y, lay.w, lay.h);
     this.ground(g, lay.screen, false); // its rows reach the screen's edges, so no marks in its corners
@@ -567,7 +624,7 @@ export class PausePanel {
     g.rect(r.x, r.y, r.w, r.h);
     g.clip();
     g.lineWidth = 1;
-    g.strokeStyle = 'rgba(88,208,146,0.13)';
+    g.strokeStyle = 'rgba(203,143,48,0.13)';
     g.stroke(this.comb.path);
     g.fillStyle = marks ? AMBER_DEEP : 'transparent';
     const [a, t, e] = [5, 2, 12]; // in from the corner, thick, long
@@ -664,20 +721,15 @@ export class PausePanel {
     stripes(g, x + 9, y + 6, 2, 3, h - 12, 3, 4);
   }
 
-  /**
-   * Rows of a list: [{ label, value, off, more, level, change }] from `top`, the one at `at` under the highlight.
-   * `more`: the row opens a page; `level`: its value is a volume, shown as a gauge. On the phone a row that has a
-   * value to change shows it between two marks, which are where a tap lowers and raises it.
-   */
   rows(g, rows, top = this.m.row.top) {
     const m = this.m;
-    const row = this.row;
+    const row = m.row;
     const at = this.page.at;
     const lang = this.host.lang();
     const room = row.bottom - top;
     const long = rows.length * row.pitch > room; // only on the phone
     const scroll = long ? Math.round(this.page.scroll || 0) : 0;
-    const zone = m.phone ? this.valueZone() : null;
+    const valueW = Math.round(row.w * 0.46);
     const right = row.x + row.w - (m.phone ? 12 : 16);
     g.save();
     if (long) {
@@ -693,37 +745,12 @@ export class PausePanel {
       const on = lit && !r.off;
       const ink = on ? INK : r.off ? DIM : BONE;
       const strong = on ? INK : r.off ? DIM : AMBER;
-      const labelW = m.phone ? (r.value ? zone.x - row.x - row.inset - 6 : row.w - row.inset - 30) : r.value ? row.w - 300 : row.w - row.inset - 40;
+      const labelW = m.phone ? (r.value ? row.w - valueW - row.inset - 10 : row.w - row.inset - 30) : r.value ? row.w - 300 : row.w - row.inset - 40;
       g.fillStyle = ink;
       label(g, lang, r.label, row.x + row.inset, mid, row.font, { maxW: labelW });
       g.fillStyle = strong;
-      if (r.more) { // it opens a page
-        g.beginPath();
-        g.moveTo(right, mid - 1);
-        g.lineTo(right - 9, mid - 7);
-        g.lineTo(right - 9, mid + 5);
-        g.fill();
-      }
       if (!r.value) return;
-      if (m.phone && r.change) { // between its two marks
-        for (const [x, d] of [[zone.x + 12, -1], [zone.x + zone.w - 12, 1]]) {
-          g.beginPath();
-          g.moveTo(x + d * 6, mid - 1);
-          g.lineTo(x - d * 5, mid - 9);
-          g.lineTo(x - d * 5, mid + 7);
-          g.fill();
-        }
-        const between = zone.w - 52;
-        if (r.level !== undefined) this.gauge(g, zone.x + 26, mid - 7, between, 12, r.level, on);
-        else label(g, lang, r.value, zone.x + zone.w / 2, mid, row.font, { align: 'center', maxW: between });
-        return;
-      }
-      if (r.level !== undefined && !m.phone) {
-        label(g, lang, r.value, right, mid, row.font, { align: 'right' });
-        this.gauge(g, right - 40 - 150, mid - 7, 150, 12, r.level, on);
-        return;
-      }
-      label(g, lang, r.value, right, mid, row.font, { align: 'right', maxW: m.phone ? zone.w - 8 : 250 });
+      label(g, lang, r.value, right, mid, row.font, { align: 'right', maxW: m.phone ? valueW - 8 : 250 });
     });
     g.restore();
     if (long) { // how far down the list the screen is
@@ -736,92 +763,10 @@ export class PausePanel {
     }
   }
 
-  /** The rows' place on the page shown: the screen's width, less what the page keeps beside them on the desktop. */
-  get row() {
-    const { row, phone } = this.m;
-    const beside = phone ? 0 : PAGES[this.page.name].beside || 0;
-    return beside ? { ...row, w: row.w - beside } : row;
-  }
-
-  /**
-   * Beside the main page's rows: where the game is, as a display's monitor has it. The scene's picture in a frame,
-   * and under it its chapter and its number in the scripts. Outside the story the frame is empty.
-   */
-  monitor(g) {
-    const row = this.row;
-    const lang = this.host.lang();
-    const x = row.x + row.w + 16;
-    const w = SCREEN.x + SCREEN.w - 16 - x;
-    const h = Math.round((w * 436) / 800);
-    const y = this.m.row.top + 22;
-    const here = this.flow.here();
-    // its tag: lit while the game is in a scene
-    g.font = '700 11px sans-serif';
-    g.fillStyle = here ? AMBER : AMBER_DEEP;
-    cutBox(g, x, y - 20, 132, 16, 5);
-    g.fill();
-    g.fillStyle = INK;
-    label(g, lang, this.words.flow.here, x + 8, y - 12, 11, { maxW: 118 });
-    g.fillStyle = AMBER_DEEP;
-    g.fillRect(x + 136, y - 5, w - 136, 1);
-    // the picture
-    g.fillStyle = '#000';
-    g.fillRect(x, y, w, h);
-    const pic = here?.node.picture ? this.flow.host.picture(here.node.picture) : null;
-    if (pic) {
-      const crisp = g.imageSmoothingEnabled; // a picture at another size is smoothed, whatever the panel's art is
-      g.imageSmoothingEnabled = true;
-      g.drawImage(pic, 0, 0, pic.width, pic.height, x, y, w, h);
-      g.imageSmoothingEnabled = crisp;
-    } else { // nothing to show: the frame crossed
-      g.strokeStyle = AMBER_DEEP;
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(x, y);
-      g.lineTo(x + w, y + h);
-      g.moveTo(x + w, y);
-      g.lineTo(x, y + h);
-      g.stroke();
-    }
-    g.strokeStyle = here ? AMBER : AMBER_DEEP;
-    g.lineWidth = 1;
-    g.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1);
-    if (!here) return;
-    g.fillStyle = BONE;
-    label(g, lang, here.chapter, x, y + h + 17, 17, { maxW: w - 70 });
-    g.fillStyle = AMBER;
-    label(g, lang, here.node.stem.slice(1), x + w, y + h + 17, 17, { align: 'right' });
-    g.fillStyle = AMBER_DEEP;
-    g.fillRect(x, y + h + 30, w, 1);
-    g.fillStyle = AMBER;
-    g.fillRect(x, y + h + 29, 28, 3);
-  }
-
-  /** A volume as a gauge of VOLUME_STEPS slanted parts in `w`, `level` of them lit; `on`: it lies on the highlight. */
-  gauge(g, x, y, w, h, level, on) {
-    const gap = 3;
-    const lean = 4;
-    const part = (w - lean - gap * (VOLUME_STEPS - 1)) / VOLUME_STEPS;
-    g.fillStyle = on ? INK : AMBER;
-    stripes(g, x, y, level, part, h, gap, lean);
-    g.fillStyle = on ? 'rgba(12,9,3,0.26)' : AMBER_DEEP;
-    g.save();
-    g.translate(level * (part + gap), 0);
-    stripes(g, x, y, VOLUME_STEPS - level, part, h, gap, lean);
-    g.restore();
-  }
-
-  /** On the phone, the part of a row its value is in: a tap on its left half lowers the value, on its right raises it. */
-  valueZone() {
-    const { row } = this.m;
-    const w = Math.round(row.w * 0.46);
-    return { x: row.x + row.w - w - 4, w };
-  }
-
   rowAt(count, top = this.m.row.top) {
     return (p) => {
       const m = this.m;
-      const row = this.row;
+      const row = m.row;
       if (p.x < row.x || p.x >= row.x + row.w) return -1;
       if (m.phone && (p.y < top || p.y >= row.bottom)) return -1;
       const i = Math.floor((p.y - top - row.hit + (this.page.scroll || 0)) / row.pitch);
@@ -843,105 +788,141 @@ export class PausePanel {
 /** The foot line's second half: a page's `foot` names it, or gives it for the panel as it stands. */
 const footOf = (page, panel) => (typeof page.foot === 'function' ? page.foot(panel) : page.foot);
 
-/** A page that is a list of rows: `rows(panel)` gives [{ label, value, off, act(), change(d) }]. */
-function listPage(rows, more = {}) {
-  return {
-    list: rows,
-    tick(panel, inp) {
-      const list = rows(panel);
-      const page = panel.page;
-      for (const k of inp.keys || []) { // in the order pressed: a change lands on the row the highlight was on then
-        if (k === KEY.left || k === KEY.right) list[page.at]?.change?.(k === KEY.right ? 1 : -1);
-        else panel.pick({ keys: [k] }, list.length, () => -1);
-      }
-      const i = panel.pick({ ...inp, keys: [] }, list.length, panel.rowAt(list.length));
-      if (i < 0) return;
-      const zone = panel.m.phone && inp.click && list[i].change ? panel.valueZone() : null;
-      if (zone && inp.pointer.x >= zone.x) list[i].change(inp.pointer.x < zone.x + zone.w / 2 ? -1 : 1); // a tap on the value's marks
-      else list[i].act();
-    },
-    paint(panel, g) {
-      panel.rows(g, rows(panel));
-    },
-    ...more,
-  };
-}
-
 const PAGES = {
-  main: listPage((panel) => {
-    const w = panel.words;
-    const { do: act, records } = panel.host;
-    const game = panel.host.game();
-    const story = isStory(game?.program?.stem);
-    const need = (fn) => (story ? fn : () => panel.say(w.notes.title));
-    return [
-      { label: w.main.resume, act: () => panel.close() },
-      { label: w.main.skip, off: !story, act: need(() => { act.skip(); panel.close(); }) },
-      { label: w.main.save, off: !story, act: need(() => panel.say(w.notes[act.quickSave()])) },
-      { label: w.main.load, off: !records.quick, act: () => (records.quick ? panel.go('confirm', { text: w.confirm.load, yes: () => panel.run(act.quickLoad, { close: true }) }) : panel.say(w.notes.noQuick)) },
-      { label: w.main.hint, off: !story, more: true, act: need(() => panel.go('hint')) },
-      { label: w.main.log, more: true, act: () => panel.go('log') },
-      { label: w.main.chapters, more: true, act: () => panel.go('chapters') },
-      { label: w.main.flow, more: true, act: () => panel.go('flow') },
-      { label: w.main.settings, more: true, act: () => panel.go('settings') },
-      { label: w.main.data, more: true, act: () => panel.go('data') },
-      { label: w.main.title, off: !story, act: need(() => panel.go('confirm', { text: w.confirm.title, yes: () => panel.run(act.toTitle, { close: true }) })) },
-    ];
-  }, {
-    beside: 262,
-    paint(panel, g) {
-      panel.rows(g, PAGES.main.list(panel));
-      if (!panel.m.phone) panel.monitor(g);
+  main: {
+    glass: true,
+    actions(panel) {
+      const w = panel.words;
+      const { do: act, records } = panel.host;
+      const story = isStory(panel.host.game()?.program?.stem);
+      const outsideStory = !story && w.notes.title;
+      const confirm = (text, action) => panel.go('confirm', { text, yes: () => panel.run(action, { close: true }) });
+      return {
+        resume: { act: () => panel.close() },
+        back: { act: () => panel.back() },
+        skip: { off: outsideStory, act: () => { act.skip(); panel.close(); } },
+        save: { off: outsideStory, act: () => panel.say(w.notes[act.quickSave()]) },
+        load: { off: !records.quick && w.notes.noQuick, act: () => confirm(w.confirm.load, act.quickLoad) },
+        hint: { off: outsideStory, act: () => panel.page.name === 'hint' ? panel.back() : panel.go('hint', { control: 'hint' }) },
+        log: { act: () => panel.go('log') },
+        chapters: { act: () => panel.go('chapters') },
+        flow: { act: () => panel.go('flow') },
+        settings: { act: () => panel.go('settings') },
+        data: { act: () => panel.go('data', { control: 'export' }) },
+        title: { off: outsideStory, act: () => confirm(w.confirm.title, act.toTitle) },
+      };
     },
-  }),
+    tick(panel, inp, keys = panel.m.controls.keys, actions = PAGES.main.actions) {
+      const page = panel.page;
+      const previous = page.control;
+      const hint = page.name === 'hint';
+      for (const k of inp.keys || []) {
+        page.keyboard = true;
+        page.control = moveControl(keys, page.control, k);
+      }
+      const under = inp.pointer && (inp.moved || inp.click) && (hint ? LAMPS : Object.keys(keys)).find((id) => inside(inp.pointer, keys[id]));
+      if (under) {
+        page.keyboard = false;
+        page.control = under;
+      }
+      if (page.control !== previous) panel.note = null;
+      if (inp.click ? !under : !inp.enter) return;
+      const action = actions(panel)[page.control];
+      if (action.off) panel.say(action.off);
+      else panel.press = { control: page.control, left: 2, then: action.act };
+    },
+    paint(panel, g, art) {
+      paintControls(panel, g, art, PAGES.main.actions(panel));
+    },
+  },
 
-  settings: listPage((panel) => {
-    const w = panel.words;
-    const { settings, do: act } = panel.host;
-    const game = panel.host.game();
-    const lang = panel.host.lang();
-    const langs = panel.host.langs();
-    const cycle = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length];
-    const onOff = (on) => (on ? w.values.on : w.values.off);
-    const pickOf = (key, list, names) => {
-      const change = (d) => settings.set(key, cycle(list, settings.get(key), d));
-      return { label: w.settings[key], value: names[settings.get(key)], change, act: () => change(1) };
-    };
-    const level = (key) => {
-      const change = (d) => settings.set(key, Math.max(0, Math.min(VOLUME_STEPS, settings.get(key) + d)));
-      return { label: w.settings[key], value: String(settings.get(key)), level: settings.get(key), change, act: () => settings.set(key, (settings.get(key) + 1) % (VOLUME_STEPS + 1)) };
-    };
-    const flip = (label, on, set) => ({ label, value: onOff(on), change: () => set(!on), act: () => set(!on) });
-    const language = (d) => act.setLang(cycle(langs, lang, d));
-    return [
-      { label: w.settings.lang, value: LANG_NAMES[lang], change: language, act: () => language(1) },
-      { label: w.settings.typing, value: w.values.typing[game.typing ? 1 : 0], change: () => act.setTyping(game.typing ? 0 : 1), act: () => act.setTyping(game.typing ? 0 : 1) },
-      flip(w.settings.auto, !!settings.get('auto'), (on) => settings.set('auto', on ? 1 : 0)),
-      pickOf('font', FONTS, w.values.font),
-      pickOf('layout', LAYOUTS, w.values.layout),
-      flip(w.settings.full, act.isFull(), () => act.fullscreen()),
-      level('voice'),
-      level('music'),
-      level('se'),
-    ];
-  }, {
-    foot: 'change',
-    turn(panel, d) {
-      PAGES.settings.list(panel)[panel.page.at]?.change?.(d);
+  settings: {
+    glass: true,
+    list(panel) {
+      const w = panel.words;
+      const { settings, do: act } = panel.host;
+      const game = panel.host.game();
+      const lang = panel.host.lang();
+      const langs = panel.host.langs();
+      const cycle = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length];
+      const onOff = (on) => (on ? w.values.on : w.values.off);
+      const pickOf = (key, list, names) => {
+        const change = (d) => settings.set(key, cycle(list, settings.get(key), d));
+        return { label: w.settings[key], value: names[settings.get(key)], change, act: () => change(1) };
+      };
+      const level = (key, label = w.settings[key]) => {
+        const set = value => settings.set(key, Math.max(0, Math.min(VOLUME_STEPS, value)));
+        const change = d => set(settings.get(key) + d);
+        return { label, level: settings.get(key), set, change, act: () => settings.set(key, (settings.get(key) + 1) % (VOLUME_STEPS + 1)) };
+      };
+      const flip = (label, on, set) => ({ label, value: onOff(on), change: () => set(!on), act: () => set(!on) });
+      const language = (d) => act.setLang(cycle(langs, lang, d));
+      return [
+        { label: w.settings.lang, value: LANG_NAMES[lang], change: language, act: () => language(1) },
+        { label: w.settings.typing, value: w.values.typing[game.typing ? 1 : 0], change: () => act.setTyping(game.typing ? 0 : 1), act: () => act.setTyping(game.typing ? 0 : 1) },
+        flip(w.settings.auto, !!settings.get('auto'), (on) => settings.set('auto', on ? 1 : 0)),
+        pickOf('font', FONTS, w.values.font),
+        pickOf('layout', LAYOUTS, w.values.layout),
+        flip(w.settings.full, act.isFull(), () => act.fullscreen()),
+        level('voice'),
+        level('music'),
+        level('se', panel.m.phone ? w.settings.seShort : w.settings.se),
+      ];
     },
-    digits(panel) {
-      return PAGES.settings.list(panel)[panel.page.at]?.level ?? null;
+    tick(panel, inp) {
+      const page = panel.page;
+      if (page.drag) return;
+      const { rows, dials, stacked } = panel.m.controls.settings;
+      const list = PAGES.settings.list(panel);
+      for (const k of inp.keys || []) {
+        if (k === KEY.up) page.at = Math.max(0, page.at - 1);
+        if (k === KEY.down) page.at = Math.min(list.length - 1, page.at + 1);
+        if (k === KEY.left || k === KEY.right) list[page.at].change(k === KEY.left ? -1 : 1);
+      }
+      if (inp.enter) list[page.at].act();
+      const p = inp.pointer;
+      if (!p || !(inp.moved || inp.click || inp.scroll)) return;
+      const i = [...rows, ...dials].findIndex(r => inside(p, r));
+      if (i < 0) return;
+      page.at = i;
+      if (i >= rows.length) {
+        if (inp.scroll) list[i].change(-Math.sign(inp.scroll));
+        else if (inp.click) {
+          const step = dialHit(dials[i - rows.length], p);
+          if (step) list[i].change(step);
+        }
+      } else if (inp.click) {
+        const r = rows[i];
+        const cx = valueCentre(r, stacked);
+        const onValue = stacked ? p.y >= r.y + r.h / 2 : p.x >= 2 * cx - r.x - r.w;
+        if (onValue) list[i].change(p.x < cx ? -1 : 1);
+        else list[i].act();
+      }
     },
-  }),
+    paint(panel, g, art) {
+      paintSettings(panel, g, art, PAGES.settings.list(panel), panel.hover === BACK, panel.press?.sw === BACK);
+    },
+  },
 
-  data: listPage((panel) => {
-    const w = panel.words;
-    const { do: act } = panel.host;
-    return [
-      { label: w.data.export, act: () => panel.say(w.notes[act.exportFile()]) },
-      { label: w.data.import, act: () => panel.run(act.importFile) },
-    ];
-  }),
+  data: {
+    glass: true,
+    actions(panel) {
+      const w = panel.words;
+      const { do: act } = panel.host;
+      const { save, load, back } = PAGES.main.actions(panel);
+      return {
+        export: { label: w.data.export, help: w.data.exportHelp, act: () => panel.say(w.notes[act.exportFile()]) },
+        import: { label: w.data.import, help: w.data.importHelp, act: () => panel.run(act.importFile) },
+        save, load, back,
+      };
+    },
+    tick(panel, inp) {
+      PAGES.main.tick(panel, inp, panel.m.controls.data, PAGES.data.actions);
+    },
+    paint(panel, g, art) {
+      paintControls(panel, g, art, PAGES.data.actions(panel));
+    },
+  },
 
   confirm: {
     tick(panel, inp) {
@@ -1150,83 +1131,115 @@ const PAGES = {
   },
 
   flow: {
-    foot: 'pages',
     enter(panel) {
-      panel.flow.use(panel.m.flow);
       panel.flow.open();
     },
     tick(panel, inp) {
-      panel.flow.use(panel.m.flow);
       const stem = panel.flow.tick(inp);
+      if (stem === 'back') return panel.back();
       if (!stem) return;
-      const w = panel.words;
-      if (!panel.host.records.visited(stem)) panel.say(w.notes.noJump);
-      else panel.go('confirm', { text: w.confirm.jump, yes: () => panel.run(() => panel.host.do.jump(stem), { close: true }) });
-    },
-    turn(panel, d) {
-      panel.flow.turn(d);
-    },
-    digits(panel) {
-      return panel.flow.chapter;
-    },
-    paint(panel, g) {
-      panel.flow.use(panel.m.flow);
-      panel.flow.paint(g, panel.family);
+      if (!panel.host.records.visited(stem)) panel.say(panel.words.notes.noJump);
+      else panel.go('confirm', { text: panel.words.confirm.jump, yes: () => panel.run(() => panel.host.do.jump(stem), { close: true }) });
     },
   },
 
-  // What to pick to take the story on: main.js looks ahead from where the game stands (hint.js).
+  // Keep a long route scrollable while the same quick actions stay at hand.
   hint: {
+    glass: true,
     enter(panel) {
-      const hint = { found: null, page: 0, pages: 1, drag: 0 };
+      const hint = { found: null, scroll: 0, height: 0 };
       panel.hint = hint;
       panel.host.do.hint().then((found) => { hint.found = found; }, () => { hint.found = { kind: 'none' }; });
     },
+    move(panel, by) {
+      const hint = panel.hint;
+      hint.scroll = Math.max(0, Math.min(Math.max(0, hint.height - panel.m.controls.body.h), hint.scroll + by));
+    },
     tick(panel, inp) {
-      for (const k of inp.keys || []) PAGES.hint.turn(panel, k === KEY.right || k === KEY.down ? 1 : -1);
-      if (!inp.scroll) return;
-      // the wheel turns a page a notch; a finger turns one for each half screen it is drawn across
-      const hint = panel.hint;
-      const step = panel.host.touch() ? panel.m.body.h / 2 : 1;
-      hint.drag = (hint.drag || 0) + inp.scroll;
-      if (Math.abs(hint.drag) < step) return;
-      PAGES.hint.turn(panel, Math.sign(hint.drag));
-      hint.drag = 0;
+      const { body } = panel.m.controls;
+      for (const k of inp.keys || []) {
+        const by = k === KEY.up || k === KEY.down ? 60 : body.h - 40;
+        PAGES.hint.move(panel, (k === KEY.down || k === KEY.right ? 1 : -1) * by);
+      }
+      if (inp.scroll) PAGES.hint.move(panel, inp.scroll);
+      PAGES.main.tick(panel, { ...inp, keys: [] });
     },
-    foot: (panel) => (panel.hint?.pages > 1 ? 'pages' : null),
-    /** A long way on is shown a page at a time. */
-    turn(panel, d) {
-      const hint = panel.hint;
-      hint.page = Math.max(0, Math.min(hint.pages - 1, hint.page + d));
+    paint(panel, g, art) {
+      paintControls(panel, g, art, PAGES.main.actions(panel), (ctx, body) => PAGES.hint.route(panel, ctx, body));
     },
-    digits(panel) {
-      return panel.hint?.pages > 1 ? panel.hint.page + 1 : null;
-    },
-    paint(panel, g) {
+    route(panel, g, body) {
       const w = panel.words.hint;
-      const hint = panel.hint;
-      const found = hint?.found;
-      const BODY = panel.m.body;
-      g.font = `400 ${PROSE.font}px ${panel.family}`;
-      if (!found) {
-        panel.prose(g, [w.searching], BODY.x, BODY.y + 8, DIM);
-        return;
-      }
-      if (found.kind !== 'steps') {
-        panel.prose(g, wrap(g, w[found.kind] || w.none, BODY.w), BODY.x, BODY.y + 8);
-        return;
-      }
       const lang = panel.host.lang();
-      const lines = [found.rough ? w.stepsRough : w.steps, ''];
-      found.steps.forEach((s, k) => {
-        const what = [s.verb >= 0 ? w.verbs[s.verb] : '', ...s.items.map((t) => t[lang] ?? t.en)].filter(Boolean).join('  →  ');
-        lines.push(...wrap(g, `${k + 1}.  ${what}`, BODY.w));
-      });
-      lines.push('', `→  ${w.goes}`);
-      const per = Math.floor(BODY.h / PROSE.line);
-      hint.pages = Math.ceil(lines.length / per);
-      hint.page = Math.min(hint.page, hint.pages - 1);
-      panel.prose(g, lines.slice(hint.page * per, (hint.page + 1) * per), BODY.x, BODY.y + 8);
+      const { found } = panel.hint;
+      const compact = body.w < 400 || body.h < 260;
+      const size = compact ? 16 : 20;
+      const line = size + 5;
+      const x = body.x + 4;
+      const width = body.w - 18;
+      const tag = compact ? 48 : 70;
+      const verb = compact ? 65 : 95;
+      const stepX = x + tag + verb;
+      const font = `400 ${size}px ${panel.family}`;
+      g.font = font;
+      const steps = found?.kind === 'steps';
+      const rows = steps ? found.steps.map((step, i) => {
+        const items = step.items.map((t) => t[lang] ?? t.en).join('  →  ');
+        const lines = wrap(g, items, width - tag - verb);
+        return { number: i + 1, action: w.verbs[step.verb] || '→', lines, h: lines.length * line + 17 };
+      }) : [];
+      const message = steps ? '' : !found ? w.searching : w[found.kind] || w.none;
+      const lines = message ? wrap(g, message, width) : [];
+      const head = compact ? 43 : 54;
+      const here = panel.flow.here();
+      panel.hint.height = head + rows.reduce((n, row) => n + row.h, 0) + (steps ? 38 : lines.length * line + 12);
+      PAGES.hint.move(panel, 0);
+      const { scroll, height } = panel.hint;
+      g.save();
+      g.beginPath();
+      g.rect(body.x, body.y, body.w, body.h);
+      g.clip();
+      g.translate(0, body.y - Math.round(scroll));
+      const mid = Math.floor(head / 2) - 1;
+      g.strokeStyle = AMBER_DEEP;
+      g.lineWidth = 1;
+      g.strokeRect(x + 0.5, mid - 11.5, tag - 10, 23);
+      legend(g, w.now, x + (tag - 10) / 2, mid, tag - 15, 14, AMBER, 'center');
+      const count = rows.length ? String(rows.length).padStart(2, '0') : '';
+      legend(g, here ? panel.flow.label(here.node) : panel.words.pages.main, x + tag, mid, width - tag - (count ? 50 : 0), size + 1);
+      if (count) legend(g, '× ' + count, x + width, mid, 46, size - 2, AMBER, 'right');
+      g.fillStyle = AMBER_DEEP;
+      g.fillRect(x, head - 3, width, 1);
+      let y = head + 6;
+      const prose = (text, left, top, max) => {
+        g.font = font;
+        g.textAlign = 'left';
+        g.textBaseline = 'middle';
+        g.fillStyle = BONE;
+        text.forEach((t, i) => g.fillText(t, left, top + i * line, max));
+      };
+      if (!steps) prose(lines, x, y + line / 2, width);
+      for (const row of rows) {
+        const cy = y + 15;
+        const box = x + (tag - 10) / 2;
+        g.fillStyle = AMBER_DEEP;
+        g.fillRect(box, cy + 12, 1, row.h - 24);
+        g.strokeStyle = '#d98a24';
+        g.strokeRect(box - 14.5, cy - 11.5, 29, 23);
+        legend(g, String(row.number).padStart(2, '0'), box, cy, 26, 16, AMBER, 'center');
+        legend(g, row.action.toLocaleUpperCase(lang), x + tag, cy, verb - 8, size - 2, AMBER);
+        prose(row.lines, stepX, cy, width - tag - verb);
+        y += row.h;
+      }
+      if (steps) legend(g, '▸  ' + w.goes, x + (tag - 10) / 2 - 4, y + 11, width - tag, size - 1, GREEN);
+      g.restore();
+      if (height > body.h) {
+        const right = body.x + body.w - 4;
+        const thumb = Math.max(15, body.h * body.h / height);
+        g.fillStyle = AMBER_DEEP;
+        g.fillRect(right, body.y, 2, body.h);
+        g.fillStyle = AMBER;
+        g.fillRect(right - 1, body.y + scroll / (height - body.h) * (body.h - thumb), 4, thumb);
+      }
     },
   },
 };
@@ -1236,13 +1249,7 @@ const PAGES = {
 const STRIP_STEP = 9; // pixels a frame, down and up
 const FINGER = 44; // the page's pixels a finger's target is, at least
 
-/**
- * Pause and Fullscreen, as two tabs that hang from the window's top edge at its right corner, drawn as the Pause
- * Panel's screen is: a dark ground in an amber line, and a solid amber block under the pointer. The original has a
- * strip across its top edge with Exit and Fullscreen on it; these stand in for it. They come down while the pointer
- * is anywhere along the top edge, when a finger taps there, while one of their buttons has the keyboard's focus, and
- * for a few seconds when the game starts.
- */
+// The two metal switches slide down on hover, keyboard focus or a tap at the top edge.
 export class Strip {
   /** `host`: { lang(), isFull(), touch(), scale(): the page's pixels to one of the strip's }. */
   constructor(host) {
@@ -1290,28 +1297,11 @@ export class Strip {
     const words = wordsOf(lang).strip;
     g.save();
     g.translate(0, y);
-    const tab = (name, text) => {
-      const b = STRIP[name];
-      const lit = this.over === name || this.focus === name;
-      // it hangs from the edge: its top is past the window's, its bottom left corner cut
-      g.beginPath();
-      g.moveTo(b.x, b.y - 4);
-      g.lineTo(b.x + b.w, b.y - 4);
-      g.lineTo(b.x + b.w, b.y + b.h);
-      g.lineTo(b.x + 9, b.y + b.h);
-      g.lineTo(b.x, b.y + b.h - 9);
-      g.closePath();
-      g.fillStyle = lit ? AMBER : 'rgba(6,9,7,0.88)';
-      g.fill();
-      g.lineWidth = 1.5;
-      g.strokeStyle = AMBER;
-      g.stroke();
-      g.fillStyle = lit ? INK : AMBER;
-      stripes(g, b.x + 9, b.y + 7, 2, 3, b.h - 15, 3, 4);
-      label(g, lang, text, b.x + 26 + (b.w - 34) / 2, b.y + b.h / 2, 15, { align: 'center', maxW: b.w - 38 });
-    };
-    tab('pause', words.pause);
-    tab('full', this.host.isFull() ? words.window : words.full);
+    const full = this.host.isFull();
+    for (const name of ['pause', 'full']) {
+      const text = name === 'pause' ? words.pause : full ? words.window : words.full;
+      metalTab(g, STRIP[name], text.toLocaleUpperCase(lang), name === 'pause', full, this.over === name || this.focus === name);
+    }
     g.restore();
   }
 }

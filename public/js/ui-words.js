@@ -11,18 +11,27 @@ const WORDS = {
       main: 'PAUSE', log: 'MESSAGE LOG', chapters: 'CHAPTERS', flow: 'FLOWCHART', settings: 'SETTINGS', data: 'SAVE DATA', hint: 'HINT', confirm: 'CONFIRM',
     },
     main: {
-      resume: 'Return to the game', skip: 'Skip to the next choice', save: 'Quick save', load: 'Quick load', hint: 'Hint', log: 'Message log',
-      chapters: 'Chapters', flow: 'Flowchart', settings: 'Settings', data: 'Save data', title: 'Return to the start panel',
+      resume: 'Resume', skip: 'Skip', save: 'Quick save', load: 'Quick load', hint: 'Hint', log: 'Message log',
+      chapters: 'Chapters', flow: 'Flowchart', settings: 'Settings', data: 'Save data', title: 'Title screen',
+    },
+    help: {
+      resume: 'Return to the game.', skip: 'Skip to the next choice.', save: 'Save to the quick slot.', load: 'Load the last quick save.',
+      hint: 'See how to advance the story.', log: 'Read earlier dialogue.', chapters: 'Return to a chapter you’ve reached.',
+      flow: 'View the routes you’ve taken.', settings: 'Adjust language, text, display and sound.',
+      data: 'Export or import your saves.', title: 'Leave the game for the start panel.',
     },
     settings: {
       lang: 'Language', typing: 'Text', auto: 'Auto-advance', font: 'Font', layout: 'Layout', full: 'Full screen',
-      voice: 'Voice', music: 'Music', se: 'Sound effects',
+      voice: 'Voice', music: 'Music', se: 'Sound effects', seShort: 'SFX',
     },
     values: {
       on: 'On', off: 'Off', typing: ['At once', 'Typed out'], font: { sans: 'Sans-serif', serif: 'Serif', rounded: 'Rounded' },
       layout: { original: 'Original', wide: 'Wide' },
     },
-    data: { export: 'Save everything to a file', import: 'Load saves from a file' },
+    data: {
+      export: 'Export', import: 'Import', slots: 'Save slots', album: 'Album', empty: 'Empty', saved: 'Saved',
+      exportHelp: 'Download all saves and settings as a JSON file.', importHelp: 'Replace matching saves and settings from a file.',
+    },
     confirm: {
       load: 'Load the quick save? The game goes back to where it was made.', title: 'Leave this game for the start panel? What isn\'t saved is lost.',
       jump: 'Go back to this point? The game being played is left as it is now only in its saves.', yes: 'Yes', no: 'No',
@@ -35,13 +44,14 @@ const WORDS = {
       title: 'Not during the start panel.', noFull: 'This browser does not allow full screen here.',
     },
     hint: {
-      story: 'Nothing to pick here: the scene goes on by itself.', choice: 'This choice is yours. The flowchart shows where the story branches.',
+      now: 'NOW', story: 'Nothing to pick here: the scene goes on by itself.', choice: 'This choice is yours. The flowchart shows where the story branches.',
       searching: 'Looking for the way on…', none: 'No short way on was found from here. Try each place and person once more.',
       steps: 'The fewest picks that take the story on:', stepsRough: 'A way on (there may be a shorter one):', verbs: ['Look', 'Talk', 'Move'], goes: 'the story goes on',
     },
+    route: { story: 'Story', explore: 'Explore', choice: 'Choice', scene: 'Scene', card: 'Chapter', current: 'Current scene' },
     flow: { chapter: ['Preface', 'Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8'], over: 'Game over', here: 'The game is here', end: 'Ending' },
     phone: { back: 'Back' },
-    foot: { back: 'Right click or Esc goes back', backTouch: 'Touch and hold goes back', pages: 'Left and Right turn the page', change: 'Left and Right change a setting' },
+    foot: { back: 'Right click or Esc goes back', backTouch: 'Touch and hold goes back', pages: 'Left and Right turn the page', change: 'Left and Right change a setting', volume: 'Turn the dial along the arc or use − and +.' },
   },
   ru: {
     plate: 'ПАНЕЛЬ ПАУЗЫ',
@@ -50,18 +60,27 @@ const WORDS = {
       main: 'ПАУЗА', log: 'ЖУРНАЛ ТЕКСТА', chapters: 'ГЛАВЫ', flow: 'СХЕМА СЮЖЕТА', settings: 'НАСТРОЙКИ', data: 'СОХРАНЕНИЯ', hint: 'ПОДСКАЗКА', confirm: 'ПОДТВЕРЖДЕНИЕ',
     },
     main: {
-      resume: 'Вернуться в игру', skip: 'Пропустить до выбора', save: 'Быстрое сохранение', load: 'Быстрая загрузка', hint: 'Подсказка', log: 'Журнал текста',
-      chapters: 'Главы', flow: 'Схема сюжета', settings: 'Настройки', data: 'Сохранения', title: 'Выйти на стартовую панель',
+      resume: 'Продолжить', skip: 'Пропуск', save: 'Быстр. запись', load: 'Быстр. загрузка', hint: 'Подсказка', log: 'Журнал текста',
+      chapters: 'Главы', flow: 'Схема сюжета', settings: 'Настройки', data: 'Сохранения', title: 'Главное меню',
+    },
+    help: {
+      resume: 'Вернуться в игру.', skip: 'Пропустить до следующего выбора.', save: 'Сделать быстрое сохранение.', load: 'Загрузить быстрое сохранение.',
+      hint: 'Узнать, как продвинуться по сюжету.', log: 'Прочитать предыдущие реплики.', chapters: 'Вернуться к открытой главе.',
+      flow: 'Посмотреть пройденные пути.', settings: 'Настроить язык, текст, экран и звук.',
+      data: 'Экспорт или импорт сохранений.', title: 'Выйти из игры в главное меню.',
     },
     settings: {
       lang: 'Язык', typing: 'Текст', auto: 'Автопереход', font: 'Шрифт', layout: 'Раскладка', full: 'Во весь экран',
-      voice: 'Голоса', music: 'Музыка', se: 'Звуки',
+      voice: 'Голоса', music: 'Музыка', se: 'Звуки', seShort: 'Звуки',
     },
     values: {
       on: 'Вкл.', off: 'Выкл.', typing: ['Сразу', 'По буквам'], font: { sans: 'Без засечек', serif: 'С засечками', rounded: 'Округлый' },
       layout: { original: 'Как в оригинале', wide: 'Широкая' },
     },
-    data: { export: 'Записать всё в файл', import: 'Загрузить сохранения из файла' },
+    data: {
+      export: 'Экспорт', import: 'Импорт', slots: 'Ячейки сохранений', album: 'Альбом', empty: 'Пусто', saved: 'Сохранено',
+      exportHelp: 'Скачать все сохранения и настройки в файле JSON.', importHelp: 'Заменить совпадающие сохранения и настройки.',
+    },
     confirm: {
       load: 'Загрузить быстрое сохранение? Игра вернётся туда, где оно сделано.', title: 'Выйти на стартовую панель? Несохранённое пропадёт.',
       jump: 'Вернуться к этому месту? Текущая игра останется только в сохранениях.', yes: 'Да', no: 'Нет',
@@ -75,13 +94,14 @@ const WORDS = {
       title: 'На стартовой панели недоступно.',
     },
     hint: {
-      story: 'Выбирать здесь нечего: сцена идёт сама.', choice: 'Этот выбор за вами. Где сюжет расходится, показывает схема сюжета.',
+      now: 'СЕЙЧАС', story: 'Выбирать здесь нечего: сцена идёт сама.', choice: 'Этот выбор за вами. Где сюжет расходится, показывает схема сюжета.',
       searching: 'Ищу путь дальше…', none: 'Короткого пути дальше отсюда не нашлось. Обойдите места и людей ещё раз.',
       steps: 'Самый короткий путь дальше:', stepsRough: 'Путь дальше (возможно, есть короче):', verbs: ['Смотреть', 'Говорить', 'Идти'], goes: 'сюжет идёт дальше',
     },
+    route: { story: 'Сюжет', explore: 'Поиск', choice: 'Выбор', scene: 'Сцена', card: 'Глава', current: 'Текущая сцена' },
     flow: { chapter: ['Предисловие', 'Глава 1', 'Глава 2', 'Глава 3', 'Глава 4', 'Глава 5', 'Глава 6', 'Глава 7', 'Глава 8'], over: 'Конец игры', here: 'Игра сейчас здесь', end: 'Финал' },
     phone: { back: 'Назад' },
-    foot: { back: 'Правый щелчок или Esc: назад', backTouch: 'Долгое касание: назад', pages: 'Влево и вправо: листать', change: 'Влево и вправо: изменить' },
+    foot: { back: 'Правый щелчок или Esc: назад', backTouch: 'Долгое касание: назад', pages: 'Влево и вправо: листать', change: 'Влево и вправо: изменить', volume: 'Ведите по дуге или нажимайте − и +.' },
   },
   ja: {
     plate: 'PAUSE PANEL',
@@ -90,18 +110,27 @@ const WORDS = {
       main: 'ポーズ', log: 'メッセージログ', chapters: 'チャプター', flow: 'フローチャート', settings: '設定', data: 'セーブデータ', hint: 'ヒント', confirm: '確認',
     },
     main: {
-      resume: 'ゲームに戻る', skip: '次の選択肢までスキップ', save: 'クイックセーブ', load: 'クイックロード', hint: 'ヒント', log: 'メッセージログ',
-      chapters: 'チャプター', flow: 'フローチャート', settings: '設定', data: 'セーブデータ', title: 'スタートパネルに戻る',
+      resume: 'ゲームに戻る', skip: 'スキップ', save: 'クイックセーブ', load: 'クイックロード', hint: 'ヒント', log: 'メッセージログ',
+      chapters: 'チャプター', flow: 'フローチャート', settings: '設定', data: 'セーブデータ', title: 'タイトルへ',
+    },
+    help: {
+      resume: 'ゲームに戻ります。', skip: '次の選択肢まで進みます。', save: 'クイックセーブします。', load: 'クイックセーブを読み込みます。',
+      hint: '物語を進めるヒントを見ます。', log: 'これまでの会話を読み返します。', chapters: 'プレイ済みの章に戻ります。',
+      flow: 'これまでのルートを確認します。', settings: '言語・文字・画面・音量を設定します。',
+      data: 'セーブデータの書き出し・読み込みをします。', title: 'ゲームを終了してタイトルに戻ります。',
     },
     settings: {
       lang: '言語', typing: '文字送り', auto: 'オート', font: 'フォント', layout: 'レイアウト', full: 'フルスクリーン',
-      voice: '音声', music: '音楽', se: '効果音',
+      voice: '音声', music: '音楽', se: '効果音', seShort: '効果音',
     },
     values: {
       on: 'ON', off: 'OFF', typing: ['一括表示', '一文字ずつ'], font: { sans: 'ゴシック', serif: '明朝', rounded: '丸ゴシック' },
       layout: { original: 'オリジナル', wide: 'ワイド' },
     },
-    data: { export: 'すべてをファイルに書き出す', import: 'ファイルからセーブを読み込む' },
+    data: {
+      export: '書き出し', import: '読み込み', slots: 'セーブ枠', album: 'アルバム', empty: 'なし', saved: '保存済み',
+      exportHelp: 'セーブデータと設定をJSONファイルに書き出します。', importHelp: 'JSONファイル内の同じセーブ枠と設定で上書きします。',
+    },
     confirm: {
       load: 'クイックセーブを読み込みますか？　セーブした場面に戻ります。', title: 'スタートパネルに戻りますか？　記録していない内容は失われます。',
       jump: 'この場面に戻りますか？　いまのゲームは記録にだけ残ります。', yes: 'はい', no: 'いいえ',
@@ -115,13 +144,14 @@ const WORDS = {
       title: 'スタートパネルでは使えません。',
     },
     hint: {
-      story: 'ここで選ぶものはありません。場面はそのまま進みます。', choice: 'この選択はあなた次第です。分岐はフローチャートで確認できます。',
+      now: '現在', story: 'ここで選ぶものはありません。場面はそのまま進みます。', choice: 'この選択はあなた次第です。分岐はフローチャートで確認できます。',
       searching: '先へ進む道を探しています…', none: 'ここから先へ進む短い道は見つかりませんでした。場所と人をもう一度回ってみてください。',
       steps: '先へ進む最短の手順：', stepsRough: '先へ進む手順（もっと短い道があるかもしれません）：', verbs: ['見る', '話す', '移動'], goes: '物語が進みます',
     },
+    route: { story: '物語', explore: '探索', choice: '選択', scene: 'シーン', card: '章', current: '現在地' },
     flow: { chapter: ['序章', '第１章', '第２章', '第３章', '第４章', '第５章', '第６章', '第７章', '第８章'], over: 'ゲームオーバー', here: 'いまここ', end: 'エンディング' },
     phone: { back: '戻る' },
-    foot: { back: '右クリックか Esc で戻る', backTouch: '長押しで戻る', pages: '左右でページ送り', change: '左右で設定を変更' },
+    foot: { back: '右クリックか Esc で戻る', backTouch: '長押しで戻る', pages: '左右でページ送り', change: '左右で設定を変更', volume: 'つまみを回すか、− と ＋ で音量を調整' },
   },
 };
 

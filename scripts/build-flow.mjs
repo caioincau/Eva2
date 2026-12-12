@@ -86,8 +86,14 @@ export function buildFlow(store = createStore()) {
     row.set(s, r);
   }
   const chapterOf = (s) => (OVER.test(s) ? -1 : Number(s[1]) - (s < 't1102b' ? 1 : 0));
+  const mode = (stem) => {
+    const lines = parsed(stem).instructions;
+    if (lines.some((i) => i.word === 'command.select')) return 'explore';
+    if (lines.some((i) => i.word === 'select' || i.word === 'select.ic')) return 'choice';
+    return 'story';
+  };
   const nodes = order.map((s) => ({
-    stem: s, row: row.get(s), lane: lane.get(s), chapter: chapterOf(s), picture: pictureOf(s),
+    stem: s, row: row.get(s), lane: lane.get(s), chapter: chapterOf(s), picture: pictureOf(s), mode: mode(s),
     kind: OVER.test(s) ? 'over' : ENDINGS.includes(s) ? 'end' : CHAPTERS.some(([, c]) => c === s) ? 'card' : 'scene',
   })).sort((a, b) => a.row - b.row || a.lane - b.lane);
   const edges = [];

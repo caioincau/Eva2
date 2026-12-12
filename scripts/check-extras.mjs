@@ -2,8 +2,13 @@
 // script entries, saves as a file), and the flowchart's data against the scripts.
 //   node scripts/check-extras.mjs
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { controlsLayout, dialHit, dialTurn, moveControl } from '../public/js/pause-controls.js';
+import { FlowView } from '../public/js/flow-view.js';
+import { NODES, CHAPTERS } from '../public/js/flow-data.js';
+import { KEY } from '../public/js/core/panels.js';
 import { MessageLog } from '../public/js/log.js';
 import { Settings, VOLUME_STEPS } from '../public/js/settings.js';
 import { Records, isStory } from '../public/js/records.js';
@@ -41,32 +46,38 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
 {
   const round = (p) => [p.x, p.y, p.s].map((n) => +n.toFixed(2));
   const o = arrange(1470, 956, { dpr: 2 });
-  same('original layout, picture over a band the interface\'s size', [round(o.scene), round(o.hud), o.scene.rows, o.onPicture], [[8.39, 0, 1.82], [335, 356, 1], 436, false]);
+  same('original layout, picture over a band half as large again as the panels', [round(o.scene), round(o.hud), o.scene.rows, o.onPicture], [[83.62, 0, 1.63], [135, 56, 1.5], 436, false]);
   const w = arrange(1470, 956, { dpr: 2, wide: true });
-  same('wide layout, the band\'s things at the picture\'s foot', [round(w.scene), round(w.hud), w.text.scale, w.onPicture], [[0, 77.43, 1.84], [335, 278.58, 1], 1, true]);
-  same('panels in the window\'s middle, the tabs\' strip ending at the picture\'s right edge', [round(o.panel), round(o.strip)], [[335, 178, 1], [661.61, 0, 1]]);
+  same('wide layout, the band\'s things at the picture\'s foot', [round(w.scene), round(w.hud), w.text.scale, w.onPicture], [[0, 77.43, 1.84], [135, -21.42, 1.5], 1, true]);
+  same('panels in the window\'s middle, the tabs\' strip ending at the picture\'s right edge', [round(o.panel), round(o.strip)], [[335, 178, 1], [586.38, 0, 1]]);
   same('on a phone the tabs at the game\'s own size, at the picture\'s corner', round(arrange(740, 360, { dpr: 3, touch: true }).strip), [-190, 0, 1]);
   same('a game panel up, the band\'s things with it', round(arrange(1470, 956, { dpr: 2, wide: true, panelUp: true }).hud), [335, 178, 1]);
-  same('elsewhere than a story scene, all 600 rows', [arrange(1470, 956, { dpr: 2, story: false }).scene.rows, round(arrange(1470, 956, { dpr: 2, story: false }).hud)], [600, [335, 356, 1]]);
-  // the command bar: half as large again as the band's things under a picture larger than they are, foot on their foot
-  same('command bar, original and wide', [round(o.bar), o.barOnPicture, round(w.bar), w.barOnPicture], [[135, 56, 1.5], true, [135, -21.42, 1.5], true]);
+  same('elsewhere than a story scene, all 600 rows', [arrange(1470, 956, { dpr: 2, story: false }).scene.rows, round(arrange(1470, 956, { dpr: 2, story: false }).hud)], [600, [135, 56, 1.5]]);
+  // the band's things: half as large again as the panels where there is room, and no larger than the picture
   {
-    const foot = (v) => +(v.bar.y + 600 * v.bar.s - (v.hud.y + 600 * v.hud.s)).toFixed(6);
-    const mid = (v) => +(v.bar.x + 400 * v.bar.s - (v.hud.x + 400 * v.hud.s)).toFixed(6);
-    same('command bar, its foot and middle where the band\'s are', [foot(o), mid(o), foot(w), mid(w)], [0, 0, 0, 0]);
-    const tight = arrange(1000, 560, { dpr: 2, wide: true }); // the picture 1.25 of the game's, the band's things less
-    same('command bar, no larger than the picture', [tight.bar.s <= tight.scene.s + 1e-9, tight.bar.s > tight.hud.s], [true, true]);
+    same('original layout, the band as tall as its things and the picture down to it', [+(o.scene.y + 436 * o.scene.s).toFixed(2), +(o.hud.y + 436 * o.hud.s).toFixed(2), +(o.hud.y + 600 * o.hud.s).toFixed(2)], [710, 710, 956]);
+    const tight = arrange(1000, 560, { dpr: 2, wide: true }); // a small window, the picture 1.25 of the game's
+    same('wide layout in a small window, the band\'s things as large as the picture and no larger', [+tight.hud.s.toFixed(2), +tight.scene.s.toFixed(2), +tight.text.scale.toFixed(2)], [1.25, 1.25, 0.99]);
+    const big = arrange(2560, 1440, { dpr: 1 });
+    same('a large display, the same half again', [big.u, big.hud.s, big.hud.s <= big.scene.s], [1.5, 2.25, true]);
     const up = arrange(1470, 956, { dpr: 2, panelUp: true });
+    same('a panel up, the band\'s things at the panel\'s size', [up.hud === up.panel], [true]);
+  }
+  // the choice box: a little smaller than the band's things where they are larger than the panels
+  {
+    same('choice box, original and wide', [round(o.select), round(w.select)], [[225, 154.1, 1.27], [225, 76.68, 1.27]]);
+    same('choice box, the middle of the band\'s top edge where the band\'s is', [+(o.select.x + 400 * o.select.s - o.hud.x - 400 * o.hud.s).toFixed(6), +(o.select.y + 436 * o.select.s - o.hud.y - 436 * o.hud.s).toFixed(6)], [0, 0]);
     const ph = arrange(844, 390, { dpr: 3, touch: true, wide: true });
     const sm = arrange(640, 480, {});
-    same('command bar, the band\'s own size where the picture is no larger, and a panel\'s with a panel up', [ph.bar === ph.hud, sm.bar === sm.hud, sm.barOnPicture, up.bar === up.panel, up.barOnPicture], [true, true, false, true, false]);
+    const up = arrange(1470, 956, { dpr: 2, panelUp: true });
+    same('choice box, the band\'s size under a finger, in a small window and with a panel up', [ph.select === ph.hud, sm.select === sm.hud, up.select === up.panel], [true, true, true]);
   }
   // a small window is the original's own 800 × 600, whole
   const small = arrange(640, 480, {});
   same('small window, one size for all', [round(small.scene), round(small.hud), round(small.panel)], [[0, 0, 0.8], [0, 0, 0.8], [0, 0, 0.8]]);
   const phone = arrange(844, 390, { dpr: 3, touch: true, wide: true });
   same('phone, wide: the band\'s things as large as the picture', [round(phone.scene), round(phone.hud), +phone.text.scale.toFixed(2)], [[64.2, 0, 0.89], [64.2, -146.7, 0.89], 0.79]);
-  const p = pointOn(w.hud, { x: 335 + 400, y: 278.575 + 300 });
+  const p = pointOn(w.hud, { x: w.hud.x + 400 * w.hud.s, y: w.hud.y + 300 * w.hud.s });
   same('a point of the page on a part', [Math.round(p.x), Math.round(p.y)], [400, 300]);
 }
 
@@ -160,14 +171,67 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   const keysOf = (o, at = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keysOf(v, `${at}${k}.`) : [`${at}${k}${Array.isArray(v) ? `[${v.length}]` : ''}`]));
   const en = keysOf(wordsOf('en')).sort();
   for (const lang of ['ru', 'ja']) same(`panel words, ${lang}`, keysOf(wordsOf(lang)).sort(), en);
-  same('start page words, ja has what ru has', Object.keys(FRONT_WORDS.ja).sort(), Object.keys(FRONT_WORDS.ru).sort());
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const frontKeys = new Set(['title', ...Array.from(html.matchAll(/data-t(?:-label)?="([^"]+)"/g), m => m[1])]);
+  for (const lang of ['ru', 'ja']) same(`start page words, ${lang}`, Object.keys(FRONT_WORDS[lang]).sort(), [...frontKeys].sort());
   const dashes = [...['en', 'ru', 'ja'].map((l) => JSON.stringify(wordsOf(l))), JSON.stringify(FRONT_WORDS)].filter((t) => t.includes('—')).length;
   same('words, no em dashes', dashes, 0);
+}
+
+// The first dial's scale spans 261 degrees, with zero at the lower left.
+{
+  const box = controlsLayout().settings.dials[0];
+  const centre = { x: 694.5, y: 155 };
+  const at = (degrees, r = 24) => {
+    const a = degrees * Math.PI / 180;
+    return { x: centre.x + r * Math.sin(a), y: centre.y - r * Math.cos(a) };
+  };
+  const start = at(130.5);
+  const turn = dialTurn(box, start, VOLUME_STEPS);
+  const steps = Array.from({ length: VOLUME_STEPS + 1 }, (_, i) => VOLUME_STEPS - i);
+  same('turn from full volume to mute', steps.map(i => Math.round(turn(at((i - 5) * 26.1)))), steps);
+  same('no wrap across bottom gap', [turn(at(-170)), turn(at(170))], [0, 0]);
+  same('reverse to full volume', [-120, -90, 0, 90, 131].map(a => Math.round(turn(at(a)))), [0, 2, 5, 8, 10]);
+  const grab = dialTurn(box, centre, 7);
+  same('holding the cap leaves volume alone', grab(centre), 7);
+  same('only the angle matters', grab(at(-90, 18)), grab(at(-90, 110)));
 }
 
 // ---- the phone's Pause Panel: at every screen, each control a finger's size, on the screen, clear of the others ----
 {
   const sizes = [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [568, 320], [667, 320], [667, 375], [844, 390], [932, 430], [768, 1024], [1024, 768]];
+  // On the main page, the same rectangles position the switches and take input.
+  const actions = Object.keys(wordsOf('en').main).sort();
+  same('pause switch descriptions', Object.keys(wordsOf('en').help).sort(), actions);
+  for (const [W, H] of [[800, 600], ...sizes]) {
+    const desktop = W === 800;
+    const { keys, settings, data, status, close } = controlsLayout(desktop ? null : phoneLayout(W, H));
+    const faults = [];
+    const options = { ...[...settings.rows, ...settings.dials], back: settings.back };
+    for (const box of settings.dials) {
+      const { x, y, w, h } = box;
+      for (const step of [-1, 0, 1]) {
+        const point = { x: x + w / 2 + step * (w / 2 - 18), y: y + h * 0.6 };
+        if (dialHit(box, point) !== step) faults.push('dial hit at ' + step);
+      }
+      if (dialHit(box, { x: x + w / 2, y: y + 10 }) !== null) faults.push('dial label changes volume');
+    }
+    for (const boxes of [{ ...keys, close, status }, { ...options, close, status }, { ...data, close, status }]) {
+      for (const [id, r] of Object.entries(boxes)) {
+        if (r.x < 0 || r.y < 0 || r.x + r.w > W || r.y + r.h > H) faults.push(id + ' off screen');
+        if (!desktop && id !== 'status' && Math.min(r.w, r.h) < PHONE.tap) faults.push(id + ' too small');
+        for (const [other, b] of Object.entries(boxes)) {
+          if (id < other && r.x < b.x + b.w && b.x < r.x + r.w && r.y < b.y + b.h && b.y < r.y + r.h) faults.push(id + ' overlaps ' + other);
+        }
+      }
+    }
+    const reached = new Set(['resume']);
+    for (const id of reached) for (const k of Object.values(KEY)) reached.add(moveControl(keys, id, k));
+    same(`pause switches at ${W} × ${H}`, [faults, [...reached].sort()], [[], [...actions, 'back'].sort()]);
+    const accessible = new Set(['export']);
+    for (const id of accessible) for (const k of Object.values(KEY)) accessible.add(moveControl(data, id, k));
+    same(`save data switches at ${W} × ${H}`, [...accessible].sort(), ['back', 'export', 'import', 'load', 'save']);
+  }
   for (const [W, H] of sizes) {
     const lay = phoneLayout(W, H);
     const controls = { close: lay.close, back: lay.back, prev: lay.prev, next: lay.next };
@@ -193,6 +257,44 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
     same(`phone panel at ${W} × ${H}`, faults, []);
   }
   same('phone panel, when', [wantsPhonePanel(375, 667, true), wantsPhonePanel(844, 390, true), wantsPhonePanel(1024, 768, true), wantsPhonePanel(1366, 1024, true), wantsPhonePanel(375, 667, false)], [true, true, true, false, false]);
+}
+
+// ---- Every route remains reachable after scrolling or changing window size. ----
+{
+  const chart = new FlowView({ current: () => 't1102', words: () => wordsOf('en'), records: { visited: stem => stem === 't1102' } });
+  for (const [w, h] of [[320, 568], [568, 320], [1000, 700], [1920, 1080]]) {
+    chart.resize(w, h);
+    chart.open();
+    const { view, boxes, track } = chart.geo;
+    const hover = (box, extra = {}) => {
+      chart.tick({ moved: true, pointer: { x: box.x + box.w / 2, y: box.y + box.h / 2 }, ...extra });
+      return chart.hover;
+    };
+    const { back, prev, next } = chart.geo;
+    const scene = i => ({ ...boxes[i], y: view.y + boxes[i].y - chart.scroll });
+    const current = chart.at;
+    same(`flowchart hover at ${w} × ${h}`,
+      [hover(back), hover(prev), hover(next), hover(track), hover(scene(current)), hover(scene(current + 1)), hover(back, { lifted: true })],
+      ['back', null, 'next', 'track', current, null, null]);
+    chart.open();
+    const faults = [];
+    NODES.forEach((n, i) => {
+      chart.at = i;
+      chart.show(true);
+      const b = boxes[i];
+      const pointer = { x: b.x + b.w / 2, y: view.y + b.y + b.h / 2 - chart.scroll };
+      if (chart.tick({ pointer, click: true }) !== n.stem || b.x < view.x || b.x + b.w > track.x) faults.push(n.stem);
+    });
+    same(`flowchart hit targets at ${w} × ${h}`, faults, []);
+  }
+  chart.open();
+  chart.turn(1);
+  same('next chapter button', NODES[chart.at].stem, CHAPTERS[1].stem);
+  chart.at = NODES.findIndex((n) => n.stem === 't1201');
+  chart.tick({ keys: [KEY.right, KEY.right] });
+  same('across a branch with the keyboard', NODES[chart.at].stem, 't1401');
+  chart.tick({ scroll: 100000 });
+  same('selection follows the chart to its end', NODES[chart.at].row >= 60, true);
 }
 
 // ---- the flowchart's data is what the scripts give now ----

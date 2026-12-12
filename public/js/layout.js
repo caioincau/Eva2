@@ -23,7 +23,8 @@ const SHARE = 0.8; // of the window's height or width, the most the panels' 800 
 const SPARE = 0.5; // of what fits, the least a whole number of display pixels may come to before a half is taken
 const SMALLEST = 0.66; // the least `u` chosen for sharpness' sake: 16 px letters
 export const PHONE = { tap: 44, maxW: 640, maxH: 920 };
-const BAR = 1.5; // the command bar's size beside the rest of the band's things, where the picture is larger than they are
+const BAND_SIZE = 1.5; // the band's things beside the panels, where the window has room: they are read and worked all through a scene
+const SELECT_SIZE = 0.85; // the choice box beside the rest of the band's things, where they are larger than the panels
 const DESK_ROW = 29; // a row of the choice box and of the desktop's Pause Panel, in the game's rows
 
 /**
@@ -49,10 +50,13 @@ export function uiScale(W, H, dpr = 1, touch = false) {
  * Where a frame's parts go on a window `W` × `H` (CSS pixels). Each part is { x, y, s }: the game's point (gx, gy)
  * is drawn at (x + gx·s, y + gy·s).
  *   scene   the picture: its 436 rows in a story scene, all 600 elsewhere (`rows`)
- *   hud     the band's things: the text window, the choice box, the portraits
- *   bar     the command bar: five switches to find and press, and nothing to read. At the band's size it was a
- *           small strip under a large picture, so it is half as large again, and no larger than the picture; its
- *           foot stays where the band's is, and what does not fit the band lies on the picture's foot
+ *   hud     the band's things: the text window, the choice box, the portraits, the command bar. At the panels' size
+ *           they were a small strip under a picture nearly twice as large, so they are half as large again (BAND_SIZE)
+ *           where there is room: no larger than the window's 800 × 600 would be in the original layout, where the
+ *           band grows with them and the picture gives it the room, nor than the picture in the wide one
+ *   select  the choice box: a little smaller than the rest of the band's things (SELECT_SIZE) where they are larger
+ *           than the panels, and never smaller than the panels; about the middle of the band's top edge, so it
+ *           stays as near the text window. Under a finger it keeps the band's size, its rows being what is hit
  *   panel   the start panel, the system panel, the album, the Pause Panel: 800 × 600 in the window's middle
  *   strip   the two tabs that hang from the top edge: 800 columns that end at the picture's right edge, so the tabs
  *           are at its corner; no smaller than a finger can read and hit
@@ -73,31 +77,35 @@ export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = fal
   if (!story) {
     scene = { x: (W - 800 * fit) / 2, y: (H - 600 * fit) / 2, s: fit, rows: 600 };
     // the band's things at the foot of the whole picture, where its band is (the album shows a picture this way)
-    hud = { x: panel.x, y: scene.y + 600 * fit - 600 * u, s: u };
+    const h = Math.min(BAND_SIZE * u, fit);
+    hud = { x: (W - 800 * h) / 2, y: scene.y + 600 * fit - 600 * h, s: h };
   } else if (wide) {
     const s = Math.min(W / 800, H / WIDE.h);
     scene = { x: (W - 800 * s) / 2, y: (H - WIDE.h * s) / 2, s, rows: WIDE.h };
     // a small screen's picture is wider than its 800 × 600 would be: the band's things are as large as the picture there
-    const h = fit < 1 ? Math.max(u, Math.min(s, touch ? PHONE.tap / DESK_ROW : 1)) : u;
+    const base = fit < 1 ? Math.max(u, Math.min(s, touch ? PHONE.tap / DESK_ROW : 1)) : u;
+    const h = Math.min(s, BAND_SIZE * base);
     hud = { x: (W - 800 * h) / 2, y: scene.y + WIDE.h * s - 600 * h, s: h };
-    // The text window covers the picture. Where the band's things are larger than a mouse would have them (a small
-    // screen, a finger's rows), it is no larger than its letters need, or than a mouse's would be.
+    // The text window covers the picture. On a phone, where the band's things are a finger's size, it is no larger
+    // than its letters need. Elsewhere it is BAND_SIZE of what a mouse would have it, and no larger than the picture.
     const mouse = fit < 1 ? 0 : uiScale(W, H, dpr, false);
-    text = { scale: Math.min(1, Math.max(LEAST / LETTER, SMALLEST * s, mouse) / h), solid: WIDE.window };
+    const least = Math.min(base, Math.max(LEAST / LETTER, SMALLEST * s, mouse));
+    const size = touch && fit < 1 ? least : Math.min(s, BAND_SIZE * least);
+    text = { scale: Math.min(1, size / h), solid: WIDE.window };
   } else {
-    const s = Math.max(u, Math.min(W / 800, (H - BAND_H * u) / WIDE.h));
-    const top = Math.max(0, (H - WIDE.h * s - BAND_H * u) / 2);
+    // the band is as tall as its things are large, and the picture has the rest of the window
+    const h = Math.min(BAND_SIZE * u, fit);
+    const s = Math.max(h, Math.min(W / 800, (H - BAND_H * h) / WIDE.h));
+    const top = Math.max(0, (H - WIDE.h * s - BAND_H * h) / 2);
     scene = { x: (W - 800 * s) / 2, y: top, s, rows: WIDE.h };
-    hud = { x: (W - 800 * u) / 2, y: top + WIDE.h * s + BAND_H * u - 600 * u, s: u };
+    hud = { x: (W - 800 * h) / 2, y: top + WIDE.h * s + BAND_H * h - 600 * h, s: h };
   }
-  // the command bar: about the same middle as the band's things, its foot (the game's row 600) on theirs
-  const b = story ? Math.max(hud.s, Math.min(scene.s, BAR * hud.s)) : hud.s;
-  let bar = b === hud.s ? hud : { x: hud.x + 400 * (hud.s - b), y: hud.y + 600 * (hud.s - b), s: b };
   const tabs = touch ? Math.max(u, 1) : u;
   const strip = { x: Math.min(W, scene.x + 800 * scene.s) - 800 * tabs, y: 0, s: tabs };
-  if (panelUp) hud = bar = panel;
-  // `barOnPicture`: the bar's plates lie on the picture, or reach up onto it, and lose the black round them
-  return { u, scene, hud, bar, panel, strip, slide, text, onPicture: story && wide && !panelUp, barOnPicture: story && !panelUp && (wide || bar !== hud) };
+  if (panelUp) hud = panel;
+  const k = touch ? hud.s : Math.max(Math.min(hud.s, u), SELECT_SIZE * hud.s);
+  const select = k === hud.s ? hud : { x: hud.x + 400 * (hud.s - k), y: hud.y + WIDE.h * (hud.s - k), s: k };
+  return { u, scene, hud, select, panel, strip, slide, text, onPicture: story && wide && !panelUp };
 }
 
 /** A point of the page (CSS pixels on the canvas) in a part's own pixels, the game's. */

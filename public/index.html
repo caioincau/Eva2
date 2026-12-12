@@ -5,48 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Girlfriend of Steel 2nd: browser port</title>
   <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/front.css">
 </head>
 <body>
-  <div id="front" class="front">
-    <header class="plate">
-      <h1>Girlfriend of Steel 2nd</h1>
-      <p class="plate-sub">NEON GENESIS:EVANGELION<br>the IRON MAIDEN 2nd</p>
+  <main id="front" class="front">
+    <div class="scenery" aria-hidden="true">
+      <img class="geofront" src="/api/img/en/c041bg2" width="800" height="436" fetchpriority="high" alt="">
+    </div>
+    <!-- The title, lettered in each language: the page's language shows one (css/front.css). -->
+    <header class="title-art" data-title="en" lang="en">
+      <p>Neon Genesis Evangelion</p>
+      <h1>Girlfriend <span><i>of</i> Steel <em>2<sup>nd</sup></em></span></h1>
+      <p lang="ja">鋼鉄のガールフレンド 2nd</p>
+    </header>
+    <header class="title-art" data-title="ru" lang="ru">
+      <p>Евангелион нового поколения</p>
+      <h1>Стальная <span>подружка <em>2</em></span></h1>
+      <p lang="ja">鋼鉄のガールフレンド 2nd</p>
+    </header>
+    <header class="title-art" data-title="ja" lang="ja">
+      <p>新世紀エヴァンゲリオン</p>
+      <h1>鋼鉄<i>の</i> <span>ガールフレンド <em>2<sup>nd</sup></em></span></h1>
+      <p lang="en">Girlfriend of Steel 2nd</p>
     </header>
 
-    <main class="chassis">
-      <div class="deck">
-        <p class="lead" data-t="lead">A browser port of the 2003 game. It runs the game's own scripts, pictures and sound, in English, Russian or Japanese.</p>
-        <div class="start-row">
-          <button type="button" id="start" class="lamp" data-t="start">Start the game</button>
-          <div class="langs" role="group" aria-label="Language" data-t-label="langLabel">
-            <button type="button" class="lamp small" data-lang="en" aria-pressed="true">English</button>
-            <button type="button" class="lamp small" data-lang="ru" aria-pressed="false" lang="ru">Русский</button>
-            <button type="button" class="lamp small" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
-          </div>
-        </div>
+    <div class="console chassis">
+      <h2 class="plate" data-t="menu">Main menu</h2>
+      <div class="choices screen">
+        <p class="launch-error" role="alert" data-t="unavailable" hidden>Game files unavailable. Check the local server and reload this page.</p>
+        <button type="button" id="start" data-t="start">Start game</button>
+        <button type="button" data-guide="tab-controls" aria-haspopup="dialog" data-t="controls">Controls</button>
+        <button type="button" data-guide="tab-about" aria-haspopup="dialog" data-t="tabAbout">About</button>
       </div>
+      <div class="langs" role="group" aria-labelledby="language-title">
+        <div id="language-title" data-t="langLabel">Language</div>
+        <button type="button" data-lang="en" aria-pressed="true" lang="en">English</button>
+        <button type="button" data-lang="ru" aria-pressed="false" lang="ru">Русский</button>
+        <button type="button" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
+      </div>
+      <div class="vents" aria-hidden="true"></div>
+    </div>
+    <!-- the team that translated the game into Russian: shown at the top left while Russian is chosen -->
+    <a class="team" href="https://evanotend.com/" target="_blank" rel="noopener"><img src="/img/evanotend.png" width="216" height="36" alt="EvaNotEnd.com"></a>
+
+    <dialog id="guide" class="chassis" aria-label="Game guide" data-t-label="tabsLabel">
       <div class="rail">
-        <a class="team" href="https://evanotend.com/" target="_blank" rel="noopener"><img src="/img/evanotend.png" width="216" height="36" alt="EvaNotEnd.com"></a>
-        <div class="tabs" role="tablist" aria-label="Start page" data-t-label="tabsLabel">
-          <button type="button" role="tab" id="tab-play" aria-controls="panel-play" aria-selected="true" data-t="tabPlay">Play</button>
+        <div class="tabs" role="tablist" aria-label="Game guide" data-t-label="tabsLabel">
+          <button type="button" role="tab" id="tab-controls" aria-controls="panel-controls" aria-selected="true" data-t="controls">Controls</button>
           <button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1" data-t="tabAbout">About</button>
         </div>
+        <button type="button" class="close-guide" aria-label="Close" data-t-label="close">×</button>
       </div>
-
       <div class="screen">
-        <div role="tabpanel" id="panel-play" aria-labelledby="tab-play">
+        <div role="tabpanel" id="panel-controls" aria-labelledby="tab-controls">
           <div class="panel-body">
             <div class="hows">
             <section class="how">
             <h2 data-t="keysTitle">Mouse and keyboard</h2>
             <table class="keys">
               <tbody>
-                <tr><th scope="row" data-t="k1">Click, Enter, Space</th><td data-t="v1">The next line, or the button or choice highlighted</td></tr>
-                <tr><th scope="row" data-t="k2">Right click, Esc</th><td data-t="v2">The game's own skip: cuts a wait, a voice or a line short. In a panel, back</td></tr>
-                <tr><th scope="row" data-t="k3">Ctrl, held</th><td data-t="v3">Skip for as long as it is held; it stops at a choice</td></tr>
-                <tr><th scope="row" data-t="k4">P, or the Pause tab at the top edge</th><td data-t="v4">The Pause Panel</td></tr>
+                <tr><th scope="row" data-t="k1">Click, Enter, Space</th><td data-t="v1">Advance the text or select the highlighted option</td></tr>
+                <tr><th scope="row" data-t="k2">Right click</th><td data-t="v2">Skip the current line, voice, wait or opening. Go back in a menu.</td></tr>
+                <tr><th scope="row" data-t="k3">Hold Ctrl</th><td data-t="v3">Skip until you release Ctrl or reach a choice</td></tr>
+                <tr><th scope="row" data-t="k4">Esc, P, Pause tab</th><td data-t="v4">Open the Pause Panel. Esc goes back in a menu.</td></tr>
                 <tr><th scope="row" data-t="k5">Arrow keys</th><td data-t="v5">Move through choices, buttons and panels</td></tr>
-                <tr><th scope="row" data-t="k6">L</th><td data-t="v6">The next language, mid-scene</td></tr>
+                <tr><th scope="row" data-t="k6">L</th><td data-t="v6">Switch language during a scene</td></tr>
                 <tr><th scope="row" data-t="k7">Alt + Enter</th><td data-t="v7">Full screen</td></tr>
               </tbody>
             </table>
@@ -55,11 +78,11 @@
             <h2 data-t="touchTitle">Touch</h2>
             <table class="keys">
               <tbody>
-                <tr><th scope="row" data-t="t1">Tap</th><td data-t="u1">A click</td></tr>
-                <tr><th scope="row" data-t="t2">Touch and hold</th><td data-t="u2">A right click: skip, or back in a panel</td></tr>
-                <tr><th scope="row" data-t="t3">Swipe down</th><td data-t="u3">The Pause Panel. A tap at the top edge brings the Pause and Fullscreen tabs down</td></tr>
-                <tr><th scope="row" data-t="t4">Two fingers, held</th><td data-t="u4">Skip, as Ctrl held</td></tr>
-                <tr><th scope="row" data-t="t5">Drag</th><td data-t="u5">Moves a list in the Pause Panel: the log, the flowchart</td></tr>
+                <tr><th scope="row" data-t="t1">Tap</th><td data-t="u1">Advance the text or select an option</td></tr>
+                <tr><th scope="row" data-t="t2">Touch and hold</th><td data-t="u2">Skip or go back in a menu</td></tr>
+                <tr><th scope="row" data-t="t3">Swipe down</th><td data-t="u3">Open the Pause Panel. Tap the top edge for Pause and Fullscreen.</td></tr>
+                <tr><th scope="row" data-t="t4">Hold two fingers</th><td data-t="u4">Skip until you lift your fingers or reach a choice</td></tr>
+                <tr><th scope="row" data-t="t5">Drag</th><td data-t="u5">Scroll the message log and flowchart</td></tr>
               </tbody>
             </table>
             </section>
@@ -70,28 +93,24 @@
         <div role="tabpanel" id="panel-about" aria-labelledby="tab-about" hidden="until-found">
           <div class="panel-body">
             <h2 data-t="aboutTitle">What this is</h2>
-            <p data-t="about1">The engine of Girlfriend of Steel 2nd written again for the browser. It reads the original's scripts line by line and keeps the original's clock of 37 milliseconds a frame, so scenes run as they did; pictures are drawn at the display's rate.</p>
+            <p data-t="about1">This unofficial browser port of Girlfriend of Steel 2nd runs the 2003 game's scripts, pictures and sound. It keeps the original 37 milliseconds per frame for game events and draws the picture at your display's refresh rate.</p>
             <p data-t="about2">English and Russian come from the two translated copies of the game, and the Japanese text from the PlayStation 2 edition. The language can be changed at any line.</p>
             <h2 data-t="extrasTitle">What the port adds</h2>
             <ul>
-              <li data-t="x1">A Pause Panel, built from the game's album panel: skip to the next choice, quick save and load, a message log, and the settings.</li>
+              <li data-t="x1">The Pause Panel has quick save and load switches, a message log and settings.</li>
               <li data-t="x2">A hint that runs the scene ahead and lists the fewest picks that take the story on.</li>
               <li data-t="x3">The nine chapters and a flowchart of every scene, to go back to any scene already played.</li>
               <li data-t="x4">Auto-advance, a choice of typeface, and a wide layout that puts the text on the picture.</li>
               <li data-t="x5">Saves written to a file and read back, to move them to another browser.</li>
             </ul>
             <h2 data-t="dlTitle">Download</h2>
-            <p data-t="dl">Not yet. The desktop and phone apps are a later part of the work; until then the port runs from its development server.</p>
+            <p data-t="dl">This version runs from a local server. There are no standalone desktop or phone apps yet.</p>
+            <p data-t="foot">The server reads the game files from your own copies. The port does not include them.</p>
           </div>
         </div>
       </div>
-      <div class="vents" aria-hidden="true"></div>
-    </main>
-
-    <footer class="foot">
-      <p data-t="foot">An unofficial port by fans. It holds none of the game's files: the server reads them from your own copies.</p>
-    </footer>
-  </div>
+    </dialog>
+  </main>
 
   <div id="stage">
     <div class="frame">
