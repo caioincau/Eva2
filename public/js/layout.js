@@ -26,8 +26,20 @@ export const PHONE = { tap: 44, maxW: 640, maxH: 920 };
 const BAND_SIZE = 1.5; // the band's things beside the panels, where the window has room: they are read and worked all through a scene
 const SELECT_SIZE = 0.85; // the choice box beside the rest of the band's things, where they are larger than the panels
 const DESK_ROW = 29; // a row of the choice box and of the desktop's Pause Panel, in the game's rows
-const SYSTEM_ART = { x: 4, w: 792 }; // the columns of its 800 that the system panel's art takes (`spanel`)
+const SYSTEM_ART = { x: 4, w: 792, y: 67, h: 482 }; // the columns and rows of its 800 × 600 that the system panel's art takes (`spanel`)
+const FULL_GAP = 4; // CSS pixels between the system panel in full and the window's edges
 const PAUSE_ART = { x: 2, w: 786 }; // and the Pause Panel's (panel-art.js)
+/**
+ * The system panel's close box, in the panel's pixels. The art's (`spanrt`) is an 18-pixel grey cross on the cream
+ * tab under the plate, easy to miss: the renderer draws a red one in its place, as large as the tab has room for
+ * (`box`), and the page has it take the pointer over the whole tab and a little round it (`hit`). `ground` is the
+ * tab's cream that the art's own box is painted out with.
+ */
+export const SYSTEM_CLOSE = {
+  box: { x: 26, y: 113, w: 27, h: 27 },
+  hit: { x: 8, y: 98, w: 56, h: 54 },
+  ground: { x: 24, y: 111, w: 31, h: 31 },
+};
 const BESIDE_GAP = 8; // CSS pixels between the system panel and the main menu it stands beside, and the window's edge
 
 /**
@@ -76,19 +88,28 @@ export function uiScale(W, H, dpr = 1, touch = false) {
  * `pause`: the panel beside the menu is the Pause Panel, on Start's question or the menu's Settings. Its rows are
  * read and worked one by one, so it is never smaller than a row may be (16 px letters, a finger's row under a
  * finger): where the room is less than that it starts at the window's left edge and lies over the menu's.
+ * `system`: the system panel is up. On a phone (where the Pause Panel has its phone form, `wantsPhonePanel`) it is
+ * in full (`full`): in the window's middle and as large as its art fits there, which is more than its 800 × 600
+ * would allow, the art taking 482 of the 600 rows; over the menu, not beside it. The text window and the choice box
+ * of its questions keep its size, and where their rows would fall under the window's foot they are moved up to end
+ * at it (`hud`), so the page reads the panel's pointer through `panel` and not through `hud`.
  */
-export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = false, panelUp = false, beside = null, pause = false } = {}) {
+export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = false, panelUp = false, beside = null, pause = false, system = false } = {}) {
   const u = uiScale(W, H, dpr, touch);
   const fit = Math.min(W / 800, H / 600);
+  const full = system && !pause && wantsPhonePanel(W, H, touch);
   let panel = { x: (W - 800 * u) / 2, y: (H - 600 * u) / 2, s: u };
-  if (beside && !beside.tall && beside.x > 4 * BESIDE_GAP) {
+  if (full) {
+    const s = Math.max(u, Math.min((W - 2 * FULL_GAP) / SYSTEM_ART.w, (H - 2 * FULL_GAP) / SYSTEM_ART.h));
+    panel = { x: W / 2 - (SYSTEM_ART.x + SYSTEM_ART.w / 2) * s, y: H / 2 - (SYSTEM_ART.y + SYSTEM_ART.h / 2) * s, s };
+  } else if (beside && !beside.tall && beside.x > 4 * BESIDE_GAP) {
     const art = pause ? PAUSE_ART : SYSTEM_ART;
     const room = (beside.x - 2 * BESIDE_GAP) / art.w;
     const s = Math.min(u, pause ? Math.max(room, touch ? PHONE.tap / DESK_ROW : SMALLEST) : room);
     const middle = Math.max(beside.x / 2, BESIDE_GAP + (art.w * s) / 2);
     panel = { x: middle - (art.x + art.w / 2) * s, y: (H - 600 * s) / 2, s };
   }
-  const slide = (H / 2 + 300 * panel.s) / 600;
+  const slide = (panel.y + 600 * panel.s) / 600; // from where its last row is just off the window's top
   let scene;
   let hud;
   let text = { scale: 1, solid: 1 };
@@ -123,10 +144,10 @@ export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = fal
   }
   const tabs = touch ? Math.max(u, 1) : u;
   const strip = { x: Math.min(W, scene.x + 800 * scene.s) - 800 * tabs, y: 0, s: tabs };
-  if (panelUp) hud = panel;
+  if (panelUp) hud = full ? { x: panel.x, y: Math.min(panel.y, H - 600 * panel.s), s: panel.s } : panel;
   const k = touch ? hud.s : Math.max(Math.min(hud.s, u), SELECT_SIZE * hud.s);
   const select = k === hud.s ? hud : { x: hud.x + 400 * (hud.s - k), y: hud.y + WIDE.h * (hud.s - k), s: k };
-  return { u, scene, hud, select, panel, strip, slide, text, onPicture: story && wide && !panelUp };
+  return { u, scene, hud, select, panel, strip, slide, text, full, onPicture: story && wide && !panelUp };
 }
 
 /** A point of the page (CSS pixels on the canvas) in a part's own pixels, the game's. */

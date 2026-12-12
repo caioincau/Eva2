@@ -19,6 +19,7 @@ export class Switch {
     this.phase = 0; // 0 closed, 1..frames.length lifting, frames.length + 1 open
     this.highlighted = false;
     this.lit = false;
+    this.hit = null;
   }
 
   picture() {
@@ -28,11 +29,14 @@ export class Switch {
     return this.frames[this.phase - 1];
   }
 
-  /** The rectangle of the picture showing now, left and top edges in, right and bottom out (0x402390). */
+  /**
+   * The rectangle of the picture showing now, left and top edges in, right and bottom out (0x402390). A page that
+   * draws the switch its own way gives it the rectangle it is hit by (`hit`: { x, y, w, h }).
+   */
   contains(px, py, dx = 0, dy = 0) {
-    const [w, h] = this.sizes[this.picture()] || [0, 0];
-    const x = this.x + dx;
-    const y = this.y + dy;
+    const [w, h] = this.hit ? [this.hit.w, this.hit.h] : this.sizes[this.picture()] || [0, 0];
+    const x = (this.hit ? this.hit.x : this.x) + dx;
+    const y = (this.hit ? this.hit.y : this.y) + dy;
     return px >= x && py >= y && px < x + w && py < y + h;
   }
 

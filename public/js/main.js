@@ -26,7 +26,7 @@ import { SLOTS } from './core/saves.js';
 import { MessageLog } from './log.js';
 import { findHint } from './hint.js';
 import { LANG_NAMES, wordsOf } from './ui-words.js';
-import { arrange, isScene, panelUp, pointOn, wantsPhonePanel } from './layout.js';
+import { arrange, isScene, panelUp, pointOn, wantsPhonePanel, SYSTEM_CLOSE } from './layout.js';
 import { initFront } from './front.js';
 import { holdLandscape, isFull, pointIn, toggleFull as switchFull } from './orientation.js';
 import { showTeamCard } from './team-card.js';
@@ -509,7 +509,7 @@ function look() {
   // game starts or a save comes in, and the panel slides out from where it stood. Opened in a game, it is in the middle
   const pause = panel.active && panel.overMenu;
   const beside = game && (pause || (game.systemPanel.state !== 0 && game.startPanel.presence(game) > 0)) ? start : null;
-  view = arrange(w, h, { dpr: window.devicePixelRatio || 1, touch: touching(), story: isScene(game), wide: settings.get('layout') === 'wide', panelUp: panelUp(game), beside, pause });
+  view = arrange(w, h, { dpr: window.devicePixelRatio || 1, touch: touching(), story: isScene(game), wide: settings.get('layout') === 'wide', panelUp: panelUp(game), beside, pause, system: !!game && game.systemPanel.state !== 0 });
   view.start = start;
   // the album is laid out for the window it is on, and takes the pointer by the same numbers (album-view.js)
   view.album = albumLayout(w, h);
@@ -536,12 +536,20 @@ const stripHit = () => strip.hit(onStrip());
  */
 const tabsOut = () => !!game && game.album.shown() && !!view.album?.short;
 
+/** Whether the pointer is on the system panel's close box while that panel takes input. */
+function onSystemClose() {
+  const sp = game.systemPanel;
+  const p = pointOn(view.panel, pointer);
+  return !!p && sp.state === 1 && !sp.held && game.select.state === 0 && sp.row.switches.some((s) => s.hit && s.contains(p.x, p.y));
+}
+
 /** A click at the pointer: the strip's first, then the game's or the panel's. */
 function press(type) {
   if (!game) return;
   if (!panel.active) {
-    // where the album has a control (its close box is by the top edge on every screen), the click is the album's
-    const albums = game.album.shown() && game.album.at(pointer).sw >= 0;
+    // where the album has a control (its close box is by the top edge on every screen), the click is the album's;
+    // so is the system panel's close box its own, which in full on a phone is within the top edge's rows
+    const albums = (game.album.shown() && game.album.at(pointer).sw >= 0) || onSystemClose();
     if (!albums) {
       const hit = stripHit();
       if (hit === 'pause') return openPause();
@@ -758,7 +766,8 @@ function forGame(input) {
   const out = { keys: input.keys, click: input.click, rclick: input.rclick, enter: input.enter, esc };
   // the choice box has a size of its own (layout.js); while it is up it alone takes the pointer
   const start = game.startPanel.state !== 0 && game.select.state === 0;
-  const part = start ? view.start : game.select.state !== 0 ? view.select : view.hud;
+  // the system panel is read where it is drawn: on a phone its questions' text window is not at the same place (layout.js)
+  const part = start ? view.start : game.select.state !== 0 ? view.select : game.systemPanel.state !== 0 ? view.panel : view.hud;
   // the album is on the window itself, in the page's pixels
   out.pointer = (game.album.shown() ? input.pointer : pointOn(part, input.pointer)) || offScreen;
   if (start && !input.moved && !input.click && (game.startPanel.row.keyboard || input.keys.length)) out.pointer = null;
@@ -920,6 +929,8 @@ async function start(card) {
   };
   game = new Game({ lang, catalog, env, settings: { typing: storage.get('typing') === '0' ? 0 : 1, extras: true, separateMenus: true } });
   game.album.onPick = albumScene;
+  // the system panel's close box is drawn larger than the art's (render.js), and is hit where it is drawn
+  game.systemPanel.row.switches.find((s) => s.pics.closed === 'spanrt1').hit = SYSTEM_CLOSE.hit;
   game.onPrint = (both) => log.printed(both);
   game.relayout = () => { // the choice open laid out again at the font now set
     if (game.select.state !== 0 && game.select.texts) game.select.relayout(game.select.texts[game.lang]);

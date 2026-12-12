@@ -14,14 +14,14 @@ import { Assets } from '../public/js/assets.js';
 import { menuFrames } from '../public/js/core/timing.js';
 import { FlowView } from '../public/js/flow-view.js';
 import { NODES, CHAPTERS } from '../public/js/flow-data.js';
-import { KEY } from '../public/js/core/panels.js';
+import { KEY, SystemPanel } from '../public/js/core/panels.js';
 import { NAME_ARGS } from '../public/js/core/commands.js';
 import { MessageLog } from '../public/js/log.js';
 import { Settings, VOLUME_STEPS } from '../public/js/settings.js';
 import { Records, isStory } from '../public/js/records.js';
 import { wordsOf } from '../public/js/ui-words.js';
 import { FRONT_WORDS } from '../public/js/front-words.js';
-import { arrange, phoneLayout, pointOn, uiScale, wantsPhonePanel, PHONE } from '../public/js/layout.js';
+import { arrange, phoneLayout, pointOn, uiScale, wantsPhonePanel, PHONE, SYSTEM_CLOSE } from '../public/js/layout.js';
 import { dialogue, flow, unwrap } from '../public/js/reflow.js';
 
 /** How far the phone panel's plate (279 wide in the art) stops short of its close box. */
@@ -364,10 +364,10 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
 {
   const sizes = [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [568, 320], [667, 320], [667, 375], [844, 390], [932, 430], [768, 1024], [1024, 768]];
   // The system panel that the main menu's Load brings stands in the room to the menu's left, whole and clear of it
-  for (const [W, H, touch] of [[1280, 720, false], [1470, 956, false], [1920, 1080, false], [812, 375, true], [844, 390, true], [1024, 768, false]]) {
+  for (const [W, H, touch] of [[1280, 720, false], [1470, 956, false], [1920, 1080, false], [1024, 768, false], [1366, 1024, true]]) {
     const menu = menuLayout(W, H);
-    const plain = arrange(W, H, { touch, story: false, panelUp: true });
-    const { panel, hud, select, slide } = arrange(W, H, { touch, story: false, panelUp: true, beside: menu });
+    const plain = arrange(W, H, { touch, story: false, panelUp: true, system: true });
+    const { panel, hud, select, slide } = arrange(W, H, { touch, story: false, panelUp: true, beside: menu, system: true });
     const left = panel.x + 4 * panel.s;
     const right = panel.x + 796 * panel.s;
     same(`load panel beside the menu at ${W} × ${H}`, [left >= 0, right <= menu.x, panel.y >= -1e-9, panel.y + 600 * panel.s <= H + 1e-9, panel.s <= plain.panel.s, hud === panel, select === panel], [true, true, true, true, true, true, true]);
@@ -376,6 +376,34 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   {
     const tall = menuLayout(768, 1024);
     same('load panel over a menu under its title: in the middle as ever', [tall.tall, arrange(768, 1024, { story: false, panelUp: true, beside: tall }).panel], [true, arrange(768, 1024, { story: false, panelUp: true }).panel]);
+  }
+  // On a phone the system panel is in full: its art as large as fits the window, in the middle, over the menu; the
+  // text window of its questions the same size and ending at the window's foot; and it slides in from off the top
+  for (const [W, H] of [[812, 375], [844, 390], [852, 393], [667, 375], [932, 430]]) {
+    const menu = menuLayout(W, H);
+    for (const story of [false, true]) {
+      const was = arrange(W, H, { dpr: 3, touch: true, story, panelUp: true }).panel;
+      const { panel, hud, select, slide, full } = arrange(W, H, { dpr: 3, touch: true, story, panelUp: true, beside: story ? null : menu, system: true });
+      const art = [panel.x + 4 * panel.s, panel.y + 67 * panel.s, panel.x + 796 * panel.s, panel.y + 549 * panel.s];
+      same(`system panel in full on a phone ${W} × ${H}${story ? ', in a game' : ''}`,
+        [full, panel.s > was.s * 1.15, art[0] >= 0, art[1] >= 0, art[2] <= W, art[3] <= H + 1e-6, Math.abs((art[0] + art[2]) / 2 - W / 2) < 1e-6, Math.abs((art[1] + art[3]) / 2 - H / 2) < 1],
+        [true, true, true, true, true, true, true, true]);
+      same(`system panel in full on a phone ${W} × ${H}${story ? ', in a game' : ''}: its questions end at the window's foot, at its size`,
+        [hud.s, hud.x, Math.abs(hud.y + 600 * hud.s - H) < 1e-6, select === hud], [panel.s, panel.x, true, true]);
+      same(`system panel in full on a phone ${W} × ${H}${story ? ', in a game' : ''}: it slides in from off the top`, panel.y - 600 * slide + 549 * panel.s <= 1e-6, true);
+    }
+  }
+  same('system panel on a desktop or a tablet: not in full', [arrange(1280, 720, { panelUp: true, system: true }).full, arrange(1366, 1024, { dpr: 2, touch: true, panelUp: true, system: true }).full], [false, false]);
+  same('the Pause Panel over the menu is never the system panel in full', arrange(852, 393, { dpr: 3, touch: true, story: false, pause: true, system: true }).full, false);
+  {
+    // the system panel's close box: drawn larger than the art's and red, inside the tab's cream, hit over more than it shows
+    const { box, hit, ground } = SYSTEM_CLOSE;
+    const inside = (a, b) => a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
+    same('system panel close box: larger than the art\'s 19, inside its cream, inside what is hit', [box.w > 19 * 1.3, box.w === box.h, inside(box, ground), inside(ground, hit), hit.x + hit.w < 120], [true, true, true, true, true]);
+    const sw = new SystemPanel({ spanrt1: [24, 24], spanrt2: [24, 24], spanrt3: [24, 24] }).row.switches.at(-1);
+    const plainHit = [sw.contains(30, 122), sw.contains(20, 105)];
+    sw.hit = hit;
+    same('system panel close box: hit by the page\'s rectangle once it is given one', [plainHit, sw.contains(30, 122), sw.contains(20, 105), sw.contains(hit.x + hit.w, 120), sw.contains(20, 105, 0, -600)], [[true, false], true, true, false, false]);
   }
   // The Pause Panel that the menu's Start and Settings bring stands there too: whole and clear of the menu where
   // the room is, never under a readable size, and then from the window's left edge over the menu's

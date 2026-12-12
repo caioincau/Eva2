@@ -13,6 +13,7 @@
 import { CITY, MENU_SCENES } from './main-menu.js';
 import { anchorOf, cropOf } from './album-view.js';
 import { clearOutside } from './panel-art.js';
+import { SYSTEM_CLOSE } from './layout.js';
 import { flow, reflows } from './reflow.js';
 import { AMBER, ROWS } from './core/text-window.js';
 
@@ -508,7 +509,8 @@ export class Renderer {
     const panel = (p, k) => this.begin(view.panel, { dy: (panelY(p, k) - p.to) * view.slide });
     // The system panel filled the original's screen, black round its plate. Smaller than the window here, it loses
     // that black (`edged`) and the game round it is darkened instead, as far as it is in.
-    const shade = (p, k) => this.dim(0.6 * Math.max(0, 1 - Math.abs(panelY(p, k) - p.to) / 600));
+    // (in full on a phone it has the window to itself, and what is behind it goes darker still)
+    const shade = (p, k) => this.dim((view.full ? 0.8 : 0.6) * Math.max(0, 1 - Math.abs(panelY(p, k) - p.to) / 600));
     this.clear();
     this.begin(view.scene, { rows: view.scene.rows, crisp: false });
     this.ctx.fillStyle = '#000';
@@ -819,6 +821,10 @@ export class Renderer {
       if (p) g.drawImage(p, 128 + 64 * i, 120 + dy);
     });
     for (const s of panel.row.switches) {
+      if (s.pics.closed === 'spanrt1') {
+        this.drawSystemClose(s, dy);
+        continue;
+      }
       const k = this.held(s, this.keyed(s.picture(), [0, 0, 0]));
       if (k) g.drawImage(k, s.x, s.y + dy);
     }
@@ -826,6 +832,39 @@ export class Renderer {
       const p = this.pic('imgfrm', n.name);
       if (p) g.drawImage(p, n.x, n.y + dy);
     }
+  }
+
+  /**
+   * The system panel's close box, drawn and not the art's (layout.js, SYSTEM_CLOSE): a red cross in a red frame on
+   * the tab's cream; under the pointer or pressed, the box filled red and the cross cream.
+   */
+  drawSystemClose(s, dy) {
+    const g = this.ctx;
+    const { box, ground } = SYSTEM_CLOSE;
+    const down = s.lit || s.phase > 0;
+    const cream = 'rgb(255,255,250)';
+    const red = 'rgb(206,32,24)';
+    g.save();
+    g.fillStyle = cream;
+    g.fillRect(ground.x, ground.y + dy, ground.w, ground.h);
+    const x = box.x;
+    const y = box.y + dy;
+    g.fillStyle = down ? red : cream;
+    g.fillRect(x, y, box.w, box.h);
+    g.strokeStyle = down ? 'rgb(120,14,10)' : red;
+    g.lineWidth = 2;
+    g.strokeRect(x + 1, y + 1, box.w - 2, box.h - 2);
+    const inset = 7.5;
+    g.strokeStyle = down ? cream : red;
+    g.lineWidth = 4;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(x + inset, y + inset);
+    g.lineTo(x + box.w - inset, y + box.h - inset);
+    g.moveTo(x + box.w - inset, y + inset);
+    g.lineTo(x + inset, y + box.h - inset);
+    g.stroke();
+    g.restore();
   }
 
   drawFaces(stage) {
