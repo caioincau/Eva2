@@ -9,10 +9,7 @@
 // And where the two tabs at the window's top edge go (pause-panel.js draws them).
 import { erase } from './lettering.js';
 
-/** The album panel's nine screens: the black inside each, and the big screen that joins them. */
-export const CELL_X = [49, 292, 535];
-export const CELL_Y = [80, 222, 363];
-export const CELL = { w: 220, h: 119 };
+/** The big screen joining the album's nine openings. */
 export const SCREEN = { x: 49, y: 80, w: 706, h: 402 };
 export const GROUND = [6, 9, 7]; // the screen's ground: a display switched on, near black
 
@@ -90,29 +87,23 @@ function letterPlate(c, face, text) {
 }
 
 /**
- * The Pause Panel's pictures from the album panel's (`albm`, the copy of the language shown): `grid` with the
- * nine screens, for the chapter list, and `screen` with the one large screen, both with `text` on the plate; and
- * `plain`, the large screen with the plate bare, which the phone's panel is put together from.
+ * Join the album's nine screens. Keep a bare plate for the phone and letter it for desktop.
  */
 export function makeChassis(albm, lang, text) {
   const { width: w, height: h } = albm;
-  const base = canvasOf(w, h);
-  const g = base.getContext('2d', { willReadFrequently: true });
+  const screen = canvasOf(w, h);
+  const g = screen.getContext('2d', { willReadFrequently: true });
   g.drawImage(albm, 0, 0);
   const image = g.getImageData(0, 0, w, h);
   erase(image.data, w, h, PLATE);
   clearOutside(image.data, w, h);
   const face = PLATE_FACE[lang === 'ru' ? 'ru' : 'en'];
-  g.putImageData(image, 0, 0);
-  letterPlate(g, face, text);
   joinScreens(image.data, w);
   const plain = canvasOf(w, h);
   plain.getContext('2d').putImageData(image, 0, 0);
-  const screen = canvasOf(w, h);
-  const s = screen.getContext('2d');
-  s.putImageData(image, 0, 0);
-  letterPlate(s, face, text);
-  return { grid: base, screen, plain };
+  g.putImageData(image, 0, 0);
+  letterPlate(g, face, text);
+  return { screen, plain };
 }
 
 // The phone's panel (layout.js) is the same chassis at the phone's size, put together from pieces of `plain`, each

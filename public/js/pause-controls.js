@@ -1,9 +1,10 @@
-// Pause, Hint, Save Data and Settings share the glass display and its housing.
+// The pause pages share a glass display and a bank of lamp keys.
 // All coordinates are local to the panel on desktop, and in CSS pixels on touch.
 import { KEY } from './core/panels.js';
 import { ALBUM_PICTURES } from './core/album.js';
 import { CHAPTERS, NODES } from './flow-data.js';
 import { VOLUME_STEPS } from './settings.js';
+import { wrap } from './reflow.js';
 
 const LIST = ['resume', 'log', 'chapters', 'flow', 'settings', 'data', 'title'];
 export const LAMPS = ['skip', 'save', 'load', 'hint', 'back'];
@@ -63,7 +64,31 @@ export function controlsLayout(phone) {
   const status = { x: body.x, y: bottom - foot + 2, w: body.w, h: foot - 4 };
   const settings = { rows, dials, back, narrow, stacked: perColumn === 3 };
   const data = { export: keys.skip, import: keys.save, save: keys.load, load: keys.hint, back: keys.back };
-  return { screen, body, status, close, keys, compact, settings, data };
+  const log = { first: keys.skip, earlier: keys.save, later: keys.load, last: keys.hint, back: keys.back };
+  // Keep both answers together, moving them under the glass in portrait.
+  const answerH = Math.min(104, Math.floor(h / 3));
+  const middle = Math.round(y + h / 2);
+  const confirm = narrow ? {
+    yes: { x, y: bottom + 8, w: Math.floor(w / 2), h: 94 },
+    no: { x: x + Math.floor(w / 2), y: bottom + 8, w: Math.ceil(w / 2), h: 94 },
+  } : {
+    yes: { ...rail, y: middle - answerH - 4, h: answerH },
+    no: { ...rail, y: middle + 4, h: answerH },
+  };
+  const chapterBank = { flow: keys.skip, hint: keys.save, save: keys.load, load: keys.hint, back: keys.back };
+  const chapters = { ...chapterBank };
+  const gap = phone ? 6 : 12;
+  const cw = (body.w + gap) / 3;
+  const ch = (body.h - gap) / 3;
+  CHAPTERS.forEach(({ stem }, i) => {
+    const col = i % 3, row = Math.floor(i / 3);
+    chapters[stem] = {
+      x: body.x + Math.round(col * cw), y: body.y + gap + Math.round(row * ch),
+      w: Math.round((col + 1) * cw) - Math.round(col * cw) - gap,
+      h: Math.round((row + 1) * ch) - Math.round(row * ch) - gap,
+    };
+  });
+  return { screen, body, status, close, keys, compact, settings, data, log, chapters, chapterBank, confirm };
 }
 
 // Prefer aligned neighbours. A wider key can span two rows on a small phone.
@@ -212,7 +237,7 @@ export function screenTitle(g, x, mid, width, title, status, small) {
   g.fillRect(x, mid + ht / 2 + 6, width * 0.21, 2);
 }
 
-function paintCase(panel, g, art) {
+function paintCase(panel, g, art, counter) {
   const { controls, lay, phone } = panel.m;
   const { screen: s, body, settings } = controls;
   const p = panel.page;
@@ -233,7 +258,7 @@ function paintCase(panel, g, art) {
   panel.ground(g, s, !phone);
   const mid = Math.round((s.y + body.y) / 2);
   const here = p.name === 'main' && panel.flow.here();
-  const heading = here ? caps(panel.flow.label(here.node)) : 'IRON MAIDEN 2nd';
+  const heading = counter ?? (here ? caps(panel.flow.label(here.node)) : 'IRON MAIDEN 2nd');
   const short = p.name === 'settings' && settings.narrow;
   screenTitle(g, body.x, mid, body.w, w.pages[p.name], short ? '' : heading, phone);
   return caps;
@@ -260,15 +285,16 @@ function footer(panel, g, help) {
   legend(g, note || help, status.x + 4, status.y + status.h / 2, status.w - 8, compact ? 13 : 16, note ? WHITE : GOLD);
 }
 
-export function paintControls(panel, g, art, actions, drawHint) {
-  const caps = paintCase(panel, g, art);
-  const { body, keys, data } = panel.m.controls;
+export function paintControls(panel, g, art, actions, drawBody, counter) {
+  const caps = paintCase(panel, g, art, counter);
+  const { body, keys, data, chapterBank, log } = panel.m.controls;
   const { phone } = panel.m;
   const w = panel.words;
   const selected = panel.page.control;
-  const saves = panel.page.name === 'data';
-  if (saves) paintData(panel, g, body, caps);
-  else if (drawHint) drawHint(g, body);
+  const name = panel.page.name;
+  const hint = name === 'hint' && selected === 'hint';
+  if (name === 'data') paintData(panel, g, body, caps);
+  else if (drawBody) drawBody(g, body);
   else for (const id of LIST) {
     const r = keys[id];
     const off = actions[id].off;
@@ -289,15 +315,224 @@ export function paintControls(panel, g, art, actions, drawHint) {
     }
   }
   const backHelp = panel.host.touch() ? w.foot.backTouch : w.foot.back;
-  const help = drawHint && selected === 'hint' && panel.hint.found?.rough ? w.hint.stepsRough
-    : selected === 'back' || (drawHint && selected === 'hint') ? backHelp : actions[selected].off || actions[selected].help || w.help[selected];
+  const help = hint && panel.hint.found?.rough ? w.hint.stepsRough
+    : selected === 'back' || hint || (name === 'log' && !panel.log.max) ? backHelp
+    : name === 'log' ? w.log.help : actions[selected].off || actions[selected].help || w.help[selected];
   footer(panel, g, help);
-  const bank = saves ? data : keys;
-  for (const id of saves ? Object.keys(data) : LAMPS) {
-    const lit = id === selected || (drawHint && id === 'hint');
+  const bank = { data, chapters: chapterBank, log }[name] ?? keys;
+  for (const id of bank === keys ? LAMPS : Object.keys(bank)) {
+    const lit = id === selected || (name === 'hint' && id === 'hint');
     const text = id === 'back' ? w.phone.back : actions[id].label ?? w.main[id];
     lamp(g, bank[id], caps(text), lit, actions[id]?.off, panel.press?.control === id, id === 'hint');
   }
+}
+
+// A warning lamp framed by the same slanted bars as the display heading.
+function caution(g, cx, cy, size, width) {
+  g.save();
+  g.translate(cx, cy);
+  const count = Math.floor((width / 2 - size * 0.8) / 14);
+  g.fillStyle = DARK;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < count; i++) {
+      const x = side * (size * 0.78 + i * 14);
+      g.beginPath();
+      g.moveTo(x - 7, 6);
+      g.lineTo(x, -6);
+      g.lineTo(x + 7, -6);
+      g.lineTo(x, 6);
+      g.fill();
+    }
+  }
+  g.scale(size / 80, size / 80);
+  g.strokeStyle = g.fillStyle = GOLD;
+  g.lineWidth = 5;
+  g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(0, -34);
+  g.lineTo(40, 34);
+  g.lineTo(-40, 34);
+  g.closePath();
+  g.shadowBlur = 9;
+  g.shadowColor = '#ff820075';
+  g.stroke();
+  g.fillRect(-4, -9, 8, 21);
+  g.fillRect(-4, 17, 8, 8);
+  g.restore();
+}
+
+export function paintConfirm(panel, g, art) {
+  const { action, target, control } = panel.page;
+  const { phone, controls } = panel.m;
+  const { body, compact, confirm } = controls;
+  const words = panel.words;
+  const destination = target ? panel.flow.label(target) : words.main[action];
+  const caps = paintCase(panel, g, art, destination.toLocaleUpperCase(panel.host.lang()));
+  const cx = body.x + body.w / 2;
+  const width = body.w - (phone ? 12 : 36);
+  const questionSize = phone ? 20 : 28;
+  const warningSize = phone ? 16 : 20;
+  const questionFace = `700 ${questionSize}px ${FACE}`;
+  const warningFace = `400 ${warningSize}px ${panel.family}`;
+  g.font = questionFace;
+  const question = wrap(g, words.confirm[action], width);
+  g.font = warningFace;
+  const warning = wrap(g, words.confirm.warning, width);
+  const gap = compact ? 8 : 16;
+  const textHeight = question.length * (questionSize + 6) + gap + warning.length * (warningSize + 6);
+  const size = Math.min(compact ? 44 : 80, body.h - textHeight - gap * 3);
+  const band = size >= 30 ? size + gap * 1.5 : 0;
+  let y = body.y + (body.h - textHeight - band) / 2;
+  if (band) caution(g, cx, y + size / 2, size, width);
+  y += band;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = questionFace;
+  g.fillStyle = WHITE;
+  for (const line of question) {
+    g.fillText(line, cx, y + (questionSize + 6) / 2, width);
+    y += questionSize + 6;
+  }
+  y += gap;
+  g.font = warningFace;
+  g.fillStyle = GOLD;
+  for (const line of warning) {
+    g.fillText(line, cx, y + (warningSize + 6) / 2, width);
+    y += warningSize + 6;
+  }
+  for (const [id, box] of Object.entries(confirm)) {
+    lamp(g, box, caps(words.confirm[id]), control === id, false, panel.press?.control === id);
+  }
+  footer(panel, g, panel.host.touch() ? words.foot.backTouch : words.foot.back);
+}
+
+export function paintChapters(panel, g, art, actions) {
+  const { chapters } = panel.m.controls;
+  const { pictures, control, current, keyboard } = panel.page;
+  const count = pictures.filter(Boolean).length + ' / ' + CHAPTERS.length;
+  paintControls(panel, g, art, actions, () => {
+    CHAPTERS.forEach(({ stem }, i) => {
+      const { x, y, w, h } = chapters[stem];
+      const played = !!pictures[i];
+      const focus = control === stem;
+      const lit = focus && played;
+      const here = current === i && played;
+      const band = Math.min(Math.round(h * 0.34), w < 120 ? 22 : 28);
+      const imageH = h - band;
+      const mid = x + w / 2;
+      const accent = lit ? GOLD : here ? '#89e1b0' : played ? DARK : '#554833';
+      g.save();
+      outline(g, x, y, w, h, 7);
+      g.clip();
+      g.fillStyle = '#0c0c09';
+      g.fillRect(x, y, w, h);
+      if (played) {
+        const pic = panel.host.renderer.pic('event', pictures[i]);
+        if (pic) {
+          const scale = Math.min(w / pic.width, imageH / pic.height);
+          const pw = pic.width * scale, ph = pic.height * scale;
+          g.imageSmoothingEnabled = true;
+          g.drawImage(pic, mid - pw / 2, y + (imageH - ph) / 2, pw, ph);
+        }
+        if (here) {
+          g.fillStyle = '#89e1b0';
+          g.fillRect(x, y, 26, 5);
+        }
+      } else {
+        // The padlock is independent of language and stays readable in the smallest grid.
+        g.fillStyle = '#1b1914';
+        g.fillRect(x, y, w, imageH);
+        g.save();
+        g.translate(Math.round(mid), Math.round(y + imageH / 2));
+        const scale = Math.min(1, imageH / 48);
+        g.scale(scale, scale);
+        g.beginPath();
+        g.arc(0, -5, 7, Math.PI, Math.PI * 2);
+        g.lineTo(7, 0);
+        g.moveTo(-7, -5);
+        g.lineTo(-7, 0);
+        g.lineWidth = 3;
+        g.strokeStyle = g.fillStyle = '#918770';
+        g.stroke();
+        g.fillRect(-11, -2, 22, 16);
+        g.fillStyle = '#1b1914';
+        g.fillRect(-2, 2, 4, 7);
+        g.restore();
+      }
+      g.fillStyle = lit ? '#513310' : here ? '#132d22' : '#100f0b';
+      g.fillRect(x, y + imageH, w, band);
+      g.fillStyle = accent;
+      g.fillRect(x, y + imageH, w, 1);
+      const title = panel.words.flow.chapter[i].toLocaleUpperCase(panel.host.lang());
+      legend(g, title, mid, y + imageH + band / 2, w - 12, panel.m.phone ? 14 : 17,
+        lit ? GOLD : here ? '#89e1b0' : played ? WHITE : '#aba28f', 'center');
+      g.restore();
+      g.save();
+      outline(g, x, y, w, h, 7);
+      g.strokeStyle = focus && keyboard && !played ? '#b6af99' : accent;
+      g.lineWidth = lit ? 2.5 : 1.5;
+      if (lit) {
+        g.shadowBlur = 7;
+        g.shadowColor = '#ff8600';
+      }
+      g.stroke();
+      g.restore();
+    });
+  }, count);
+}
+
+export function paintLog(panel, g, art, actions) {
+  const { entries, width, line, face, height, max } = panel.log;
+  const scroll = Math.round(panel.log.scroll);
+  const { body } = panel.m.controls;
+  const { x, y, w, h } = body;
+  const bottom = scroll + h;
+  const end = entries.findIndex(entry => entry.lines[0]?.y >= bottom);
+  const visible = end < 0 ? entries.length : end;
+  const count = visible + ' / ' + entries.length;
+  paintControls(panel, g, art, actions, () => {
+    if (!entries.length) {
+      legend(g, panel.words.notes.noLog, x + w / 2, y + h / 2, w - 24, 20, '#bfb59e', 'center');
+      return;
+    }
+    const left = x + w - width - 18;
+    g.save();
+    g.beginPath();
+    g.rect(x, y, w, h);
+    g.clip();
+    g.translate(0, y - scroll);
+    for (let i = 0; i < visible; i++) {
+      if (entries[i + 1]?.top <= scroll) continue;
+      const entry = entries[i];
+      if (i > 0) {
+        g.fillStyle = DARK;
+        g.fillRect(x, entry.top, w - 18, 1);
+      }
+      legend(g, String(i + 1).padStart(3, '0'), x + 2, entry.top + 10 + line / 2,
+        left - x - 9, panel.m.phone ? 13 : 15, '#d9a35b');
+      for (const row of entry.lines) {
+        if (row.y + line <= scroll || row.y >= bottom) continue;
+        if (row.speaker) {
+          legend(g, row.text.toLocaleUpperCase(panel.host.lang()), left, row.y + line / 2, width, line - 4, GOLD);
+        } else {
+          g.font = face;
+          g.textAlign = 'left';
+          g.textBaseline = 'middle';
+          g.fillStyle = WHITE;
+          g.fillText(row.text, left, row.y + line / 2, width);
+        }
+      }
+    }
+    g.restore();
+    if (max) {
+      const thumb = Math.max(18, Math.round(h * h / height));
+      const tx = x + w - 7;
+      g.fillStyle = DARK;
+      g.fillRect(tx, y, 2, h);
+      g.fillStyle = GOLD;
+      g.fillRect(tx - 2, y + Math.round(scroll / max * (h - thumb)), 6, thumb);
+    }
+  }, count);
 }
 
 function dialGeometry(box) {

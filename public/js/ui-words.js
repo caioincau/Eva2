@@ -33,8 +33,8 @@ const WORDS = {
       exportHelp: 'Download all saves and settings as a JSON file.', importHelp: 'Replace matching saves and settings from a file.',
     },
     confirm: {
-      load: 'Load the quick save? The game goes back to where it was made.', title: 'Leave this game for the start panel? What isn\'t saved is lost.',
-      jump: 'Go back to this point? The game being played is left as it is now only in its saves.', yes: 'Yes', no: 'No',
+      load: 'Load the quick save?', title: 'Return to the title screen?', jump: 'Return to this point?',
+      warning: 'Unsaved progress will be lost.', yes: 'Yes', no: 'No',
     },
     notes: {
       saved: 'Quick save made.', noSave: 'Nothing to save here yet.', noQuick: 'There is no quick save.', loaded: 'Quick save loaded.',
@@ -51,6 +51,7 @@ const WORDS = {
     route: { story: 'Story', explore: 'Explore', choice: 'Choice', scene: 'Scene', card: 'Chapter', current: 'Current scene' },
     flow: { chapter: ['Preface', 'Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8'], over: 'Game over', here: 'The game is here', end: 'Ending' },
     phone: { back: 'Back' },
+    log: { first: 'Oldest', earlier: 'Page up', later: 'Page down', last: 'Latest', help: 'Scroll to review messages.' },
     foot: { back: 'Right click or Esc goes back', backTouch: 'Touch and hold goes back', pages: 'Left and Right turn the page', change: 'Left and Right change a setting', volume: 'Turn the dial along the arc or use − and +.' },
   },
   ru: {
@@ -82,8 +83,8 @@ const WORDS = {
       exportHelp: 'Скачать все сохранения и настройки в файле JSON.', importHelp: 'Заменить совпадающие сохранения и настройки.',
     },
     confirm: {
-      load: 'Загрузить быстрое сохранение? Игра вернётся туда, где оно сделано.', title: 'Выйти на стартовую панель? Несохранённое пропадёт.',
-      jump: 'Вернуться к этому месту? Текущая игра останется только в сохранениях.', yes: 'Да', no: 'Нет',
+      load: 'Загрузить быстрое сохранение?', title: 'Выйти в главное меню?', jump: 'Вернуться к этому месту?',
+      warning: 'Несохранённый прогресс будет потерян.', yes: 'Да', no: 'Нет',
     },
     notes: {
       saved: 'Быстрое сохранение сделано.', noSave: 'Здесь пока нечего сохранять.', noQuick: 'Быстрого сохранения нет.', loaded: 'Быстрое сохранение загружено.',
@@ -101,6 +102,7 @@ const WORDS = {
     route: { story: 'Сюжет', explore: 'Поиск', choice: 'Выбор', scene: 'Сцена', card: 'Глава', current: 'Текущая сцена' },
     flow: { chapter: ['Предисловие', 'Глава 1', 'Глава 2', 'Глава 3', 'Глава 4', 'Глава 5', 'Глава 6', 'Глава 7', 'Глава 8'], over: 'Конец игры', here: 'Игра сейчас здесь', end: 'Финал' },
     phone: { back: 'Назад' },
+    log: { first: 'В начало', earlier: 'Стр. вверх', later: 'Стр. вниз', last: 'В конец', help: 'Прокручивайте текст колёсиком или пальцем.' },
     foot: { back: 'Правый щелчок или Esc: назад', backTouch: 'Долгое касание: назад', pages: 'Влево и вправо: листать', change: 'Влево и вправо: изменить', volume: 'Ведите по дуге или нажимайте − и +.' },
   },
   ja: {
@@ -132,8 +134,8 @@ const WORDS = {
       exportHelp: 'セーブデータと設定をJSONファイルに書き出します。', importHelp: 'JSONファイル内の同じセーブ枠と設定で上書きします。',
     },
     confirm: {
-      load: 'クイックセーブを読み込みますか？　セーブした場面に戻ります。', title: 'スタートパネルに戻りますか？　記録していない内容は失われます。',
-      jump: 'この場面に戻りますか？　いまのゲームは記録にだけ残ります。', yes: 'はい', no: 'いいえ',
+      load: 'クイックセーブを読み込みますか？', title: 'タイトルに戻りますか？', jump: 'この場面に戻りますか？',
+      warning: 'セーブしていない進行状況は失われます。', yes: 'はい', no: 'いいえ',
     },
     notes: {
       saved: 'クイックセーブしました。', noSave: 'ここではまだセーブできません。', noQuick: 'クイックセーブがありません。', loaded: 'クイックセーブを読み込みました。',
@@ -151,6 +153,7 @@ const WORDS = {
     route: { story: '物語', explore: '探索', choice: '選択', scene: 'シーン', card: '章', current: '現在地' },
     flow: { chapter: ['序章', '第１章', '第２章', '第３章', '第４章', '第５章', '第６章', '第７章', '第８章'], over: 'ゲームオーバー', here: 'いまここ', end: 'エンディング' },
     phone: { back: '戻る' },
+    log: { first: '最初へ', earlier: '前のページ', later: '次のページ', last: '最新へ', help: 'スクロールでログを読み返せます。' },
     foot: { back: '右クリックか Esc で戻る', backTouch: '長押しで戻る', pages: '左右でページ送り', change: '左右で設定を変更', volume: 'つまみを回すか、− と ＋ で音量を調整' },
   },
 };

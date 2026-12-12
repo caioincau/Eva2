@@ -18,6 +18,13 @@ const SLACK = 9;
 /** A speaker's name at the head of a row: one to three words and a colon, as "Shinji: " and "Пожилой учитель: ". */
 const SPEAKER = /^\p{L}[\p{L}\p{M}'’.\-]{0,15}(?: [\p{L}\p{M}'’.\-]{1,15}){0,2}: /u;
 
+/** Split a speaker heading from the log, keeping Japanese quotation marks with the speech. */
+export function dialogue(row, lang) {
+  const prefix = lang === 'ja' ? row.match(/^[\p{L}\p{M}々・ー]{1,16}(?=「)/u) : row.match(SPEAKER);
+  if (!prefix) return { text: row };
+  return { speaker: prefix[0].replace(/: $/, ''), text: row.slice(prefix[0].length) };
+}
+
 /** Whether text in `lang` is wrapped again: where its letters are not the original's cells. */
 export const reflows = (lang) => lang === 'en' || lang === 'ru';
 
@@ -84,4 +91,23 @@ export function flow(rows, ahead, lang, fits, most) {
     lines.push(text.slice(start, Math.min(end, shown)).trimEnd());
   });
   return lines.length > most ? null : lines;
+}
+
+/** `text` broken into lines no wider than `maxW` at the font `g` has: at spaces, or anywhere in Japanese. */
+export function wrap(g, text, maxW) {
+  const out = [];
+  for (const para of String(text).split('\n')) {
+    const spaced = para.includes(' ');
+    const words = spaced ? para.split(' ') : [...para];
+    let line = '';
+    for (const w of words) {
+      const next = line ? (spaced ? `${line} ${w}` : line + w) : w;
+      if (line && g.measureText(next).width > maxW) {
+        out.push(line);
+        line = w;
+      } else line = next;
+    }
+    out.push(line);
+  }
+  return out;
 }

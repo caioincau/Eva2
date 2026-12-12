@@ -52,8 +52,8 @@ export function uiScale(W, H, dpr = 1, touch = false) {
  *   scene   the picture: its 436 rows in a story scene, all 600 elsewhere (`rows`)
  *   hud     the band's things: the text window, the choice box, the portraits, the command bar. At the panels' size
  *           they were a small strip under a picture nearly twice as large, so they are half as large again (BAND_SIZE)
- *           where there is room: no larger than the window's 800 × 600 would be in the original layout, where the
- *           band grows with them and the picture gives it the room, nor than the picture in the wide one
+ *           where there is room, and no larger than the window's 800 × 600 would be: in the original layout the
+ *           band grows with them and the picture gives it the room, and the wide layout has them the same size
  *   select  the choice box: a little smaller than the rest of the band's things (SELECT_SIZE) where they are larger
  *           than the panels, and never smaller than the panels; about the middle of the band's top edge, so it
  *           stays as near the text window. Under a finger it keeps the band's size, its rows being what is hit
@@ -62,7 +62,8 @@ export function uiScale(W, H, dpr = 1, touch = false) {
  *           are at its corner; no smaller than a finger can read and hit
  *   slide   how far a panel that the game has 600 rows from its place is drawn from it, so that it comes in from
  *           the window's edge and not from the middle of the picture
- *   text    the text window's size within the hud, and how solid it is
+ *   text    the text window's size within the hud, and how solid it is. On the picture (`onPicture`) the renderer
+ *           draws its lines alone, with no window (render.js, drawText); `solid` is for the window with a panel up
  * `story`: a story scene, whose picture is 436 rows; `wide`: the wide layout; `panelUp`: one of the game's own panels
  * is up, and the band's things go where it is, as on the original's one screen.
  */
@@ -82,12 +83,15 @@ export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = fal
   } else if (wide) {
     const s = Math.min(W / 800, H / WIDE.h);
     scene = { x: (W - 800 * s) / 2, y: (H - WIDE.h * s) / 2, s, rows: WIDE.h };
-    // a small screen's picture is wider than its 800 × 600 would be: the band's things are as large as the picture there
+    // The band's things are the size the original layout gives them on the same window, so the text window is the
+    // same in both. A small screen's picture is wider than its 800 × 600 would be, and there the original's size
+    // is too small to read or to hit: the band's things are as large as the picture.
     const base = fit < 1 ? Math.max(u, Math.min(s, touch ? PHONE.tap / DESK_ROW : 1)) : u;
-    const h = Math.min(s, BAND_SIZE * base);
+    const h = fit < 1 ? Math.min(s, BAND_SIZE * base) : Math.min(BAND_SIZE * u, fit);
     hud = { x: (W - 800 * h) / 2, y: scene.y + WIDE.h * s - 600 * h, s: h };
     // The text window covers the picture. On a phone, where the band's things are a finger's size, it is no larger
-    // than its letters need. Elsewhere it is BAND_SIZE of what a mouse would have it, and no larger than the picture.
+    // than its letters need. Elsewhere it is BAND_SIZE of what a mouse would have it, and no larger than the band's
+    // things.
     const mouse = fit < 1 ? 0 : uiScale(W, H, dpr, false);
     const least = Math.min(base, Math.max(LEAST / LETTER, SMALLEST * s, mouse));
     const size = touch && fit < 1 ? least : Math.min(s, BAND_SIZE * least);

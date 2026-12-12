@@ -1,5 +1,5 @@
 // The page: loads the catalog and the menus' art, starts the game on the player's first press (so sound may
-// play), runs a tick every 37 ms of game time, the original's frame, and draws at the display's rate, with what glides
+// play), runs menus at 60 Hz and story ticks every 37 ms, and draws at the display's rate, with what glides
 // placed between the last two ticks (smooth.js; ?smooth=0 draws each tick as it is).
 //
 // The port's extras are worked from here (PLAN.md, phase 6). The original's own keys stay as they are: a click, Enter
@@ -9,13 +9,15 @@
 // original's skip until a choice (Ctrl held, two fingers held, or the panel's row); auto-advance clicks a read line
 // on by itself; L switches the language shown mid-scene.
 import { Game, FRAME_MS } from './core/game.js';
+import { MENU_MS } from './core/timing.js';
 import { KEY } from './core/panels.js';
 import { CHANNEL } from './core/sound.js';
 import { Assets } from './assets.js';
 import { AudioOut } from './audio.js';
 import { Renderer, uiPictures } from './render.js';
-import { capture, Between } from './smooth.js';
+import { capture, capturePanels, Between } from './smooth.js';
 import { PausePanel, Strip } from './pause-panel.js';
+import { MainMenu, menuLayout } from './main-menu.js';
 import { STRIP } from './panel-art.js';
 import { Settings, VOLUME_STEPS } from './settings.js';
 import { Records, isStory } from './records.js';
@@ -31,7 +33,13 @@ const params = new URLSearchParams(location.search);
 const SMOOTH = params.get('smooth') !== '0';
 const AHEAD = params.get('ahead') !== '0'; // ?ahead=0: no look-ahead, to measure what it saves
 const AHEAD_FILES = 16; // of each script a `load` line names: the first files its lines name
-const SKIP_TICKS = 24; // game frames a display frame while skipping
+// Skipping runs the game ahead on the original's skip, which cuts each wait as it comes. The Pause Panel's row goes
+// to the next choice as fast as it can: SKIP_TICKS game frames a display frame. Held (Ctrl, two fingers) it goes by
+// the clock, SKIP_SPEED times the game's own pace, the same on every display: some 15 lines a second, each up long
+// enough to be seen go by (at SKIP_TICKS a whole scene went in a fraction of a second).
+const SKIP_TICKS = 24;
+const SKIP_SPEED = 2;
+const SKIP_MOST = 8; // game frames a display frame while a held skip catches up, at most
 const LONG_PRESS_MS = 500;
 const SWIPE_PX = 70;
 // Japanese is shown when the server has the PS2 edition's files (its catalog lists Japanese's pictures)
@@ -203,11 +211,12 @@ const panel = new PausePanel({
 const strip = new Strip({ lang: () => lang, isFull, touch: () => touching(), scale: () => view.strip.s });
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)'); // then the panel is there at once, without its slide
-function openPause(instant = false) {
+function openPause(instant = false, settingsOnly = false) {
   if (!game || game.ended || panel.active) return;
   stopSkip();
   hold('pause');
-  panel.open(instant || calm.matches);
+  panel.open(instant || calm.matches, settingsOnly);
+  beforeMenus = null;
   choosePanelForm();
   canvas.focus({ preventScroll: true }); // opened from the strip's button by the keyboard: the keys go on to the panel
   uiOwed = 0;
@@ -267,7 +276,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     hold('hidden');
     if (inStory()) openPause(true); // back on the page, the game waits in the panel rather than going on unwatched
-  } else release('hidden');
+  } else {
+    release('hidden');
+    lastReal = performance.now();
+  }
 });
 
 // ---- quick save and load, jumps, the title, and saves as a file ----
@@ -443,6 +455,7 @@ function look() {
   const h = canvas.clientHeight || 600;
   // by the display's own pixels even where the canvas has fewer (a 5K display), so a size is the same on every display
   view = arrange(w, h, { dpr: window.devicePixelRatio || 1, touch: touching(), story: isScene(game), wide: settings.get('layout') === 'wide', panelUp: panelUp(game) });
+  view.start = menuLayout(w, h);
   // the two tabs' buttons for the keyboard lie over where the canvas draws them
   const { x, s } = view.strip;
   const at = `${x}|${s}`;
@@ -676,7 +689,10 @@ function forGame(input) {
   const esc = input.esc || (input.rclick && !!game?.skipTarget);
   const out = { keys: input.keys, click: input.click, rclick: input.rclick, enter: input.enter, esc };
   // the choice box has a size of its own (layout.js); while it is up it alone takes the pointer
-  out.pointer = pointOn(game && game.select.state !== 0 ? view.select : view.hud, input.pointer) || offScreen;
+  const start = game.startPanel.state !== 0 && game.select.state === 0;
+  const part = start ? view.start : game.select.state !== 0 ? view.select : view.hud;
+  out.pointer = pointOn(part, input.pointer) || offScreen;
+  if (start && !input.moved && !input.click && (game.startPanel.row.keyboard || input.keys.length)) out.pointer = null;
   return out;
 }
 const offScreen = { x: -1, y: -1 };
@@ -692,47 +708,48 @@ let owed = 0;
 let uiOwed = 0;
 let lastReal = 0;
 let before = null; // the game as it was before its last tick, for drawing between ticks
+let beforeMenus = null;
 let introduced = false; // whether the tabs have shown themselves since the game started
 
-function loop() {
+function loop(real) {
   try {
-    const real = performance.now();
-    const passed = Math.min(250, real - lastReal);
+    const passed = Math.max(0, real - lastReal);
     lastReal = real;
-    uiOwed += passed;
-    let between = null;
-    if (panel.active) {
-      let ran = 0;
-      while (uiOwed >= FRAME_MS && ran < 4) {
+    // Bound catch-up after a stall. A click belongs to only one clock, even when both tick here.
+    uiOwed += document.hidden ? 0 : Math.min(5 * MENU_MS, passed);
+    while (uiOwed >= MENU_MS) {
+      uiOwed -= MENU_MS;
+      if (panel.active) {
         panel.tick(forPanel(takeInput()));
         strip.tick(null, true);
-        uiOwed -= FRAME_MS;
-        ran++;
+      } else {
+        if (SMOOTH) beforeMenus = { panels: capturePanels(game) };
+        game.menuFrame(game.menuWaiting() ? forGame(takeInput()) : undefined);
+        strip.tick(onStrip(), false);
       }
-      if (uiOwed > FRAME_MS * 4) uiOwed = 0;
-    } else {
+    }
+    let between = null;
+    if (!panel.active) {
       const t = now();
       owed += t - last;
       last = t;
       const fast = skipping || ctrlHeld || twoFingers;
+      const frame = fast ? FRAME_MS / SKIP_SPEED : FRAME_MS; // the time a game frame takes
+      const most = skipping ? SKIP_TICKS : fast ? SKIP_MOST : 4;
       let ran = 0;
-      while ((fast ? ran < SKIP_TICKS : owed >= FRAME_MS && ran < 4) && !game.ended && !panel.active) {
+      while ((skipping || owed >= frame) && ran < most && !game.ended && !panel.active) {
         if (SMOOTH) before = capture(game);
-        const input = forGame(takeInput());
+        const input = game.menuWaiting() ? {} : forGame(takeInput());
         if (fast) {
           if (canSkip()) input.rclick = true;
           else if (skipping) stopSkip(); // a choice: the skip is over
         } else autoClick(input);
         game.tick(input);
-        if (!fast) owed -= FRAME_MS;
+        if (!skipping) owed -= frame;
         ran++;
       }
-      if (fast || owed > FRAME_MS * 4) owed = 0; // too far behind: drop the debt rather than race
+      if (skipping || owed > frame * most) owed = 0; // too far behind: drop the debt rather than race
       if (!fast && SMOOTH && before) between = new Between(before, owed / FRAME_MS);
-      if (uiOwed >= FRAME_MS) {
-        strip.tick(onStrip(), false); // the pointer anywhere along the window's top edge brings the tabs down
-        uiOwed %= FRAME_MS;
-      }
     }
     look();
     if (!introduced && isStory(game.program?.stem)) { // the tabs show themselves once, over the first scene and not the start panel
@@ -742,12 +759,14 @@ function loop() {
     const over = panel.active ? null : stripHit();
     const dial = panel.active && panel.dialAt(forPanel({ pointer }).pointer);
     const chartControl = panel.chartOpen && panel.flow.hover !== null;
+    const startControl = !panel.active && game.startPanel.under(pointOn(view.start, pointer));
     const cursor = dialDrag ? 'grabbing' : dial?.step === 0 ? 'grab'
-      : chartControl || dial || over === 'pause' || over === 'full' ? 'pointer' : '';
+      : chartControl || startControl || dial || over === 'pause' || over === 'full' ? 'pointer' : '';
     canvas.style.cursor = cursor;
     if (phone) overlay.style.cursor = cursor;
-    renderer.draw(game, between, view);
-    const part = Math.min(1, uiOwed / FRAME_MS);
+    const part = uiOwed / MENU_MS;
+    const menus = beforeMenus ? new Between(beforeMenus, part) : null;
+    renderer.draw(game, between, view, menus);
     renderer.begin(view.strip, { rows: STRIP.h + 2 }); // the two tabs
     strip.paint(renderer.ctx, part);
     if (!overlay.hidden) {
@@ -808,13 +827,14 @@ async function start(card) {
   renderer.setLang(lang);
   const env = {
     now, report, audio, random: Math.random, storage,
+    startPanel: new MainMenu(() => openPause(false, true), document.querySelector('.team img')),
     ready: (needs) => assets.ready(needs),
     script: (stem) => assets.script(stem),
     measure: (text) => renderer.measureItem(text),
     settingsChanged: ({ typing }) => storage.set('typing', String(typing)),
     entered,
   };
-  game = new Game({ lang, catalog, env, settings: { typing: storage.get('typing') === '0' ? 0 : 1, extras: true } });
+  game = new Game({ lang, catalog, env, settings: { typing: storage.get('typing') === '0' ? 0 : 1, extras: true, separateMenus: true } });
   game.onPrint = (both) => log.printed(both);
   game.relayout = () => { // the choice open laid out again at the font now set
     if (game.select.state !== 0 && game.select.texts) game.select.relayout(game.select.texts[game.lang]);
@@ -830,6 +850,7 @@ async function start(card) {
   window.renderer = renderer;
   window.port = { panel, strip, settings, records, log, openPause, findHint, view: () => view };
   before = null;
+  beforeMenus = null;
   labelButtons();
   pauseButton.hidden = fullButton.hidden = false;
   await Promise.all([assets.all([['script', 'start'], ['script', 'tsystem'], ...uiPictures(game)]), card]);

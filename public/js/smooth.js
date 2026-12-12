@@ -7,13 +7,17 @@
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
+export function capturePanels(game) {
+  return [game.startPanel, game.systemPanel, game.album].map(p => ({ run: p.motion?.id ?? null, y: p.y }));
+}
+
 /** What the next frame may glide from, read from the game just before it runs that frame. */
 export function capture(game) {
   const { stage } = game;
   return {
     layers: new Map(stage.drawn.map((d) => [d.layer, d])), // rebuilt every frame, never changed after
     fade: stage.bg.fade ? { id: stage.bg.fade.id, w: stage.bg.fade.w } : null,
-    panels: [game.startPanel, game.systemPanel, game.album].map((p) => ({ run: p.motion?.id ?? null, y: p.y })),
+    panels: game.separateMenus ? null : capturePanels(game),
     events: [stage.events[2].drawn(), stage.events[3].drawn()],
   };
 }
@@ -46,7 +50,7 @@ export class Between {
 
   /** A panel's y: the start panel (0), the system panel (1) or the album (2). */
   panelY(panel, k) {
-    const b = this.before?.panels[k];
+    const b = this.before?.panels?.[k];
     if (!b || b.run === null || panel.motion?.id !== b.run) return panel.y;
     return lerp(b.y, panel.y, this.t);
   }

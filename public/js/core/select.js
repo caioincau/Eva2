@@ -1,13 +1,16 @@
 // The choice box (docs/engine-spec.md, Choices): select and select.ic. State 2 on opening, 1 from the next frame,
 // 3 for 2 frames while closing. Picks and cancels still work while it closes.
 import { KEY } from './panels.js';
+import { menuFrames } from './timing.js';
 
 const ROW = 29;
 
 export class SelectBox {
   /** `measure(text)` gives an item's width in pixels at the item font. */
-  constructor(measure) {
+  constructor(measure, menuClock = false) {
     this.measure = measure;
+    this.frameTicks = menuClock ? menuFrames(6) : 6;
+    this.closeTicks = menuClock ? menuFrames(2) : 2;
     this.x = 400;
     this.y = 270;
     this.state = 0;
@@ -16,7 +19,7 @@ export class SelectBox {
     this.highlight = -1;
     this.keyboard = false; // carries over to the next box
     this.lastRow = -1;
-    this.anim = 0; // the highlight's 30-tick loop, which only steps while a box shows
+    this.anim = 0; // the highlight's loop, which only steps while a box shows
     this.closing = 0;
   }
 
@@ -45,7 +48,7 @@ export class SelectBox {
 
   close() {
     this.state = 3;
-    this.closing = 2;
+    this.closing = this.closeTicks;
   }
 
   /** The item under (px, py), or -1. */
@@ -58,7 +61,7 @@ export class SelectBox {
 
   tick(input) {
     if (this.state === 0) return;
-    this.anim = (this.anim + 1) % 30;
+    this.anim = (this.anim + 1) % (5 * this.frameTicks);
     if (this.state === 3) {
       if (--this.closing <= 0) this.state = 0;
       return;
@@ -81,8 +84,8 @@ export class SelectBox {
     this.lastRow = this.highlight;
   }
 
-  /** The highlight's frame: 5 frames of 6 ticks (frmslcm1–5). */
+  /** The highlight's frame: 5 frames of 6 original ticks (frmslcm1–5). */
   get highlightFrame() {
-    return Math.floor(this.anim / 6);
+    return Math.floor(this.anim / this.frameTicks);
   }
 }

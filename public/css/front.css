@@ -46,12 +46,12 @@
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
-.title-art p:first-child {
+.title-art p:first-of-type {
   display: flex;
   align-items: center;
   gap: 0.8em;
 }
-.title-art p:first-child::before, .title-art p:first-child::after {
+.title-art p:first-of-type::before, .title-art p:first-of-type::after {
   content: "";
   height: 3px;
   border-block: 1px solid #ffe2aa;
@@ -93,7 +93,7 @@
 html:lang(en) .title-art[data-title="en"],
 html:lang(ru) .title-art[data-title="ru"],
 html:lang(ja) .title-art[data-title="ja"] { display: block; }
-.title-art[data-title="ja"] p:first-child { letter-spacing: 0.34em; }
+.title-art[data-title="ja"] p:first-of-type { letter-spacing: 0.34em; }
 .title-art[data-title="ja"] h1 { font-size: 0.72em; line-height: 1.06; letter-spacing: -0.03em; margin: 0.2em 0 0.26em; }
 .title-art[data-title="ja"] i { font-style: normal; font-size: 0.76em; vertical-align: 0.07em; letter-spacing: 0; }
 .launch-error {
@@ -325,17 +325,16 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
 .keys th, .keys td { padding: 7px 0; text-align: left; vertical-align: top; }
 .keys th { width: 34%; padding-right: 15px; color: var(--gold); }
 .keys tr + tr { border-top: 1px solid #543712; }
-/* The team that translated the game into Russian: its logo at the screen's top left, and only while Russian is
-   chosen. The logo is black line art, so it is turned to white here and given the title's shadow. */
-.team { display: none; }
-html:lang(ru) .team {
+/* Anchor the credit to the Russian title, including when the console moves beside it. */
+.title-art[data-title="ru"] { position: relative; }
+.team {
   display: block;
   position: absolute;
-  z-index: 2;
-  top: max(6px, env(safe-area-inset-top));
-  left: max(8px, env(safe-area-inset-left));
-  width: clamp(124px, 15vw + 20px, 236px);
-  padding: 10px;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(138px, 15vw, 214px);
+  padding: 8px 10px clamp(12px, 1.9svh, 22px);
 }
 .team img {
   display: block;
@@ -359,7 +358,6 @@ html:lang(ru) .team {
 }
 @media (orientation: portrait), (max-width: 600px) and (min-height: 521px) {
   .front { justify-content: flex-start; gap: 12px; padding-block: 4svh; }
-  html:lang(ru) .front { padding-top: max(4svh, 46px); } /* the title starts under the translators' logo */
   .title-art { font-size: min(12vw, 10svh); }
   .console { width: min(540px, 100%); margin-block: auto; } /* in the middle of the room under the title */
 }
@@ -383,16 +381,20 @@ html:lang(ru) .team {
 }
 @media (max-width: 600px) and (min-height: 521px) {
   .front { padding: 4svh 12px max(16px, 3svh); }
-  html:lang(ru) .front { padding-top: max(4svh, 46px); }
   .title-art { font-size: min(14vw, 8svh); }
-  .title-art p:first-child { letter-spacing: 0.1em; }
+  .title-art p:first-of-type { letter-spacing: 0.1em; }
+}
+html:lang(ru) .front {
+  padding-top: calc(env(safe-area-inset-top) + clamp(46px, 2.5vw + 31px, 70px));
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .front { flex-direction: row; gap: 3vw; padding: 21px 12px 10px; }
   .title-art { font-size: min(7.3vw, 10.4svh); align-self: flex-start; margin-top: 0; }
-  html:lang(ru) .title-art { margin-top: 24px; } /* the title is at the top left here, where the translators' logo is */
   .title-art p { font-size: max(10px, 1.6vw); letter-spacing: 0.07em; }
   .title-art p:last-child { font-size: max(10px, 1.6vw); }
   .console { width: min(47vw, 398px); margin-top: 0; padding-inline: 12px; }
   .langs button { font-size: clamp(11px, 1.9vw, 15px); padding-inline: 3px; }
+  html:lang(ru) .front { padding-top: 21px; }
+  .title-art[data-title="ru"] { margin-top: calc(26px + env(safe-area-inset-top)); }
+  .team { width: 138px; }
 }

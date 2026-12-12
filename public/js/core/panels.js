@@ -1,6 +1,7 @@
 // The command bar and the start panel (docs/engine-spec.md, Command Bar and Panels). Both are rows of switches
 // on art from imgfrm; their states are 0 closed, 2 opening, 1 open, 3 closing.
 import { Motion } from './motion.js';
+import { menuFrames } from './timing.js';
 
 export const KEY = { left: 1, right: 2, up: 3, down: 4 };
 
@@ -42,11 +43,11 @@ export class Switch {
 }
 
 export const frameNames = (prefix, which) => which.map((n) => `${prefix}${String(n).padStart(2, '0')}`);
-const ALL = Array.from({ length: 14 }, (_, i) => i + 1);
+export const LIFT_FRAMES = Array.from({ length: 14 }, (_, i) => i + 1);
 const FOUR = [1, 5, 9, 13];
 
 /** Moves a row's highlight with the pointer and keys; after a key, the pointer takes over only over a switch. */
-class Row {
+export class Row {
   constructor(switches, prevKey, nextKey) {
     this.switches = switches;
     this.prevKey = prevKey;
@@ -79,12 +80,15 @@ class Row {
 
 /** A panel's life: opening (slide, then a count), open, closing (slide, then a count). */
 export class Panel {
-  constructor({ slide = 0, from = 0, to = 0, openCount = 3, closeCount = 3 }) {
-    this.slide = slide;
+  constructor({ slide = 0, from = 0, to = 0, openCount = 3, closeCount = 3, pressFrames = 3, menuClock = false }) {
+    // Retain slide and press durations while advancing the lift one picture per menu tick.
+    const ticks = n => menuClock ? menuFrames(n) : n;
+    this.slide = ticks(slide);
     this.from = from;
     this.to = to;
-    this.openCount = openCount;
-    this.closeCount = closeCount;
+    this.openCount = ticks(openCount);
+    this.closeCount = ticks(closeCount);
+    this.pressFrames = ticks(pressFrames);
     this.state = 0;
     this.y = to;
     this.motion = null;
@@ -178,19 +182,19 @@ export class Panel {
 
 /** The command bar: Look, Talk, Move on their plates, and System and End on theirs. */
 export class CommandBar extends Panel {
-  constructor(sizes) {
-    super({ openCount: 3, closeCount: 3 });
-    this.pressFrames = 3;
+  constructor(sizes, menuClock = false) {
+    super({ menuClock });
+    const lift = menuClock ? LIFT_FRAMES : FOUR;
     const story = (prefix, plateX, sx, sy) => new Switch(sizes, {
-      x: plateX + sx, y: 472 + sy, closed: `${prefix}cl`, open: `${prefix}op`, lit: `${prefix}dn`, frames: frameNames(prefix, FOUR),
+      x: plateX + sx, y: 472 + sy, closed: `${prefix}cl`, open: `${prefix}op`, lit: `${prefix}dn`, frames: frameNames(prefix, lift),
     });
     this.plates = [['cmlook', -2, 472], ['cmtalk', 190, 472], ['cmmove', 382, 472], ['syspnl01', 575, 455]];
     const switches = [
       story('cmlk', -2, 27, 9),
       story('cmtk', 190, 33, 10),
       story('cmmv', 382, 35, 9),
-      new Switch(sizes, { x: 575 + 19, y: 455 + 1, closed: 'syspsys1', open: 'syspsys2', lit: 'syspsys3', frames: frameNames('syspsy', FOUR) }),
-      new Switch(sizes, { x: 575 + 125, y: 455 + 18, closed: 'syspend1', open: 'syspend2', lit: 'syspend3', frames: frameNames('syspen', ALL) }),
+      new Switch(sizes, { x: 575 + 19, y: 455 + 1, closed: 'syspsys1', open: 'syspsys2', lit: 'syspsys3', frames: frameNames('syspsy', lift) }),
+      new Switch(sizes, { x: 575 + 125, y: 455 + 18, closed: 'syspend1', open: 'syspend2', lit: 'syspend3', frames: frameNames('syspen', LIFT_FRAMES) }),
     ];
     this.row = new Row(switches, KEY.left, KEY.right);
   }
@@ -203,12 +207,11 @@ export class CommandBar extends Panel {
 
 /** The start panel: Start, Load and Album on `starbase` at (178, 0), sliding in over 10 frames. */
 export class StartPanel extends Panel {
-  constructor(sizes) {
-    super({ slide: 10, from: -600, to: 0, openCount: 3, closeCount: 3 });
-    this.pressFrames = 16;
+  constructor(sizes, menuClock = false) {
+    super({ slide: 10, from: -600, pressFrames: 16, menuClock });
     this.x = 178;
     const sw = (prefix, y) => new Switch(sizes, {
-      x: 178 + 62, y, closed: `${prefix}cl`, open: `${prefix}op`, lit: `${prefix}dn`, frames: frameNames(prefix, ALL),
+      x: 178 + 62, y, closed: `${prefix}cl`, open: `${prefix}op`, lit: `${prefix}dn`, frames: frameNames(prefix, LIFT_FRAMES),
     });
     this.row = new Row([sw('starst', 29), sw('starld', 182), sw('starab', 333)], KEY.up, KEY.down);
   }
@@ -286,9 +289,9 @@ class SystemRow {
  * it into the background); a pick holds it until the next systempanel.select.
  */
 export class SystemPanel extends Panel {
-  constructor(sizes) {
-    super({ slide: 6, from: -600, to: 0, openCount: 3, closeCount: 4 });
-    this.pressFrames = 3;
+  constructor(sizes, menuClock = false) {
+    super({ slide: 6, from: -600, closeCount: 4, menuClock });
+    this.nudgeSteps = menuClock ? menuFrames(3) : 3;
     this.held = false;
     this.lamps = new Array(8).fill(false); // as drawn: refreshed by select and show
     this.used = new Array(8).fill(false); // the slots with a save, which Load and Void need
@@ -298,9 +301,9 @@ export class SystemPanel extends Panel {
     const sw = (prefix, x, y, frames) => new Switch(sizes, {
       x, y, closed: `${prefix}cl`, open: `${prefix}op`, lit: `${prefix}dn`, frames: frameNames(prefix, frames),
     });
-    const switches = [sw('spands', 646, 88, ALL)];
+    const switches = [sw('spands', 646, 88, LIFT_FRAMES)];
     for (const [prefix, y] of [['spansv', 144], ['spanld', 257], ['spanvd', 377]]) {
-      for (let i = 0; i < 8; i++) switches.push(sw(prefix, 120 + 64 * i, y, ODD));
+      for (let i = 0; i < 8; i++) switches.push(sw(prefix, 120 + 64 * i, y, menuClock ? LIFT_FRAMES : ODD));
     }
     switches.push(new Switch(sizes, { x: 28, y: 120, closed: 'spanrt1', open: 'spanrt2', lit: 'spanrt3', frames: [] }));
     this.row = new SystemRow(switches, sizes);
@@ -359,7 +362,7 @@ export class SystemPanel extends Panel {
     super.tick(input);
     const n = this.row.nudged;
     if (n >= 0) {
-      this.nudge[n] = new Motion(2, 2, 0, 0, 0, 3);
+      this.nudge[n] = new Motion(2, 2, 0, 0, 0, this.nudgeSteps);
       this.row.nudged = -1;
     }
     this.nudge = this.nudge.map((m) => (m && !m.finished ? m : null));

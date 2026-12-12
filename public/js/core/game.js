@@ -19,7 +19,7 @@ import { Album } from './album.js';
 import { Stage } from './stage.js';
 import { EXE_COMMANDS, MERGED_SCRIPT, NAME_ARGS } from './commands.js';
 
-export const FRAME_MS = 37;
+export { FRAME_MS } from './timing.js';
 /** The languages shown: the English scripts run in each, a line carrying the others' text (server/line-map.mjs). */
 export const LANGS = ['en', 'ru', 'ja'];
 const OTHER_LANGS = LANGS.filter((l) => l !== 'en');
@@ -27,6 +27,9 @@ export const STALL = 'stall';
 export const PAUSE = 'pause'; // env.beforeLine held the line back
 const WORD = 1;
 const STRING = 2;
+// printsAhead: the lines it looks past for the next print, and how many lines it looks through
+const PASSED_AHEAD = /^(timer\.wait|text\.wait|text\.flash|wait|voice\.|se2?(\.|$)|anime\.|face\.|music|sound\.|bmp\.)/;
+const AHEAD_MOST = 60;
 const EXPRESSION = 3;
 const MAX_LINES = 20000; // a guard: lines run back to back until one waits
 
@@ -53,16 +56,18 @@ export class Game {
     this.text = new TextWindow(lang);
     this.timer = new Timer(() => env.now());
     this.sound = new Sound(env, catalog.sounds);
-    this.select = new SelectBox((t) => env.measure?.(t) ?? t.length * 16);
-    this.bar = new CommandBar(catalog.pictures.imgfrm);
-    this.startPanel = new StartPanel(catalog.pictures.imgfrm);
-    this.systemPanel = new SystemPanel(catalog.pictures.imgfrm);
+    // The browser clocks menus independently. Headless replays use the original single clock.
+    this.separateMenus = !!settings.separateMenus;
+    this.select = new SelectBox((t) => env.measure?.(t) ?? t.length * 16, this.separateMenus);
+    this.bar = new CommandBar(catalog.pictures.imgfrm, this.separateMenus);
+    this.startPanel = env.startPanel ?? new StartPanel(catalog.pictures.imgfrm, this.separateMenus);
+    this.systemPanel = new SystemPanel(catalog.pictures.imgfrm, this.separateMenus);
     this.systemPanel.onKnob = (k, on) => {
       if (k === 0) this.sound.mute(!on); // sound out: every channel, for this session (0x432e90)
       else this.setTyping(on ? 1 : 0);
     };
     this.saves = new Saves(env.storage);
-    this.album = new Album(catalog.pictures.imgfrm, env.storage, (name) => env.ready([{ kind: 'event', name }]));
+    this.album = new Album(catalog.pictures.imgfrm, env.storage, (name) => env.ready([{ kind: 'event', name }]), this.separateMenus);
     this.stage = new Stage(catalog.pictures.event, env); // the background, the anime layers and the portraits
     this.wait = { state: 0, text: false, click: false, sound: false, timer: false };
     this.lineDue = false;
@@ -333,6 +338,30 @@ export class Game {
     this.ended = true;
   }
 
+  /**
+   * The text the script is about to add to the window as it stands: the prints ahead of pc, as far as one that
+   * clears the window (`@c`), or any line but a wait, a sound or a picture, which could lead elsewhere. A line is
+   * often printed in parts with a pause between them (`print`, `timer.wait`, `print`); the port's wide layout
+   * places a line by all it will hold (render.js), so it must know the parts to come.
+   */
+  printsAhead() {
+    const ins = this.program?.ins;
+    if (!ins) return '';
+    let text = '';
+    for (let k = this.pc; k < ins.length && k < this.pc + AHEAD_MOST; k++) {
+      const e = ins[k];
+      if (e.ins.word === 'print') {
+        const args = this.argsOf(e);
+        if (!args.every((a) => a.type === STRING)) break;
+        const part = args.map((a) => a.text).join('');
+        const clear = part.indexOf('@c');
+        text += clear < 0 ? part : part.slice(0, clear);
+        if (clear >= 0) break;
+      } else if (e.ins.op !== 'command' || !PASSED_AHEAD.test(e.ins.word)) break;
+    }
+    return text;
+  }
+
   /** Runs the line at pc, unless a file it names isn't loaded yet. */
   step() {
     const e = this.program?.ins[this.pc];
@@ -430,6 +459,29 @@ export class Game {
     return null;
   }
 
+  /** Text and voice waits take priority over menus, just as in checkWait. */
+  menuWaiting() {
+    return this.inFrames && !this.wait.text && !this.wait.sound && (this.select.state !== 0 || this.panelOpen());
+  }
+
+  tickMenus(input) {
+    this.select.tick(input);
+    this.bar.tick(input);
+    this.startPanel.tick(input);
+    this.systemPanel.tick(input);
+    this.album.tick();
+  }
+
+  /** A browser menu tick may finish a pick. Only the next story tick can run the following line. */
+  menuFrame(input = {}) {
+    if (!this.inFrames || this.ended) return;
+    this.tickMenus(input);
+    if (this.menuWaiting() && this.checkWait(input)) {
+      this.inFrames = false;
+      this.lineDue = true;
+    }
+  }
+
   /**
    * One frame (0x405330): a text cell, the objects' ticks, the drawing, then the wait checks in the frame loop's
    * order. Returns true when the wait has ended.
@@ -439,13 +491,10 @@ export class Game {
     if (this.text.flashing) this.text.reveal(-1);
     else this.text.reveal(1);
     this.text.tick();
-    this.select.tick(input);
-    this.bar.tick(input);
-    this.startPanel.tick(input);
-    this.systemPanel.tick(input);
-    this.album.tick();
+    if (!this.separateMenus) this.tickMenus(input);
     this.stage.tick();
     this.env.draw?.(this);
+    if (this.separateMenus && this.menuWaiting()) return false;
     return this.checkWait(input);
   }
 

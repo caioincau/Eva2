@@ -18,6 +18,7 @@ import { japaneseLines } from '../server/japanese.mjs';
 import { Motion, S } from '../public/js/core/motion.js';
 import { Stage } from '../public/js/core/stage.js';
 import { Game } from '../public/js/core/game.js';
+import { FRAME_MS, MENU_MS } from '../public/js/core/timing.js';
 import { KEY } from '../public/js/core/panels.js';
 import { parseScript } from '../server/script-parser.mjs';
 import { play } from './headless-player.mjs';
@@ -191,6 +192,27 @@ if (store.japanese()) {
     seen.push(`${p[1]}${p[2]}`);
   }
   check('after a pick: the next line at once, the one after it 2 frames later', seen.slice(3, 8).join(' ') === '00 10 10 12 12', seen.join(' '));
+
+  const browser = new Game({ lang: 'en', catalog: store.catalog('en'), env, settings: { separateMenus: true } });
+  browser.start('tpick');
+  browser.tick();
+  const frames = browser.frames;
+  browser.menuFrame({ keys: [KEY.down] });
+  browser.menuFrame({ keys: [KEY.down] });
+  check('60 Hz: two menu ticks move the selection without advancing the story', browser.select.highlight === 1 && browser.frames === frames);
+  const phase = browser.select.anim;
+  browser.tick();
+  check('60 Hz: a story tick does not advance the menu twice', browser.select.anim === phase && browser.frames === frames + 1);
+  browser.menuFrame({ enter: true });
+  const params = browser.vars.get('param').value;
+  check('60 Hz: a pick leaves the next line for the story clock', browser.selectResult === 2 && params[1] === 0);
+  browser.tick();
+  check('60 Hz: the next story tick runs the pending line once', params[1] === 1 && params[2] === 0);
+  const slides = [browser.startPanel, browser.systemPanel, browser.album];
+  check('60 Hz: slides retain their duration within half a menu frame', MENU_MS === 1000 / 60 &&
+    slides.every((p, i) => Math.abs(p.slide * MENU_MS - [10, 6, 8][i] * FRAME_MS) <= MENU_MS / 2));
+  const switches = [browser.bar.row.switches[0], browser.systemPanel.row.switches[1], browser.album.switches[0]];
+  check('60 Hz: all fourteen lift pictures are present', switches.every(s => s.frames.length === 14 && s.frames.every(name => s.sizes[name])));
 }
 
 // ---- 4. the slice ----

@@ -1,7 +1,7 @@
 // The album (`album.*`, 0x447808; docs/engine-spec.md, Panels): nine pages of nine pictures on `albm01`, sliding
 // in over 8 frames. A picture is unlocked once play shows it (Backgrounds, Album unlocks); unlocks are kept in
 // env.storage, like the original's ALBUM01–ALBUM09 in girl02.ini.
-import { KEY, Panel, Switch, frameNames } from './panels.js';
+import { LIFT_FRAMES, KEY, Panel, Switch, frameNames } from './panels.js';
 
 /** The pictures that unlock entries, in order: entry i is page i / 9, place i % 9 (the exe's list at 0x446180). */
 export const ALBUM_PICTURES = [
@@ -26,8 +26,8 @@ const CLOSE = 2;
 
 export class Album extends Panel {
   /** `storage` keeps the unlocks; `ready(name)` says whether an event picture can be shown yet. */
-  constructor(sizes, storage, ready = () => true) {
-    super({ slide: 8, from: -600, to: 0, openCount: 3, closeCount: 3 });
+  constructor(sizes, storage, ready = () => true, menuClock = false) {
+    super({ slide: 8, from: -600, pressFrames: 2, menuClock });
     this.storage = storage || null;
     this.ready = ready;
     this.pages = []; // album.prefile: page n's nine names
@@ -55,8 +55,8 @@ export class Album extends Panel {
       x, y, closed: `${prefix}1`, open: `${prefix}2`, lit: `${prefix}3`, frames,
     });
     this.switches = [
-      sw('alb1dn', 656, 488, frameNames('r_', ODD)),
-      sw('alb1up', 456, 488, frameNames('l_', ODD)),
+      sw('alb1dn', 656, 488, frameNames('r_', menuClock ? LIFT_FRAMES : ODD)),
+      sw('alb1up', 456, 488, frameNames('l_', menuClock ? LIFT_FRAMES : ODD)),
       sw('alb1rt', 9, 75, []),
     ];
     this.row = { highlight: -1 }; // Panel.open resets it; the album keeps its own highlight
@@ -179,7 +179,7 @@ export class Album extends Panel {
   /** A press (0x405e90(2)): the awaited pick is cleared; a click during the slide-in waits for the open tick. */
   startPress() {
     this.awaiting = false;
-    this.press = { left: 2, done: false, sw: this.thumb >= 0 ? -1 : this.sw };
+    this.press = { left: this.pressFrames, done: false, sw: this.thumb >= 0 ? -1 : this.sw };
   }
 
   /** The pointer and the keys (0x406a40): only while a pick is awaited. */

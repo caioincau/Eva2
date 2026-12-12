@@ -11,6 +11,7 @@
 // whole number of the display's pixels, as layout.js chooses it wherever the screen has room, its art goes down
 // pixel for pixel and its letters are drawn at the display's sharpness.
 import { THUMBS } from './core/album.js';
+import { CITY, MENU_SCENES } from './main-menu.js';
 import { clearOutside } from './panel-art.js';
 import { flow, reflows } from './reflow.js';
 import { AMBER, ROWS } from './core/text-window.js';
@@ -53,6 +54,9 @@ const TEXT_FIT = (GROUND.w - 2 * TEXT_PAD.x) / TEXT_W;
 const ITEM_FONT = TEXT_FONT * TEXT_FIT;
 const ITEM_TOP = 30; // an item's letters from the top of the box: their middle on the highlight's
 const JA_CHAR_PX = 30;
+// The dark edge of a line drawn straight on the picture (the wide layout), in the letters' own pixels: a black
+// outline this wide, half of it outside the letter, and a soft shadow round that.
+const BARE_EDGE = { width: 5, blur: 3 };
 
 /** The menus' art the frame needs whatever the script does: loaded once, before the game starts. */
 export function uiPictures(game) {
@@ -68,7 +72,7 @@ export function uiPictures(game) {
   for (const n of ['albm01', 'alb1msk', 'alb1sj1', 'albcrs1', 'albcrs1m']) names.add(n);
   for (let i = 0; i < 8; i++) names.add(`span${i}on`).add(`span${i}of`);
   for (const n of ['spanvilt', 'spanvirt', 'spantxlt', 'spantxrt']) names.add(n);
-  return [...names].map((n) => ['imgfrm', n]);
+  return [...[CITY, ...MENU_SCENES].map(n => ['event', n]), ...[...names].map((n) => ['imgfrm', n])];
 }
 
 /**
@@ -475,9 +479,9 @@ export class Renderer {
    * left with the last part still on the scratch, for the page's strip and Pause Panel to follow (`begin`), and for
    * the page to end the frame (`flush`).
    */
-  draw(game, between, view) {
+  draw(game, between, view, menus = between) {
     if (game.lang !== this.lang) this.setLang(game.lang);
-    const panelY = (p, k) => (between ? between.panelY(p, k) : p.y);
+    const panelY = (p, k) => (menus ? menus.panelY(p, k) : p.y);
     const event = (k) => {
       const d = game.stage.events[k + 2].drawn();
       return between ? between.event(d, k) : d;
@@ -498,8 +502,8 @@ export class Renderer {
     copy.clearRect(0, 0, 800, AREA_H);
     copy.drawImage(this.scratch, 0, 0, 800 * k, AREA_H * k, 0, 0, 800, AREA_H);
     if (game.startPanel.state !== 0) {
-      panel(game.startPanel, 0);
-      this.drawStartPanel(game.startPanel, game.startPanel.to);
+      this.flush();
+      game.startPanel.paint(this, view.start, panelY(game.startPanel, 0));
     }
     if (game.systemPanel.state !== 0) {
       shade(game.systemPanel, 1);
@@ -508,16 +512,7 @@ export class Renderer {
     }
     if (game.text.state === 1 && !game.text.hidden) {
       this.begin(view.hud);
-      const g = this.ctx;
-      const s = view.text.scale;
-      g.save();
-      if (s !== 1) { // smaller about the middle of its foot
-        g.translate(400 * (1 - s), 600 * (1 - s));
-        g.scale(s, s);
-        g.imageSmoothingEnabled = true;
-      }
-      this.drawText(game.text, game.frames, view.text.solid);
-      g.restore();
+      this.drawText(game.text, game.frames, view.text, view.onPicture, view.onPicture ? game.printsAhead() : '');
     }
     if (game.select.state === 1 || game.select.state === 2) {
       this.begin(view.select);
@@ -587,16 +582,6 @@ export class Renderer {
     }
   }
 
-  drawStartPanel(panel, y) {
-    const dy = y - panel.to;
-    const base = this.edged('starbase');
-    if (base) this.ctx.drawImage(base, panel.x, y);
-    for (const s of panel.row.switches) {
-      const k = this.keyed(s.picture(), [255, 0, 255]);
-      if (k) this.ctx.drawImage(k, s.x, s.y + dy);
-    }
-  }
-
   /**
    * What each of the text window's rows shows: the game's own rows, or for English and Russian those rows wrapped
    * again for the width their letters have (reflow.js). `g` has the text's font set.
@@ -624,36 +609,99 @@ export class Renderer {
     return this.flowed.lines;
   }
 
-  drawText(text, frames, solid = 1) {
-    const g = this.ctx;
-    g.save();
-    g.globalAlpha = solid;
-    this.put('imgfrm', { name: 'frmmes5', mask: 'frmmes5m' }, text.x, text.y);
-    g.restore();
+  /**
+   * The rows as they will be when the text being typed is all there, and after it `ahead`, what the script is
+   * about to print on the same window (a line printed in parts, a pause between them): each of `shown`'s (textRows)
+   * with the rest of its line, and the rows still to come. The wide layout places a line by them, so it does not
+   * move as it is typed, nor when its next part comes. `shown` itself where that cannot be told: the window is
+   * about to scroll, or the lines would join otherwise than they do now.
+   */
+  wholeRows(text, g, shown, ahead = '') {
+    const cells = text.settled(ahead);
+    if (!cells) return shown;
+    const rows = cells.map((line) => ({ text: line.map((c) => c.text).join(''), wrap: !!line[0]?.wrap }));
+    let lines = rows.map((row) => row.text);
+    if (reflows(text.lang)) {
+      const key = `${g.font}|${text.lang}|${rows.map((row) => (row.wrap ? '\t' : '') + row.text).join('\n')}`;
+      if (this.settled?.key !== key) {
+        const fits = (line) => g.measureText(line).width * this.textScale <= TEXT_W;
+        this.settled = { key, lines: flow(rows, '', text.lang, fits, ROWS) || lines };
+      }
+      lines = this.settled.lines;
+    }
+    while (lines.length > shown.length && !lines[lines.length - 1]) lines = lines.slice(0, -1);
+    const same = shown.length <= lines.length && shown.every((line, r) => lines[r].startsWith(line));
+    return same ? lines : shown;
+  }
+
+  /**
+   * The text window. `bare`: its lines alone, straight on the picture, as the wide layout shows them and as the
+   * first game's port shows its line: white, with a dark edge spread round the letters so they read on any picture,
+   * each in the middle of the window's width, the last on the window's last row. A line is placed by what it will
+   * be when typed (wholeRows), so it stands still while its letters come.
+   */
+  drawText(text, frames, { scale: size = 1, solid = 1 } = {}, bare = false, ahead = '') {
+    const sized = (draw) => { // smaller about the middle of the window's foot, where the layout has it so
+      const g = this.ctx;
+      g.save();
+      if (size !== 1) {
+        g.translate(400 * (1 - size), 600 * (1 - size));
+        g.scale(size, size);
+        g.imageSmoothingEnabled = true;
+      }
+      draw(g);
+      g.restore();
+    };
+    sized((g) => this.drawLines(text, g, solid, bare, ahead));
+    if (!text.marker) return;
+    // the NEXT marker is drawn in light on black: on the window's ground as it is, and through the bare lines'
+    // clear ground onto the picture itself, where its black goes
+    const bright = Math.floor(frames / 4) % 2 === 0;
+    const mark = () => sized(() => this.put('imgfrm', { name: bright ? 'frmmes5v' : 'frmmes5w', light: { op: 'lighten', alpha: 1 } }, text.x + 620, text.y + 112));
+    if (bare) this.onWindow(mark);
+    else mark();
+  }
+
+  /** The text window's frame (not `bare`) and its lines, on `g`. `ahead`: the text the script is about to print. */
+  drawLines(text, g, solid, bare, ahead) {
+    if (!bare) {
+      g.save();
+      g.globalAlpha = solid;
+      this.put('imgfrm', { name: 'frmmes5', mask: 'frmmes5m' }, text.x, text.y);
+      g.restore();
+    }
     g.save();
     g.font = `${TEXT_FONT}px ${this.family}`;
     g.textBaseline = 'top';
-    g.fillStyle = `rgb(${text.color.join(',')})`;
+    g.fillStyle = bare ? '#fff' : `rgb(${text.color.join(',')})`;
     g.translate(text.x + GROUND.x + TEXT_PAD.x, text.y + GROUND.y + TEXT_PAD.y);
     g.scale(TEXT_FIT, TEXT_FIT);
-    this.textRows(text, g).forEach((line, r) => {
+    const rows = this.textRows(text, g);
+    const whole = bare ? this.wholeRows(text, g, rows, ahead) : rows;
+    const each = (draw) => rows.forEach((line, r) => {
       if (!line) return;
-      const width = g.measureText(line).width * this.textScale;
+      const width = g.measureText(whole[r]).width * this.textScale; // a line wider than the window is drawn narrower
       const scale = this.textScale * (width > TEXT_W ? TEXT_W / width : 1);
-      if (scale === 1) g.fillText(line, 0, r * 27);
-      else {
-        g.save();
-        g.translate(0, r * 27);
-        g.scale(scale, 1);
-        g.fillText(line, 0, 0);
-        g.restore();
-      }
+      g.save();
+      if (bare) g.translate((TEXT_W - Math.min(width, TEXT_W)) / 2, (ROWS - whole.length + r) * 27);
+      else g.translate(0, r * 27);
+      if (scale !== 1) g.scale(scale, 1);
+      draw(line);
+      g.restore();
     });
-    g.restore();
-    if (text.marker) {
-      const bright = Math.floor(frames / 4) % 2 === 0;
-      this.put('imgfrm', { name: bright ? 'frmmes5v' : 'frmmes5w', light: { op: 'lighten', alpha: 1 } }, text.x + 620, text.y + 112);
+    if (bare) { // the edge under every line first, so that one line's edge never lies on another's letters
+      const t = g.getTransform();
+      g.save();
+      g.lineJoin = 'round';
+      g.lineWidth = BARE_EDGE.width;
+      g.strokeStyle = '#000';
+      g.shadowColor = '#000';
+      g.shadowBlur = BARE_EDGE.blur * Math.hypot(t.a, t.b); // a shadow is measured in the canvas's own pixels
+      each((line) => g.strokeText(line, 0, 0));
+      g.restore();
     }
+    each((line) => g.fillText(line, 0, 0));
+    g.restore();
   }
 
   /** A picture cut in 3 × 3 pieces whose middle column and row repeat (0x4166b0). */

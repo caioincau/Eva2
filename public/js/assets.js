@@ -54,6 +54,8 @@ export class Assets {
   /** The copy a file comes from: 'en' but for the pictures another language has its own of. */
   sourceOf(kind, name) {
     const n = String(name).toLowerCase();
+    // Use the plain header in every language. The Russian credit now sits above the title.
+    if (kind === 'imgfrm' && n === 'starbase') return 'en';
     if (kind === 'script') return 'en'; // each with its Russian and Japanese lines
     if (kind === 'sound' || kind === 'FACE') return 'en'; // the same in both copies (npm run compare-pictures)
     for (const [lang, o] of Object.entries(this.own)) if (o.only[kind]?.has(n)) return lang;

@@ -128,6 +128,25 @@ export class TextWindow {
     return this.pending.length === 0;
   }
 
+  /**
+   * The window's lines as they will stand when what is pending has been typed, and after it `ahead`, the text the
+   * script is about to print (Game.printsAhead), as far as the next clear; null if the top line will have gone by
+   * then, so that they are not the lines shown now with more on them. The port's wide layout places a line by
+   * what it will be (render.js).
+   */
+  settled(ahead = '') {
+    const w = Object.create(TextWindow.prototype);
+    Object.assign(w, {
+      lang: this.lang, columns: this.columns, lines: this.lines.map((cells) => [...(cells || [])]), row: this.row, col: this.col,
+      newlinePending: this.newlinePending, skipCheck: this.skipCheck, wraps: 0, scrolled: 0,
+    });
+    for (const cell of [...this.pending, ...cellsOf(ahead, this.lang)]) {
+      if (cell.kind === 'clear') break;
+      w.place(cell);
+    }
+    return w.scrolled ? null : w.lines;
+  }
+
   newline() {
     if (this.row + 1 < ROWS) this.row++;
     else {

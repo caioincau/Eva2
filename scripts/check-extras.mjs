@@ -6,6 +6,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { controlsLayout, dialHit, dialTurn, moveControl } from '../public/js/pause-controls.js';
+import { PausePanel } from '../public/js/pause-panel.js';
+import { MainMenu, menuLayout } from '../public/js/main-menu.js';
+import { menuFrames } from '../public/js/core/timing.js';
 import { FlowView } from '../public/js/flow-view.js';
 import { NODES, CHAPTERS } from '../public/js/flow-data.js';
 import { KEY } from '../public/js/core/panels.js';
@@ -15,7 +18,7 @@ import { Records, isStory } from '../public/js/records.js';
 import { wordsOf } from '../public/js/ui-words.js';
 import { FRONT_WORDS } from '../public/js/front-words.js';
 import { arrange, phoneLayout, pointOn, uiScale, wantsPhonePanel, PHONE } from '../public/js/layout.js';
-import { flow, unwrap } from '../public/js/reflow.js';
+import { dialogue, flow, unwrap } from '../public/js/reflow.js';
 
 /** How far the phone panel's plate (279 wide in the art) stops short of its close box. */
 const PLATE_ROOM = (lay) => lay.close.x - (lay.x + 279 * lay.ft);
@@ -111,8 +114,66 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('log, English', log.textsIn('en'), ['Shinji: I can\'t help it, I\'m in the back!', 'One row\nand another', 'After the window opened again']);
   same('log, Russian', log.textsIn('ru'), ['Синдзи: Что поделать, я же сзади!', 'Строка\nи ещё', 'After the window opened again']);
   same('log, Japanese', log.textsIn('ja').slice(0, 2), ['シンジ「しかたないだろ、後ろなんだから！」', '一行\n二行']);
+  same('log, English speaker', dialogue(log.textsIn('en')[0], 'en'), { speaker: 'Shinji', text: "I can't help it, I'm in the back!" });
+  same('log, Russian speaker', dialogue(log.textsIn('ru')[0], 'ru'), { speaker: 'Синдзи', text: 'Что поделать, я же сзади!' });
+  same('log, Japanese speaker', dialogue(log.textsIn('ja')[0], 'ja'), { speaker: 'シンジ', text: '「しかたないだろ、後ろなんだから！」' });
+  same('log, narration', dialogue('The time is 10:30.', 'en'), { text: 'The time is 10:30.' });
   log.clear();
   same('log, cleared', log.textsIn('en'), []);
+}
+
+// The fourth switch stays in the browser. The other three return the original script numbers.
+{
+  let opened = 0;
+  const menu = new MainMenu(() => { opened++; });
+  const step = (input = {}) => {
+    menu.tick(input);
+    return menu.input(input);
+  };
+  for (const [i, sw] of menu.row.switches.entries()) {
+    menu.openNow();
+    const y = sw.y + 50;
+    same('start menu, switch and plaque ' + i, [menu.under({ x: 65, y }), menu.under({ x: 275, y })], [true, true]);
+    step({ pointer: { x: 275, y }, click: true });
+    let picks = 0;
+    for (let k = 0; k <= menu.pressFrames; k++) if (step()) picks++;
+    if (i === 3) same('start menu, Settings leaves the script waiting', [opened, picks, menu.state], [1, 0, 1]);
+    else same('start menu, script selection ' + i, [picks, menu.number], [1, i + 1]);
+  }
+  step({ keys: [KEY.up] });
+  step({ pointer: { x: -1, y: -1 }, click: true });
+  same('start menu, a background click cannot activate keyboard focus', menu.press, null);
+  const panel = new PausePanel({ closed() {} });
+  panel.open(true, true);
+  same('start menu, opens Settings directly', panel.page.name, 'settings');
+  panel.back();
+  same('start menu, Settings back closes the overlay', panel.state, 3);
+}
+
+// A second Enter must not accidentally abandon the current game.
+{
+  let jumps = 0;
+  const panel = new PausePanel({ do: { jump: () => { jumps++; } } });
+  panel.open(true);
+  const answer = (input) => {
+    panel.tick(input);
+    for (let i = 0; i < menuFrames(2); i++) panel.tick({});
+  };
+  const jump = () => panel.confirmJump(CHAPTERS[0].stem);
+  jump();
+  answer({ enter: true });
+  same('confirm, Enter defaults to No', [jumps, panel.page.name], [0, 'main']);
+  jump();
+  panel.tick({ keys: [KEY.up] });
+  answer({ esc: true });
+  same('confirm, Escape cancels with Yes highlighted', [jumps, panel.page.name], [0, 'main']);
+  jump();
+  const { x, y } = panel.m.controls.confirm.yes;
+  panel.tick({ moved: true, pointer: { x: x + 20, y: y + 20 } });
+  panel.tick({ moved: true, pointer: { x: 100, y: 200 } });
+  same('confirm, leaving Yes restores No', panel.page.control, 'no');
+  answer({ click: true, pointer: { x: x + 20, y: y + 20 } });
+  same('confirm, clicking Yes runs the action once', jumps, 1);
 }
 
 // ---- the settings: kept, read back, and what is not a setting's value left out ----
@@ -205,7 +266,11 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('pause switch descriptions', Object.keys(wordsOf('en').help).sort(), actions);
   for (const [W, H] of [[800, 600], ...sizes]) {
     const desktop = W === 800;
-    const { keys, settings, data, status, close } = controlsLayout(desktop ? null : phoneLayout(W, H));
+    const menu = menuLayout(W, H);
+    const targets = new MainMenu().row.switches;
+    const visible = targets.every(sw => menu.y + sw.y * menu.s >= 0 && menu.y + (sw.y + sw.h) * menu.s <= H && sw.h * menu.s >= PHONE.tap);
+    same(`start menu at ${W} × ${H}`, visible, true);
+    const { keys, settings, data, chapters, log, confirm, status, close } = controlsLayout(desktop ? null : phoneLayout(W, H));
     const faults = [];
     const options = { ...[...settings.rows, ...settings.dials], back: settings.back };
     for (const box of settings.dials) {
@@ -216,7 +281,8 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
       }
       if (dialHit(box, { x: x + w / 2, y: y + 10 }) !== null) faults.push('dial label changes volume');
     }
-    for (const boxes of [{ ...keys, close, status }, { ...options, close, status }, { ...data, close, status }]) {
+    for (const controls of [keys, options, data, chapters, log, confirm]) {
+      const boxes = { ...controls, close, status };
       for (const [id, r] of Object.entries(boxes)) {
         if (r.x < 0 || r.y < 0 || r.x + r.w > W || r.y + r.h > H) faults.push(id + ' off screen');
         if (!desktop && id !== 'status' && Math.min(r.w, r.h) < PHONE.tap) faults.push(id + ' too small');
@@ -226,11 +292,17 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
       }
     }
     const reached = new Set(['resume']);
+    const horizontal = confirm.yes.y === confirm.no.y;
+    same(`confirmation keys at ${W} × ${H}`, [moveControl(confirm, 'no', horizontal ? KEY.left : KEY.up),
+      moveControl(confirm, 'yes', horizontal ? KEY.right : KEY.down)], ['yes', 'no']);
     for (const id of reached) for (const k of Object.values(KEY)) reached.add(moveControl(keys, id, k));
     same(`pause switches at ${W} × ${H}`, [faults, [...reached].sort()], [[], [...actions, 'back'].sort()]);
     const accessible = new Set(['export']);
     for (const id of accessible) for (const k of Object.values(KEY)) accessible.add(moveControl(data, id, k));
     same(`save data switches at ${W} × ${H}`, [...accessible].sort(), ['back', 'export', 'import', 'load', 'save']);
+    const chapterKeys = new Set([CHAPTERS[0].stem]);
+    for (const id of chapterKeys) for (const k of Object.values(KEY)) chapterKeys.add(moveControl(chapters, id, k));
+    same(`chapter switches at ${W} × ${H}`, [...chapterKeys].sort(), [...CHAPTERS.map(c => c.stem), 'flow', 'hint', 'save', 'load', 'back'].sort());
   }
   for (const [W, H] of sizes) {
     const lay = phoneLayout(W, H);
