@@ -16,10 +16,11 @@ import { clearOutside } from './panel-art.js';
 import { SYSTEM_CLOSE } from './layout.js';
 import { flow, reflows } from './reflow.js';
 import { AMBER, ROWS } from './core/text-window.js';
+import { heightOf, paint, scaleOf, sized as scaledAs, widthOf } from './picture-size.js';
 
 const AREA_H = 436;
 const MAX_SCALE = 4; // the scratch's pixels to one of the game's, at most: the rest of the way it is enlarged
-const PICTURE_SCALE = 2; // the same for the picture, which has no letters and no more detail than its 800 × 436
+const PICTURE_SCALE = 2; // the same for the picture, which has no letters; an upscaled one has twice its 800 × 436 (picture-size.js)
 const BUDGET = 3840 * 2400; // the canvas's pixels, at most (a 4K display's own, and more); a larger display's are shared out:
 // at a 5K display's 14.7 million a laptop's graphics drew 40 frames a second where it draws 60 at these
 const TEXT_FONT = 24; // px: the original asks for a 25 px cell (internal leading included) at 15 px average width
@@ -170,6 +171,7 @@ export class Renderer {
         }).observe(canvas, { box: 'device-pixel-content-box' });
       } catch { /* a browser without that box: the arithmetic serves */ }
     }
+    // the scene as last shown and the one a fade starts from, each with as many pixels as the scratch had (`draw`)
     this.sceneCopy = this.offscreen(800, AREA_H);
     this.old = this.offscreen(800, AREA_H);
     this.fade = null; // the fade the snapshot was taken for
@@ -374,9 +376,10 @@ export class Renderer {
     if (this.baked.has(key)) return this.baked.get(key);
     const w = img.width;
     const h = img.height;
+    const scale = scaleOf(img); // an upscaled picture bakes at its own size, and its mask with it
     const [pix, mpix] = [img, m].map((b) => {
       const c = this.offscreen(w, h).getContext('2d', { willReadFrequently: true });
-      c.drawImage(b, 0, 0);
+      c.drawImage(b, 0, 0, w, h); // a mask that came at another size than its picture is brought to the picture's
       return c.getImageData(0, 0, w, h);
     });
     const p = pix.data;
@@ -386,13 +389,13 @@ export class Renderer {
     let out;
     if (grey) {
       for (let i = 0; i < p.length; i += 4) p[i + 3] = 255 - q[i];
-      out = { grey: true, canvas: this.fromData(pix) };
+      out = { grey: true, canvas: this.fromData(pix, scale) };
     } else {
       for (let i = 0; i < p.length; i += 4) {
         for (let c = 0; c < 3; c++) p[i + c] = Math.trunc((p[i + c] * (255 - q[i + c])) / 255);
         q[i + 3] = 255;
       }
-      out = { grey: false, share: this.fromData(pix), mask: this.fromData(mpix) };
+      out = { grey: false, share: this.fromData(pix, scale), mask: this.fromData(mpix, scale) };
     }
     this.baked.set(key, out);
     return out;
@@ -418,7 +421,7 @@ export class Renderer {
     c.drawImage(img, cut.x, cut.y, cut.w, cut.h, 0, 0, 220, 118);
     const d = c.getImageData(0, 0, 220, 118);
     const mc = this.offscreen(220, 118).getContext('2d', { willReadFrequently: true });
-    mc.drawImage(m, 0, 0);
+    mc.drawImage(m, 0, 0, 220, 118); // at its size in the game, whatever size it came
     const q = mc.getImageData(0, 0, 220, 118).data;
     for (let i = 0; i < d.data.length; i += 4) d.data[i + 3] = 255 - q[i];
     const out = this.fromData(d);
@@ -440,7 +443,7 @@ export class Renderer {
     for (let i = 0; i < d.data.length; i += 4) {
       if (d.data[i] === rgb[0] && d.data[i + 1] === rgb[1] && d.data[i + 2] === rgb[2]) d.data[i + 3] = 0;
     }
-    const out = this.fromData(d);
+    const out = this.fromData(d, scaleOf(img));
     this.baked.set(key, out);
     return out;
   }
@@ -460,7 +463,7 @@ export class Renderer {
     c.drawImage(img, 0, 0);
     const d = c.getImageData(0, 0, img.width, img.height);
     clearOutside(d.data, img.width, img.height);
-    const out = this.fromData(d);
+    const out = this.fromData(d, scaleOf(img));
     this.baked.set(key, out);
     return out;
   }
@@ -471,10 +474,11 @@ export class Renderer {
     return key && this.baked.has(key) ? this.baked.get(key) : null;
   }
 
-  fromData(data) {
+  /** Pixels as a canvas, with `scale` of them to one of the game's (picture-size.js). */
+  fromData(data, scale = 1) {
     const c = this.offscreen(data.width, data.height);
     c.getContext('2d').putImageData(data, 0, 0);
-    return c;
+    return scaledAs(c, scale);
   }
 
   /** Draws a picture as a layer does: through its mask, or in light mode (which ignores the mask), or plain. */
@@ -486,33 +490,33 @@ export class Renderer {
       g.save();
       g.globalCompositeOperation = light.op;
       g.globalAlpha = Math.max(0, Math.min(1, light.alpha));
-      g.drawImage(img, sx, sy, sw, sh, dx, dy, sw, sh);
+      paint(g, img, sx, sy, sw, sh, dx, dy, sw, sh);
       g.restore();
       return;
     }
     if (mask) {
       const b = this.masked(kind, name, mask);
       if (!b) return;
-      if (b.grey) g.drawImage(b.canvas, sx, sy, sw, sh, dx, dy, sw, sh);
+      if (b.grey) paint(g, b.canvas, sx, sy, sw, sh, dx, dy, sw, sh);
       else {
         g.save();
         g.globalCompositeOperation = 'multiply';
-        g.drawImage(b.mask, sx, sy, sw, sh, dx, dy, sw, sh);
+        paint(g, b.mask, sx, sy, sw, sh, dx, dy, sw, sh);
         g.globalCompositeOperation = 'lighter';
-        g.drawImage(b.share, sx, sy, sw, sh, dx, dy, sw, sh);
+        paint(g, b.share, sx, sy, sw, sh, dx, dy, sw, sh);
         g.restore();
       }
       return;
     }
     const img = this.pic(kind, name);
-    if (img) g.drawImage(img, sx, sy, sw, sh, dx, dy, sw, sh);
+    if (img) paint(g, img, sx, sy, sw, sh, dx, dy, sw, sh);
   }
 
   /** The whole picture at (x, y). */
   put(kind, pic, x, y) {
     const img = this.pic(kind, pic.name);
     if (!img) return;
-    this.blit(kind, pic, 0, 0, img.width, img.height, x, y);
+    this.blit(kind, pic, 0, 0, widthOf(img), heightOf(img), x, y);
   }
 
   // ---- the frame ----
@@ -541,11 +545,16 @@ export class Renderer {
     this.ctx.fillStyle = '#000';
     this.ctx.fillRect(0, 0, 800, view.scene.rows);
     this.drawScene(game.stage, between);
-    // the scene as shown, for a fade to start from: a picture, no letters, so kept at the game's own size
+    // the scene as shown, for a fade to start from: kept with the pixels the scratch has, so that a fade starts
+    // from the scene as sharp as it was shown (an upscaled picture has more than the game's 800 × 436)
     const k = this.open.k;
+    if (this.sceneCopy.width !== 800 * k) {
+      this.sceneCopy.width = 800 * k;
+      this.sceneCopy.height = AREA_H * k;
+    }
     const copy = this.sceneCopy.getContext('2d');
-    copy.clearRect(0, 0, 800, AREA_H);
-    copy.drawImage(this.scratch, 0, 0, 800 * k, AREA_H * k, 0, 0, 800, AREA_H);
+    copy.clearRect(0, 0, 800 * k, AREA_H * k);
+    copy.drawImage(this.scratch, 0, 0, 800 * k, AREA_H * k, 0, 0, 800 * k, AREA_H * k);
     // the album's city, kept on while its script hands back to the menu (album-view.js)
     if (!game.album.shown() && game.album.lingers?.(game)) {
       this.flush();
@@ -600,9 +609,9 @@ export class Renderer {
     const w = between ? between.fadeWeight(bg) : fade ? fade.w : null; // the old scene's weight
     if (fade && fade !== this.fade) { // a new fade starts from the scene as last shown
       this.fade = fade;
-      const o = this.old.getContext('2d');
-      o.clearRect(0, 0, 800, AREA_H);
-      o.drawImage(this.sceneCopy, 0, 0);
+      this.old.width = this.sceneCopy.width; // sized anew, and so cleared
+      this.old.height = this.sceneCopy.height;
+      this.old.getContext('2d').drawImage(this.sceneCopy, 0, 0);
     }
     g.save();
     g.beginPath();
@@ -610,13 +619,13 @@ export class Renderer {
     g.clip();
     const pic = this.pic('event', bg.name);
     if (w !== null) {
-      g.drawImage(this.old, 0, 0);
+      g.drawImage(this.old, 0, 0, 800, AREA_H);
       if (pic) {
         g.globalAlpha = 1 - w;
-        g.drawImage(pic, 0, 0);
+        paint(g, pic, 0, 0);
         g.globalAlpha = 1;
       }
-    } else if (pic) g.drawImage(pic, 0, 0);
+    } else if (pic) paint(g, pic, 0, 0);
     g.restore();
     for (const d of stage.drawn) {
       const img = this.pic('event', d.name);
@@ -627,9 +636,9 @@ export class Renderer {
         g.rect(d.clip[0], d.clip[1], d.clip[2] - d.clip[0], d.clip[3] - d.clip[1]);
         g.clip();
       }
-      const [cx1, cy1, cx2, cy2] = d.crop || [0, 0, img.width, img.height];
-      const sw = Math.min(cx2, img.width) - cx1;
-      const sh = Math.min(cy2, img.height) - cy1;
+      const [cx1, cy1, cx2, cy2] = d.crop || [0, 0, widthOf(img), heightOf(img)];
+      const sw = Math.min(cx2, widthOf(img)) - cx1;
+      const sh = Math.min(cy2, heightOf(img)) - cy1;
       const [x, y] = between ? between.layer(d) : [d.x, d.y];
       if (sw > 0 && sh > 0) this.blit('event', d, cx1, cy1, sw, sh, x + cx1, y + cy1);
       g.restore();
@@ -774,7 +783,7 @@ export class Renderer {
     let dy = y;
     for (const [j, h] of rows.entries()) {
       const times = j === 1 ? nrows : 1;
-      for (let t = 0; t < times && h > 0; t++) for (const [px, w, qx] of xs) if (w > 0) g.drawImage(b, px, sy, w, h, qx, dy + t * h, w, h);
+      for (let t = 0; t < times && h > 0; t++) for (const [px, w, qx] of xs) if (w > 0) paint(g, b, px, sy, w, h, qx, dy + t * h, w, h);
       dy += h * times;
       sy += h;
     }
@@ -807,11 +816,11 @@ export class Renderer {
     const g = this.ctx;
     if (!d.framed) {
       const pic = this.pic('event', d.picture);
-      if (pic) g.drawImage(pic, d.x, d.y);
+      if (pic) paint(g, pic, d.x, d.y);
       const next = d.next && this.pic('event', d.next);
       if (next && d.w < 1) { // an overlap: frame 0 is the old picture at weight w, the new one at 1 − w
         g.globalAlpha = 1 - d.w;
-        g.drawImage(next, d.x, d.y);
+        paint(g, next, d.x, d.y);
         g.globalAlpha = 1;
       }
       return;
@@ -821,11 +830,11 @@ export class Renderer {
     if (!pic) return;
     const [vw, vh] = d.view;
     const [ox, oy] = d.offset;
-    const sw = Math.min(vw, pic.width - ox);
-    const sh = Math.min(vh, pic.height - oy);
+    const sw = Math.min(vw, widthOf(pic) - ox);
+    const sh = Math.min(vh, heightOf(pic) - oy);
     const vx = d.x + 40;
     const vy = d.y + 30;
-    if (sw > 0 && sh > 0) g.drawImage(pic, ox, oy, sw, sh, vx, vy, sw, sh);
+    if (sw > 0 && sh > 0) paint(g, pic, ox, oy, sw, sh, vx, vy, sw, sh);
     if (d.colour && d.colour.p < 100) { // picture · p/100 + colour · (100 − p)/100
       const c = d.colour.rgb;
       g.fillStyle = `rgb(${c & 255}, ${(c >> 8) & 255}, ${(c >> 16) & 255})`;
@@ -843,10 +852,10 @@ export class Renderer {
     const g = this.ctx;
     const dy = y - panel.to;
     const base = this.edged('spanel');
-    if (base) g.drawImage(base, 0, dy);
+    if (base) paint(g, base, 0, dy);
     panel.lamps.forEach((on, i) => {
       const p = this.pic('imgfrm', `span${i}${on ? 'on' : 'of'}`);
-      if (p) g.drawImage(p, 128 + 64 * i, 120 + dy);
+      if (p) paint(g, p, 128 + 64 * i, 120 + dy);
     });
     for (const s of panel.row.switches) {
       if (s.pics.closed === 'spanrt1') {
@@ -854,11 +863,11 @@ export class Renderer {
         continue;
       }
       const k = this.held(s, this.keyed(s.picture(), [0, 0, 0]));
-      if (k) g.drawImage(k, s.x, s.y + dy);
+      if (k) paint(g, k, s.x, s.y + dy);
     }
     for (const n of panel.knobPictures()) {
       const p = this.pic('imgfrm', n.name);
-      if (p) g.drawImage(p, n.x, n.y + dy);
+      if (p) paint(g, p, n.x, n.y + dy);
     }
   }
 
@@ -901,18 +910,18 @@ export class Renderer {
       if (f.light) this.onWindow(frame); // a frame of light blends with the picture under it
       else frame();
       const p = this.pic('FACE', f.name);
-      if (p) this.ctx.drawImage(p, f.x + f.inset[0], f.y + f.inset[1]);
+      if (p) paint(this.ctx, p, f.x + f.inset[0], f.y + f.inset[1]);
     }
   }
 
   drawBar(bar, onPicture = false) {
     for (const [plate, x, y] of bar.plates) {
       const p = onPicture ? this.edged(plate) : this.pic('imgfrm', plate);
-      if (p) this.ctx.drawImage(p, x, y);
+      if (p) paint(this.ctx, p, x, y);
     }
     for (const s of bar.row.switches) {
       const p = this.held(s, onPicture ? this.edged(s.picture()) : this.pic('imgfrm', s.picture()));
-      if (p) this.ctx.drawImage(p, s.x, s.y);
+      if (p) paint(this.ctx, p, s.x, s.y);
     }
   }
 }

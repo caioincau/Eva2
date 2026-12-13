@@ -10,16 +10,24 @@
 import { NAME_ARGS } from './core/commands.js';
 import { letter, isLettered } from './lettering.js';
 import { at } from './site.js';
+import { scaleOf, sized } from './picture-size.js';
 
 const PICTURE_ROUTE = { event: 'img', imgfrm: 'frm', FACE: 'face' };
 const PARALLEL = 6;
 // Decoded pictures and sounds kept at most, in bytes. Past it some are dropped, and fetched again (from the browser's
 // cache) when a line or a draw asks for them: first files already used and idle longest, then prefetched files not
 // used yet, the last prefetched first (the furthest ahead in the script). Nothing used or loaded in the last KEEP_MS
-// is dropped, nor are the files `keep` names: the menus' art (some 20 MB), which is idle for as long as a scene
+// is dropped, nor are the files `keep` names: the menus' art (some 20 MB, and 82 MB upscaled), which is idle for as long as a scene
 // plays and so would go first, to be fetched back a frame at a time under the pointer as a switch lifts, the bare
 // panel showing where each frame was not in yet. One script's prefetch can be over 200 MB, most of it music.
 const BUDGET = 384 * 1024 * 1024;
+// Looking ahead stops short of the budget. A file no line has asked for yet waits in the queue while this much is
+// held, and goes on as the lines played leave files idle to drop: the files of the next scenes are kept, and the
+// ones furthest ahead come in later. Without it a long script's files, all asked for at once and none of them idle
+// yet, went far past the budget: over 600 MB with the upscaled pictures, which are four times a picture's bytes.
+const AHEAD_FILL = BUDGET * 0.75;
+const AHEAD_ROOM = BUDGET * 0.6; // what dropping idle files makes room down to, so several come in at a time
+const AHEAD_WAIT_MS = 1000; // how soon a held queue looks again
 const KEEP_MS = 5000;
 // A file the network didn't bring (no answer, a connection cut, a server's 5xx) is asked for again: by itself after
 // each of RETRY_MS, the game waiting meanwhile as for any file on its way, and after that it has failed, as before,
@@ -48,11 +56,14 @@ export class Assets {
   constructor(lang, report) {
     this.lang = lang; // the language shown
     this.own = {}; // per language: the pictures it has its own of, { differ: { kind: Set }, only: { kind: Set } }
+    this.sizesIn = new Promise((got) => { this.gotSizes = got; }); // kept once the catalog's sizes are here (setSizes)
+    this.sizes = {}; // per kind: each picture's width and height in the game, by its name in lower case
     this.report = report;
     this.audioContext = null; // set once the player has pressed start
     this.items = new Map(); // key → { state: 'queued' | 'loading' | 'retrying' | 'done' | 'failed', value }
     this.queue = [];
     this.running = 0;
+    this.waking = null; // the timer of a queue held back (pump)
     this.bytes = 0; // decoded bytes held
     this.kept = new Set(); // 'kind:name' of the files never dropped, in whichever language's copy
     this.dropped = 0; // files dropped to keep under BUDGET
@@ -64,6 +75,27 @@ export class Assets {
       const sets = (by) => Object.fromEntries(Object.entries(by).map(([kind, names]) => [kind, new Set(Array.isArray(names) ? names : Object.keys(names))]));
       this.own[lang] = { differ: sets(d.differ), only: sets(d.only) };
     }
+  }
+
+  /**
+   * The catalog's pictures: the size the game gives each. One that comes a whole number of times that size (an
+   * upscaled picture, twice it: server/store.mjs, PACK_DIR) is marked so, and is drawn at the game's size all the
+   * same (picture-size.js).
+   */
+  setSizes(pictures = {}) {
+    for (const [kind, by] of Object.entries(pictures)) {
+      this.sizes[kind] = new Map(Object.entries(by).map(([name, size]) => [name.toLowerCase(), size]));
+    }
+    for (const item of this.items.values()) if (item.state === 'done' && item.kind in this.sizes) this.mark(item.kind, item.name, item.value); // in before the catalog was
+    this.gotSizes();
+  }
+
+  /** Marks a picture that came a whole number of times the game's size with that number (picture-size.js). */
+  mark(kind, name, bitmap) {
+    const size = this.sizes[kind]?.get(String(name).toLowerCase());
+    if (!size || !bitmap || !('width' in bitmap)) return;
+    const scale = bitmap.width / size[0];
+    if (Number.isInteger(scale) && bitmap.height === size[1] * scale) sized(bitmap, scale);
   }
 
   /** The language shown from now on: pictures that differ are fetched from its copy as they are asked for. */
@@ -113,6 +145,8 @@ export class Assets {
       if (first && item.state === 'queued') {
         this.queue.splice(this.queue.indexOf(item), 1);
         this.queue.unshift(item);
+        item.first = true;
+        this.pump(); // it may have been held back as a file looked ahead to
       }
       if (item.state === 'failed' && !item.final && now() - item.failedAt >= AGAIN_MS) { // the network's failure, a while ago
         item.tries = 0;
@@ -128,6 +162,7 @@ export class Assets {
 
   enqueue(item, first) {
     item.state = 'queued';
+    item.first = first; // a line or a draw waits for it; else it is looked ahead to
     if (first) this.queue.unshift(item);
     else this.queue.push(item);
     this.pump();
@@ -148,9 +183,26 @@ export class Assets {
     this.want('script', stem).ahead = files;
   }
 
+  /** Whether a file looked ahead to must wait: AHEAD_FILL is held, and no file played and idle can go for it. */
+  full() {
+    if (this.bytes <= AHEAD_FILL) return false;
+    this.trim(AHEAD_ROOM, false);
+    return this.bytes > AHEAD_FILL;
+  }
+
   pump() {
     while (this.running < PARALLEL && this.queue.length) {
-      const item = this.queue.shift();
+      // files a line waits for are at the head of the queue, and a script is small and names what comes next
+      const next = this.queue.find((i) => i.first || i.kind === 'script') || (this.full() ? null : this.queue[0]);
+      if (!next) {
+        this.waking ||= setTimeout(() => {
+          this.waking = null;
+          this.pump();
+        }, AHEAD_WAIT_MS);
+        return;
+      }
+      const item = next;
+      this.queue.splice(this.queue.indexOf(item), 1);
       item.state = 'loading';
       this.running++;
       this.fetch(item)
@@ -204,7 +256,12 @@ export class Assets {
     }
     const blob = await res.blob();
     const bitmap = await read(() => createImageBitmap(blob));
-    return item.kind === 'imgfrm' && item.src === 'en' && isLettered(item.name) ? letter(item.name, bitmap) : bitmap;
+    this.mark(item.kind, item.name, bitmap);
+    if (item.kind !== 'imgfrm' || item.src !== 'en' || !isLettered(item.name)) return bitmap;
+    await this.sizesIn; // the lettering is set at the picture's scale, which the catalog's sizes tell
+    this.mark(item.kind, item.name, bitmap);
+    const scale = scaleOf(bitmap); // read before the lettering closes the bitmap; the lettered one is a new picture
+    return sized(await letter(item.name, bitmap, scale), scale);
   }
 
   /** The runner's check: every file `needs` names is in, or has failed. */
@@ -238,15 +295,18 @@ export class Assets {
     return null;
   }
 
-  /** Drops decoded files, in the order BUDGET's note gives, until the cache is a quarter under its budget. */
-  trim() {
+  /**
+   * Drops decoded files, in the order BUDGET's note gives, until the cache is a quarter under its budget, or down
+   * to `limit`; without `ahead`, only files that were used, so that what was looked ahead to stays.
+   */
+  trim(limit = BUDGET * 0.75, ahead = true) {
     const old = now() - KEEP_MS;
     const idle = [...this.items.values()].filter((i) => i.state === 'done' && i.bytes && i.used < old
       && !this.kept.has(`${i.kind}:${String(i.name).toLowerCase()}`));
     const used = idle.filter((i) => i.touched).sort((a, b) => a.used - b.used);
-    const ahead = idle.filter((i) => !i.touched).sort((a, b) => b.loaded - a.loaded);
-    for (const item of [...used, ...ahead]) {
-      if (this.bytes <= BUDGET * 0.75) break;
+    const unused = ahead ? idle.filter((i) => !i.touched).sort((a, b) => b.loaded - a.loaded) : [];
+    for (const item of [...used, ...unused]) {
+      if (this.bytes <= limit) break;
       this.items.delete(item.key);
       this.bytes -= item.bytes;
       this.dropped++;

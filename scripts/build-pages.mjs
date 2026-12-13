@@ -8,7 +8,9 @@
 // It reads the game as the server does (GOS2_EN_DIR, GOS2_RU_DIR, GOS2_JA_DIR, or the folders PLAN.md names) and
 // makes the files smaller on the way:
 //   pictures   lossless WebP, each decoded again and compared with its source pixel for pixel. English's in full;
-//              Russian's and Japanese's only where their pixels are not English's, or English has none.
+//              Russian's and Japanese's only where their pixels are not English's, or English has none. A picture
+//              that has an upscaled one packed for it (npm run pack-pictures) is that file instead, as it is: the
+//              server sends the same.
 //   sound      voices and music as Opus in WebM, sound effects and the music that is loud where it loops as FLAC
 //              (pages-lib.mjs, SOUND_FORMATS). Each is decoded again: a FLAC must give back its WAV's samples, an
 //              Opus file its WAV's length to 5 ms.
@@ -221,6 +223,7 @@ async function main() {
 
   // ---- pictures: English's in full, another language's where its pixels are not English's ----
   const pictureCounts = { made: 0, kept: 0 };
+  let upscaled = 0;
   const pictures = []; // { name: its place among the pictures, file, kind }
   const own = Object.fromEntries(langs.filter((l) => l !== 'en').map((l) => [l, {}]));
   let t = Date.now();
@@ -241,14 +244,18 @@ async function main() {
         else if (key === english) continue; // English's pixels: the copy sends English's file
         else (own[lang][folder] ||= []).push(stem);
         const what = `${lang} ${archive}/${stem}`;
-        const file = await cached(`pictures/${MADE.webp}/${key.slice(0, 2)}/${key}.webp`, () => toWebp(pic, what), pictureCounts);
+        // the upscaled picture packed for it, which is a WebP already and goes in as it is
+        const packed = store.packedPicture(lang, archive, stem);
+        if (packed) upscaled++;
+        const file = packed ? await cached(`pictures/2x/${sha(packed).slice(0, 2)}/${sha(packed)}.webp`, () => packed, pictureCounts)
+          : await cached(`pictures/${MADE.webp}/${key.slice(0, 2)}/${key}.webp`, () => toWebp(pic, what), pictureCounts);
         pictures.push({ name: `${lang}/${folder}/${fileName(stem)}.webp`, file, kind: `pictures, ${lang} ${archive}` });
       }
       if (++done % 200 === 0) console.log(`  ${archive}: ${done} of ${stems.length}`);
     });
   }
   for (const by of Object.values(own)) for (const names of Object.values(by)) names.sort();
-  console.log(`[build-pages] pictures: ${pictures.length} (${pictureCounts.made} converted, ${pictureCounts.kept} from the cache) in ${((Date.now() - t) / 1000).toFixed(0)} s`);
+  console.log(`[build-pages] pictures: ${pictures.length}, ${upscaled} of them upscaled ones as they are packed (${pictureCounts.made} converted, ${pictureCounts.kept} from the cache) in ${((Date.now() - t) / 1000).toFixed(0)} s`);
 
   // ---- sound: one set for every language, each file as its use says ----
   t = Date.now();

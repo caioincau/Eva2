@@ -4,6 +4,10 @@
 // Load goes to the script, which closes the menu and opens the system panel on a black screen; here the menu stays
 // where it is behind that panel (`stays`), and goes only when a save is loaded.
 import { KEY, LIFT_FRAMES, Panel, Row, Switch, frameNames } from './core/panels.js';
+// The art may come upscaled, `f` of its pixels to one of the game's (picture-size.js). The places below stay in the
+// game's pixels: what is made from the art is made at the art's size and marked with `f`, and `place` cuts and
+// puts it in the game's pixels.
+import { heightOf, paint as place, scaleOf, sized, widthOf } from './picture-size.js';
 
 export const CITY = 'c220bg';
 // Classmates, school lockers, the camera and the stereo.
@@ -200,14 +204,14 @@ export class MainMenu extends Panel {
     g.imageSmoothingQuality = 'high';
     g.translate(x, layout.y + y * (layout.y + H * s) / 600);
     g.scale(s, s);
-    if (this.console) g.drawImage(this.console.image, 0, 0);
+    if (this.console) place(g, this.console.image, 0, 0);
     for (const [i, sw] of this.row.switches.entries()) {
       const sprite = renderer.keyed(sw.picture(), [255, 0, 255]);
       const pic = renderer.held(sw, sprite && switchCover(renderer, sprite, sw, i)); // never the bare bay
       if (!pic) continue;
       // The Album picture contains the shadow on the bottom rail. Only the final row keeps it.
-      const h = i === 2 ? 512 - sw.spriteY : pic.height;
-      g.drawImage(pic, 0, 0, pic.width, h, sw.x, sw.spriteY, pic.width, h);
+      const h = i === 2 ? 512 - sw.spriteY : heightOf(pic);
+      place(g, pic, 0, 0, widthOf(pic), h, sw.x, sw.spriteY, widthOf(pic), h);
     }
     g.restore();
   }
@@ -311,24 +315,25 @@ function switchCover(renderer, sprite, sw, i) {
 
   // Crop off the old plaque at the right of every frame. Widen only the
   // switch and its shadow, leaving the header and the binding undistorted.
-  const crop = renderer.offscreen(72, sprite.height);
+  const f = scaleOf(sprite);
+  const crop = sized(renderer.offscreen(72 * f, sprite.height), f);
   const ctx = crop.getContext('2d');
   ctx.drawImage(sprite, 0, 0);
   const pixels = ctx.getImageData(0, 0, crop.width, crop.height);
   const data = pixels.data;
   const phase = sw.lit ? 15 : sw.phase;
   if (i === 0) {
-    for (let y = 0; y < 41; y++) {
+    for (let y = 0; y < 41 * f; y++) {
       for (let x = 0; x < crop.width; x++) {
-        if (y < START_TOP[phase] || x < 4 || x > 61) data[(y * crop.width + x) * 4 + 3] = 0;
+        if (y < START_TOP[phase] * f || x < 4 * f || x >= 62 * f) data[(y * crop.width + x) * 4 + 3] = 0;
       }
     }
   }
   if (i === 3) {
     // The original Album bay includes two pixels of the spine on its left.
-    for (let y = 46; y < 138; y++) {
+    for (let y = 46 * f; y < 138 * f; y++) {
       const k = y * crop.width * 4;
-      data.copyWithin(k, k + 8, k + 16);
+      data.copyWithin(k, k + 8 * f, k + 16 * f);
     }
     amber(data);
   }
@@ -337,25 +342,26 @@ function switchCover(renderer, sprite, sw, i) {
     // Carry the enamel grain through the old lettering before sizing the
     // same switch name for the wider face.
     const half = Math.ceil(LETTER_H[phase] / 2);
-    for (let y = cy - half; y <= cy + half; y++) {
-      const start = (y * crop.width + 10) * 4;
-      for (let x = 11; x <= 55; x++) {
+    for (let y = (cy - half) * f; y < (cy + half + 1) * f; y++) {
+      const start = (y * crop.width + 11 * f - 1) * 4; // the pixel next to the lettering, on its left
+      for (let x = 11 * f; x < 56 * f; x++) {
         const k = (y * crop.width + x) * 4;
         data.copyWithin(k, start, start + 3);
       }
     }
   }
   ctx.putImageData(pixels, 0, 0);
-  const image = renderer.offscreen(117, sprite.height);
+  const image = sized(renderer.offscreen(117 * f, sprite.height), f);
   const g = image.getContext('2d');
   g.drawImage(crop, 0, 0, image.width, image.height);
+  g.scale(f, f);
   // Widen the enamel lid but preserve the circular collar underneath.
   if (phase >= 9) {
     const y = [115, 102, 89, 82, 78, 76, 76][phase - 9] + [7, 2, 0, 0][i];
     const h = 153 - y;
-    g.drawImage(crop, 6, y, 10, h, 10, y, 26, h);
-    g.drawImage(crop, 16, y, 38, h, 36, y, 38, h);
-    g.drawImage(crop, 54, y, 8, h, 74, y, 27, h);
+    place(g, crop, 6, y, 10, h, 10, y, 26, h);
+    place(g, crop, 16, y, 38, h, 36, y, 38, h);
+    place(g, crop, 54, y, 8, h, 74, y, 27, h);
   }
   if (cy !== undefined || phase >= 14) {
     g.translate(54, cy ?? (i === 0 ? 47 : 49));
@@ -374,24 +380,26 @@ function switchCover(renderer, sprite, sw, i) {
 }
 
 function extendCase(renderer, base, scenes) {
-  const image = renderer.offscreen(W, H);
+  const f = scaleOf(base);
+  const image = sized(renderer.offscreen(W * f, H * f), f);
   const g = image.getContext('2d');
+  g.scale(f, f);
   g.imageSmoothingEnabled = false;
   // Keep the original top plate and spine. Extend the edge below the spine
   // and move the bottom rail, including its bolts, down by one row.
-  g.drawImage(base, 0, 0, W, 512, 0, 0, W, 512);
+  place(g, base, 0, 0, W, 512, 0, 0, W, 512);
   for (let y = 512; y < 649; y += 21) {
     const h = Math.min(21, 649 - y);
-    g.drawImage(base, 0, 477, 63, h, 0, y, 63, h);
+    place(g, base, 0, 477, 63, h, 0, y, 63, h);
   }
-  g.drawImage(base, 63, 364, W - 63, 137, 63, 512, W - 63, 137);
-  g.drawImage(base, 0, 501, W, 99, 0, 649, W, 99);
+  place(g, base, 63, 364, W - 63, 137, 63, 512, W - 63, 137);
+  place(g, base, 0, 501, W, 99, 0, 649, W, 99);
 
   // Replace the printed START with the localized menu heading.
   for (let y = 37; y < 59; y++) {
-    g.drawImage(base, 65, 36, 110, 1, 65, y, 110, 1);
+    place(g, base, 65, 36, 110, 1, 65, y, 110, 1);
     g.globalAlpha = (y - 36) / 23;
-    g.drawImage(base, 65, 59, 110, 1, 65, y, 110, 1);
+    place(g, base, 65, 59, 110, 1, 65, y, 110, 1);
     g.globalAlpha = 1;
   }
   g.fillStyle = '#494638';
@@ -404,13 +412,13 @@ function extendCase(renderer, base, scenes) {
   for (const [i, scene] of scenes.entries()) {
     const srcY = 79 + Math.min(i, 2) * PITCH;
     const y = 79 + i * PITCH;
-    g.drawImage(base, 252, srcY, 20, 130, 179, y, 20, 130);
-    g.drawImage(base, 272, srcY, 98, 130, 199, y, 171, 130);
-    g.drawImage(base, 370, srcY, 20, 130, 370, y, 20, 130);
+    place(g, base, 252, srcY, 20, 130, 179, y, 20, 130);
+    place(g, base, 272, srcY, 98, 130, 199, y, 171, 130);
+    place(g, base, 370, srcY, 20, 130, 370, y, 20, 130);
     if (i === 3) {
-      const frame = g.getImageData(179, y, 211, 130);
+      const frame = g.getImageData(179 * f, y * f, 211 * f, 130 * f); // read and put back in the canvas's own pixels
       amber(frame.data);
-      g.putImageData(frame, 179, y);
+      g.putImageData(frame, 179 * f, y * f);
     }
     g.save();
     g.imageSmoothingEnabled = true;

@@ -15,6 +15,7 @@
     "check-extras": "node scripts/check-extras.mjs",
     "check-hints": "node --max-old-space-size=6000 scripts/check-hints.mjs",
     "flow": "node scripts/build-flow.mjs",
+    "pack-pictures": "node scripts/pack-pictures.mjs",
     "build:pages": "node scripts/build-pages.mjs",
     "check:pages": "node scripts/check-pages.mjs"
   }

@@ -5,6 +5,7 @@ import { ALBUM_PICTURES } from './core/album.js';
 import { CHAPTERS, NODES } from './flow-data.js';
 import { VOLUME_STEPS } from './settings.js';
 import { wrap } from './reflow.js';
+import { paint, scaleOf, sized } from './picture-size.js';
 
 const LIST = ['resume', 'log', 'chapters', 'flow', 'settings', 'data', 'title'];
 export const LAMPS = ['skip', 'save', 'load', 'hint', 'back'];
@@ -143,26 +144,29 @@ function bevel(g, x, y, w, h, light, dark) {
 // Reassemble Eva2's album case around a taller screen. On phones the existing
 // artwork supplies the header. Leave a real opening so the paused scene shows through.
 function caseArt(art, layout, phone) {
-  const c = document.createElement('canvas');
-  c.width = phone?.w ?? 800;
-  c.height = phone?.h ?? 600;
-  const g = c.getContext('2d');
   const a = art.screen;
+  // as fine as the art it is cut from: an upscaled panel has `q` pixels to each of these (picture-size.js)
+  const q = scaleOf(a);
+  const c = sized(document.createElement('canvas'), q);
+  c.width = (phone?.w ?? 800) * q;
+  c.height = (phone?.h ?? 600) * q;
+  const g = c.getContext('2d');
+  g.scale(q, q);
   const { x, y, w, h } = layout.screen;
   if (phone) {
     g.translate(-phone.x, -phone.y);
-    g.drawImage(a, 352, 492, 84, 90, phone.x, phone.y + phone.top, phone.w, phone.h - phone.top);
+    paint(g, a, 352, 492, 84, 90, phone.x, phone.y + phone.top, phone.w, phone.h - phone.top);
   } else {
-    g.drawImage(a, 0, 0, 800, 71, 0, 0, 800, 71);
-    g.drawImage(a, 0, 71, 39, 421, 0, 71, 39, 421);
-    g.drawImage(a, 0, 492, 39, 92, 0, 492, 39, 92);
-    g.drawImage(a, 765, 71, 35, 421, 765, 71, 35, 513);
-    g.drawImage(a, 0, 584, 800, 16, 0, 584, 800, 16);
-    g.drawImage(a, 352, 496, 85, 85, 39, 71, 726, 513);
-    g.drawImage(a, 156, 71, 430, 9, 39, 71, 574, 9);
-    g.drawImage(a, 39, 71, 10, 421, 39, 71, 10, 489);
-    g.drawImage(a, 755, 71, 10, 421, 603, 71, 10, 489);
-    g.drawImage(a, 49, 482, 706, 10, 49, 550, 554, 10);
+    paint(g, a, 0, 0, 800, 71, 0, 0, 800, 71);
+    paint(g, a, 0, 71, 39, 421, 0, 71, 39, 421);
+    paint(g, a, 0, 492, 39, 92, 0, 492, 39, 92);
+    paint(g, a, 765, 71, 35, 421, 765, 71, 35, 513);
+    paint(g, a, 0, 584, 800, 16, 0, 584, 800, 16);
+    paint(g, a, 352, 496, 85, 85, 39, 71, 726, 513);
+    paint(g, a, 156, 71, 430, 9, 39, 71, 574, 9);
+    paint(g, a, 39, 71, 10, 421, 39, 71, 10, 489);
+    paint(g, a, 755, 71, 10, 421, 603, 71, 10, 489);
+    paint(g, a, 49, 482, 706, 10, 49, 550, 554, 10);
     // The album's grille, shortened to a strip beneath the glass.
     g.fillStyle = '#252921';
     for (let i = 0; i < 12; i++) {
@@ -247,11 +251,11 @@ function paintCase(panel, g, art, counter) {
   if (panel.controlsArt?.from !== art.screen || panel.controlsArt.layout !== controls) {
     panel.controlsArt = { from: art.screen, layout: controls, canvas: caseArt(art, controls, lay) };
   }
-  g.drawImage(panel.controlsArt.canvas, lay?.x ?? 0, lay?.y ?? 0);
+  paint(g, panel.controlsArt.canvas, lay?.x ?? 0, lay?.y ?? 0);
   if (phone) panel.closeBox(g, lay.close);
   else {
     const cross = panel.host.renderer.held(panel.closeSwitch, panel.host.renderer.pic('imgfrm', panel.closeSwitch.picture()));
-    if (cross) g.drawImage(cross, panel.closeSwitch.x, panel.closeSwitch.y);
+    if (cross) paint(g, cross, panel.closeSwitch.x, panel.closeSwitch.y);
   }
   g.fillStyle = 'rgba(6,7,6,0.87)';
   g.fillRect(s.x, s.y, s.w, s.h);
@@ -663,7 +667,7 @@ function dial(g, pic, box, name, level, active, position = level) {
   g.clip();
   g.rotate(angle(position) - 40 * Math.PI / 180);
   g.imageSmoothingEnabled = true;
-  if (pic) g.drawImage(pic, 0, 1, 52, 52, -radius, -radius, radius * 2, radius * 2);
+  if (pic) paint(g, pic, 0, 1, 52, 52, -radius, -radius, radius * 2, radius * 2);
   g.restore();
   for (const sign of [-1, 1]) {
     const px = Math.round(cx + sign * (w / 2 - 14));

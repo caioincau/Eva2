@@ -9,6 +9,7 @@ import {
 import { parseScript } from './script-parser.mjs';
 import { applyScriptFixes } from './script-fixes.mjs';
 import { fitPicture, hasPs2, openPs2, ps2Dir } from './ps2.mjs';
+import { ARCHIVE_FOLDERS, fileName } from '../public/js/site-paths.js';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOWNLOADS = path.join(os.homedir(), 'Downloads');
@@ -133,7 +134,17 @@ function openCopy(lang, dir) {
 }
 
 /** Both copies, and the PS2 edition's Japanese if its files are there. `dirs` defaults to copyDir() for each. */
-export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyDir(l)])), japaneseDir = ps2Dir()) {
+// The upscaled pictures (npm run pack-pictures): GOS2_PICTURES_2X_DIR, else game-data/pictures-2x in the project.
+// Each is a WebP twice as wide and as tall as the picture it stands for, at <lang>/<event|face>/<name>.webp, sent
+// in that picture's place; the catalog still gives the game's own sizes, which is how the page knows one from the
+// other (public/js/picture-size.js). Without the folder, or for a picture it lacks, the game's own is sent.
+export const PACK_DIR = process.env.GOS2_PICTURES_2X_DIR || path.join(PROJECT_ROOT, 'game-data', 'pictures-2x');
+// The archives whose pictures may be packed. The menus' art (imgfrm) with them: the page cuts it up at fixed places
+// and keys colours out of it, and does both at the size a picture comes (picture-size.js).
+export const PACKED_ARCHIVES = ['event', 'FACE', 'imgfrm'];
+const bytesOf = (pic) => Buffer.from(pic.rgba.buffer, pic.rgba.byteOffset, pic.rgba.byteLength);
+
+export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyDir(l)])), japaneseDir = ps2Dir(), packDir = PACK_DIR) {
   const copies = {};
   for (const [lang, dir] of Object.entries(dirs)) copies[lang] = openCopy(lang, dir);
   const pictures = new LruCache(200);
@@ -222,6 +233,47 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     return png;
   }
 
+  const sameAsEnglish = new Map(); // 'archive/stem' → whether Russian's picture has English's pixels
+  const unpacked = new Set(); // the packed files looked for and not there: the pack is read as it stood at the start
+  /**
+   * The upscaled picture packed for this one (PACK_DIR), as WebP bytes, or null. A language is sent its own where
+   * its picture is not English's (Russian's signs and cards, Japanese's 14), else English's, as the static copy
+   * has one file for both; its own that is not packed is null, never English's.
+   */
+  function packedPicture(lang, archive, name) {
+    if (!packDir || !PACKED_ARCHIVES.includes(archive)) return null;
+    const e = entry(lang === 'ja' ? 'en' : lang, archive, name);
+    if (!e) return null;
+    const stem = e.stem.toLowerCase();
+    let from = 'en';
+    if (lang === 'ja') {
+      if (archive === 'event' && JA_PICTURES.includes(stem) && japanese()) from = 'ja';
+    } else if (lang !== 'en' && copies.en) {
+      const k = `${lang}/${archive}/${stem}`;
+      let same = sameAsEnglish.get(k);
+      if (same === undefined) {
+        const en = picture('en', archive, name);
+        const own = picture(lang, archive, name);
+        same = !!en && en.width === own.width && en.height === own.height && bytesOf(en).equals(bytesOf(own));
+        sameAsEnglish.set(k, same);
+      }
+      if (!same) from = lang;
+    }
+    const key = `2x/${from}/${archive}/${stem}`;
+    if (unpacked.has(key)) return null;
+    let webp = pngs.get(key);
+    if (!webp) {
+      const file = path.join(packDir, from, ARCHIVE_FOLDERS[archive], `${fileName(stem)}.webp`);
+      if (!fs.existsSync(file)) {
+        unpacked.add(key);
+        return null;
+      }
+      webp = fs.readFileSync(file);
+      pngs.set(key, webp);
+    }
+    return webp;
+  }
+
   /** A sound by name (as the scripts write it), or null: { name, stem, dir, file }. */
   function sound(lang, name) {
     return copy(lang).sounds.get(name.replace(/\.mpi$/i, '').toLowerCase()) || null;
@@ -278,5 +330,5 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     }]));
   }
 
-  return { copies, japanese, japaneseProblem, entry, picture, picturePng, sound, soundWav, script, info, catalog };
+  return { copies, japanese, japaneseProblem, entry, picture, picturePng, packedPicture, sound, soundWav, script, info, catalog };
 }

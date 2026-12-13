@@ -8,6 +8,9 @@
 //   - the black round the panel is made clear, so the scene shows behind it.
 // And where the two tabs at the window's top edge go (pause-panel.js draws them).
 import { erase } from './lettering.js';
+import { paint, scaleOf, sized, widthOf } from './picture-size.js';
+// The places below are in the game's pixels. An upscaled album panel has `f` pixels to each (picture-size.js): what
+// is made from it here is made at its size, marked with `f`, and cut and placed in the game's pixels through `paint`.
 
 /** The big screen joining the album's nine openings. */
 export const SCREEN = { x: 49, y: 80, w: 706, h: 402 };
@@ -53,24 +56,25 @@ export function clearOutside(d, w, h) {
   }
 }
 
-/** The nine screens joined into one. */
-function joinScreens(d, w) {
+/** The nine screens joined into one, in a picture `w` wide with `f` pixels to one of the game's. */
+function joinScreens(d, w, f = 1) {
+  const all = (range) => range.map((v) => v * f);
   const copy = (x, y, fx, fy) => {
     const k = (y * w + x) * 4;
     const f = (fy * w + fx) * 4;
     d[k] = d[f]; d[k + 1] = d[f + 1]; d[k + 2] = d[f + 2];
   };
-  for (const [y0, y1] of [BAND.top, BAND.bottom]) for (const [x0, x1] of GAPS_X) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) copy(x, y, SAMPLE.x, y);
-  for (const [x0, x1] of [BAND.left, BAND.right]) for (const [y0, y1] of GAPS_Y) for (let x = x0; x < x1; x++) for (let y = y0; y < y1; y++) copy(x, y, x, SAMPLE.y);
-  for (let y = SCREEN.y; y < SCREEN.y + SCREEN.h; y++) {
-    for (let x = SCREEN.x; x < SCREEN.x + SCREEN.w; x++) {
+  for (const [y0, y1] of [BAND.top, BAND.bottom].map(all)) for (const [x0, x1] of GAPS_X.map(all)) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) copy(x, y, SAMPLE.x * f, y);
+  for (const [x0, x1] of [BAND.left, BAND.right].map(all)) for (const [y0, y1] of GAPS_Y.map(all)) for (let x = x0; x < x1; x++) for (let y = y0; y < y1; y++) copy(x, y, x, SAMPLE.y * f);
+  for (let y = SCREEN.y * f; y < (SCREEN.y + SCREEN.h) * f; y++) {
+    for (let x = SCREEN.x * f; x < (SCREEN.x + SCREEN.w) * f; x++) {
       const k = (y * w + x) * 4;
       d[k] = GROUND[0]; d[k + 1] = GROUND[1]; d[k + 2] = GROUND[2];
     }
   }
 }
 
-/** Sets `text` on the plate in `face`, where ALBUM PANEL was, on a canvas that has the panel's picture at its own size. */
+/** Sets `text` on the plate in `face`, where ALBUM PANEL was, on a canvas whose units are the game's pixels. */
 function letterPlate(c, face, text) {
   const px = face.px ?? PLATE_TEXT.px;
   c.font = `${face.weight ?? 700} ${px}px ${face.font}`;
@@ -90,20 +94,22 @@ function letterPlate(c, face, text) {
  * Join the album's nine screens. Keep a bare plate for the phone and letter it for desktop.
  */
 export function makeChassis(albm, lang, text) {
+  const f = scaleOf(albm);
   const { width: w, height: h } = albm;
   const screen = canvasOf(w, h);
   const g = screen.getContext('2d', { willReadFrequently: true });
   g.drawImage(albm, 0, 0);
   const image = g.getImageData(0, 0, w, h);
-  erase(image.data, w, h, PLATE);
+  erase(image.data, w, h, { ...PLATE, box: PLATE.box.map((v) => v * f) }, f);
   clearOutside(image.data, w, h);
   const face = PLATE_FACE[lang === 'ru' ? 'ru' : 'en'];
-  joinScreens(image.data, w);
+  joinScreens(image.data, w, f);
   const plain = canvasOf(w, h);
   plain.getContext('2d').putImageData(image, 0, 0);
   g.putImageData(image, 0, 0);
+  g.scale(f, f);
   letterPlate(g, face, text);
-  return { screen, plain };
+  return { screen: sized(screen, f), plain: sized(plain, f) };
 }
 
 // The phone's panel (layout.js) is the same chassis at the phone's size, put together from pieces of `plain`, each
@@ -138,13 +144,15 @@ function shortPlate(plain) {
   const [ty, th] = PIECE.top;
   const [px, pw] = PIECE.plate;
   const [ex, ew] = PIECE.plateEnd;
-  const c = canvasOf(pw + ew, th);
+  const f = scaleOf(plain);
+  const c = canvasOf((pw + ew) * f, th * f);
   const g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(plain, px, ty, pw, th, 0, 0, pw, th);
+  g.scale(f, f);
+  paint(g, plain, px, ty, pw, th, 0, 0, pw, th);
   // Where ALBUM PANEL was, faint marks are left that the desktop's PAUSE PANEL covers; a short name (HINT) would
   // not, so each row there is laid again: the plate's white at its near end, on to its tone past the old lettering.
-  const [x0, y0, x1, y1] = [PLATE.box[0] - px + 6, PLATE.box[1] - ty, PLATE.box[2] - px + 2, PLATE.box[3] - ty];
-  const box = g.getImageData(x0, y0, x1 - x0, y1 - y0);
+  const [x0, y0, x1, y1] = [PLATE.box[0] - px + 6, PLATE.box[1] - ty, PLATE.box[2] - px + 2, PLATE.box[3] - ty].map((v) => v * f);
+  const box = g.getImageData(x0, y0, x1 - x0, y1 - y0); // pixels are read and put back in the canvas's own
   const wide = x1 - x0;
   for (let y = 0; y < y1 - y0; y++) {
     const row = y * wide * 4;
@@ -162,8 +170,8 @@ function shortPlate(plain) {
   g.fillStyle = shade;
   g.fillRect(pw * 0.55, 1, pw * 0.45, 41); // the plate's own rows, not the metal under it
   g.globalCompositeOperation = 'source-over';
-  g.drawImage(plain, ex, ty, ew, th, pw, 0, ew, th);
-  return c;
+  paint(g, plain, ex, ty, ew, th, pw, 0, ew, th);
+  return sized(c, f);
 }
 
 /**
@@ -179,7 +187,7 @@ export function makePhoneChassis(plain, lay, dpr, lang, text) {
   g.imageSmoothingQuality = 'high';
   const put = (sx, sy, sw, sh, x0, y0, x1, y1) => {
     const [a, b, c1, d] = [snap(x0), snap(y0), snap(x1), snap(y1)];
-    if (c1 > a && d > b) g.drawImage(plain, sx, sy, sw, sh, a, b, c1 - a, d - b);
+    if (c1 > a && d > b) paint(g, plain, sx, sy, sw, sh, a, b, c1 - a, d - b);
   };
   const { x, y, w, h, top, bottom, ft, frame: f, screen } = lay;
   const right = x + w;
@@ -208,7 +216,7 @@ export function makePhoneChassis(plain, lay, dpr, lang, text) {
   put(PIECE.rail[0], ty, PIECE.rail[1], th, x, y, right - capW, y + top);
   put(PIECE.railCap[0], ty, PIECE.railCap[1], th, right - capW, y, right, y + top);
   const plate = shortPlate(plain);
-  g.drawImage(plate, snap(x), snap(y), snap(x + plate.width * ft) - snap(x), snap(y + top) - snap(y));
+  paint(g, plate, snap(x), snap(y), snap(x + widthOf(plate) * ft) - snap(x), snap(y + top) - snap(y));
   g.save();
   g.translate(x, y);
   g.scale(ft, top / th);

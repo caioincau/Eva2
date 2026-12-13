@@ -1085,6 +1085,7 @@ async function start(card) {
   // and `languages` lists the pictures Russian and Japanese have their own of, with the two only Russian has
   catalog = await catalogReady;
   for (const d of Object.values(catalog.languages || {})) for (const [kind, sizes] of Object.entries(d.only)) Object.assign(catalog.pictures[kind], sizes);
+  assets.setSizes(catalog.pictures); // with the sizes of the pictures only another language has, just added
   assets.setLanguages(catalog.languages);
   if (!catalog.languages?.ja) { // the server hasn't the PS2 edition's files
     LANGS = LANGS.filter((l) => l !== 'ja');

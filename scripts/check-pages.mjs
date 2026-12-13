@@ -7,7 +7,8 @@
 // files), and the copy's files are read and decoded from the folder itself: the build's cache has no part in it.
 //   info, catalogs, scripts   the same bytes, in every language the server answers in
 //   pictures                  the server's PNG and the copy's WebP decoded: the same size and the same pixels, for
-//                             every picture of every archive in English, Russian and Japanese
+//                             every picture of every archive in English, Russian and Japanese; where the server
+//                             sends an upscaled picture (a WebP, from npm run pack-pictures), the same bytes
 //   sound                     the server's WAV and the copy's file decoded: a FLAC the same samples; an Opus file
 //                             the same channels, its length within 5 ms and its level within 1 dB
 //   the page                  public/ as it is, and index.html as the build makes it from today's public/
@@ -98,7 +99,7 @@ async function main() {
   const read = (rel) => fs.readFileSync(path.join(OUT, rel));
   const reached = new Set(); // the copy's files some lookup led to, or that are the page's or the host's
   const wrong = [];
-  const counts = { lookups: 0, json: 0, pictures: 0, sounds: 0, absent: 0 };
+  const counts = { lookups: 0, json: 0, pictures: 0, upscaled: 0, sounds: 0, absent: 0 };
 
   /** The server's answer at `url` (null for none), and the copy's file for it (null for none). */
   const lookup = (url) => {
@@ -116,7 +117,7 @@ async function main() {
       return null;
     }
     reached.add(at);
-    return { body: a.body, at };
+    return { body: a.body, type: a.type, at };
   };
 
   // ---- the host's files and the page ----
@@ -181,6 +182,11 @@ async function main() {
     const hit = lookup(url);
     if (++tick % 1500 === 0) console.log(`  pictures: ${tick} of ${pictureJobs.length} lookups`);
     if (!hit) return;
+    if (hit.type === 'image/webp') { // an upscaled picture: the pack's file, as the server sends it
+      counts.upscaled++;
+      if (!read(hit.at).equals(hit.body)) wrong.push(`${url}: ${hit.at} is not the upscaled picture the server sends`);
+      return;
+    }
     counts.pictures++;
     try {
       const want = decodePng(hit.body);
@@ -301,7 +307,7 @@ async function main() {
 
   for (const [group, g] of Object.entries(groups).sort()) console.log(`  ${group.padEnd(30)} ${String(g.files).padStart(5)} files ${mb(g.bytes).padStart(9)}`);
   console.log(`[check-pages] ${OUT}: ${names.length} files of ${MAX_FILES} allowed, ${mb(total)}; the largest is ${largest.rel}, ${mb(largest.size)} of 25 allowed`);
-  console.log(`[check-pages] ${counts.lookups} lookups: ${counts.json} answers the same bytes, ${counts.pictures} pictures the same pixels (${decoded.size} files decoded), `
+  console.log(`[check-pages] ${counts.lookups} lookups: ${counts.json} answers the same bytes, ${counts.pictures} pictures the same pixels (${decoded.size} files decoded), ${counts.upscaled} upscaled pictures the same bytes, `
     + `${counts.sounds} sounds (${heard.size} files decoded; an Opus file at most ${(worstLength * 1000).toFixed(2)} ms and ${worstLevel.toFixed(2)} dB from its WAV), `
     + `${counts.absent} the server has nothing at and neither has the copy; ${((Date.now() - started) / 1000).toFixed(0)} s`);
   if (wrong.length) {

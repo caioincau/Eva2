@@ -48,8 +48,11 @@ const STROKE = {
   dark: (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b < 170,
 };
 
-/** The Japanese of one plate taken out of `d` (RGBA, `w` wide, `h` high), row by row. */
-function erase(d, w, h, plate) {
+/**
+ * The Japanese of one plate taken out of `d` (RGBA, `w` wide, `h` high), row by row. `reach`: how many pixels
+ * round a stroke its edge blends into the plate, which is one of the game's pixels (an upscaled picture's two).
+ */
+function erase(d, w, h, plate, reach = 1) {
   const [x0, y0, x1, y1] = plate.box;
   const stroke = STROKE[plate.japanese];
   const keyed = (k) => plate.key && d[k] === 0 && d[k + 1] === 0 && d[k + 2] === 0;
@@ -61,7 +64,7 @@ function erase(d, w, h, plate) {
       if (!inside(x, y)) continue;
       const k = (y * w + x) * 4;
       if (keyed(k) || !stroke(d[k], d[k + 1], d[k + 2])) continue;
-      for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (inside(x + u, y + v) && !keyed(((y + v) * w + x + u) * 4)) marked.add((y + v) * w + x + u);
+      for (let v = -reach; v <= reach; v++) for (let u = -reach; u <= reach; u++) if (inside(x + u, y + v) && !keyed(((y + v) * w + x + u) * 4)) marked.add((y + v) * w + x + u);
     }
   }
   for (let y = y0; y < y1; y++) {
@@ -92,15 +95,18 @@ function erase(d, w, h, plate) {
   }
 }
 
-/** The English of one plate set on `d`: coverage from `g` (a scratch canvas), shaded by the plate under it. */
-function set(d, w, h, plate, g) {
+/**
+ * The English of one plate set on `d`: coverage from `g` (a scratch canvas), shaded by the plate under it. `f`: the
+ * picture's pixels to one of the game's; the plate's box and size are in the picture's own.
+ */
+function set(d, w, h, plate, g, f = 1) {
   const [x0, y0, x1, y1] = plate.box;
   const bw = x1 - x0;
   const bh = y1 - y0;
   let px = plate.px;
   const fontAt = (n) => `700 ${n}px ${SERIF}`;
   g.font = fontAt(px);
-  while (px > 8 && g.measureText(plate.text).width > bw - 10) g.font = fontAt(--px);
+  while (px > 8 * f && g.measureText(plate.text).width > bw - 10 * f) g.font = fontAt(px -= f);
   const m = g.measureText(plate.text);
   const cap = g.measureText('E').actualBoundingBoxAscent;
   // whole pixels from the plate's corner, so every picture holding the plate sets the same pixels
@@ -124,9 +130,15 @@ function set(d, w, h, plate, g) {
   }
 }
 
-/** The picture with its labels in English, or the picture itself when it has none. */
-export async function letter(name, bitmap) {
-  const plates = PLATES.get(String(name).toLowerCase());
+/** A plate in the pixels of a picture that has `f` of them to one of the game's. */
+const scaled = (p, f) => (f === 1 ? p : { ...p, box: p.box.map((v) => v * f), px: p.px * f });
+
+/**
+ * The picture with its labels in English, or the picture itself when it has none. `f`: its pixels to one of the
+ * game's (picture-size.js); the lettering is laid out in the game's pixels and set in the picture's.
+ */
+export async function letter(name, bitmap, f = 1) {
+  const plates = PLATES.get(String(name).toLowerCase())?.map((p) => scaled(p, f));
   if (!plates) return bitmap;
   await document.fonts?.load?.(`700 16px ${SERIF}`);
   const { width: w, height: h } = bitmap;
@@ -134,10 +146,10 @@ export async function letter(name, bitmap) {
   const c = canvas.getContext('2d', { willReadFrequently: true });
   c.drawImage(bitmap, 0, 0);
   const image = c.getImageData(0, 0, w, h);
-  const scratch = new OffscreenCanvas(256, 64).getContext('2d', { willReadFrequently: true });
+  const scratch = new OffscreenCanvas(256 * f, 64 * f).getContext('2d', { willReadFrequently: true });
   for (const plate of plates) {
-    erase(image.data, w, h, plate);
-    set(image.data, w, h, plate, scratch);
+    erase(image.data, w, h, plate, f);
+    set(image.data, w, h, plate, scratch, f);
   }
   c.putImageData(image, 0, 0);
   bitmap.close?.();

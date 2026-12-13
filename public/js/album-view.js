@@ -13,6 +13,7 @@
 // is what is hit.
 import { Album, ALBUM_PICTURES } from './core/album.js';
 import { makeChassis, makePhoneChassis } from './panel-art.js';
+import { heightOf, paint, widthOf } from './picture-size.js';
 import { CITY, skyline } from './main-menu.js';
 import { wordsOf } from './ui-words.js';
 
@@ -271,7 +272,7 @@ export class AlbumView extends Album {
       g.setTransform(q, 0, 0, q, -L.x * q, -L.y * q);
       g.imageSmoothingQuality = 'high';
       const b = L.housing;
-      g.drawImage(plain, HOUSING.x, HOUSING.y, HOUSING.w, HOUSING.h, b.x, b.y, b.w, b.h);
+      paint(g, plain, HOUSING.x, HOUSING.y, HOUSING.w, HOUSING.h, b.x, b.y, b.w, b.h);
     }
     this.case = { key, from: albm, canvas };
     return canvas;
@@ -390,7 +391,7 @@ export class AlbumView extends Album {
     // the two page switches, greyed where there is no page that way
     for (const [i, box, can] of [[PREV, L.prev, this.page > 1], [NEXT, L.next, this.page < this.pages.length]]) {
       const p = renderer.held(this.switches[i], renderer.pic('imgfrm', this.switches[i].picture()));
-      if (p) g.drawImage(p, box.x, box.y, p.width * L.fb, p.height * L.fb);
+      if (p) paint(g, p, box.x, box.y, widthOf(p) * L.fb, heightOf(p) * L.fb);
       if (!can && this.page > 0) {
         g.fillStyle = 'rgba(96,104,90,0.6)';
         g.fillRect(box.x + box.w * 0.1, box.y + box.h * 0.16, box.w * 0.8, box.h * 0.62);
@@ -401,12 +402,12 @@ export class AlbumView extends Album {
     if (strip && (open || (this.state === 2 && (!this.motion || this.motion.finished)))) {
       const tens = Math.trunc(this.page / 10) % 10;
       const [a, b] = L.digits;
-      if (tens) g.drawImage(strip, 24 * tens, 0, 24, 32, a.x, a.y, a.w, a.h);
+      if (tens) paint(g, strip, 24 * tens, 0, 24, 32, a.x, a.y, a.w, a.h);
       else {
         g.fillStyle = '#000';
         g.fillRect(a.x, a.y, a.w, a.h);
       }
-      g.drawImage(strip, 24 * (this.page % 10), 0, 24, 32, b.x, b.y, b.w, b.h);
+      paint(g, strip, 24 * (this.page % 10), 0, 24, 32, b.x, b.y, b.w, b.h);
     }
     this.closeBox(g, L.close);
 

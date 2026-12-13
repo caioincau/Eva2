@@ -9,13 +9,16 @@ import { decodeBp3, readMpiHeader, readSlice } from '../server/decoders.mjs';
 import { EXPRESSION, parseScript, WORD } from '../server/script-parser.mjs';
 import { SCRIPT_FIXES } from '../server/script-fixes.mjs';
 import { EXE_COMMANDS, MERGED_SCRIPT, NAME_ARGS } from '../public/js/core/commands.js';
-import { createStore } from '../server/store.mjs';
+import { createStore, PACK_DIR, PACKED_ARCHIVES } from '../server/store.mjs';
 import http from 'node:http';
 import zlib from 'node:zlib';
 import { respond, startServer } from '../server/server.mjs';
 import { SOUND_RATE } from '../public/js/audio.js';
+import { spawnSync } from 'node:child_process';
+import { decodeWebp, each, WORKERS } from './pages-lib.mjs';
 
-const store = createStore();
+// the game's own files: the upscaled pictures packed in their place (PACK_DIR) are checked apart, further down
+const store = createStore(undefined, undefined, null);
 const failures = [];
 let unchecked = ''; // what the last line says was not checked
 const check = (ok, message) => {
@@ -455,6 +458,78 @@ for (const lang of Object.keys(EXPECTED)) {
   } finally {
     server.close();
   }
+}
+
+// ---- the upscaled pictures, where they are packed (npm run pack-pictures) ----
+{
+  /** A WebP's width and height, from its first chunk: lossy, lossless or extended. */
+  const webpSize = (b) => {
+    assert.equal(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12), 'RIFFWEBP', 'not a WebP file');
+    const chunk = b.toString('latin1', 12, 16);
+    if (chunk === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    if (chunk === 'VP8L') {
+      const bits = b.readUInt32LE(21);
+      return [(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1];
+    }
+    if (chunk === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+    throw new Error(`a WebP of an unknown kind (${chunk})`);
+  };
+  const packed = createStore();
+  const counts = {};
+  const menus = []; // the menus' art that is packed, each file once
+  for (const lang of ['en', 'ru', ...(packed.japanese() ? ['ja'] : [])]) {
+    const sizes = packed.catalog(lang === 'ja' ? 'en' : lang).pictures;
+    for (const archive of PACKED_ARCHIVES) {
+      for (const e of packed.copies[lang === 'ja' ? 'en' : lang].archives[archive].list) {
+        const webp = packed.packedPicture(lang, archive, e.stem);
+        if (!webp) continue;
+        counts[lang] = (counts[lang] || 0) + 1;
+        const [w, h] = sizes[archive][e.stem];
+        const got = webpSize(webp);
+        check(got[0] === 2 * w && got[1] === 2 * h, `${lang} ${archive}/${e.stem}: packed at ${got.join(' x ')}, where twice ${w} x ${h} is wanted`);
+        // a language is sent English's file where its pixels are English's, and its own where they are not
+        const en = lang === 'en' ? null : packed.picture('en', archive, e.stem);
+        const own = lang === 'en' ? null : packed.picture(lang, archive, e.stem);
+        const same = !!en && en.width === own.width && en.height === own.height && Buffer.from(en.rgba.buffer, en.rgba.byteOffset, en.rgba.byteLength).equals(Buffer.from(own.rgba.buffer, own.rgba.byteOffset, own.rgba.byteLength));
+        if (en) check(same === (webp === packed.packedPicture('en', archive, e.stem)), `${lang} ${archive}/${e.stem}: ${same ? 'English\'s pixels, but not English\'s packed file' : 'its own pixels, but English\'s packed file'}`);
+        if (archive === 'imgfrm' && lang !== 'ja' && !same) menus.push({ lang, stem: e.stem, webp });
+      }
+    }
+  }
+  // The page keys colours out of the menus' art and reads its pixels (render.js, keyed; panel-art.js, clearOutside):
+  // an upscaled one has each key where the game's has it and nowhere else, so every cut is the game's, twice the
+  // size. A mask, grey in the game, is grey.
+  if (menus.length && spawnSync('dwebp', ['-version']).error) unchecked += ' The keys of the upscaled menus\' art were not checked: dwebp (libwebp) is not on the PATH.';
+  else if (menus.length) {
+    const keyClass = (d, i) => (d[i] === 255 && d[i + 1] === 0 && d[i + 2] === 255 ? 1 : d[i] === 0 && d[i + 1] === 0 && d[i + 2] === 0 ? 2 : d[i] < 10 && d[i + 1] < 10 && d[i + 2] < 10 ? 3 : 0);
+    const isGrey = (d) => { for (let i = 0; i < d.length; i += 4) if (d[i] !== d[i + 1] || d[i] !== d[i + 2]) return false; return true; };
+    await each(menus, WORKERS, async ({ lang, stem, webp }) => {
+      const pic = packed.picture(lang, 'imgfrm', stem);
+      const big = await decodeWebp(webp);
+      if (big.width !== 2 * pic.width || big.height !== 2 * pic.height) return; // told above
+      if (isGrey(pic.rgba)) return check(isGrey(big.rgba), `${lang} imgfrm/${stem}: a mask, grey in the game, is packed with colour in it`);
+      let off = 0;
+      for (let y = 0; y < big.height; y++) {
+        for (let x = 0; x < big.width; x++) {
+          const at = (y * big.width + x) * 4;
+          if (big.rgba[at + 3] !== 255 || keyClass(big.rgba, at) !== keyClass(pic.rgba, ((y >> 1) * pic.width + (x >> 1)) * 4)) off++;
+        }
+      }
+      check(off === 0, `${lang} imgfrm/${stem}: ${off} of its packed pixels are keyed otherwise than the game's`);
+    });
+    console.log(`Upscaled menus' art: ${menus.length} pictures, each keyed where the game's is.`);
+  }
+  if (Object.keys(counts).length) {
+    const stem = packed.copies.en.archives.event.list.find((e) => packed.packedPicture('en', 'event', e.stem)).stem;
+    const res = respond(packed, `/api/img/en/${encodeURIComponent(stem)}`);
+    assert.equal(res.type, 'image/webp', 'a packed picture is sent as WebP');
+    assert.equal(res.body, packed.packedPicture('en', 'event', stem.toUpperCase()), 'a packed picture is read once');
+    assert.equal(respond(packed, '/api/frm/en/albm01').type, packed.packedPicture('en', 'imgfrm', 'albm01') ? 'image/webp' : 'image/png', 'the menus\' art is the packed one where there is one');
+    assert.equal(respond(createStore(undefined, undefined, path.join(os.tmpdir(), 'no-such-pack')), '/api/frm/en/albm01').type, 'image/png', 'without the pack, the menus\' art is the game\'s own');
+    assert.equal(respond(packed, '/api/img/en/nosuchpicture').status, 404);
+    assert.equal(respond(createStore(undefined, undefined, path.join(os.tmpdir(), 'no-such-pack')), `/api/img/en/${encodeURIComponent(stem)}`).type, 'image/png', 'without the pack, the game\'s own');
+    console.log(`Upscaled pictures (${PACK_DIR}): ${Object.entries(counts).map(([l, n]) => `${l} ${n}`).join(', ')}, each twice its picture's size and sent as WebP; a language's own where its pixels are not English's.`);
+  } else console.log('Upscaled pictures: none are packed; the game\'s own are sent.');
 }
 
 if (failures.length) {

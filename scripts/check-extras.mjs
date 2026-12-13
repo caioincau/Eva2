@@ -11,6 +11,9 @@ import { MainMenu, menuLayout } from '../public/js/main-menu.js';
 import { AlbumView, albumLayout, anchorOf, cropOf, CELL_RATIO } from '../public/js/album-view.js';
 import { Album, ALBUM_PICTURES } from '../public/js/core/album.js';
 import { Assets } from '../public/js/assets.js';
+import { heightOf, paint, scaleOf, widthOf } from '../public/js/picture-size.js';
+import { erase } from '../public/js/lettering.js';
+import { clearOutside } from '../public/js/panel-art.js';
 import { menuFrames, MENU_MS } from '../public/js/core/timing.js';
 import { FlowView } from '../public/js/flow-view.js';
 import { NODES, CHAPTERS } from '../public/js/flow-data.js';
@@ -875,6 +878,115 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   assets.trim();
   const has = (kind, name) => assets.items.has(assets.key(kind, name));
   same('a trim drops the scene\'s files and passes the menus\' art by', [has('imgfrm', 'spsw1_07'), has('event', 'c220bg'), has('event', 'c013'), assets.dropped > 0], [true, true, false, true]);
+}
+
+// ---- an upscaled picture: marked with how many times the game's size it came, and drawn at the game's size ----
+{
+  const assets = new Assets('en', () => {});
+  assets.setSizes({ event: { C013: [800, 560], light1: [240, 240] }, FACE: { fa001: [120, 130] }, imgfrm: {} });
+  const twice = { width: 1600, height: 1120 };
+  const plain = { width: 240, height: 240 };
+  const odd = { width: 300, height: 260 }; // no whole number of times 120 x 130
+  assets.mark('event', 'c013', twice);
+  assets.mark('event', 'LIGHT1', plain);
+  assets.mark('FACE', 'fa001', odd);
+  assets.mark('imgfrm', 'unknown', { width: 64, height: 64 });
+  same('a picture twice the game\'s size is marked 2, and reads as the game\'s size', [scaleOf(twice), widthOf(twice), heightOf(twice)], [2, 800, 560]);
+  same('a picture at the game\'s size, or at no whole multiple of it, is left as it is', [scaleOf(plain), scaleOf(odd), widthOf(odd)], [1, 1, 300]);
+  // pictures that were in before the catalog came are marked when it does
+  const early = new Assets('en', () => {});
+  const bitmap = { width: 240, height: 260 };
+  early.items.set(early.key('FACE', 'fa001'), { kind: 'FACE', name: 'fa001', state: 'done', value: bitmap });
+  early.setSizes({ FACE: { fa001: [120, 130] } });
+  same('a picture loaded before the catalog is marked when the catalog comes', scaleOf(bitmap), 2);
+  const calls = [];
+  const g = { drawImage: (img, ...at) => calls.push(at) };
+  paint(g, twice, 10, 20);
+  paint(g, twice, 10, 20, 400, 280);
+  paint(g, twice, 5, 6, 100, 50, 10, 20, 100, 50);
+  paint(g, plain, 5, 6, 100, 50, 10, 20, 100, 50);
+  same('a draw places an upscaled picture at the game\'s size, and cuts it at twice the game\'s place', calls,
+    [[10, 20, 800, 560], [10, 20, 400, 280], [10, 12, 200, 100, 10, 20, 100, 50], [5, 6, 100, 50, 10, 20, 100, 50]]);
+}
+
+// ---- the menus' art upscaled: what is read from its pixels is read at its size ----
+{
+  /** A picture of `rows` (strings, one character a pixel) in `colours`, each pixel `f` wide and high. */
+  const picture = (rows, colours, f) => {
+    const w = rows[0].length * f;
+    const d = new Uint8ClampedArray(w * rows.length * f * 4);
+    rows.forEach((row, y) => [...row].forEach((c, x) => {
+      for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) d.set([...colours[c], 255], ((y * f + j) * w + x * f + i) * 4);
+    }));
+    return { d, w, h: rows.length * f };
+  };
+  const alphas = ({ d }) => [...d].filter((_, i) => i % 4 === 3);
+  // the black round a panel, connected to the edge, goes; black inside the panel stays
+  const rows = ['......', '.####.', '.#..#.', '.####.', '......'];
+  const colours = { '.': [4, 4, 4], '#': [120, 140, 120] };
+  const one = picture(rows, colours, 1);
+  const two = picture(rows, colours, 2);
+  clearOutside(one.d, one.w, one.h);
+  clearOutside(two.d, two.w, two.h);
+  const doubled = [];
+  for (let y = 0; y < two.h; y++) for (let x = 0; x < two.w; x++) doubled.push(one.d[((y >> 1) * one.w + (x >> 1)) * 4 + 3]);
+  same('the black round an upscaled panel is cleared where the game\'s is, twice the size', alphas(two), doubled);
+  same('black inside a panel is kept', [one.d[(2 * one.w + 2) * 4 + 3], two.d[(5 * two.w + 5) * 4 + 3]], [255, 255]);
+  // the Japanese of a plate: a stroke goes with the pixels its edge blends into, one of the game's and two of an
+  // upscaled picture's
+  const plate = [214, 214, 202];
+  const lettered = (f) => {
+    const p = picture(['........', '...R....', '........'], { '.': plate, R: [200, 30, 30] }, f);
+    // the blend round the stroke: too little red to be told as a stroke, and not the plate's colour either
+    const near = [222, 200, 190];
+    for (let y = 0; y < p.h; y++) {
+      for (let x = 0; x < p.w; x++) {
+        const k = (y * p.w + x) * 4;
+        if (p.d[k] !== plate[0]) continue;
+        const by = [[-f, 0], [f, 0], [0, -f], [0, f]].some(([u, v]) => p.d[((y + v) * p.w + x + u) * 4] === 200);
+        if (by) p.d.set(near, k);
+      }
+    }
+    erase(p.d, p.w, p.h, { box: [0, 0, 8 * f, 3 * f], japanese: 'red' }, f);
+    let off = 0;
+    for (let k = 0; k < p.d.length; k += 4) if (p.d[k] !== plate[0] || p.d[k + 1] !== plate[1] || p.d[k + 2] !== plate[2]) off++;
+    return off;
+  };
+  same('a plate\'s Japanese is taken out with its blended edge, at the game\'s size and at twice it', [lettered(1), lettered(2)], [0, 0]);
+}
+
+// ---- looking ahead stops short of the budget; a file a line waits for does not ----
+{
+  const MB = 1024 * 1024;
+  const assets = new Assets('en', () => {});
+  const asked = [];
+  assets.fetch = (item) => {
+    asked.push(`${item.kind}:${item.name}`);
+    return new Promise(() => {}); // never in: only what is started matters here
+  };
+  const put = (name, bytes, used, touched) => {
+    const key = assets.key('event', name);
+    assets.items.set(key, { kind: 'event', name, key, state: 'done', value: {}, bytes, used, loaded: used, touched });
+    assets.bytes += bytes;
+  };
+  put('ahead1', 150 * MB, performance.now(), false); // looked ahead to, not shown yet
+  put('ahead2', 150 * MB, performance.now(), false);
+  assets.want('event', 'later');
+  same('with three quarters of the budget held by files not yet shown, a file looked ahead to waits', [asked, assets.queue.length], [[], 1]);
+  assets.want('event', 'now', true);
+  same('a file a line waits for is fetched all the same', asked, ['event:now']);
+  assets.want('event', 'later', true);
+  same('and so is the waiting one, once a line names it', asked, ['event:now', 'event:later']);
+  assets.want('script', 't1101');
+  same('a script looked ahead to is not held', asked.at(-1), 'script:t1101');
+  // a file that was shown and has been idle goes, and the queue moves on
+  assets.items.delete(assets.key('event', 'ahead2'));
+  assets.bytes -= 150 * MB;
+  put('shown', 200 * MB, -60000, true);
+  assets.want('event', 'later2');
+  same('at the fill, a file shown and idle is dropped for the next one looked ahead to', [asked.at(-1), assets.items.has(assets.key('event', 'shown')), assets.items.has(assets.key('event', 'ahead1'))],
+    ['event:later2', false, true]);
+  clearTimeout(assets.waking);
 }
 
 // ---- a static copy's pictures and sound: an id in their addresses, and kept for good ----

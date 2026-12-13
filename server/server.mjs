@@ -4,9 +4,10 @@
 //                                 pictures Russian and Japanese have their own of (languages, below)
 //   GET /api/script/:lang/:name   a parsed script (JSON); an English one carries its Russian and Japanese lines
 //                                 (line-map.mjs, japanese.mjs), and so does a Japanese one: Japanese runs English's
-//   GET /api/img/:lang/:name      a picture from `event` (PNG)
+//   GET /api/img/:lang/:name      a picture from `event` (PNG), or the upscaled one packed for it (WebP, twice
+//                                 the size the catalog gives: store.mjs, PACK_DIR)
 //   GET /api/frm/:lang/:name      a picture from `imgfrm`, the menus' art (PNG)
-//   GET /api/face/:lang/:name     a portrait from `FACE` (PNG)
+//   GET /api/face/:lang/:name     a portrait from `FACE` (PNG, or packed as `event`'s are)
 //   GET /api/audio/:lang/:name    a sound from mpi1/mpi2 (WAV)
 // :lang is en, ru or ja. Japanese's files are the English copy's, but for the 14 original pictures it has its own
 // of (store.mjs, JA_PICTURES); without the PS2 files, ja is not served.
@@ -79,6 +80,8 @@ export function respond(store, pathname) {
     return parsed ? json(parsed) : notFound(`script ${name}`);
   }
   if (Object.hasOwn(PICTURE_ROUTES, route)) {
+    const webp = store.packedPicture(lang, PICTURE_ROUTES[route], name);
+    if (webp) return { status: 200, type: 'image/webp', body: webp };
     const png = store.picturePng(lang, PICTURE_ROUTES[route], name);
     return png ? { status: 200, type: 'image/png', body: png } : notFound(`picture ${name}`);
   }
