@@ -1,7 +1,7 @@
 // The start page's words in Russian and Japanese, by the data-t names in index.html, which holds the English.
 export const FRONT_WORDS = {
   ru: {
-    title: 'Girlfriend of Steel 2nd: порт для браузера',
+    title: 'Girlfriend of Steel 2nd',
     tabsLabel: 'Справка', langLabel: 'Язык', screenLabel: 'Экран игры',
     menu: 'Главное меню', controls: 'Управление', tabAbout: 'О порте', close: 'Закрыть',
     unavailable: 'Нет доступа к игре. Проверьте сервер и обновите страницу.',
@@ -35,7 +35,7 @@ export const FRONT_WORDS = {
     source: 'Исходный код:',
   },
   ja: {
-    title: '鋼鉄のガールフレンド2nd：ブラウザ移植版',
+    title: '鋼鉄のガールフレンド2nd',
     tabsLabel: 'ゲームガイド', langLabel: '言語', screenLabel: 'ゲーム画面',
     menu: 'メインメニュー', controls: '操作方法', tabAbout: '概要', close: '閉じる',
     unavailable: '読み込みエラー。サーバーを確認し、再読み込みしてください。',

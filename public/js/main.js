@@ -31,6 +31,7 @@ import { arrange, isAlbumPicture, isScene, panelUp, pointOn, wantsPhonePanel, SY
 import { initFront } from './front.js';
 import { holdLandscape, isFull, pointIn, toggleFull as switchFull } from './orientation.js';
 import { showTeamCard } from './team-card.js';
+import { setIcon } from './icon.js';
 
 const params = new URLSearchParams(location.search);
 const SMOOTH = params.get('smooth') !== '0';
@@ -1228,6 +1229,7 @@ for (const b of [startButton, againButton]) {
     }).finally(() => loading.remove());
   });
 }
+setIcon().catch(() => {}); // Asuka's face as the page's icon (icon.js)
 // the catalog is asked for as the page opens: the start page learns from it which languages the server has
 const catalogReady = fetch(at('/api/catalog/en')).then((r) => {
   if (!r.ok) throw new Error(`the server answered ${r.status} for the catalog`);

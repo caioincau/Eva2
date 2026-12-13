@@ -21,7 +21,7 @@ function translate(root, lang) {
     if (!kept.has(el)) kept.set(el, el.getAttribute('aria-label'));
     el.setAttribute('aria-label', words[el.dataset.tLabel] ?? kept.get(el));
   }
-  document.title = words.title ?? 'Girlfriend of Steel 2nd: browser port';
+  document.title = words.title ?? 'Girlfriend of Steel 2nd';
 }
 
 function initTabs(list) {

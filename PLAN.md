@@ -394,6 +394,13 @@ Five things asked for, none of them the original's, and one fault found on the w
 - **The repository is private**, so the link finds nothing for anyone but its owner until it is made public.
 - **Checked.** Six window sizes from 320 x 568 to 1440 x 900 in the three languages: the address, the new tab, inside the panel with nothing sideways, reached by Tab from About's tab. `check-extras` (396) with the new word in Russian and Japanese, `build:pages` and `check:pages`.
 
+**An icon, and the game's name alone in the tab** (2026-12-13)
+
+- **The icon is Asuka's face**, cut in the page from one of the game's own portraits of her (`fc013` in `FACE`: in her school uniform, blushing and looking aside; the owner's pick), as the first port cuts Rei's (`icon.js`, called from `main.js`). The port carries no copy of it, so no game art is tracked. The cut is the face alone, brows to chin and cheek to cheek (76 of the portrait's 120 columns), so that it reads at a tab's 16 pixels; it is given as shares of the portrait, which is 120 x 130 in the game's files and 240 x 260 upscaled. Made at 64 pixels for the tab and 180 for a phone's home screen.
+- **Until the portrait is in** the page names an empty icon (`<link rel="icon" href="data:,">`), so a browser does not ask for a `favicon.ico` the port hasn't got. A portrait that never comes leaves the page without an icon.
+- **The tab says "Girlfriend of Steel 2nd"** where it said "Girlfriend of Steel 2nd: browser port", in English and Russian, and 鋼鉄のガールフレンド2nd in Japanese (`index.html`, `front.js`, `title` in `front-words.js`).
+- **Checked.** In Chromium, on the development server and on the copy served by a plain file server (`python3 -m http.server`, the portrait from `/g/<id>/en/face/fc013.webp`): both icons set, 64 and 180 pixels, looked at drawn at 16, 32, 64 and 180; the title, in the three languages on the development server; the console empty and no `favicon.ico` asked for. `check`, `check-extras` (396) and `check-languages`; `build:pages` and `check:pages`, the copy now 5,255 files. Not seen: the icon in Safari or on a phone's home screen, and in the apps, which take theirs from a file (phase 8).
+
 **8. Apps**
 
 - `desktop/` and `android/` with a new app id, product name and icon. The updater points at this game's releases.
