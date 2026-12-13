@@ -31,6 +31,7 @@ import { arrange, isAlbumPicture, isScene, panelUp, pointOn, wantsPhonePanel, SY
 import { initFront } from './front.js';
 import { holdLandscape, isFull, pointIn, toggleFull as switchFull } from './orientation.js';
 import { showTeamCard } from './team-card.js';
+import { reflows } from './reflow.js';
 import { setIcon } from './icon.js';
 
 const params = new URLSearchParams(location.search);
@@ -545,7 +546,9 @@ function autoClick(input) {
     return;
   }
   if (autoAt === null) {
-    const letters = game.text.lines.reduce((n, cells) => n + (cells || []).reduce((m, c) => m + c.text.length, 0), 0);
+    // what is shown: the window's rows, and where they are wrapped again those gone off its top too (render.js)
+    const rows = reflows(game.text.lang) ? [...game.text.gone, ...game.text.lines] : game.text.lines;
+    const letters = rows.reduce((n, cells) => n + (cells || []).reduce((m, c) => m + c.text.length, 0), 0);
     autoAt = now() + (voiced ? 500 : 700 + 55 * letters); // after its voice a beat; with none, time to read
   }
   if (now() >= autoAt) {

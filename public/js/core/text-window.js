@@ -4,6 +4,8 @@ import { cellsOf, KINSOKU, LINE_COLUMNS } from './charset.js';
 
 export const ROWS = 4;
 const RING = 250;
+/** The most rows kept of those gone off the top (`gone`): far more than a paragraph has. */
+const GONE_MOST = 60;
 export const AMBER = [255, 200, 0];
 const DIM = [128, 80, 0];
 
@@ -30,6 +32,10 @@ export class TextWindow {
   /** Empties the window: line 0, column 0 (0x413020). */
   clear() {
     this.lines = [[]];
+    // The rows gone off the top since the window was last cleared, the oldest first. The original has no use for
+    // them. The port wraps English and Russian again for the width their letters have (reflow.js), and a line of
+    // five of the original's rows is four or fewer then: it is shown whole, from these (render.js, textRows).
+    this.gone = [];
     this.row = 0;
     this.col = 0;
     this.newlinePending = false;
@@ -131,26 +137,30 @@ export class TextWindow {
   /**
    * The window's lines as they will stand when what is pending has been typed, and after it `ahead`, the text the
    * script is about to print (Game.printsAhead), as far as the next clear; null if the top line will have gone by
-   * then, so that they are not the lines shown now with more on them. The port's wide layout places a line by
-   * what it will be (render.js).
+   * then, so that they are not the lines shown now with more on them. With `all`, every row since the window was
+   * cleared, those gone off the top first (`gone`), whether or not more will have gone. The port's wide layout
+   * places a line by what it will be (render.js).
    */
-  settled(ahead = '') {
+  settled(ahead = '', all = false) {
     const w = Object.create(TextWindow.prototype);
     Object.assign(w, {
       lang: this.lang, columns: this.columns, lines: this.lines.map((cells) => [...(cells || [])]), row: this.row, col: this.col,
+      gone: [...this.gone],
       newlinePending: this.newlinePending, skipCheck: this.skipCheck, wraps: 0, scrolled: 0,
     });
     for (const cell of [...this.pending, ...cellsOf(ahead, this.lang)]) {
       if (cell.kind === 'clear') break;
       w.place(cell);
     }
+    if (all) return [...w.gone, ...w.lines];
     return w.scrolled ? null : w.lines;
   }
 
   newline() {
     if (this.row + 1 < ROWS) this.row++;
     else {
-      this.lines.shift(); // the top line goes and the rest move up
+      this.gone.push(this.lines.shift()); // the top line goes and the rest move up
+      if (this.gone.length > GONE_MOST) this.gone.shift();
       this.scrolled++;
     }
     this.lines[this.row] = [];

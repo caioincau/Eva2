@@ -62,6 +62,9 @@ const ITEM_TOP = 30; // an item's letters from the top of the box: their middle 
 // and outline that fade in a loop (frmslcc1 through frmslcm1 to 5), is not drawn.
 const MARK = 'rgb(255, 168, 0)';
 const JA_CHAR_PX = 30;
+// The lines there is room for where they are drawn straight on the picture (the wide layout): the window's four
+// and two above them, so that a line of five or six when wrapped again is shown whole (textRows).
+const BARE_ROWS = 6;
 // The dark edge of a line drawn straight on the picture (the wide layout), in the letters' own pixels: a black
 // outline this wide, half of it outside the letter, and a soft shadow round that.
 const BARE_EDGE = { width: 5, blur: 3 };
@@ -669,11 +672,20 @@ export class Renderer {
   /**
    * What each of the text window's rows shows: the game's own rows, or for English and Russian those rows wrapped
    * again for the width their letters have (reflow.js). `g` has the text's font set.
+   *
+   * The original's window holds four rows, and a fifth sends the first off its top: "Shinji: The population has
+   * been" was gone by the time his line ended, and so was his name. Wrapped again, those five rows are four lines.
+   * So for the two languages wrapped again, the rows gone off the top since the window was cleared (`text.gone`)
+   * are wrapped with those still on it, and the window shows the last four lines of that: all of a line that fits
+   * it, and of a longer one as much as it holds, a line going off the top as a fifth begins. `most`: the lines
+   * there is room for, more than the window's four where they are drawn on the picture with no window (BARE_ROWS).
    */
-  textRows(text, g) {
-    const rows = text.lines.map((cells) => ({ text: (cells || []).map((c) => c.text).join(''), wrap: !!cells?.[0]?.wrap }));
+  textRows(text, g, most = ROWS) {
+    const rowOf = (cells) => ({ text: (cells || []).map((c) => c.text).join(''), wrap: !!cells?.[0]?.wrap });
+    const rows = text.lines.map(rowOf);
     const plain = () => rows.map((row) => row.text);
     if (!reflows(text.lang)) return plain();
+    const gone = (text.gone || []).map(rowOf);
     // the rest of the word being typed, so that it is wrapped as the whole word it will be
     let ahead = '';
     if (!text.newlinePending) {
@@ -685,10 +697,17 @@ export class Renderer {
         if (space >= 0) break;
       }
     }
-    const key = `${g.font}|${text.lang}|${ahead}|${rows.map((row) => (row.wrap ? '\t' : '') + row.text).join('\n')}`;
+    const key = `${g.font}|${text.lang}|${most}|${ahead}|${[...gone, ...rows].map((row) => (row.wrap ? '\t' : '') + row.text).join('\n')}`;
     if (this.flowed?.key !== key) {
       const fits = (line) => g.measureText(line).width * this.textScale <= TEXT_W;
-      this.flowed = { key, lines: flow(rows, ahead, text.lang, fits, ROWS) || plain() };
+      // `all`: every line since the window was cleared, of which `lines`, the window's, are the last
+      if (gone.length) {
+        const all = flow([...gone, ...rows], ahead, text.lang, fits, Infinity);
+        this.flowed = { key, lines: all.slice(-most), all };
+      } else {
+        const lines = flow(rows, ahead, text.lang, fits, ROWS) || plain();
+        this.flowed = { key, lines, all: lines };
+      }
     }
     return this.flowed.lines;
   }
@@ -698,24 +717,33 @@ export class Renderer {
    * about to print on the same window (a line printed in parts, a pause between them): each of `shown`'s (textRows)
    * with the rest of its line, and the rows still to come. The wide layout places a line by them, so it does not
    * move as it is typed, nor when its next part comes. `shown` itself where that cannot be told: the window is
-   * about to scroll, or the lines would join otherwise than they do now.
+   * about to scroll (in Japanese, which is not wrapped again), or the lines would join otherwise than they do now.
+   * Of a line longer than there is room for (`most` lines) wrapped again, the rows are those `shown`'s lines will be
+   * part of: it fills the room from the top and then moves up a line at a time, each line where it will be across.
    */
-  wholeRows(text, g, shown, ahead = '') {
-    const cells = text.settled(ahead);
+  wholeRows(text, g, shown, ahead = '', most = ROWS) {
+    const flows = reflows(text.lang);
+    const cells = text.settled(ahead, flows); // wrapped again: every row since the clear (textRows)
     if (!cells) return shown;
-    const rows = cells.map((line) => ({ text: line.map((c) => c.text).join(''), wrap: !!line[0]?.wrap }));
+    const rows = cells.map((line) => ({ text: (line || []).map((c) => c.text).join(''), wrap: !!line?.[0]?.wrap }));
     let lines = rows.map((row) => row.text);
-    if (reflows(text.lang)) {
+    let typed = shown; // every line typed so far, of which `shown` are the last
+    if (flows) {
+      const fitting = rows.length > ROWS ? Infinity : ROWS;
       const key = `${g.font}|${text.lang}|${rows.map((row) => (row.wrap ? '\t' : '') + row.text).join('\n')}`;
       if (this.settled?.key !== key) {
         const fits = (line) => g.measureText(line).width * this.textScale <= TEXT_W;
-        this.settled = { key, lines: flow(rows, '', text.lang, fits, ROWS) || lines };
+        this.settled = { key, lines: flow(rows, '', text.lang, fits, fitting) || lines };
       }
       lines = this.settled.lines;
+      typed = this.flowed?.lines === shown ? this.flowed.all : shown;
     }
-    while (lines.length > shown.length && !lines[lines.length - 1]) lines = lines.slice(0, -1);
-    const same = shown.length <= lines.length && shown.every((line, r) => lines[r].startsWith(line));
-    return same ? lines : shown;
+    while (lines.length > typed.length && !lines[lines.length - 1]) lines = lines.slice(0, -1);
+    const same = typed.length <= lines.length && typed.every((line, r) => lines[r].startsWith(line));
+    if (!same) return shown;
+    if (lines.length <= most) return lines;
+    const off = Math.max(0, typed.length - most);
+    return lines.slice(off, off + most);
   }
 
   /**
@@ -760,8 +788,8 @@ export class Renderer {
     g.fillStyle = bare ? '#fff' : `rgb(${text.color.join(',')})`;
     g.translate(text.x + GROUND.x + TEXT_PAD.x, text.y + GROUND.y + TEXT_PAD.y);
     g.scale(TEXT_FIT, TEXT_FIT);
-    const rows = this.textRows(text, g);
-    const whole = bare ? this.wholeRows(text, g, rows, ahead) : rows;
+    const rows = this.textRows(text, g, bare ? BARE_ROWS : ROWS);
+    const whole = bare ? this.wholeRows(text, g, rows, ahead, BARE_ROWS) : rows;
     const each = (draw) => rows.forEach((line, r) => {
       if (!line) return;
       const width = g.measureText(whole[r]).width * this.textScale; // a line wider than the window is drawn narrower

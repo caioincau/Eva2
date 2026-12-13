@@ -26,6 +26,8 @@ import { wordsOf } from '../public/js/ui-words.js';
 import { FRONT_WORDS } from '../public/js/front-words.js';
 import { arrange, phoneLayout, pointOn, uiScale, wantsPhonePanel, PHONE, SYSTEM_CLOSE, isAlbumPicture } from '../public/js/layout.js';
 import { dialogue, flow, unwrap, wrap } from '../public/js/reflow.js';
+import { Renderer } from '../public/js/render.js';
+import { TextWindow } from '../public/js/core/text-window.js';
 import { readSite, staticPath } from '../public/js/site-paths.js';
 import { HEADERS, pageFor, setId } from './pages-lib.mjs';
 import { Between, capture, capturePanels } from '../public/js/smooth.js';
@@ -109,6 +111,45 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('a word being typed is on the line the whole word will be on', [flow(typing, 'ith', 'en', fits(52), 4), flow(typing, '', 'en', fits(52), 4)],
     [['Sure, I guess you could kill some time watching TV', 'w'], ['Sure, I guess you could kill some time watching TV w']]);
   same('rows that would not fit the window wrapped again are left as they are', flow(rows('aaaa bbbb cccc dddd eeee ffff gggg hhhh', 'iiii jjjj kkkk llll mmmm nnnn oooo pppp'), '', 'en', fits(9), 4), null);
+  // a line of more rows than the window's four: the rows gone off its top are wrapped with the rest (render.js)
+  const draw = { textScale: 1 }; // the renderer's two methods, on letters 12 wide: 51 to a line
+  const g = { font: 'f', measureText: (t) => ({ width: t.length * 12 }) };
+  const shownOf = (w, most) => Renderer.prototype.textRows.call(draw, w, g, most);
+  const wholeOf = (w, ahead, most) => Renderer.prototype.wholeRows.call(draw, w, g, shownOf(w, most), ahead, most);
+  const typed = (lang, parts, each) => { // the parts printed one after another, a letter at a time
+    const w = new TextWindow(lang);
+    w.open();
+    parts.forEach((part, k) => {
+      w.add(part);
+      while (!w.done) {
+        w.reveal(1);
+        each?.(w, parts.slice(k + 1).join(''));
+      }
+    });
+    return w;
+  };
+  const shinji = ['@cShinji: The population has been@nincreasing. ', 'Even apartments and@nhousing complexes have been growing@nnoticeably too, ', 'and also the number@nof research laboratory personnel.'];
+  const whole = ['Shinji: The population has been increasing. Even', 'apartments and housing complexes have been growing', 'noticeably too, and also the number of research', 'laboratory personnel.'];
+  let moved = 0;
+  let cut = 0;
+  const w5 = typed('en', shinji, (w, ahead) => {
+    const shown = shownOf(w, 4);
+    if (JSON.stringify(wholeOf(w, ahead, 4)) !== JSON.stringify(whole)) moved++;
+    if (!shown.every((line, r) => whole[r].startsWith(line))) cut++;
+  });
+  same('five of the original\'s rows that are four lines wrapped again: all shown, the speaker\'s name too', shownOf(w5, 4), whole);
+  same('and placed by those four lines from its first letter to its last, none of them cut', [moved, cut], [0, 0]);
+  same('the original\'s own rows are as they were: four, the first gone', [w5.lines.map((cells) => cells.map((c) => c.text).join('')), w5.scrolled, w5.gone.length],
+    [['increasing. Even apartments and', 'housing complexes have been growing', 'noticeably too, and also the number', 'of research laboratory personnel.'], 1, 1]);
+  same('Japanese, not wrapped again, shows the window\'s rows', shownOf(typed('ja', shinji), 4)[0], 'increasing. Even apartments and');
+  w5.add('@cNext.');
+  w5.reveal(-1);
+  same('a cleared window keeps no row of the line before', [w5.gone.length, shownOf(w5, 4)], [0, ['Next.']]);
+  const rei = ['@cAyanami: You\'ll be playing the cello,@nwon\'t you, Ikari-kun? ', 'The formal attire@nof junior high school students.', '@nProfound stringed instruments. ', 'A concert@nhall swirling with jealousy and@nambition. ', 'And two pretty boys.', '@nA beautiful friendship………'];
+  let other = 0;
+  const w7 = typed('en', rei, (w, ahead) => { if (wholeOf(w, ahead, 6).length !== 6) other++; });
+  same('six lines wrapped again: all six where there is room for six, placed as six throughout', [shownOf(w7, 6).length, shownOf(w7, 6)[0].slice(0, 8), other], [6, 'Ayanami:', 0]);
+  same('and in the window the last four, the lines before them gone off its top', [shownOf(w7, 4), wholeOf(w7, '', 4)], [shownOf(w7, 6).slice(2), shownOf(w7, 6).slice(2)]);
   same('the log\'s paragraphs too, and Japanese as it is', [unwrap('Yui: Nobody knows what will happen to\nour future.\nShinji: Mm.', 'en'), unwrap('一行目\n二行目', 'ja')],
     ['Yui: Nobody knows what will happen to our future.\nShinji: Mm.', '一行目\n二行目']);
 }
