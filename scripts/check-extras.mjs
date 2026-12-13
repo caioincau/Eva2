@@ -9,7 +9,7 @@ import { controlsLayout, dialHit, dialTurn, moveControl } from '../public/js/pau
 import { PausePanel } from '../public/js/pause-panel.js';
 import { MainMenu, menuLayout } from '../public/js/main-menu.js';
 import { AlbumView, albumLayout, anchorOf, cropOf, CELL_RATIO } from '../public/js/album-view.js';
-import { ALBUM_PICTURES } from '../public/js/core/album.js';
+import { Album, ALBUM_PICTURES } from '../public/js/core/album.js';
 import { Assets } from '../public/js/assets.js';
 import { menuFrames, MENU_MS } from '../public/js/core/timing.js';
 import { FlowView } from '../public/js/flow-view.js';
@@ -22,7 +22,9 @@ import { Records, isStory } from '../public/js/records.js';
 import { wordsOf } from '../public/js/ui-words.js';
 import { FRONT_WORDS } from '../public/js/front-words.js';
 import { arrange, phoneLayout, pointOn, uiScale, wantsPhonePanel, PHONE, SYSTEM_CLOSE, isAlbumPicture } from '../public/js/layout.js';
-import { dialogue, flow, unwrap } from '../public/js/reflow.js';
+import { dialogue, flow, unwrap, wrap } from '../public/js/reflow.js';
+import { readSite, staticPath } from '../public/js/site-paths.js';
+import { pageFor } from './pages-lib.mjs';
 
 /** How far the phone panel's plate (279 wide in the art) stops short of its close box. */
 const PLATE_ROOM = (lay) => lay.close.x - (lay.x + 279 * lay.ft);
@@ -104,6 +106,15 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('rows that would not fit the window wrapped again are left as they are', flow(rows('aaaa bbbb cccc dddd eeee ffff gggg hhhh', 'iiii jjjj kkkk llll mmmm nnnn oooo pppp'), '', 'en', fits(9), 4), null);
   same('the log\'s paragraphs too, and Japanese as it is', [unwrap('Yui: Nobody knows what will happen to\nour future.\nShinji: Mm.', 'en'), unwrap('一行目\n二行目', 'ja')],
     ['Yui: Nobody knows what will happen to our future.\nShinji: Mm.', '一行目\n二行目']);
+}
+
+// ---- the log's rows broken for a narrow window: at spaces, and a run too wide for a line between its letters ----
+{
+  const g = { measureText: (s) => ({ width: [...s].length * 10 }) };
+  same('wrap, at spaces', wrap(g, 'aaa bbb ccc\ndd', 70), ['aaa bbb', 'ccc', 'dd']);
+  same('wrap, Japanese with no space: anywhere', wrap(g, 'あいうえおかきくけこ', 40), ['あいうえ', 'おかきく', 'けこ']);
+  same('wrap, Japanese with a space in it: no line wider than the window', wrap(g, 'あいうえおかきくけこ さしすせそたちつてと', 80), ['あいうえおかきく', 'けこ', 'さしすせそたちつ', 'てと']);
+  same('wrap, a short run after a long one shares its last line', wrap(g, 'abcdefghijkl mn', 80), ['abcdefgh', 'ijkl mn']);
 }
 
 // ---- the log: one entry a window, a print that goes on with a line added to it ----
@@ -371,6 +382,14 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   storage.set('settings', '{"font":"rounded","voice":4,"layout":"original","v":2}'); // as a save file read in leaves it
   live.reread();
   same('settings, read again after a file came in', [live.get('font'), told], ['rounded', [['font', 'rounded']]]);
+  // a file's settings with one setting in them and a value that is none: the rest stay as they are in use, and
+  // that is what is kept, so the page opens with the same settings next time
+  const moved = memory({ settings: '{"music":4,"font":"serif","v":2}' });
+  const inUse = new Settings(moved);
+  moved.set('settings', '{"auto":1,"font":"nope"}');
+  inUse.reread();
+  const next = new Settings(moved);
+  same('settings, after a file came in what is kept is what is in use', [inUse.get('music'), inUse.get('font'), inUse.get('auto'), next.get('music'), next.get('font'), next.get('auto')], [4, 'serif', 1, 4, 'serif', 1]);
 }
 
 // ---- the records ----
@@ -406,6 +425,79 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   storage.set('latest', 'quick');
   there.importText(records.exportText());
   same('file, the note of the last save comes with it', other.get('latest'), 'quick');
+  // damaged data: an entry that is no record is a scene not visited and the others stay; a quick save that is none
+  const damaged = new Records(memory({
+    entries: JSON.stringify({ version: 1, entries: { t1102: rec, t1103: { stem: 't1103' }, t1104: 5, t1105: { ...rec, stack: 'x' }, t1106: { ...rec, levels: [[1]] } } }),
+    quick: JSON.stringify({ version: 1, stem: 'T1102' }),
+  }));
+  same('records, a damaged entry is a scene not visited, the others stay', [Object.keys(damaged.entries), damaged.quick], [['t1102'], null]);
+  same('records, entries that are no table of entries', [new Records(memory({ entries: '{"version":1,"entries":[1,2]}' })).entries, new Records(memory({ entries: 'null' })).entries], [{}, {}]);
+  // the album's unlocks, cut short as they were written: read for the numbers still there, and the next unlock
+  // written with them, not over them
+  const cut = memory({ album: '[3,7,12,4' });
+  const album = new Album({}, cut);
+  same('album, a list cut short is read for what it holds', [...album.unlocked].sort((a, b) => a - b), [3, 4, 7, 12]);
+  album.seen(ALBUM_PICTURES[20]);
+  same('album, the next unlock is written with them', JSON.parse(cut.get('album')), [3, 4, 7, 12, 20]);
+  same('album, text that is no list, and numbers that are no entry', [[...new Album({}, memory({ album: '{"a":1}' })).unlocked], [...new Album({}, memory({ album: '[81,-1,2.5,"7",6]' })).unlocked]], [[], [6]]);
+  album.storage.set('album', '[1,2]'); // a save file read in: its unlocks are added to those in hand
+  album.readKept();
+  same('album, a file\'s unlocks are added', [...album.unlocked].sort((a, b) => a - b), [1, 2, 3, 4, 7, 12, 20]);
+}
+
+// ---- an action the panel has given up does nothing when its files come ----
+{
+  let landed = 0;
+  let come = null;
+  const panel = new PausePanel({ closed() {}, do: { jump: (stem, live) => new Promise((done) => { come = () => { if (live()) landed++; done(null); }; }) } });
+  const settle = async () => { for (let i = 0; i < 4; i++) await null; };
+  const shut = () => { for (let i = 0; i < 200 && panel.active; i++) panel.tick({}); };
+  panel.open(true);
+  panel.confirmJump(CHAPTERS[0].stem);
+  panel.page.yes();
+  same('an action waiting for files: the panel is busy', panel.busy, true);
+  come();
+  await settle();
+  shut();
+  same('its files come: it lands, and the panel closes', [landed, panel.busy, panel.active], [1, false, false]);
+  panel.open(true);
+  panel.confirmJump(CHAPTERS[0].stem);
+  panel.page.yes();
+  panel.close(); // P, or the strip's button, while it waits
+  shut();
+  same('closed while it waits: the panel is given back at once', [panel.busy, panel.active], [false, false]);
+  panel.open(true); // a new pause before the files have come
+  come();
+  await settle();
+  for (let i = 0; i < 5; i++) panel.tick({});
+  same('the files come after that: nothing lands, and the new pause is left alone', [landed, panel.busy, panel.active, panel.state, panel.note], [1, false, true, 1, null]);
+}
+
+// ---- a static copy's page: its list of files in its own head ----
+{
+  const siteJson = { version: 1, languages: ['en', 'ru'], pictures: { ext: 'webp', own: { ru: { event: ['dai1'], imgfrm: [] } } }, sounds: { ext: 'webm', other: { flac: ['birds', '</script><b>'] } } };
+  const html = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'index.html'), 'utf-8');
+  const page = pageFor(html, siteJson);
+  const block = /<script id="site" type="application\/json">(.*?)<\/script>/s.exec(page);
+  same('the copy\'s page holds its site.json, whole, and asks for none', [block && JSON.parse(block[1]), /href="\/site\.json"/.test(page), (page.match(/<\/script>/g) || []).length], [siteJson, false, (html.match(/<\/script>/g) || []).length + 1]);
+  const pageWith = async (text, n) => {
+    const error = console.error;
+    console.error = () => {};
+    globalThis.document = { querySelector: (q) => (q === 'script#site[type="application/json"]' && text != null ? { textContent: text } : null) };
+    try {
+      return await import(`../public/js/site.js?page=${n}`);
+    } finally {
+      delete globalThis.document;
+      console.error = error;
+    }
+  };
+  const url = '/api/audio/ru/BIRDS';
+  const copy = await pageWith(block[1], 1);
+  same('the page reads it from there', [copy.staticCopy, copy.at(url)], [true, staticPath(url, readSite(siteJson))]);
+  const served = await pageWith(null, 2);
+  same('the page as the server has it has none, and asks the server', [served.staticCopy, served.at(url)], [false, url]);
+  const spoiled = await pageWith('{"version":', 3);
+  same('a list that can\'t be read: the page asks a server, which the start page will find missing', [spoiled.staticCopy, spoiled.at(url)], [false, url]);
 }
 
 // ---- the words: every language has every key English has ----
@@ -434,6 +526,16 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('turn from full volume to mute', steps.map(i => Math.round(turn(at((i - 5) * 26.1)))), steps);
   same('no wrap across bottom gap', [turn(at(-170)), turn(at(170))], [0, 0]);
   same('reverse to full volume', [-120, -90, 0, 90, 131].map(a => Math.round(turn(at(a)))), [0, 2, 5, 8, 10]);
+  // turned on past full, through the gap and up the far side to noon and over: held at full all the way (it used to
+  // drop to 5 at noon), and let go only back the way it went
+  const wound = dialTurn(box, at(100), 5);
+  wound(at(100));
+  same('turned on past full and round: held at full', [120, 170, -170, -100, -5, 60].map(a => Math.round(wound(at(a)))), [10, 10, 10, 10, 10, 10]);
+  same('and back the way it went: full until it is on the scale again', [-5, -100, -170, 170, 120, 90, 0].map(a => Math.round(wound(at(a)))), [10, 10, 10, 10, 10, 8, 5]);
+  const spun = dialTurn(box, at(0), 5);
+  spun(at(0));
+  for (let turnNo = 0; turnNo < 3; turnNo++) for (const a of [90, 180, -90, 0]) spun(at(a));
+  same('three turns past a stop count as one: once back round is on the scale', [-90, 180, 135, 90, 0].map(a => Math.round(spun(at(a)))), [10, 10, 10, 8, 5]);
   const grab = dialTurn(box, centre, 7);
   same('holding the cap leaves volume alone', grab(centre), 7);
   same('only the angle matters', grab(at(-90, 18)), grab(at(-90, 110)));

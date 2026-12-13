@@ -94,14 +94,16 @@ function initMenu(front) {
 }
 
 /**
- * `lang` is the language chosen so far; `available` resolves to the languages the server has; `onLang(lang)` is told
- * of a change.
+ * `lang` is the language chosen so far; `available` resolves to the languages the server has; `onLang(lang, chosen)`
+ * is told of a change, and whether the player made it.
  */
 export function initFront({ lang, available, onLang }) {
   const front = document.getElementById('front');
   initMenu(front);
   const buttons = [...front.querySelectorAll('[data-lang]')];
+  let shown = lang;
   const show = (to) => {
+    shown = to;
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.lang === to));
     translate(front, to);
   };
@@ -114,6 +116,12 @@ export function initFront({ lang, available, onLang }) {
   show(lang);
   available.then((langs) => {
     for (const b of buttons) b.hidden = !langs.includes(b.dataset.lang);
+    // a language kept from an earlier visit that the server hasn't now (Japanese, without the PS2 edition's files):
+    // English, which the game would start in; it is not kept in its place (`false`)
+    if (!langs.includes(shown)) {
+      show('en');
+      onLang('en', false);
+    }
   }).catch(() => {
     front.querySelector('#start').disabled = true;
     front.querySelector('.launch-error').hidden = false;

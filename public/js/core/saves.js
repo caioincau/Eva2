@@ -5,6 +5,24 @@
 export const SLOTS = 8;
 const VERSION = 1;
 
+const place = (x) => !!x && typeof x === 'object' && Number.isInteger(x.pc);
+
+/**
+ * Whether `rec` has what a save's record has, each part of the kind the game reads it as. What is kept in the
+ * browser can be damaged, and a save file can be edited by hand: a record that fails this is no save, where it
+ * would have thrown half way through being put back. Whether it still fits its script is Game.fits's to say.
+ */
+export function wellFormed(rec) {
+  return !!rec && typeof rec === 'object'
+    && typeof rec.stem === 'string' && rec.stem !== ''
+    && place(rec.at)
+    && Array.isArray(rec.stack) && rec.stack.every(place)
+    && Array.isArray(rec.vars) && rec.vars.every((v) => !!v && typeof v === 'object')
+    && Array.isArray(rec.levels) && rec.levels.length <= 4 && rec.levels.every((l) => Array.isArray(l) && Number.isFinite(l[0]) && Number.isFinite(l[1]))
+    && (rec.strings == null || (Array.isArray(rec.strings) && rec.strings.every((s) => Array.isArray(s) && typeof s[0] === 'string' && !!s[1] && typeof s[1] === 'object')))
+    && (rec.music == null || typeof rec.music === 'string');
+}
+
 export class Saves {
   /** `storage`: { get(key) → string | null, set(key, text), remove(key) }, or null for no saving. */
   constructor(storage) {
@@ -27,7 +45,7 @@ export class Saves {
     try {
       const text = this.storage.get(this.key(n));
       const rec = text ? JSON.parse(text) : null;
-      return rec && rec.version === VERSION ? rec : null;
+      return rec && rec.version === VERSION && wellFormed(rec) ? rec : null; // a damaged save is an empty slot
     } catch {
       return null;
     }

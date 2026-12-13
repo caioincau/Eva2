@@ -429,6 +429,50 @@ if (store.japanese()) {
   check('a save that no longer fits, with checkpoints: the game back at its last savepoint, no panel up, no wait pending',
     sp !== null && g.program.stem === 't1104' && g.pc === sp && g.jumped === false && g.vars.get('savepoint.flag').value === 1 && sys.state === 0 && g.bar.state === 0 && g.wait.state === 0 && reports.error.length === errors + 2,
     `${g.program.stem}:${g.pc}, savepoint at ${sp}`);
+
+  // a damaged save (what the browser keeps gone bad, a save file edited by hand): an empty slot, refused where a
+  // record is put back from outside the scripts, and nothing thrown half way through
+  const spoiled = [{ ...rec, stack: undefined }, { ...rec, vars: 'x' }, { ...rec, levels: [[1]] }, { ...rec, levels: 3 }, { ...rec, at: null }, { ...rec, at: { pc: '0' } }, { ...rec, stem: 7 }, { ...rec, strings: [['a']] }, { ...rec, stack: [null] }];
+  const place = `${g.program.stem}:${g.pc}`;
+  let threw = '';
+  const taken = spoiled.map((d) => {
+    kept.set('save5', JSON.stringify(d));
+    g.saves.rescan();
+    try {
+      g.loadSave(5);
+      return g.saves.used[5] || g.resume(d) || g.fits(d);
+    } catch (err) {
+      threw = err.message;
+      return true;
+    }
+  });
+  kept.set('save5', JSON.stringify(rec));
+  g.saves.rescan();
+  check('a damaged save: an empty slot, not put back, nothing thrown, the game where it was', !threw && taken.every((t) => t === false) && `${g.program.stem}:${g.pc}` === place && g.saves.used[5] === true,
+    `${threw || taken.join(' ')}; a whole one in the slot: ${g.saves.used[5]}`);
+}
+
+// ---- 8. `&&` and `||` skip their right side when the left decides it (docs/engine-spec.md, Expressions) ----
+{
+  const said = [];
+  const asked = [];
+  const val = (n) => {
+    if (/^\d+$/.test(n)) return +n;
+    asked.push(n);
+    return { x: 0, y: 7, z: 1 }[n] ?? 0;
+  };
+  const ev = (e) => {
+    asked.length = 0;
+    return evaluate(e, val, (s) => said.push(s));
+  };
+  const guarded = ev('(x!=0)&&(y%x)');
+  check('&& with 0 on its left: 0, its right side neither looked up nor reported', guarded === 0 && said.length === 0 && !asked.includes('y'), `${guarded}, reports ${said.length}, asked ${asked.join(' ')}`);
+  const either = ev('z||y%x');
+  check('|| with 1 on its left: 1, its right side neither looked up nor reported', either === 1 && said.length === 0 && !asked.includes('y'), `${either}, reports ${said.length}, asked ${asked.join(' ')}`);
+  const on = [ev('x&&y+5'), ev('z||x==0'), ev('x&&(y+(z*3))-2'), ev('z&&y'), ev('x||y')];
+  check('one operand or bracket is skipped, and the running value goes on', same(on, [5, 0, -2, 1, 1]), on.join(' '));
+  const reached = ev('z&&(y%x)');
+  check('a % by 0 that is reached is still reported', reached === 1 && said.length === 1, `${reached}, reports ${said.length}`);
 }
 
 console.log(failures ? `${failures} check(s) failed.` : 'All checks passed.');

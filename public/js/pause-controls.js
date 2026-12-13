@@ -277,6 +277,16 @@ function highlight(g, r, pressed) {
   g.restore();
 }
 
+/** Where the keys or the pointer are, on a control that can't be used now: its outline, unlit. */
+function marked(g, r) {
+  g.save();
+  outline(g, r.x + 3, r.y + 4, r.w - 6, r.h - 8, 8);
+  g.strokeStyle = '#a29e90b0';
+  g.lineWidth = 1.5;
+  g.stroke();
+  g.restore();
+}
+
 function footer(panel, g, help) {
   const { status, compact } = panel.m.controls;
   const note = panel.busy ? panel.words.notes.loading : panel.note?.text;
@@ -302,6 +312,7 @@ export function paintControls(panel, g, art, actions, drawBody, counter) {
     const cy = r.y + r.h / 2;
     const inset = phone ? 10 : 21;
     if (on && !off) highlight(g, r, panel.press);
+    else if (on) marked(g, r); // the keys can stand on it: without a mark they seem to have gone nowhere
     const labelWidth = r.w - inset * 2 - 14;
     legend(g, caps(w.main[id]), r.x + inset, cy, labelWidth, r.w < 170 ? 16 : phone ? 18 : 23, off ? '#a29e90' : WHITE);
     if (id !== 'resume' && id !== 'title') {
@@ -600,7 +611,10 @@ const DIAL_ARC = Math.PI * 1.45;
 
 export function dialTurn(box, start, level) {
   const { cx, cy, radius } = dialGeometry(box);
+  const stop = DIAL_ARC / 2;
+  const round = Math.PI * 2;
   let lastAngle = null;
+  let turned = 0; // how far round from noon the pointer has gone, clockwise; past a stop it is past the scale's end
   let position = level;
   return point => {
     const dx = point.x - cx, dy = point.y - cy;
@@ -608,10 +622,17 @@ export function dialTurn(box, start, level) {
     if (lastAngle === null && Math.hypot(point.x - start.x, point.y - start.y) < 2) return position;
     if (Math.hypot(dx, dy) < radius * 0.25) return position;
     const angle = Math.atan2(dx, -dy);
-    // The gap below the dial is a hard stop. Don't wrap from mute to full volume.
-    if (lastAngle !== null && Math.abs(angle - lastAngle) > Math.PI) return position;
+    // The gap below the dial is a hard stop. Don't wrap from mute to full volume: the pointer's way round the axle
+    // is followed, the shorter way at each step, and one that went on past a stop, through the gap and up the
+    // other side, holds the cap at that stop until it comes back the way it went. (Comparing each angle with the
+    // last one taken let go of the stop half a turn on: the cap held full, then dropped to the middle.) More than
+    // a whole turn past a stop counts as one turn.
+    if (lastAngle === null) turned = angle;
+    else turned += Math.atan2(Math.sin(angle - lastAngle), Math.cos(angle - lastAngle));
+    while (turned >= stop + round) turned -= round;
+    while (turned <= -stop - round) turned += round;
     lastAngle = angle;
-    position = VOLUME_STEPS * Math.max(0, Math.min(1, 0.5 + angle / DIAL_ARC));
+    position = VOLUME_STEPS * Math.max(0, Math.min(1, 0.5 + turned / DIAL_ARC));
     return position;
   };
 }

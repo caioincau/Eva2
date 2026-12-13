@@ -226,7 +226,8 @@ const strip = new Strip({ lang: () => lang, isFull, touch: () => touching(), sca
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)'); // then the panel is there at once, without its slide
 function openPause(instant = false, root = 'main') {
-  if (!game || game.ended || panel.active) return;
+  // not while the game's first files are coming either: there is no menu yet to open it over
+  if (!game || !game.program || game.ended || panel.active) return;
   stopSkip();
   hold('pause');
   panel.open(instant || calm.matches, root);
@@ -305,18 +306,23 @@ function quickSave() {
   return 'saved';
 }
 
-/** Puts a record back, once its script and music are in. Gives a note's name if it can't. */
-async function resume(rec) {
+/**
+ * Puts a record back, once its script and music are in. Gives a note's name if it can't. `live`: whether the panel
+ * that asked still waits for it; closed meanwhile, the game has gone on and the record is left where it is.
+ */
+async function resume(rec, live = () => true) {
+  const from = game;
   await assets.all([['script', rec.stem], ['script', 'tsystem'], ...(rec.music ? [['sound', rec.music]] : [])]);
+  if (!live() || game !== from) return null;
   if (!game.resume(rec)) return 'badSave';
   log.clear();
   entered(rec.stem);
   return null;
 }
 
-async function quickLoad() {
+async function quickLoad(live) {
   const rec = records.quick;
-  return rec ? resume(rec) : 'noQuick';
+  return rec ? resume(rec, live) : 'noQuick';
 }
 
 /**
@@ -336,18 +342,20 @@ function latestSave() {
 }
 
 /** The main menu's Continue: the last save loaded as a quick load is. */
-async function continueGame() {
+async function continueGame(live) {
   const rec = latestSave();
-  return rec ? resume(rec) : 'noQuick';
+  return rec ? resume(rec, live) : 'noQuick';
 }
 
-async function jump(stem) {
+async function jump(stem, live) {
   const rec = records.entry(stem);
-  return rec ? resume(rec) : 'noJump';
+  return rec ? resume(rec, live) : 'noJump';
 }
 
-async function toTitle() {
+async function toTitle(live = () => true) {
+  const from = game;
   await assets.all([['script', 'start'], ['script', 'tsystem']]);
+  if (!live() || game !== from) return null;
   game.toTitle();
   log.clear();
   return null;
@@ -391,11 +399,7 @@ function importFile() {
       if (ok) { // what the game read when it started is read again
         settings.reread();
         game.saves.rescan();
-        try {
-          for (const i of JSON.parse(storage.get('album') || '[]')) if (i >= 0 && i < 81) game.album.unlocked.add(i);
-        } catch {
-          // no unlocks in the file
-        }
+        game.album.readKept();
       }
       return done(ok ? 'imported' : 'badFile');
     };
@@ -1024,9 +1028,9 @@ const catalogReady = fetch(at('/api/catalog/en')).then((r) => {
 initFront({
   lang,
   available: catalogReady.then((c) => LANGS.filter((l) => l !== 'ja' || c.languages?.ja)),
-  onLang: (to) => {
+  onLang: (to, chosen = true) => {
     lang = to;
-    storage.set('lang', lang);
+    if (chosen) storage.set('lang', lang);
     document.documentElement.lang = lang;
     assets.setLang(lang);
   },

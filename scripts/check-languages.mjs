@@ -405,8 +405,14 @@ function savesAcross(pairs, setters, { old = false } = {}) {
 }
 
 // ---- 6. Japanese, the PS2 edition's text on the English scripts (server/japanese.mjs) ----
-if (!store.japanese()) console.log('6. Japanese: the PS2 edition\'s files are not there (server/ps2.mjs, ps2Dir), so the page offers no Japanese; not checked');
-else {
+// Without the files Japanese can't be checked, and the last line says so: "passed" alone read as if it had been.
+// Files that are there and can't be read are a failure.
+let unchecked = '';
+if (store.japaneseProblem()) fail(`6. Japanese: ${store.japaneseProblem()}`);
+else if (!store.japanese()) {
+  console.log('6. Japanese: the PS2 edition\'s files are not there (server/ps2.mjs, ps2Dir), so the page offers no Japanese; not checked');
+  unchecked = ' Japanese was not checked: the PS2 edition\'s files are not there.';
+} else {
   // the lines: every English text line has its Japanese, text lines only, with the English's variables and items
   let jaLines = 0;
   let speeches = 0;
@@ -510,4 +516,4 @@ if (failed) {
   console.log(`${failed} failed.`);
   process.exit(1);
 }
-console.log('All language checks passed.');
+console.log(`All language checks passed.${unchecked}`);

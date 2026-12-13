@@ -3,6 +3,8 @@
 // script and label the scripts name, checks every sound file, and answers each route of the server.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { decodeBp3, readMpiHeader, readSlice } from '../server/decoders.mjs';
 import { EXPRESSION, parseScript, WORD } from '../server/script-parser.mjs';
 import { SCRIPT_FIXES } from '../server/script-fixes.mjs';
@@ -12,6 +14,7 @@ import { respond } from '../server/server.mjs';
 
 const store = createStore();
 const failures = [];
+let unchecked = ''; // what the last line says was not checked
 const check = (ok, message) => {
   if (!ok) failures.push(message);
 };
@@ -351,8 +354,36 @@ for (const lang of Object.keys(EXPECTED)) {
   assert.equal(script.stem, 't6100');
   assert.equal(get('/api/img/en/nosuchpicture').status, 404);
   assert.equal(get('/api/script/xx/t6100').status, 404);
+  // names every object has are no language and no route, and a % with no code after it is a bad address
+  for (const p of ['/api/catalog/__proto__', '/api/catalog/constructor', '/api/constructor/en/x', '/api/__proto__/en/x', '/api/img/__proto__/x']) assert.equal(get(p).status, 404, p);
+  for (const p of ['/api/img/en/%zz', '/api/script/en/%', '/api/%E0%A4%A/en/x']) assert.equal(get(p).status, 400, p);
+  // the PS2 edition's files there but not to be read: English and Russian answer as ever, Japanese is not served,
+  // and the store says why, once
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gos2-verify-ja-'));
+    fs.mkdirSync(path.join(dir, 'RES'));
+    for (const f of ['001.AFS', '001.IDX', '002.AFS', '002.IDX']) fs.writeFileSync(path.join(dir, 'RES', f), 'not the game\'s');
+    const said = [];
+    const error = console.error;
+    console.error = (s) => said.push(String(s));
+    try {
+      const lame = createStore(undefined, dir);
+      assert.equal(respond(lame, '/api/catalog/en').status, 200);
+      assert.equal(JSON.parse(respond(lame, '/api/catalog/en').body).languages.ja, undefined);
+      assert.equal(JSON.parse(respond(lame, '/api/script/en/t1101').body).stem, 't1101');
+      assert.equal(respond(lame, '/api/script/ru/t1101').status, 200);
+      assert.equal(respond(lame, '/api/img/ja/dai1').status, 404);
+      assert.match(lame.japaneseProblem(), /can't be read/);
+      assert.equal(said.length, 1);
+    } finally {
+      console.error = error;
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
   // Japanese, when the PS2 edition's files are there: the English copy's files, with the PS2 title cards at the
-  // English sizes, and the English scripts carrying their Japanese lines
+  // English sizes, and the English scripts carrying their Japanese lines. Files that are there and can't be read
+  // are a failure; without them the last line says Japanese was not checked.
+  assert.equal(store.japaneseProblem(), null);
   if (store.japanese()) {
     png('/api/img/ja/DAI1', 800, 436);
     png('/api/img/ja/z1', 800, 600);
@@ -367,7 +398,10 @@ for (const lang of Object.keys(EXPECTED)) {
     const catalog = JSON.parse(get('/api/catalog/en').body);
     assert.equal(catalog.languages.ja.differ.event.length, 14);
     console.log('Routes: info, script, img, frm, face and audio answer, in Japanese too (the PS2 edition\'s files are there).');
-  } else console.log('Routes: info, script, img, frm, face and audio answer; no Japanese (the PS2 edition\'s files are not there).');
+  } else {
+    unchecked = ' Japanese was not checked: the PS2 edition\'s files are not there.';
+    console.log('Routes: info, script, img, frm, face and audio answer; no Japanese (the PS2 edition\'s files are not there).');
+  }
 }
 
 if (failures.length) {
@@ -375,4 +409,4 @@ if (failures.length) {
   for (const f of failures) console.error(`  ${f}`);
   process.exit(1);
 }
-console.log('\nverify: all checks passed.');
+console.log(`\nverify: all checks passed.${unchecked}`);

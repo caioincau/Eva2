@@ -72,6 +72,7 @@ export class PausePanel {
     this.pages = []; // the page shown is the last
     this.note = null; // { text, left }
     this.busy = false; // an action is waiting for files
+    this.turn = 0; // which action the panel waits for: one given up finds another number here when its files come
     this.press = null; // { sw or control, left, then }
     this.hover = -1; // the switch under the pointer
     this.chassis = null; // { lang, from, screen, plain }
@@ -150,6 +151,7 @@ export class PausePanel {
     this.hint = null; // a new pause: the hint is looked for again
     this.note = null;
     this.busy = false;
+    this.turn++;
     this.press = null;
     this.hover = -1;
     this.closeSwitch = new Switch(this.host.sizes, { x: 9, y: 75, closed: 'alb1rt1', open: 'alb1rt2', lit: 'alb1rt3', frames: [] });
@@ -160,6 +162,10 @@ export class PausePanel {
 
   close() {
     if (this.state === 0 || this.state === 3) return;
+    if (this.busy) { // closed on an action still waiting for its files (P, the strip's button): the action is given up
+      this.busy = false;
+      this.turn++;
+    }
     if (this.chartOpen) this.pages.length = 1;
     this.state = 3;
     this.motion = new Motion(4, 0, 0, 0, -600, SLIDE_FRAMES);
@@ -180,7 +186,7 @@ export class PausePanel {
   }
 
   confirmJump(stem) {
-    this.confirm('jump', () => this.host.do.jump(stem), NODES.find(n => n.stem === stem));
+    this.confirm('jump', (live) => this.host.do.jump(stem, live), NODES.find(n => n.stem === stem));
   }
 
   back() {
@@ -190,15 +196,22 @@ export class PausePanel {
     } else this.close();
   }
 
-  /** An action that waits for files: the panel takes no input meanwhile, then says how it went or closes. */
+  /**
+   * An action that waits for files: the panel takes no input meanwhile, then says how it went or closes. The action
+   * is told how to ask whether the panel still waits for it (`live`): closed meanwhile, or closed and opened again,
+   * the panel has no more to do with it, and a load or a jump among them does nothing when its files come.
+   */
   async run(action, { close = false } = {}) {
+    const turn = ++this.turn;
+    const live = () => this.turn === turn;
     this.busy = true;
     let note = null;
     try {
-      note = await action();
+      note = await action(live);
     } catch (err) {
       note = String(err.message || err);
     }
+    if (!live()) return;
     this.busy = false;
     if (note) this.say(this.words.notes[note] || note);
     else if (close) this.close();

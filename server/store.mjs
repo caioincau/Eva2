@@ -109,8 +109,29 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
   for (const [lang, dir] of Object.entries(dirs)) copies[lang] = openCopy(lang, dir);
   const pictures = new LruCache(200);
   let ps2;
-  /** The PS2 edition (server/ps2.mjs), opened when first asked for, or null without its files. */
-  const japanese = () => (ps2 === undefined ? (ps2 = hasPs2(japaneseDir) ? openPs2(japaneseDir) : null) : ps2);
+  let ps2Problem = null;
+  /**
+   * The PS2 edition (server/ps2.mjs), opened when first asked for, or null without its files. Files that are there
+   * and can't be read are null too, said once: thrown from here, the English and Russian catalogs and scripts,
+   * which ask for it, answered 500 every time. japaneseProblem() says so to the build and the checks, which stop.
+   */
+  const japanese = () => {
+    if (ps2 !== undefined) return ps2;
+    ps2 = null;
+    if (!hasPs2(japaneseDir)) return ps2;
+    try {
+      ps2 = openPs2(japaneseDir);
+    } catch (err) {
+      ps2Problem = `The PS2 edition's files in ${japaneseDir} can't be read (${err.message})`;
+      console.error(`${ps2Problem}: going on without Japanese`);
+    }
+    return ps2;
+  };
+  /** Why there is no Japanese though its files are there, or null. */
+  const japaneseProblem = () => {
+    japanese();
+    return ps2Problem;
+  };
 
   const copy = (lang) => {
     const c = copies[lang];
@@ -215,5 +236,5 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     }]));
   }
 
-  return { copies, japanese, entry, picture, picturePng, sound, soundWav, script, info, catalog };
+  return { copies, japanese, japaneseProblem, entry, picture, picturePng, sound, soundWav, script, info, catalog };
 }

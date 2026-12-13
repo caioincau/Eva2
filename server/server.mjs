@@ -58,10 +58,16 @@ const notFound = (what) => json({ error: `${what} not found` }, 404);
  */
 export function respond(store, pathname) {
   if (!pathname.startsWith('/api/')) return null;
-  const parts = pathname.slice('/api/'.length).split('/').map(decodeURIComponent);
+  let parts;
+  try {
+    parts = pathname.slice('/api/'.length).split('/').map(decodeURIComponent);
+  } catch {
+    return json({ error: 'malformed address' }, 400); // a % with no code after it
+  }
   const [route, lang, name] = parts;
   if (route === 'info' && parts.length === 1) return json(store.info());
-  if (route === 'catalog' && parts.length === 2 && store.copies[parts[1]]) {
+  // a name is looked up among a table's own keys only: `constructor` and `__proto__` are no language and no route
+  if (route === 'catalog' && parts.length === 2 && Object.hasOwn(store.copies, parts[1])) {
     const c = store.catalog(parts[1]);
     return json(parts[1] === 'en' ? { ...c, languages: languages(store) } : c);
   }
@@ -70,7 +76,7 @@ export function respond(store, pathname) {
     const parsed = lang === 'ru' ? store.script(lang, name) : scriptWithLines(store, name);
     return parsed ? json(parsed) : notFound(`script ${name}`);
   }
-  if (route in PICTURE_ROUTES) {
+  if (Object.hasOwn(PICTURE_ROUTES, route)) {
     const png = store.picturePng(lang, PICTURE_ROUTES[route], name);
     return png ? { status: 200, type: 'image/png', body: png } : notFound(`picture ${name}`);
   }
@@ -122,11 +128,22 @@ export function startServer(port = PORT, store = createStore()) {
       const answer = respond(store, pathname);
       return answer ? send(req, res, answer) : serveStatic(req, res, pathname);
     } catch (err) {
-      return send(req, res, json({ error: String(err?.message || err) }, 500));
+      // the reason goes to the server's own log: its message can name folders on this machine
+      console.error(`${req.method} ${req.url}: ${err?.stack || err}`);
+      return send(req, res, json({ error: 'the server failed on this request; its log says why' }, 500));
     }
   });
   server.listen(port, () => console.log(`Girlfriend of Steel 2nd: http://localhost:${port}/`));
   return server;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) startServer();
+// Run as a program, not imported. Node gives this file's true path, so the path it was started by is followed
+// through its links before the two are compared: started through a linked folder, it used to start nothing.
+const started = () => {
+  try {
+    return !!process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+};
+if (started()) startServer();

@@ -35,11 +35,20 @@ export class Settings {
     }
   }
 
-  /** What is kept was replaced (a save file read in): each setting that differs now is told as a change. */
+  /**
+   * What is kept was replaced (a save file read in): each setting that differs now is told as a change. A setting
+   * the file lacks, or has a value for that can't be used, stays as it is, so what is in use is kept again in
+   * full: without that the page would open next time with other settings than it shows now.
+   */
   reread() {
     const before = { ...this.values };
     this.read();
+    this.keep();
     for (const [k, v] of Object.entries(this.values)) if (before[k] !== v) this.changed(k, v);
+  }
+
+  keep() {
+    this.storage.set('settings', JSON.stringify({ ...this.values, v: VERSION }));
   }
 
   valid(key, v) {
@@ -56,7 +65,7 @@ export class Settings {
   set(key, v) {
     if (!(key in DEFAULTS) || !this.valid(key, v) || this.values[key] === v) return;
     this.values[key] = v;
-    this.storage.set('settings', JSON.stringify({ ...this.values, v: VERSION }));
+    this.keep();
     this.changed(key, v);
   }
 }

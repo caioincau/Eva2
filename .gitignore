@@ -4,6 +4,9 @@ game-data/
 *.log
 # the static copy for Cloudflare Pages (npm run build:pages), which holds the game's files
 dist/
+# beside it while a build runs: the copy being written, and the one it replaces
+dist.building/
+dist.replaced/
 # what build:pages has converted so far (WebP, Opus, FLAC), kept so a second run converts only what changed
 .cache/
 # Wrangler's local cache, with the Cloudflare account it signed in to

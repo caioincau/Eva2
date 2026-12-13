@@ -1,19 +1,26 @@
 // Where the page fetches the game's files from. Served by the development server (`npm run dev`), it asks the
 // server at /api/... as it always has. A static copy (`npm run build:pages`: a host with no server of its own, or
-// an app) names its site.json in the page's head, and there each /api/... address is turned into the file's own
+// an app) has its site.json in the page's head, and there each /api/... address is turned into the file's own
 // (site-paths.js). The page keeps making /api/... addresses: they are turned only where a request goes out.
 
 import { readSite, staticPath } from './site-paths.js';
 
-// The build puts <link id="site" rel="preload" href="/site.json" ...> in the head (scripts/pages-lib.mjs). The
-// page as public/ has it has none, and neither has Node, where the checks import the page's modules.
-const link = globalThis.document?.querySelector?.('link#site[href]');
-const site = link
-  ? await fetch(link.getAttribute('href'))
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j) => (j ? readSite(j) : null))
-    .catch(() => null)
-  : null;
+// The build puts <script id="site" type="application/json"> in the head, holding the copy's site.json
+// (scripts/pages-lib.mjs): in the page itself, so nothing is asked for that could fail or never answer, which left
+// the page asking a server the host hasn't got, or Start doing nothing. The page as public/ has it has none, and
+// neither has Node, where the checks import the page's modules.
+function read() {
+  const el = globalThis.document?.querySelector?.('script#site[type="application/json"]');
+  if (!el) return null;
+  try {
+    return readSite(JSON.parse(el.textContent));
+  } catch (err) {
+    // a page changed by hand: asked at /api/..., the host answers nothing and the start page says so
+    console.error(`This copy's list of its files can't be read: ${err.message}`);
+    return null;
+  }
+}
+const site = read();
 
 /** True on a static copy, which comes with the game's files. */
 export const staticCopy = site != null;

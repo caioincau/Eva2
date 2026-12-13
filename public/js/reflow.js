@@ -93,19 +93,34 @@ export function flow(rows, ahead, lang, fits, most) {
   return lines.length > most ? null : lines;
 }
 
-/** `text` broken into lines no wider than `maxW` at the font `g` has: at spaces, or anywhere in Japanese. */
+/**
+ * `text` broken into lines no wider than `maxW` at the font `g` has: at spaces, or anywhere in Japanese. A run with
+ * no space in it that is wider than a line by itself is broken between letters too: Japanese with a space or two
+ * in it, which would else go off the side of a narrow window.
+ */
 export function wrap(g, text, maxW) {
   const out = [];
+  const wide = (s) => g.measureText(s).width > maxW;
   for (const para of String(text).split('\n')) {
     const spaced = para.includes(' ');
     const words = spaced ? para.split(' ') : [...para];
     let line = '';
     for (const w of words) {
       const next = line ? (spaced ? `${line} ${w}` : line + w) : w;
-      if (line && g.measureText(next).width > maxW) {
+      if (line && wide(next)) {
         out.push(line);
         line = w;
       } else line = next;
+      if (spaced && line === w) { // the run alone on its line: as much of it to a line as fits
+        let letters = [...line];
+        while (letters.length > 1 && wide(line)) {
+          let n = letters.length - 1;
+          while (n > 1 && wide(letters.slice(0, n).join(''))) n--;
+          out.push(letters.slice(0, n).join(''));
+          letters = letters.slice(n);
+          line = letters.join('');
+        }
+      }
     }
     out.push(line);
   }

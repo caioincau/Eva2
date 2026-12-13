@@ -118,7 +118,16 @@ export function flowText(flow) {
   ].join('\n');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Run as a program, not imported: the path it was started by is followed through its links first (server.mjs),
+// or `--check` run through a linked folder would check nothing and pass.
+const started = () => {
+  try {
+    return !!process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+};
+if (started()) {
   const text = flowText(buildFlow());
   if (process.argv.includes('--check')) {
     const same = fs.existsSync(OUT) && fs.readFileSync(OUT, 'utf8') === text;

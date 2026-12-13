@@ -32,11 +32,7 @@ export class Album extends Panel {
     this.ready = ready;
     this.pages = []; // album.prefile: page n's nine names
     this.unlocked = new Set();
-    try {
-      for (const i of JSON.parse(this.storage?.get('album') || '[]')) if (i >= 0 && i < 81) this.unlocked.add(i);
-    } catch {
-      // nothing kept yet
-    }
+    this.readKept();
     this.disabled = false;
     this.awaiting = false; // +0x644
     this.page = 0; // +0x664
@@ -60,6 +56,24 @@ export class Album extends Panel {
       sw('alb1rt', 9, 75, []),
     ];
     this.row = { highlight: -1 }; // Panel.open resets it; the album keeps its own highlight
+  }
+
+  /**
+   * Adds the unlocks kept in storage to those in hand. The list is written whole at each new unlock, so one that
+   * can't be read as it was written (cut short, say) is read for the numbers still in it: read as nothing, the
+   * next picture seen would write over every unlock it held.
+   */
+  readKept() {
+    const text = this.storage?.get('album');
+    if (!text) return;
+    let list;
+    try {
+      list = JSON.parse(text);
+    } catch {
+      list = (String(text).match(/\d+/g) || []).map(Number);
+    }
+    if (!Array.isArray(list)) return; // read, and not a list: not the album's
+    for (const i of list) if (Number.isInteger(i) && i >= 0 && i < 81) this.unlocked.add(i);
   }
 
   /** bmp.load, bmp.overlap, anime.load, anime.LoadAndMask, anime.lm (0x407ec0): unlocks the entry it names. */

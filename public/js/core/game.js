@@ -14,7 +14,7 @@ import { Timer } from './timer.js';
 import { Sound, CHANNEL } from './sound.js';
 import { SelectBox } from './select.js';
 import { CommandBar, StartPanel, SystemPanel } from './panels.js';
-import { Saves } from './saves.js';
+import { Saves, wellFormed } from './saves.js';
 import { Album } from './album.js';
 import { Stage } from './stage.js';
 import { EXE_COMMANDS, MERGED_SCRIPT, NAME_ARGS } from './commands.js';
@@ -708,6 +708,7 @@ export class Game {
 
   /** Whether a record still fits its script, which must be loaded. */
   fits(rec) {
+    if (!wellFormed(rec)) return false;
     const program = this.programOf(rec.stem);
     return !!program && this.placeIn(program, rec.at) !== null && !rec.stack.some((x) => this.placeIn(program, x) === null);
   }

@@ -1,6 +1,6 @@
 // Expressions as test03.exe reads them (docs/engine-spec.md, Control Flow, Expressions): `* / %` bind tighter,
-// and everything else (`+ - < <= > >= == != && ||`) runs left to right with one running value. Values are
-// 32-bit integers.
+// and everything else (`+ - < <= > >= == != && ||`) runs left to right with one running value. `&&` and `||` skip
+// their right side when the left decides it. Values are 32-bit integers.
 
 const OPERAND = /[A-Za-z0-9_.[\]]/;
 const TWO = ['<=', '>=', '==', '!=', '&&', '||'];
@@ -64,6 +64,12 @@ export function evaluate(text, operand, report = () => {}) {
   const toks = tokenizeExpr(text);
   let pos = 0;
   let stopped = false;
+  // inside the right side of an `&&` or `||` its left side has decided: read, so the expression goes on after it,
+  // but no name in it is looked up and nothing in it reported, as the original skips it
+  let skipped = 0;
+  const say = (s) => {
+    if (!skipped) report(s);
+  };
 
   // one operand, a bracketed group, or (at a group's start) nothing, which reads as 0
   const atom = () => {
@@ -77,7 +83,7 @@ export function evaluate(text, operand, report = () => {}) {
     }
     if (t.v !== undefined) {
       pos++;
-      return i32(operand(t.v));
+      return skipped ? 0 : i32(operand(t.v));
     }
     return 0; // an operator where an operand goes: a leading `-` subtracts from 0
   };
@@ -86,7 +92,7 @@ export function evaluate(text, operand, report = () => {}) {
     let v = atom();
     while (!stopped && toks[pos] && TIGHT.has(toks[pos].op)) {
       const op = toks[pos++].op;
-      v = apply(op, v, atom(), report);
+      v = apply(op, v, atom(), say);
     }
     return v;
   };
@@ -104,7 +110,12 @@ export function evaluate(text, operand, report = () => {}) {
         continue;
       }
       pos++;
-      v = apply(t.op, v, term(), report);
+      if ((t.op === '&&' && !v) || (t.op === '||' && v)) {
+        skipped++;
+        term(); // one operand with its `* / %`, or one bracketed group: what the running value would have met
+        skipped--;
+        v = t.op === '||' ? 1 : 0;
+      } else v = apply(t.op, v, term(), say);
     }
     return v;
   };

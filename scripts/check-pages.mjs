@@ -131,7 +131,7 @@ async function main() {
   reached.add('/site.json');
   for (const rel of publicFiles()) {
     const data = fs.readFileSync(path.join(PUBLIC_DIR, rel.slice(1)));
-    if (rel === '/index.html') same(rel, pageFor(data.toString('utf-8'), site), 'the start page as public/ has it now, with the copy\'s addresses');
+    if (rel === '/index.html') same(rel, pageFor(data.toString('utf-8'), siteJson), 'the start page as public/ has it now, with the copy\'s addresses');
     else same(rel, data, 'as public/ has it now');
   }
   const html = read('/index.html').toString('utf-8');
@@ -257,6 +257,7 @@ async function main() {
     }
   }
   if (String(siteJson.languages) !== String(SHOWN_LANGS.filter((l) => l !== 'ja' || store.japanese()))) wrong.push(`site.json's languages are ${siteJson.languages}`);
+  if (store.japaneseProblem()) wrong.push(`Japanese was not compared: ${store.japaneseProblem()}`);
 
   // ---- nothing extra, and the host's limits ----
   const extra = names.filter((f) => !reached.has(f));

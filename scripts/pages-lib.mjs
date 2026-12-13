@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { staticPath } from '../public/js/site-paths.js';
+import { readSite, staticPath } from '../public/js/site-paths.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -38,15 +38,30 @@ export const NOT_FOUND = `<!DOCTYPE html>
 </html>
 `;
 
-/** The folder named by `--out`, else dist/ in the project. */
+/**
+ * The folder named by `--out <folder>` or `--out=<folder>`, else dist/ in the project. Any other argument stops
+ * the script: one misread would have it build into, or check, dist/ where another folder was meant.
+ */
 export function outDirOf(argv = process.argv) {
-  const i = argv.indexOf('--out');
-  return path.resolve(i >= 0 && argv[i + 1] ? argv[i + 1] : path.join(ROOT, 'dist'));
+  let out = null;
+  const args = argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--out') out = args[++i] ?? '';
+    else if (a.startsWith('--out=')) out = a.slice('--out='.length);
+    else throw new Error(`Unknown argument ${a}: the only one is --out <folder>`);
+    if (!out) throw new Error('--out needs a folder');
+  }
+  return path.resolve(out ?? path.join(ROOT, 'dist'));
 }
 
-/** Every file under `dir`, as '/a/b.c', by the exact names the folder has them under. */
+/**
+ * Every file under `dir`, as '/a/b.c', by the exact names the folder has them under. Not .DS_Store, which Finder
+ * leaves in a folder it has shown: it is no build's, and the host is not sent it (Pages leaves it out too).
+ */
 export function walk(dir, rel = '', out = []) {
   for (const ent of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
+    if (ent.name === '.DS_Store') continue;
     const r = `${rel}/${ent.name}`;
     if (ent.isDirectory()) walk(dir, r, out);
     else out.push(r);
@@ -96,19 +111,22 @@ export function pageModules(entry) {
  * The start page as the copy has it: public/index.html with
  * - each /api/... address it names itself (the title screen's picture) turned into the copy's, since no script
  *   stands between the browser and those;
- * - site.json named in its head, which is how the page knows it is a static copy (public/js/site.js);
- * - the catalog and every module named there too. The modules name one another, so a browser finds them a level at
- *   a time, and only after the last does the page ask for site.json and then the catalog: on a host some way off,
- *   each step is a round trip. Named in the head, they all go out together.
- * `site` is the copy's site.json as readSite gives it.
+ * - site.json itself in its head, which is how the page knows it is a static copy (public/js/site.js): in the page,
+ *   not asked for, so it can't fail to come;
+ * - the catalog and every module named there. The modules name one another, so a browser finds them a level at a
+ *   time, and only after the last does the page ask for the catalog: on a host some way off, each step is a round
+ *   trip. Named in the head, they all go out together.
+ * `siteJson` is the copy's site.json.
  */
-export function pageFor(html, site) {
+export function pageFor(html, siteJson) {
+  const site = readSite(siteJson);
   const entry = /<script\b[^>]*\btype="module"[^>]*\bsrc="\/([^"]+)"/.exec(html);
   if (!entry || !html.includes('</head>')) throw new Error('index.html has no module of its own, or no head');
   const mapped = html.replace(/\b(src|href)="(\/api\/[^"]+)"/g, (_, attr, url) => `${attr}="${staticPath(url, site)}"`);
   const links = [
+    // no `<` as it is: nothing in the JSON can end the element early
+    `<script id="site" type="application/json">${JSON.stringify(siteJson).replace(/</g, '\\u003c')}</script>`,
     // what fetch() asks for is found again only if the link asked for it in the same way: crossorigin
-    '<link id="site" rel="preload" href="/site.json" as="fetch" crossorigin>',
     `<link rel="preload" href="${staticPath('/api/catalog/en', site)}" as="fetch" crossorigin>`,
     ...pageModules(entry[1]).map((rel) => `<link rel="modulepreload" href="/${rel}">`),
   ];
@@ -220,16 +238,28 @@ export function run(cmd, args, input = null) {
   });
 }
 
-/** Runs `fn` for each item, `limit` at a time. */
+/**
+ * Runs `fn` for each item, `limit` at a time. Once one fails no further item is started, and the failure is thrown
+ * when those already under way have ended: the rest of a long list is not worked through for nothing, and nothing
+ * is still running when the caller hears of it.
+ */
 export async function each(items, limit, fn) {
   let next = 0;
+  let failed = false;
   const worker = async () => {
-    while (next < items.length) {
+    while (next < items.length && !failed) {
       const i = next++;
-      await fn(items[i], i);
+      try {
+        await fn(items[i], i);
+      } catch (err) {
+        failed = true;
+        throw err;
+      }
     }
   };
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
+  const ended = await Promise.allSettled(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
+  const first = ended.find((e) => e.status === 'rejected');
+  if (first) throw first.reason;
 }
 
 export const WORKERS = Math.max(1, (os.availableParallelism?.() ?? os.cpus().length) - 1);

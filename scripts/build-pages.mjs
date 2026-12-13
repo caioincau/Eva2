@@ -1,6 +1,6 @@
 // A static copy of the port for a host with no server of its own, such as Cloudflare Pages, and for the apps:
 // the page as public/ has it, and every answer the development server would give it, each a file at an address of
-// its own (public/js/site-paths.js says where). The page finds site.json named in its head and fetches from those
+// its own (public/js/site-paths.js says where). The page finds site.json in its own head and fetches from those
 // addresses (public/js/site.js).
 //
 //   npm run build:pages [-- --out <folder>]      (default: dist)
@@ -68,19 +68,36 @@ function checkOut(out) {
 }
 
 /**
- * Empties `out` if an earlier build made it, which the first line of its _headers says (written first, so even a
- * build that stopped part way left it); refuses a folder with anything else in it.
+ * Whether a build may replace `dir`: it is not there, or empty, or an earlier build made it, which the first line
+ * of its _headers says (written first, so even a build that stopped part way left it).
+ */
+function ours(dir) {
+  if (!fs.existsSync(dir)) return true;
+  const names = fs.readdirSync(dir).filter((n) => n !== '.DS_Store');
+  return !names.length || (names.includes('_headers') && fs.readFileSync(path.join(dir, '_headers'), 'utf-8').split('\n')[0] === MARK);
+}
+
+/**
+ * The copy is written beside `out`, in a folder of its own, and takes `out`'s place only when it is whole
+ * (putInPlace): a build that fails while writing leaves the last good copy as it was, where it used to leave it
+ * emptied. Gives the two folders beside `out`: the one to write in, new and empty, and the one the old copy is
+ * moved to for the moment of the change. Each of the three must be one a build may replace; any other is refused.
  */
 function prepare(out) {
-  if (fs.existsSync(out)) {
-    const names = fs.readdirSync(out);
-    const ours = () => fs.readFileSync(path.join(out, '_headers'), 'utf-8').split('\n')[0] === MARK;
-    if (names.length && !(names.includes('_headers') && ours())) {
-      throw new Error(`${out} has files no build put there; give an empty or new folder with --out`);
-    }
-    fs.rmSync(out, { recursive: true, force: true });
+  const beside = { work: `${out}.building`, old: `${out}.replaced` };
+  for (const dir of [out, beside.work, beside.old]) {
+    checkOut(dir);
+    if (!ours(dir)) throw new Error(`${dir} has files no build put there; give an empty or new folder with --out`);
   }
-  fs.mkdirSync(out, { recursive: true });
+  for (const dir of [beside.work, beside.old]) fs.rmSync(dir, { recursive: true, force: true }); // what a stopped build left
+  fs.mkdirSync(beside.work, { recursive: true });
+  return beside;
+}
+
+function putInPlace(out, { work, old }) {
+  if (fs.existsSync(out)) fs.renameSync(out, old);
+  fs.renameSync(work, out);
+  fs.rmSync(old, { recursive: true, force: true });
 }
 
 class Output {
@@ -189,6 +206,8 @@ async function main() {
   if (missing) throw new Error(`${missing}. Nothing was built.`);
 
   const store = createStore();
+  // files that are there and can't be read: the server goes on without Japanese, a copy must not be made without it
+  if (store.japaneseProblem()) throw new Error(`${store.japaneseProblem()}. Nothing was built.`);
   const japanese = !!store.japanese();
   const langs = ['en', 'ru', ...(japanese ? ['ja'] : [])];
   console.log(`[build-pages] English from ${copyDir('en')}`);
@@ -298,14 +317,14 @@ async function main() {
     sounds: { ext: OPUS_EXT, other: { [FLAC_EXT]: sounds.filter((s) => s.ext === FLAC_EXT).map((s) => s.stem).sort() } },
   };
   const site = readSite(siteJson);
-  prepare(out);
-  const o = new Output(out);
+  const beside = prepare(out);
+  const o = new Output(beside.work);
   o.write('_headers', HEADERS, 'the host\'s');
   o.write('404.html', NOT_FOUND, 'the host\'s');
   o.write('site.json', JSON.stringify(siteJson), 'data');
   for (const rel of publicFiles()) {
     const data = fs.readFileSync(path.join(PUBLIC_DIR, rel));
-    o.write(rel.slice(1), rel === '/index.html' ? pageFor(data.toString('utf-8'), site) : data, 'the page');
+    o.write(rel.slice(1), rel === '/index.html' ? pageFor(data.toString('utf-8'), siteJson) : data, 'the page');
   }
   // the server's own answers, as they are
   const answer = (url, kind) => {
@@ -319,6 +338,7 @@ async function main() {
   for (const p of [...pictures, ...sounds].sort((a, b) => (a.rel < b.rel ? -1 : 1))) o.copy(p.rel, p.file, p.kind);
 
   if (o.count > MAX_FILES) throw new Error(`${o.count} files: Cloudflare Pages takes ${MAX_FILES}`);
+  putInPlace(out, beside);
   for (const [kind, k] of Object.entries(o.kinds).sort()) console.log(`  ${kind.padEnd(26)} ${String(k.files).padStart(5)} files ${mb(k.bytes).padStart(9)}`);
   console.log(`[build-pages] ${out}: ${o.count} files, ${mb(o.bytes)}; the largest is ${o.largest.rel}, ${mb(o.largest.size)}; ${((Date.now() - started) / 1000).toFixed(0)} s`);
   console.log('[build-pages] npm run check:pages compares it with the server.');

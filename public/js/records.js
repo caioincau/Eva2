@@ -3,6 +3,8 @@
 // is a save's record as the core makes it (core/game.js, Checkpoints). Also the whole of the browser's storage for
 // this game written to a file and read back, to move saves to another browser.
 
+import { wellFormed } from './core/saves.js';
+
 const VERSION = 1;
 const FILE_APP = 'girlfriend-of-steel-2nd';
 // what a save file may bring in: the slots, the quick save, which of them was made last, the entries, the album's
@@ -27,9 +29,12 @@ export class Records {
     this.entries = {};
     try {
       const kept = JSON.parse(this.storage.get('entries') || '{}');
-      if (kept.version === VERSION) this.entries = kept.entries || {};
+      const all = kept?.version === VERSION && kept.entries;
+      if (!all || typeof all !== 'object' || Array.isArray(all)) return;
+      // each entry on its own: a damaged one is a scene not visited, and the others stay
+      for (const [stem, rec] of Object.entries(all)) if (wellFormed(rec)) this.entries[stem] = rec;
     } catch {
-      // nothing kept yet
+      // nothing kept yet, or not ours
     }
   }
 
@@ -53,7 +58,7 @@ export class Records {
   get quick() {
     try {
       const rec = JSON.parse(this.storage.get('quick') || 'null');
-      return rec && rec.version === VERSION ? rec : null;
+      return rec && rec.version === VERSION && wellFormed(rec) ? rec : null;
     } catch {
       return null;
     }
