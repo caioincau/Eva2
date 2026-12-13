@@ -11,7 +11,7 @@ import { MainMenu, menuLayout } from '../public/js/main-menu.js';
 import { AlbumView, albumLayout, anchorOf, cropOf, CELL_RATIO } from '../public/js/album-view.js';
 import { ALBUM_PICTURES } from '../public/js/core/album.js';
 import { Assets } from '../public/js/assets.js';
-import { menuFrames } from '../public/js/core/timing.js';
+import { menuFrames, MENU_MS } from '../public/js/core/timing.js';
 import { FlowView } from '../public/js/flow-view.js';
 import { NODES, CHAPTERS } from '../public/js/flow-data.js';
 import { KEY, SystemPanel } from '../public/js/core/panels.js';
@@ -268,6 +268,73 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('confirm, leaving Yes restores No', panel.page.control, 'no');
   answer({ click: true, pointer: { x: x + 20, y: y + 20 } });
   same('confirm, clicking Yes runs the action once', jumps, 1);
+  // A double click on what asks (the Quick load lamp's top is under Yes): its second click answers nothing
+  const at = { x: x + 20, y: y + 20 };
+  const again = async () => { // the action over and the panel closed by it: open again, on a new question
+    await null;
+    await null;
+    panel.state = 0;
+    panel.open(true);
+    jump();
+  };
+  await again();
+  panel.tick({ pointer: at });
+  for (let i = 0; i < 8; i++) panel.tick({ pointer: at }); // 150 ms on
+  answer({ click: true, moved: true, pointer: at });
+  same('confirm, the second click of a double click answers nothing', [jumps, panel.busy, panel.page.name], [1, false, 'confirm']);
+  for (let i = 0; i < Math.round(400 / MENU_MS); i++) panel.tick({ pointer: at });
+  answer({ click: true, moved: true, pointer: at });
+  same('confirm, a click on Yes once the question has been up a while', jumps, 2);
+  await again();
+  panel.tick({});
+  answer({ click: true, moved: true, pointer: at });
+  same('confirm, a tap at once with no pointer known answers nothing', [jumps, panel.busy, panel.page.name], [2, false, 'confirm']);
+  panel.tick({ pointer: { x: 100, y: 200 } });
+  panel.tick({ pointer: { x: 130, y: 240 } });
+  answer({ click: true, moved: true, pointer: at });
+  same('confirm, a click at once after the pointer has moved is an answer', jumps, 3);
+}
+
+// A dial goes by how far the wheel or the finger has travelled, not by how many ticks brought some travel; and the
+// hint is looked for once a pause.
+{
+  const kept = memory();
+  const settings = new Settings(kept);
+  let searches = 0;
+  const stops = [];
+  const panel = new PausePanel({
+    closed() {},
+    lang: () => 'en',
+    langs: () => ['en'],
+    settings,
+    records: { quick: null, visited: () => false },
+    game: () => ({ typing: 1, program: { stem: 't1102' } }),
+    touch: () => false,
+    do: { isFull: () => false, hint: (stopped) => { searches++; stops.push(stopped); return new Promise(() => {}); } },
+  });
+  panel.open(true);
+  panel.go('settings');
+  const { rows, dials } = panel.m.controls.settings;
+  const over = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h - 4 });
+  for (let i = 0; i < 20; i++) panel.tick({ scroll: 4, pointer: over(dials[1]) });
+  same('a dial under a trackpad: 80 pixels of scroll are two levels', settings.get('music'), VOLUME_STEPS - 2);
+  panel.tick({ scroll: -100, pointer: over(dials[1]) });
+  same('a dial under a wheel: a notch is one level', settings.get('music'), VOLUME_STEPS - 1);
+  for (let i = 0; i < 9; i++) panel.tick({ scroll: 4, pointer: over(dials[0]) });
+  for (let i = 0; i < 9; i++) panel.tick({ scroll: 4, pointer: over(dials[2]) });
+  same('a dial: the travel over one dial is not another\'s', [settings.get('voice'), settings.get('se')], [VOLUME_STEPS, VOLUME_STEPS]);
+  same('the settings page has its six rows and three dials', [rows.length, dials.length], [6, 3]);
+  panel.back();
+  panel.go('hint', { control: 'hint' });
+  panel.back();
+  panel.go('hint', { control: 'hint' });
+  same('the hint is looked for once a pause', [searches, stops[0]()], [1, false]);
+  panel.close();
+  for (let i = 0; i < 60; i++) panel.tick({});
+  same('the search is told to stop once the panel has closed', [panel.state, stops[0]()], [0, true]);
+  panel.open(true);
+  panel.go('hint', { control: 'hint' });
+  same('and looked for again at the next pause', [searches, stops[0](), stops[1]()], [2, true, false]);
 }
 
 // ---- the settings: kept, read back, and what is not a setting's value left out ----

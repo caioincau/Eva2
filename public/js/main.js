@@ -215,7 +215,11 @@ const panel = new PausePanel({
     fullscreen: toggleFull,
     exportFile,
     importFile,
-    hint: () => findHint(game, { script: (stem) => assets.script(stem) }),
+    // `stopped`: whether the panel has no more use for the answer; the search ends at its next pause then
+    hint: (stopped) => findHint(game, {
+      script: (stem) => assets.script(stem),
+      pause: () => new Promise((resolve, reject) => { setTimeout(() => (stopped?.() ? reject(new Error('stopped')) : resolve())); }),
+    }),
   },
 });
 const strip = new Strip({ lang: () => lang, isFull, touch: () => touching(), scale: () => view.strip.s });
@@ -456,31 +460,37 @@ function stopSkip() {
 const canSkip = () => game.select.state === 0 && !game.panelOpen();
 
 let autoAt = null;
-let voiceHeard = false;
+// Which line a voice is of: the voice channel's end as last seen, and how many click waits had ended when it
+// changed (`game.clicks`). A voice begun since the last click wait ended is the line's own; one still sounding from
+// the line before, which a hand's click or a skip left behind, is not. Seen after every tick, a skip's too.
+let voiceEnd = 0;
+let voiceLine = -1;
+function noteVoice() {
+  const end = game.sound.ch(CHANNEL.voice).until;
+  if (end === voiceEnd) return;
+  voiceEnd = end;
+  voiceLine = end ? game.clicks : -1; // 0: silenced by a load or a jump
+}
 /** Auto-advance: a click of its own once a line has been read, in a text's click wait and nowhere else. */
 function autoClick(input) {
-  const playing = game.sound.playing(CHANNEL.voice);
   const waiting = game.wait.click && game.text.marker && game.text.state === 1 && game.select.state === 0 && !game.panelOpen();
   if (!waiting) {
-    if (autoAt !== null) voiceHeard = false; // the line went on
-    else voiceHeard ||= playing;
     autoAt = null;
     return;
   }
   if (!settings.get('auto')) return;
-  if (playing) {
-    voiceHeard = true;
+  const voiced = voiceLine === game.clicks;
+  if (voiced && game.sound.playing(CHANNEL.voice)) { // its voice is heard out first
     autoAt = null;
     return;
   }
   if (autoAt === null) {
     const letters = game.text.lines.reduce((n, cells) => n + (cells || []).reduce((m, c) => m + c.text.length, 0), 0);
-    autoAt = now() + (voiceHeard ? 500 : 700 + 55 * letters); // after a voice a beat; with none, time to read
+    autoAt = now() + (voiced ? 500 : 700 + 55 * letters); // after its voice a beat; with none, time to read
   }
   if (now() >= autoAt) {
     input.click = true;
     autoAt = null;
-    voiceHeard = false;
   }
 }
 
@@ -684,20 +694,31 @@ window.addEventListener('keydown', (e) => {
   // Enter and Space on a control are the control's own (the strip's buttons); every other key is the game's
   if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof HTMLElement && e.target.closest('button, a, input, select, textarea')) return;
   const plain = !e.ctrlKey && !e.metaKey && !e.altKey;
-  if (e.key === 'Enter' && e.altKey) toggleFull();
-  else if (e.key === 'Enter' || e.key === ' ') {
-    if (skipping) stopSkip();
+  // A key held down comes again and again. The arrows move on by it, and Enter and Space read on through a scene's
+  // lines; every other key acts once a press, and a held Enter or Space picks nothing: not a choice, a switch, nor
+  // the answer to a page that came up under it (Start's New game or Continue, the Pause Panel's Resume).
+  const held = e.repeat;
+  if (e.key === 'Enter' && e.altKey) {
+    if (!held) toggleFull();
+  } else if (e.key === 'Enter' || e.key === ' ') {
+    if (held && (panel.active || !canSkip())) {
+      // nothing
+    } else if (skipping) stopSkip();
     else pending.enter = true;
   } else if (e.key === 'Escape') {
     // Esc is the way out and back everywhere: out of a skip, back a page in the Pause Panel, out of the game's
     // system panel or album as in the original, and from the game itself (its start panel too) into the Pause Panel
-    if (skipping) stopSkip();
+    if (held) {
+      // nothing
+    } else if (skipping) stopSkip();
     else if (panel.active || game.systemPanel.state !== 0 || game.album.shown()) pending.esc = true;
     else openPause();
   } else if (KEYS[e.key]) pending.keys.push(KEYS[e.key]);
-  else if (e.code === 'KeyP' && plain) togglePause();
-  else if ((e.code === 'KeyL' || e.key === 'l' || e.key === 'L') && plain) switchLanguage(); // KeyL: the same key with a Russian layout, where it types д
-  else return;
+  else if (e.code === 'KeyP' && plain) {
+    if (!held) togglePause();
+  } else if ((e.code === 'KeyL' || e.key === 'l' || e.key === 'L') && plain) { // KeyL: the same key with a Russian layout, where it types д
+    if (!held) switchLanguage();
+  } else return;
   e.preventDefault();
 });
 window.addEventListener('keyup', (e) => {
@@ -840,8 +861,11 @@ function loop(real) {
       owed += t - last;
       last = t;
       const fast = skipping || ctrlHeld || twoFingers;
-      const frame = fast ? FRAME_MS / SKIP_SPEED : FRAME_MS; // the time a game frame takes
-      const most = skipping ? SKIP_TICKS : fast ? SKIP_MOST : 4;
+      // Ctrl or two fingers held where nothing can be skipped (a choice, a command bar, a panel) change nothing:
+      // the game keeps its own pace there
+      const quick = fast && canSkip();
+      const frame = quick ? FRAME_MS / SKIP_SPEED : FRAME_MS; // the time a game frame takes
+      const most = skipping ? SKIP_TICKS : quick ? SKIP_MOST : 4;
       let ran = 0;
       while ((skipping || owed >= frame) && ran < most && !game.ended && !panel.active) {
         if (SMOOTH) before = capture(game);
@@ -851,12 +875,13 @@ function loop(real) {
           else if (skipping) stopSkip(); // a choice: the skip is over
         } else autoClick(input);
         game.tick(input);
+        noteVoice();
         if (!skipping) owed -= frame;
         ran++;
       }
       albumGone();
       if (skipping || owed > frame * most) owed = 0; // too far behind: drop the debt rather than race
-      if (!fast && SMOOTH && before) between = new Between(before, owed / FRAME_MS);
+      if (!quick && SMOOTH && before) between = new Between(before, owed / FRAME_MS);
     }
     look();
     if (!introduced && isStory(game.program?.stem)) { // the tabs show themselves once, over the first scene and not the start panel
@@ -942,6 +967,10 @@ async function start(card) {
     settingsChanged: ({ typing }) => storage.set('typing', String(typing)),
     entered,
   };
+  assets.again(); // Play again: what the network failed to bring before is asked for anew
+  autoAt = null;
+  voiceEnd = 0;
+  voiceLine = -1;
   game = new Game({ lang, catalog, env, settings: { typing: storage.get('typing') === '0' ? 0 : 1, extras: true, separateMenus: true } });
   game.album.onPick = albumScene;
   // the system panel's close box is drawn larger than the art's (render.js), and is hit where it is drawn

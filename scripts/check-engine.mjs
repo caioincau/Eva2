@@ -10,6 +10,7 @@
 //   6. Drawing between frames (public/js/smooth.js) leaves the game as it was: the same lines, waits and random
 //      draws with it as without; what stood still between two frames is drawn exactly where it stands; and on the
 //      routes played, scrolls, fades and slides do glide.
+//   7. The timer's start, the panels between one opening and the next, and a save that no longer fits its script.
 import { createStore } from '../server/store.mjs';
 import { evaluate, splitAssignment } from '../public/js/core/expr.js';
 import { TextWindow } from '../public/js/core/text-window.js';
@@ -23,6 +24,7 @@ import { KEY } from '../public/js/core/panels.js';
 import { parseScript } from '../server/script-parser.mjs';
 import { play } from './headless-player.mjs';
 import { capture, Between } from '../public/js/smooth.js';
+import { Timer } from '../public/js/core/timer.js';
 
 const store = createStore();
 let failures = 0;
@@ -362,6 +364,71 @@ if (store.japanese()) {
   }
   check('between frames: a photo window\'s scroll, colour fade and overlap glide, and the overlap glides out', n.scroll > 0 && n.colour > 0 && n.overlap > 0 && n.end === 1 && !n.wrong,
     `scroll ${n.scroll}, colour ${n.colour}, overlap ${n.overlap}, end ${n.end}, wrong ${n.wrong}`);
+}
+
+// ---- 7. the timer's start, the panels between openings, a save that no longer fits ----
+{
+  let clock = 0;
+  const t = new Timer(() => clock);
+  t.wait(300);
+  clock = 60000;
+  t.start();
+  t.delta(50); // as at t2202:131: half a second from the start, not from a target an hour old
+  const held = !t.reached();
+  clock += 500;
+  check('timer: timer.start puts the target at 0, so the timer.delta after it waits its own time', t.target === 50 && held && t.reached(), `target ${t.target}`);
+
+  const kept = new Map();
+  const storage = { get: (k) => kept.get(k) ?? null, set: (k, v) => kept.set(k, v), remove: (k) => kept.delete(k) };
+  const atBar = (g) => g.program?.stem === 't1104' && g.bar.state === 1 && g.wait.state !== 0 && g.program.ins[g.pc - 1]?.ins.word === 'command.select';
+  const { game: g, reports } = play(store, { until: 'none', stop: atBar, storage, frames: 40000 });
+  // a press begun as the bar closed never finishes: its switch is not lit at the next opening, nor after a load
+  const bar = g.bar;
+  const light = () => {
+    bar.press = { index: 0, left: 3 };
+    bar.row.switches[0].lit = true;
+  };
+  light();
+  bar.shut();
+  const afterShut = bar.row.switches[0].lit;
+  light();
+  bar.open();
+  check('panels: no switch stays lit from one opening to the next', !afterShut && !bar.row.switches[0].lit && bar.press === null);
+  bar.openNow();
+
+  // the system panel takes a pick only while it is open: not as it slides in, not as it slides out
+  const sys = g.systemPanel;
+  sys.start(g.saves.used, true, 1);
+  const sliding = sys.input({ rclick: true });
+  sys.openNow(g.saves.used);
+  sys.row.highlight = 26; // the sound knob
+  sys.close();
+  const closing = sys.input({ click: true }) || sys.input({ rclick: true });
+  check('system panel: no pick and no knob turned while it slides', !sliding && !closing && sys.knobs[0] === true && sys.state === 3, `state ${sys.state}, knobs ${sys.knobs}`);
+  sys.openNow(g.saves.used);
+  check('system panel: right click is the close box while it is open', sys.input({ rclick: true }) === true && sys.command[0] === 5);
+  sys.shut();
+
+  // a save whose savepoint line the script no longer has: reported, and the panel back for another pick
+  g.save(3);
+  const rec = JSON.parse(kept.get('save3'));
+  kept.set('save3', JSON.stringify({ ...rec, at: { pc: 99999, line: 99999, word: 'savepoint' } }));
+  const errors = reports.error.length;
+  const at = `${g.program.stem}:${g.pc}`;
+  g.loadSave(3);
+  check('a save that no longer fits: reported, the game where it was, the system panel back', reports.error.length === errors + 1 && `${g.program.stem}:${g.pc}` === at && sys.state === 2 && !sys.held,
+    `${reports.error.at(-1)}; panel state ${sys.state}`);
+  // with the port's checkpoints: back at the last one (here the scene's savepoint), as a load of it, the panels shut
+  sys.shut();
+  g.extras = true;
+  g.mark(false);
+  const sp = g.checkpoint && g.placeIn(g.program, g.checkpoint.at);
+  g.vars.setIfPresent('savepoint.flag', 0);
+  g.load('t1100'); // as tsystem leaves it: somewhere to come back from
+  g.loadSave(3);
+  check('a save that no longer fits, with checkpoints: the game back at its last savepoint, no panel up, no wait pending',
+    sp !== null && g.program.stem === 't1104' && g.pc === sp && g.jumped === false && g.vars.get('savepoint.flag').value === 1 && sys.state === 0 && g.bar.state === 0 && g.wait.state === 0 && reports.error.length === errors + 2,
+    `${g.program.stem}:${g.pc}, savepoint at ${sp}`);
 }
 
 console.log(failures ? `${failures} check(s) failed.` : 'All checks passed.');

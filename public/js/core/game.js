@@ -51,6 +51,7 @@ export class Game {
     this.typing = settings.typing ?? 1;
     this.extras = !!settings.extras;
     this.checkpoint = null; // the port's: the last consistent place, as a record (Checkpoints, below)
+    this.clicks = 0; // the port's: click waits ended so far, however they ended (the page's auto-advance tells lines apart by it)
     this.onPrint = null; // the port's: (texts by language) for each print, for the page's log
     this.vars = new Variables((s) => this.error(s));
     this.text = new TextWindow(lang);
@@ -445,6 +446,7 @@ export class Game {
   }
 
   clearWait(state = 0) {
+    if (this.wait?.click) this.clicks++; // a click wait ended, by a click, a skip, a jump or a load
     this.wait = { state, text: false, click: false, sound: false, timer: false };
   }
 
@@ -739,6 +741,25 @@ export class Game {
   }
 
   /**
+   * A save that can't be loaded, found only at saveload.load: by then `tsystem` has closed the panel, faded the
+   * sound out and gone to black, and its loop would ask to load the same slot again for ever. The port goes back
+   * to its last checkpoint (the scene's last savepoint or first line; the title at the title), as a load of it
+   * would. Without checkpoints the panel comes back, so the script's loop waits for another pick.
+   */
+  afterMisfit() {
+    const back = this.checkpoint;
+    if (back && this.fits(back)) {
+      this.resetPresentation();
+      this.applyRecord(back);
+      if (!back.entry) this.jumped = false; // the runner steps past the savepoint; an entry runs from its first line
+      return;
+    }
+    this.saves.rescan();
+    this.systemPanel.start(this.saves.used, !this.sound.muted, this.typing);
+    this.vars.setIfPresent('flagSYSTEMPANEL', 1);
+  }
+
+  /**
    * saveload.load n (0x41af30): the saved script loaded as `load` does it, the variables set by name, the levels
    * and the music restored, savepoint.flag set, and the script going on from the line after the savepoint.
    * A slot with no save does nothing.
@@ -748,6 +769,7 @@ export class Game {
     if (!rec) return;
     if (!this.fits(rec)) {
       this.error(`save ${n} doesn't fit script ${rec.stem} any more`);
+      this.afterMisfit();
       return;
     }
     this.applyRecord(rec);

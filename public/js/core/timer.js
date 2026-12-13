@@ -14,10 +14,11 @@ export class Timer {
     return this.running ? Math.floor((this.now() - this.base) / 10) : this.stopped;
   }
 
-  /** timer.start: from 0, running. */
+  /** timer.start: from 0, running, and the target at 0 with it (0x418d50), so a timer.delta after it counts from the start. */
   start() {
     this.base = this.now();
     this.running = true;
+    this.target = 0;
   }
 
   /** timer.end */

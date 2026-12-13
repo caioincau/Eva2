@@ -109,6 +109,12 @@ export class Panel {
     this.press = null;
     this.picked = false;
     this.row.highlight = -1;
+    this.unlight();
+  }
+
+  /** No switch stays lit by a press that never finished (one begun as the panel closed, or cut off by a load). */
+  unlight() {
+    for (const s of this.row.switches || []) s.lit = false; // the album keeps no row of switches
   }
 
   close() {
@@ -124,6 +130,7 @@ export class Panel {
     this.count = 0;
     this.motion = null;
     this.press = null;
+    this.unlight();
     this.y = this.slide ? this.from : this.to;
   }
 
@@ -373,8 +380,13 @@ export class SystemPanel extends Panel {
     this.nudgeAt = this.nudge.map((m) => (m ? m.tick()[0] : 0));
   }
 
-  /** A press on a switch, a knob turned at once, or right click / Esc: the close box at once, with no press. */
+  /**
+   * A press on a switch, a knob turned at once, or right click / Esc: the close box at once, with no press. Only
+   * while the panel is open (0x40b480 returns nothing in any other state): a click or a right click as it slides
+   * is no pick.
+   */
   input(inp) {
+    if (this.state !== 1) return false;
     if (this.picked) {
       this.picked = false;
       return true;

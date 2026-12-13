@@ -24,6 +24,14 @@ const BACK = 1;
 const NOTE_FRAMES = menuFrames(110); // about four seconds
 const SLIDE_FRAMES = menuFrames(8);
 const PRESS_FRAMES = menuFrames(2);
+// A question takes no click for this long after it comes up unless the pointer has moved since: the second click
+// of a double click lands where the first did, which is on Yes for some of the controls that ask (the Quick load
+// lamp, a box of the chart), and would answer a question nobody has read
+const ASK_GUARD = Math.round(400 / MENU_MS);
+const ASK_MOVED = 8; // in the panel's pixels
+// A dial moves a level for each of these the wheel or a finger travels; a wheel's whole notch is one level as before
+const DIAL_STEP = 40;
+const WHEEL_NOTCH = 50;
 const PLATE = { body: 'rgb(246,243,219)', light: 'rgb(255,255,244)', shade: 'rgb(180,176,159)', ink: 'rgb(75,74,66)', edge: 'rgb(119,117,105)' };
 const DESK = { phone: false, controls: controlsLayout() };
 
@@ -139,6 +147,7 @@ export class PausePanel {
       const last = this.host.do.latest();
       this.pages = [{ name: 'begin', control: last ? 'continue' : 'fresh', last, keyboard: true }];
     } else this.pages = root === 'settings' ? [{ name: 'settings', at: 0, keyboard: true }] : [{ name: 'main', control: 'resume', keyboard: true }];
+    this.hint = null; // a new pause: the hint is looked for again
     this.note = null;
     this.busy = false;
     this.press = null;
@@ -482,10 +491,18 @@ const PAGES = {
       if (!p || !(inp.moved || inp.click || inp.scroll)) return;
       const i = [...rows, ...dials].findIndex(r => inside(p, r));
       if (i < 0) return;
+      if (page.wheelAt !== i) page.wheel = 0; // the travel so far was over another dial
+      page.wheelAt = i;
       page.at = i;
       if (i >= rows.length) {
-        if (inp.scroll) list[i].change(-Math.sign(inp.scroll));
-        else if (inp.click) {
+        if (inp.scroll) {
+          // a trackpad or a finger sends a few pixels every tick, a wheel a notch at a time: by the pixels, not the ticks
+          const notch = Math.abs(inp.scroll) >= WHEEL_NOTCH;
+          page.wheel = notch ? 0 : (page.wheel || 0) + inp.scroll;
+          const steps = notch ? Math.sign(inp.scroll) : Math.trunc(page.wheel / DIAL_STEP);
+          if (!notch) page.wheel -= steps * DIAL_STEP;
+          if (steps) list[i].change(-steps);
+        } else if (inp.click) {
           const step = dialHit(dials[i - rows.length], p);
           if (step) list[i].change(step);
         }
@@ -557,12 +574,19 @@ const PAGES = {
         page.control = k === KEY.up || k === KEY.left ? 'yes' : 'no';
         page.keyboard = true;
       }
-      const under = inp.pointer && (inp.moved || inp.click) && Object.keys(keys).find(id => inside(inp.pointer, keys[id]));
+      // where the pointer was as the question came up (or is first seen), in this page's own pixels: the chart's
+      // are the window's
+      page.age = (page.age || 0) + 1;
+      if (!page.from && inp.pointer) page.from = { ...inp.pointer };
+      if (page.from && inp.pointer && Math.hypot(inp.pointer.x - page.from.x, inp.pointer.y - page.from.y) >= ASK_MOVED) page.stirred = true;
+      const click = inp.click && (page.age > ASK_GUARD || !!page.stirred);
+      const under = inp.pointer && (inp.moved || click) && Object.keys(keys).find(id => inside(inp.pointer, keys[id]));
       if (under) {
         page.control = under;
         page.keyboard = false;
       } else if (inp.moved && !page.keyboard) page.control = 'no';
-      if (inp.click ? !under : !inp.enter) return;
+      if (inp.click && !click) return;
+      if (click ? !under : !inp.enter) return;
       const control = page.control;
       const then = () => {
         panel.back();
@@ -712,9 +736,13 @@ const PAGES = {
   // Keep a long route scrollable while the same quick actions stay at hand.
   hint: {
     enter(panel) {
+      // one search a pause: the game stands still while the panel is up, so the page come back to shows what was
+      // found the first time, and a second search doesn't take the first one's time
+      if (panel.hint) return;
       const hint = { found: null, scroll: 0, height: 0 };
       panel.hint = hint;
-      panel.host.do.hint().then((found) => { hint.found = found; }, () => { hint.found = { kind: 'none' }; });
+      // the search ends once the panel has closed (the game moves on) or has opened again on a new pause
+      panel.host.do.hint(() => !panel.active || panel.hint !== hint).then((found) => { hint.found = found; }, () => { hint.found = { kind: 'none' }; });
     },
     move(panel, by) {
       const hint = panel.hint;

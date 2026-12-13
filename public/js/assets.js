@@ -21,6 +21,21 @@ const PARALLEL = 6;
 // panel showing where each frame was not in yet. One script's prefetch can be over 200 MB, most of it music.
 const BUDGET = 384 * 1024 * 1024;
 const KEEP_MS = 5000;
+// A file the network didn't bring (no answer, a connection cut, a server's 5xx) is asked for again: by itself after
+// each of RETRY_MS, the game waiting meanwhile as for any file on its way, and after that it has failed, as before,
+// so the game goes on without it; wanted again AGAIN_MS or more later (the next line that names it, Play again), it
+// gets the same tries anew. A file the server says it hasn't (a 4xx), or one that came but can't be read, has
+// failed for good: asking again would bring the same.
+const RETRY_MS = [1000, 3000];
+const AGAIN_MS = 5000;
+/** What can't be read once it is here fails for good. */
+const read = async (reading) => {
+  try {
+    return await reading();
+  } catch (err) {
+    throw Object.assign(err instanceof Error ? err : new Error(String(err)), { final: true });
+  }
+};
 const sizeOf = (v) => {
   if (!v || typeof v !== 'object') return 0;
   if ('numberOfChannels' in v) return v.length * v.numberOfChannels * 4; // an AudioBuffer: 32-bit floats
@@ -35,7 +50,7 @@ export class Assets {
     this.own = {}; // per language: the pictures it has its own of, { differ: { kind: Set }, only: { kind: Set } }
     this.report = report;
     this.audioContext = null; // set once the player has pressed start
-    this.items = new Map(); // key → { state: 'loading' | 'done' | 'failed', value }
+    this.items = new Map(); // key → { state: 'queued' | 'loading' | 'retrying' | 'done' | 'failed', value }
     this.queue = [];
     this.running = 0;
     this.bytes = 0; // decoded bytes held
@@ -99,14 +114,28 @@ export class Assets {
         this.queue.splice(this.queue.indexOf(item), 1);
         this.queue.unshift(item);
       }
+      if (item.state === 'failed' && !item.final && now() - item.failedAt >= AGAIN_MS) { // the network's failure, a while ago
+        item.tries = 0;
+        this.enqueue(item, first);
+      }
       return item;
     }
     const fresh = { kind, name, src, key, state: 'queued', value: null };
     this.items.set(key, fresh);
-    if (first) this.queue.unshift(fresh);
-    else this.queue.push(fresh);
-    this.pump();
+    this.enqueue(fresh, first);
     return fresh;
+  }
+
+  enqueue(item, first) {
+    item.state = 'queued';
+    if (first) this.queue.unshift(item);
+    else this.queue.push(item);
+    this.pump();
+  }
+
+  /** Play again: what the network failed to bring is asked for anew as soon as it is wanted. */
+  again() {
+    for (const item of this.items.values()) if (item.state === 'failed' && !item.final) item.failedAt = -Infinity;
   }
 
   /**
@@ -139,8 +168,18 @@ export class Assets {
           if (this.bytes > BUDGET) this.trim();
         })
         .catch((err) => {
+          const tries = item.tries = (item.tries || 0) + 1;
+          if (!err?.final && tries <= RETRY_MS.length) {
+            item.state = 'retrying'; // neither in nor failed: what waits for it waits on
+            setTimeout(() => {
+              if (this.items.get(item.key) === item) this.enqueue(item, true);
+            }, RETRY_MS[tries - 1]);
+            return;
+          }
           item.state = 'failed';
-          this.report('missing', `${item.kind} ${item.name} (${err.message})`);
+          item.final = !!err?.final;
+          item.failedAt = now();
+          this.report('missing', `${item.kind} ${item.name} (${err?.message ?? err})`);
         })
         .finally(() => {
           this.running--;
@@ -151,13 +190,20 @@ export class Assets {
 
   async fetch(item) {
     const res = await fetch(at(this.url(item.kind, item.name, item.src))); // a static copy has it as a file (site.js)
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    if (item.kind === 'script') return res.json();
+    if (!res.ok) { // a server's own trouble (5xx), or its word to wait or try later, may pass; any other answer is its last
+      const final = res.status < 500 && res.status !== 408 && res.status !== 429;
+      throw Object.assign(new Error(`HTTP ${res.status}`), { final });
+    }
+    if (item.kind === 'script') {
+      const text = await res.text();
+      return read(() => JSON.parse(text));
+    }
     if (item.kind === 'sound') {
       const data = await res.arrayBuffer();
-      return this.audioContext.decodeAudioData(data);
+      return read(() => this.audioContext.decodeAudioData(data));
     }
-    const bitmap = await createImageBitmap(await res.blob());
+    const blob = await res.blob();
+    const bitmap = await read(() => createImageBitmap(blob));
     return item.kind === 'imgfrm' && item.src === 'en' && isLettered(item.name) ? letter(item.name, bitmap) : bitmap;
   }
 
