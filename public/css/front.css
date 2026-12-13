@@ -171,17 +171,18 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
 }
 .choices {
   display: grid;
-  grid-template-rows: auto repeat(3, 1fr);
+  grid-template-rows: auto repeat(4, 1fr);
   padding: 14px;
   gap: 4px;
 }
-.choices button {
+.choices :is(button, a) {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 52px;
+  min-height: 44px;
   padding: 6px 20px;
+  text-decoration: none;
   color: var(--ivory);
   font: bold 24px/1.15 var(--serif);
   text-transform: uppercase;
@@ -190,11 +191,19 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
   background: transparent;
   position: relative;
 }
-.choices button::after {
+.choices :is(button, a)::after {
   content: "";
   border: 7px solid transparent;
   border-left: 10px solid var(--gold);
   border-right: 0;
+}
+.choices a::after {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: var(--gold);
+  clip-path: polygon(0 87%, 68% 19%, 25% 19%, 25% 0, 100% 0, 100% 75%, 81% 75%, 81% 32%, 13% 100%);
 }
 .choices #start::after {
   border: 0;
@@ -203,7 +212,7 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
   transform: skewX(-30deg);
   background: repeating-linear-gradient(90deg, var(--gold) 0 6px, transparent 6px 10px);
 }
-.choices button::before {
+.choices :is(button, a)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -216,11 +225,11 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
   opacity: 0;
 }
 /* A choice is lit under the pointer or the keys, and none is while neither is on the menu. */
-.choices button:enabled:is(:hover, :focus-visible) {
+.choices :is(button:enabled, a):is(:hover, :focus-visible) {
   filter: drop-shadow(0 0 4px #e4791359);
 }
-.choices button:enabled:is(:hover, :focus-visible)::before { opacity: 1; }
-.choices button:enabled:active::before { background-color: #ffb33966; }
+.choices :is(button:enabled, a):is(:hover, :focus-visible)::before { opacity: 1; }
+.choices :is(button:enabled, a):active::before { background-color: #ffb33966; }
 .choices button:disabled { opacity: 0.55; }
 .langs {
   display: flex;
@@ -357,9 +366,9 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
 }
 @media (min-width: 601px) and (max-width: 920px) and (orientation: landscape) {
   .front { padding-block: 24px; gap: 12px; }
-  .console { width: min(61vw, 490px); padding-inline: 16px; gap: 14px; }
-  .choices { padding: 7px; }
-  .choices button { font-size: 19px; padding-inline: 12px; min-height: 44px; }
+  .console { width: clamp(400px, 61vw, 490px); padding-inline: 16px; gap: 14px; }
+  .choices { padding: 7px; gap: 0; }
+  .choices :is(button, a) { font-size: 19px; padding-inline: 12px; }
   .langs button { font-size: 14px; min-height: 46px; }
 }
 @media (orientation: portrait), (max-width: 600px) and (min-height: 521px) {
@@ -375,7 +384,7 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
   }
   .plate { font-size: 21px; top: -12px; padding-left: 13px; padding-right: 30px; }
   .choices { padding: 5px; gap: 0; }
-  .choices button { min-height: 44px; font-size: 19px; padding-inline: 14px; }
+  .choices :is(button, a) { font-size: 19px; padding-inline: 14px; }
   .langs { flex-direction: row; gap: 4px; }
   #language-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .langs button { min-height: 46px; min-width: 0; font-size: clamp(12px, 3.7vw, 16px); }
@@ -404,12 +413,12 @@ html:lang(ru) .front {
   .title-art[data-title="ru"] { margin-top: calc(36px + env(safe-area-inset-top)); }
   .team { width: 196px; }
 }
-/* A phone on its side with the browser's bars showing has some 300 px of height: the four choices in closer rows. */
-@media (max-height: 340px) and (orientation: landscape) {
+/* A phone on its side with the browser's bars showing has some 300 px of height: keep all five choices visible. */
+@media (max-height: 380px) and (orientation: landscape) {
   .front, html:lang(ru) .front { padding-block: 16px 6px; }
   .console { padding-block: 24px 19px; gap: 7px; }
   .choices { padding: 2px; }
-  .choices button { min-height: 40px; }
+  .choices :is(button, a) { min-height: clamp(32px, 20svh - 27px, 44px); padding-block: 4px; }
   .langs button { min-height: 44px; }
   .vents { height: 8px; bottom: 7px; }
 }

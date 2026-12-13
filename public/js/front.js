@@ -74,8 +74,9 @@ function initMenu(front) {
   const menu = front.querySelector('.console');
   menu.addEventListener('keydown', event => {
     const button = event.target;
-    if (!button.matches('button') || event.altKey || event.ctrlKey || event.metaKey) return;
-    const keys = [...button.parentElement.querySelectorAll('button:enabled:not([hidden])')];
+    const selectable = ':is(button:enabled, a[href]):not([hidden])';
+    if (!button.matches(selectable) || event.altKey || event.ctrlKey || event.metaKey) return;
+    const keys = [...button.parentElement.querySelectorAll(selectable)];
     const i = keys.indexOf(button);
     const direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
     let next;
