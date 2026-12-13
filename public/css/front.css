@@ -321,6 +321,11 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
 .panel-body ul { padding-left: 1.3em; }
 .panel-body li { margin-bottom: 0.4em; }
 .panel-body li::marker { color: var(--gold); }
+/* A link in the guide's text: room above and below it for a finger, which the line's height alone is not. */
+.panel-body a { display: inline-block; padding-block: 7px; color: var(--gold); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.panel-body a:is(:hover, :focus-visible) { color: var(--ivory); }
+.panel-body a:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.panel-body .source { margin: 0; }
 .hows { display: grid; gap: 24px; }
 .keys { width: 100%; border-collapse: collapse; }
 .keys th, .keys td { padding: 7px 0; text-align: left; vertical-align: top; }

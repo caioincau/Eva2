@@ -43,6 +43,7 @@ const CHECK_STILL = params.get('still') === 'check';
 const MENU_MUSIC = 'm107'; // the main menu's music, the port's own choice: the game's menu is silent
 const TEAM_SITE = 'https://evanotend.com/'; // where the team's logo over the Russian title leads, as on the start page
 const MENU_FIRST = params.get('first') !== '0'; // ?first=0: Start waits for all the interface's art, a scene's too
+const LOAD_AT_ONCE = params.get('load') !== '0'; // ?load=0: the scripts' two waits before Load's panel stand
 const AHEAD_FILES = 16; // of each script a `load` line names: the first files its lines name
 const ALBUM_SCRIPT = 'talbum';
 const ALBUM_SWITCH = 2; // the main menu's
@@ -352,7 +353,7 @@ function artIn() {
  */
 const LOAD_WAITS = [['start', 'startpanel.close'], ['tsystem', 'systempanel.open']]; // the script, and the line before its wait
 function loadAtOnce() {
-  if (!game.startPanel.stays || game.wait.state <= 1) return;
+  if (!LOAD_AT_ONCE || !game.startPanel.stays || game.wait.state <= 1) return;
   const line = (i) => game.program?.ins[i];
   const wait = line(game.pc - 1), before = line(game.pc - 2);
   if (wait?.ins.word !== 'wait' || before?.stem !== wait.stem) return;
