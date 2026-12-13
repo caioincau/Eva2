@@ -13,6 +13,8 @@
 //     the scripts, since four of them are not named for their picture): lossless, so a sprite's edge is the
 //     upscaler's and not the packing's. A mask that is grey in the game is made grey again where the upscaler
 //     tinted it, or the page would take it for a coloured one and draw it the costlier way (render.js, masked);
+//   - a two-level mask, each pixel of it solid or clear, and the picture it cuts out: along the mask's edge both
+//     are the game's own, smoothed to size, since an upscaler makes a saw of such an edge (picture-edges.mjs);
 //   - a layer of light (every frame of a layer a script says SetHikariMonoMode on; picture-roles.mjs): lossless,
 //     with the black that is well inside the original's black made black again, and pure green where the
 //     original has it if the light is of the mode that leaves green out. The upscaler lifts some of it by a few
@@ -45,6 +47,7 @@ import { ARCHIVE_FOLDERS, fileName } from '../public/js/site-paths.js';
 import { decodeWebp, each, FFMPEG, mb, pamHeader, run, WORKERS } from './pages-lib.mjs';
 import { CommandBar, StartPanel, SystemPanel } from '../public/js/core/panels.js';
 import { deepBlack, pictureRoles } from './picture-roles.mjs';
+import { edgeWeight, smoothedMask, smoothedPicture, twoLevel } from './picture-edges.mjs';
 
 const QUALITY = 90;
 const FACTOR = 2;
@@ -321,12 +324,49 @@ if (!jobs.length) {
   process.exit(1);
 }
 
+// The edges to repair (picture-edges.mjs): each two-level mask of the game's with the pictures the scripts load
+// with it, where both are among the pictures being packed and the picture is shown no other way. A picture also
+// loaded with no mask, or with another, or as light, shows what lies outside this mask, and is left as it is.
+const names = new Set(jobs.map((j) => `${j.lang}/${j.archive}/${j.stem.toLowerCase()}`));
+const edgeNotes = [];
+const cutBy = new Map(); // mask → the pictures it cuts out
+for (const [picture, masks] of roles.masked) for (const m of masks) cutBy.set(m, [...(cutBy.get(m) || []), picture]);
+const edged = new Map(); // mask → { mask, weight }, the English one's, for the masks whose edge is repaired
+for (const [m, pictures] of cutBy) {
+  const mask = store.picture('en', 'event', m);
+  if (!mask || !twoLevel(mask)) continue;
+  const weight = edgeWeight(mask);
+  if (!weight) continue; // all solid or all clear
+  const why = !names.has(`en/event/${m}`) ? 'it is not among the pictures to pack' : pictures.map((p) => {
+    const pic = store.picture('en', 'event', p);
+    if (!pic || !names.has(`en/event/${p}`)) return `${p} is not among the pictures to pack`;
+    if (pic.width !== mask.width || pic.height !== mask.height) return `${p} is of another size`;
+    if (roles.masked.get(p).size > 1) return `${p} is loaded with another mask too`;
+    if (roles.bare.has(p)) return `${p} is loaded with no mask too`;
+    if (roles.lights.has(p)) return `${p} is a layer of light`;
+    return null;
+  }).find(Boolean);
+  if (why) edgeNotes.push(`event/${m}: a two-level mask whose edge is left as the upscaler made it: ${why}`);
+  else edged.set(m, { mask, weight });
+}
+/** What repairs the edge of `job`'s picture: { mask, weight }, the game's mask in the job's language, or null. */
+function edgeFor(job, maskStem, size) {
+  if (job.archive !== 'event' || !edged.has(maskStem)) return null;
+  if (job.lang === 'en') return edged.get(maskStem);
+  // a language's own picture or mask of such a pair: by its own mask, which has to be two-level and of this size as well
+  const mask = store.picture(job.lang, 'event', maskStem);
+  const weight = mask && twoLevel(mask) && mask.width === size.width && mask.height === size.height ? edgeWeight(mask) : null;
+  if (!weight) edgeNotes.push(`${job.name}: ${job.lang}'s own, of a pair whose edge English has repaired, and left as the upscaler made it`);
+  return weight ? { mask, weight } : null;
+}
+
 const out = PACK_DIR;
 const made = { lossy: 0, mask: 0, light: 0, doubled: 0, menu: 0 };
 const bytes = { lossy: 0, mask: 0, light: 0, doubled: 0, menu: 0 };
 let keyed = 0;
 let joins = 0;
 let relit = 0;
+let edges = 0;
 // The menus' art as packed, each picture worked out once: a switch's picture needs its panel's (joined).
 const menuJobs = new Map(jobs.filter((j) => j.archive === 'imgfrm').map((j) => [`${j.lang}/${j.stem.toLowerCase()}`, j]));
 const menuMade = new Map();
@@ -382,7 +422,8 @@ await each(jobs, WORKERS, async (job) => {
     kind = 'mask';
     const grey = isGrey(pic);
     if (grey && !isGrey(big)) notes.push(`${job.name}: a grey mask the upscaler tinted, made grey again`);
-    webp = await lossless(grey ? greyed(big) : big, job.name);
+    const edge = edgeFor(job, job.stem.toLowerCase(), pic);
+    webp = await lossless(edge ? smoothedMask(edge.mask, greyed(big), edge.weight) : grey ? greyed(big) : big, job.name);
   } else if (job.archive === 'event' && roles.lights.has(job.stem.toLowerCase())) {
     kind = 'light';
     const kept = blackKept(pic, big);
@@ -390,7 +431,13 @@ await each(jobs, WORKERS, async (job) => {
     webp = await lossless(roles.green.has(job.stem.toLowerCase()) ? greenKept(pic, kept.pic) : kept.pic, job.name);
   } else {
     kind = 'lossy';
-    webp = await run('cwebp', ['-quiet', '-q', String(QUALITY), '-m', '6', '-sharp_yuv', '-o', '-', '--', job.file]);
+    const maskStem = job.archive === 'event' ? [...(roles.masked.get(job.stem.toLowerCase()) || [])][0] : null;
+    const edge = maskStem ? edgeFor(job, maskStem, pic) : null;
+    if (edge) {
+      edges++;
+      const smooth = smoothedPicture(pic, edge.mask, big, edge.weight);
+      webp = await run('cwebp', ['-quiet', '-q', String(QUALITY), '-m', '6', '-sharp_yuv', '-noalpha', '-o', '-', '--', '-'], Buffer.concat([pamHeader(smooth.width, smooth.height), smooth.rgba]));
+    } else webp = await run('cwebp', ['-quiet', '-q', String(QUALITY), '-m', '6', '-sharp_yuv', '-o', '-', '--', job.file]);
     const back = await decodeWebp(webp);
     if (back.width !== big.width || back.height !== big.height) throw new Error(`${job.name}: its WebP is ${back.width} x ${back.height}`);
   }
@@ -403,10 +450,11 @@ await each(jobs, WORKERS, async (job) => {
   if (++done % 200 === 0) console.log(`  ${done} of ${jobs.length}`);
 });
 
+notes.push(...new Set(edgeNotes));
 notes.sort();
 for (const n of notes) console.log(`  ${n}`);
 if (unknown.length) console.log(`  not the game's, left alone: ${unknown.length} (${unknown.slice(0, 5).join(', ')}${unknown.length > 5 ? ', …' : ''})`);
 const total = bytes.lossy + bytes.mask + bytes.light + bytes.doubled + bytes.menu;
-console.log(`[pack-pictures] ${jobs.length} pictures in ${out}: ${made.lossy} at quality ${QUALITY} (${mb(bytes.lossy)}), ${made.mask} masks lossless (${mb(bytes.mask)}), `
+console.log(`[pack-pictures] ${jobs.length} pictures in ${out}: ${made.lossy} at quality ${QUALITY} (${mb(bytes.lossy)}), ${edges} of them with the game's own edge along a two-level mask, ${made.mask} masks lossless (${mb(bytes.mask)}), `
   + `${made.light} layers of light lossless (${mb(bytes.light)}), ${relit} of them with black the upscaler had lifted made black again, `
   + `${made.doubled} doubled from the original (${mb(bytes.doubled)}), ${made.menu} of the menus' art lossless (${mb(bytes.menu)}), ${keyed} of them with pixels of the original's for the keys and ${joins} joined to the panel they lie on; ${mb(total)} in all, ${((Date.now() - t) / 1000).toFixed(0)} s`);

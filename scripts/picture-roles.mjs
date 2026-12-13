@@ -17,15 +17,23 @@ const LAYERS = 30;
 const lower = (s) => String(s).toLowerCase();
 
 /**
- * { masks, lights, green, carried }: the scene pictures (lower case) some script of `copies` uses as a mask, as a
- * layer of light, and as light in mode 7, which leaves pure green out as well as black (docs/engine-spec.md,
- * SetHikariMonoMode); and the scripts that load a picture before any `anime.init`.
+ * { masks, lights, green, carried, masked, bare }: the scene pictures (lower case) some script of `copies` uses as
+ * a mask, as a layer of light, and as light in mode 7, which leaves pure green out as well as black
+ * (docs/engine-spec.md, SetHikariMonoMode); the scripts that load a picture before any `anime.init`; and, for the
+ * edge a mask cuts (picture-edges.mjs), each picture loaded with a mask and the masks it is loaded with
+ * (`masked`: picture → a set), and the pictures loaded with none (`bare`).
  */
 export function pictureRoles(copies) {
   const masks = new Set();
   const lights = new Set();
   const green = new Set();
   const carried = new Set();
+  const masked = new Map();
+  const bare = new Set();
+  const cut = (name, mask) => {
+    if (!masked.has(lower(name))) masked.set(lower(name), new Set());
+    masked.get(lower(name)).add(lower(mask));
+  };
   for (const copy of Object.values(copies)) {
     for (const [stem, script] of copy.scripts) {
       const layers = Array.from({ length: LAYERS }, () => ({ frames: [], lit: false, green: false }));
@@ -53,13 +61,18 @@ export function pictureRoles(copies) {
           for (const l of layers) l.frames = [];
           current = 0;
         } else if (word === 'anime.currentbmpdelete') layer.frames = [];
-        else if (word === 'anime.load') add(layer, text(ins, 0));
+        else if (word === 'anime.load') {
+          add(layer, text(ins, 0));
+          if (text(ins, 0)) bare.add(lower(text(ins, 0)));
+        }
         else if (word === 'anime.loadandmask') {
           add(layer, text(ins, 0));
           if (text(ins, 1)) masks.add(lower(text(ins, 1)));
+          if (text(ins, 0) && text(ins, 1)) cut(text(ins, 0), text(ins, 1));
         } else if (word === 'anime.lm') {
           add(layer, text(ins, 0));
           if (text(ins, 0)) masks.add(`${lower(text(ins, 0))}m`);
+          if (text(ins, 0)) cut(text(ins, 0), `${text(ins, 0)}m`);
         } else if (word === 'anime.mirror') {
           for (const name of [...layers[index(ins, 0)].frames]) add(layers[index(ins, 1)], name);
         } else if (word === 'anime.sethikarimonomode') {
@@ -73,7 +86,7 @@ export function pictureRoles(copies) {
       }
     }
   }
-  return { masks, lights, green, carried };
+  return { masks, lights, green, carried, masked, bare };
 }
 
 /** How far from anything lit, in the game's pixels, black counts as well inside black. */

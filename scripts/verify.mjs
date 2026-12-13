@@ -17,6 +17,7 @@ import { SOUND_RATE } from '../public/js/audio.js';
 import { spawnSync } from 'node:child_process';
 import { decodeWebp, each, WORKERS } from './pages-lib.mjs';
 import { deepBlack, pictureRoles } from './picture-roles.mjs';
+import { edgeFault, twoLevel } from './picture-edges.mjs';
 
 // the game's own files: the upscaled pictures packed in their place (PACK_DIR) are checked apart, further down
 const store = createStore(undefined, undefined, null);
@@ -563,6 +564,47 @@ for (const lang of Object.keys(EXPECTED)) {
       }
     });
     console.log(`Upscaled masks and layers of light: ${told.masks} masks, ${told.lights} layers of light (${told.green} leaving green out), each lossless and as the page reads the game's.`);
+  }
+  // The edge a two-level mask cuts (picture-edges.mjs): an upscaler makes a saw of it, so the packer puts the
+  // game's own edge there, smoothed to size. Laid over a ground of one colour through its mask, the packed picture
+  // is then within a few levels of the game's laid the same way and smoothed; as the upscaler leaves it, 15 to 22
+  // away on a light ground. The pairs are the packer's: a mask whose every picture is shown through it alone.
+  {
+    const EDGE_FAULT = 8; // levels, the mean along the edge
+    const cutBy = new Map();
+    for (const [picture, masks] of roles.masked) for (const m of masks) cutBy.set(m, [...(cutBy.get(m) || []), picture]);
+    const pairs = [];
+    for (const lang of ['en', 'ru', ...(packed.japanese() ? ['ja'] : [])]) {
+      for (const [m, pictures] of cutBy) {
+        const maskWebp = packed.packedPicture(lang, 'event', m);
+        const mask = maskWebp && packed.picture(lang, 'event', m);
+        if (!mask || !twoLevel(mask)) continue;
+        if (pictures.some((p) => roles.masked.get(p).size > 1 || roles.bare.has(p) || roles.lights.has(p))) continue;
+        for (const p of pictures) {
+          const webp = packed.packedPicture(lang, 'event', p);
+          const pic = webp && packed.picture(lang, 'event', p);
+          if (!pic || pic.width !== mask.width || pic.height !== mask.height) continue;
+          // a language whose two files are English's was checked as English
+          if (lang !== 'en' && webp === packed.packedPicture('en', 'event', p) && maskWebp === packed.packedPicture('en', 'event', m)) continue;
+          pairs.push({ lang, p, m, pic, mask, webp, maskWebp });
+        }
+      }
+    }
+    if (pairs.length && spawnSync('dwebp', ['-version']).error) unchecked += ' The edges that two-level masks cut were not checked: dwebp (libwebp) is not on the PATH.';
+    else if (pairs.length) {
+      let told = 0;
+      await each(pairs, WORKERS, async ({ lang, p, m, pic, mask, webp, maskWebp }) => {
+        const [big, bigMask] = await Promise.all([decodeWebp(webp), decodeWebp(maskWebp)]);
+        if (big.width !== 2 * pic.width || bigMask.width !== 2 * pic.width || big.height !== 2 * pic.height || bigMask.height !== 2 * pic.height) return; // told above
+        for (const [ground, name] of [[[150, 200, 255], 'light'], [[30, 30, 40], 'dark']]) {
+          const fault = edgeFault(pic, mask, big, bigMask, ground);
+          if (fault === null) return; // a mask with no edge
+          check(fault <= EDGE_FAULT, `${lang} event/${p} through ${m}, a two-level mask: its edge is ${fault.toFixed(1)} levels from the game's own on a ${name} ground, where ${EDGE_FAULT} is the most`);
+        }
+        told++;
+      });
+      console.log(`Upscaled figures cut by a two-level mask: ${told}, each with the game's own edge.`);
+    }
   }
   if (Object.keys(counts).length) {
     const stem = packed.copies.en.archives.event.list.find((e) => packed.packedPicture('en', 'event', e.stem)).stem;
