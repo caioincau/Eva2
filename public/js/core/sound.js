@@ -107,9 +107,12 @@ export class Sound {
     else if (mode === FADE.dip) {
       c.fade = FADE.dip;
       this.audio?.dip(n);
-    } else if (mode === FADE.clear) {
-      if (c.fade !== FADE.in) c.fade = FADE.none;
-    } else c.fade = FADE.none;
+    } else if (mode === FADE.clear && c.fade === FADE.in) {
+      // a fade-in that is set stays
+    } else { // the fade is taken off, and what is heard is told so: a fade-out under way would still end in a stop
+      c.fade = FADE.none;
+      this.audio?.clearFade(n);
+    }
   }
 
   /** Playing until 250 ms after its end; only a play sets this, so a stop doesn't cut it short (0x430820). */

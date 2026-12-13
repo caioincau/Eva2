@@ -191,6 +191,7 @@ const panel = new PausePanel({
   get sizes() {
     return catalog.pictures.imgfrm;
   },
+  calm: () => calm.matches,
   renderer,
   assets,
   settings,
@@ -733,7 +734,9 @@ window.addEventListener('keydown', (e) => {
   const held = e.repeat;
   if (e.key === 'Enter' && e.altKey) {
     if (!held) toggleFull();
-  } else if (e.key === 'Enter' || e.key === ' ') {
+  } else if ((e.key === 'Enter' || e.key === ' ') && !e.metaKey && !e.altKey) {
+    // (with Cmd, Win or Alt they are the system's or the browser's: Cmd+Space, Alt+Space. Ctrl is the game's own
+    // skip key, and a choice is picked with it held)
     if (held && (panel.active || !canSkip())) {
       // nothing
     } else if (skipping) stopSkip();
@@ -1158,7 +1161,14 @@ for (const b of [startButton, againButton]) {
     holdLandscape(!!settings.get('full')); // a phone's game is landscape and has the whole screen, unless the player turned that off
     const loading = say(wordsOf(lang).notes.loading, 0);
     const card = b === startButton && lang === 'ru' ? showTeamCard(stageBox) : null; // a game started in Russian opens with the translators' screens
-    start(card).catch((err) => report('error', err.stack || String(err))).finally(() => loading.remove());
+    start(card).catch((err) => {
+      report('error', err.stack || String(err));
+      // Nothing started: the button comes back. Start can be pressed while the catalog is still on its way, and a
+      // catalog that then fails left the picture black, with no way on once the notice had gone. The start page
+      // says itself that the game's files can't be had (front.js).
+      if (b === startButton) document.body.classList.remove('playing');
+      else againButton.hidden = false;
+    }).finally(() => loading.remove());
   });
 }
 // the catalog is asked for as the page opens: the start page learns from it which languages the server has

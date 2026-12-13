@@ -65,7 +65,7 @@ export class Assets {
     this.running = 0;
     this.waking = null; // the timer of a queue held back (pump)
     this.bytes = 0; // decoded bytes held
-    this.kept = new Set(); // 'kind:name' of the files never dropped, in whichever language's copy
+    this.kept = new Set(); // 'kind:name' of the files never dropped, as the language shown has them (`pinned`)
     this.dropped = 0; // files dropped to keep under BUDGET
   }
 
@@ -134,6 +134,18 @@ export class Assets {
   /** The files of `list` ([kind, name] each) stay in once loaded: `trim` passes them by. */
   keep(list) {
     for (const [kind, name] of list) this.kept.add(`${kind}:${String(name).toLowerCase()}`);
+  }
+
+  /**
+   * Whether `trim` passes a file by: one `keep` names, from the copy the language shown draws it from. Another
+   * language's copy of it, left from before a switch, may go like any file: kept by name alone, the menus' art
+   * stayed once for every language that had been shown, 144 MB of it upscaled where 82 MB is in use. Until the
+   * shown language's copy is in, the other is what is drawn (`get`), and stays.
+   */
+  pinned(item) {
+    if (!this.kept.has(`${item.kind}:${String(item.name).toLowerCase()}`)) return false;
+    const src = this.sourceOf(item.kind, item.name);
+    return (item.src ?? 'en') === src || this.items.get(this.key(item.kind, item.name, src))?.state !== 'done';
   }
 
   /** Starts loading a file unless it is loading or loaded; `first` puts it ahead of prefetches. */
@@ -297,12 +309,12 @@ export class Assets {
 
   /**
    * Drops decoded files, in the order BUDGET's note gives, until the cache is a quarter under its budget, or down
-   * to `limit`; without `ahead`, only files that were used, so that what was looked ahead to stays.
+   * to `limit`; without `ahead`, only files that were used, so that what was looked ahead to stays. A picture dropped
+   * is closed.
    */
   trim(limit = BUDGET * 0.75, ahead = true) {
     const old = now() - KEEP_MS;
-    const idle = [...this.items.values()].filter((i) => i.state === 'done' && i.bytes && i.used < old
-      && !this.kept.has(`${i.kind}:${String(i.name).toLowerCase()}`));
+    const idle = [...this.items.values()].filter((i) => i.state === 'done' && i.bytes && i.used < old && !this.pinned(i));
     const used = idle.filter((i) => i.touched).sort((a, b) => a.used - b.used);
     const unused = ahead ? idle.filter((i) => !i.touched).sort((a, b) => b.loaded - a.loaded) : [];
     for (const item of [...used, ...unused]) {
@@ -310,6 +322,10 @@ export class Assets {
       this.items.delete(item.key);
       this.bytes -= item.bytes;
       this.dropped++;
+      // a picture's pixels are let go now, not when the browser next collects what nothing refers to: that can
+      // be long after, with four times a picture's bytes in each upscaled one. Idle for KEEP_MS, it is in no
+      // frame being drawn; what still refers to it is passed over when drawn (picture-size.js, `paint`)
+      item.value?.close?.();
     }
   }
 

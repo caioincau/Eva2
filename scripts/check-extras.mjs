@@ -15,7 +15,7 @@ import { heightOf, paint, scaleOf, widthOf } from '../public/js/picture-size.js'
 import { erase } from '../public/js/lettering.js';
 import { clearOutside } from '../public/js/panel-art.js';
 import { menuFrames, MENU_MS } from '../public/js/core/timing.js';
-import { FlowView } from '../public/js/flow-view.js';
+import { FlowView, thumbOf } from '../public/js/flow-view.js';
 import { NODES, CHAPTERS } from '../public/js/flow-data.js';
 import { CommandBar, KEY, SystemPanel } from '../public/js/core/panels.js';
 import { NAME_ARGS } from '../public/js/core/commands.js';
@@ -29,6 +29,7 @@ import { dialogue, flow, unwrap, wrap } from '../public/js/reflow.js';
 import { readSite, staticPath } from '../public/js/site-paths.js';
 import { HEADERS, pageFor, setId } from './pages-lib.mjs';
 import { Between, capture, capturePanels } from '../public/js/smooth.js';
+import { Sound } from '../public/js/core/sound.js';
 
 /** How far the phone panel's plate (279 wide in the art) stops short of its close box. */
 const PLATE_ROOM = (lay) => lay.close.x - (lay.x + 279 * lay.ft);
@@ -881,6 +882,38 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('a trim drops the scene\'s files and passes the menus\' art by', [has('imgfrm', 'spsw1_07'), has('event', 'c220bg'), has('event', 'c013'), assets.dropped > 0], [true, true, false, true]);
 }
 
+// ---- of the menus' art, the copy the language shown draws from stays in; another language's may go ----
+// A picture Russian has its own of is held once for English and once for Russian after a switch. Kept by its name
+// alone, both stayed for good, and Japanese's own after them: 144 MB of upscaled art where 82 MB is in use.
+{
+  const assets = new Assets('en', () => {});
+  assets.setLanguages({ ru: { differ: { imgfrm: ['cmlookcl'] }, only: {} } });
+  const MB = 1024 * 1024;
+  const closed = [];
+  const put = (kind, name, src, bytes = MB) => {
+    const key = assets.key(kind, name, src);
+    assets.items.set(key, { kind, name, src, key, state: 'done', value: { close: () => closed.push(`${src}:${name}`) }, bytes, used: -60000, loaded: -60000, touched: true });
+    assets.bytes += bytes;
+  };
+  const held = () => [...assets.items.keys()].sort();
+  assets.keep([['imgfrm', 'cmlookcl'], ['imgfrm', 'spanel']]);
+  put('imgfrm', 'cmlookcl', 'en');
+  put('imgfrm', 'cmlookcl', 'ru');
+  put('imgfrm', 'spanel', 'en'); // the same in every language
+  put('event', 'c013', 'en');
+  assets.setLang('ru');
+  assets.trim(0);
+  same('in Russian: Russian\'s copy and what every language shares stay, English\'s copy goes', held(), ['imgfrm:en:spanel', 'imgfrm:ru:cmlookcl']);
+  same('a picture dropped is closed, so its pixels are let go at once', closed.sort(), ['en:c013', 'en:cmlookcl']);
+  // back in English, whose copy is not in again yet: Russian's is what is drawn meanwhile (`get`), and stays
+  assets.setLang('en');
+  assets.trim(0);
+  same('back in English before its copy is in again: the copy drawn meanwhile stays', held(), ['imgfrm:en:spanel', 'imgfrm:ru:cmlookcl']);
+  put('imgfrm', 'cmlookcl', 'en');
+  assets.trim(0);
+  same('and goes once English\'s is in', [held(), assets.bytes], [['imgfrm:en:cmlookcl', 'imgfrm:en:spanel'], 2 * MB]);
+}
+
 // ---- an upscaled picture: marked with how many times the game's size it came, and drawn at the game's size ----
 {
   const assets = new Assets('en', () => {});
@@ -1101,6 +1134,63 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   disturb(album.switches, 1);
   album.recover();
   same('the album shown again after a picture keeps its switches as they were', state(album.switches)[1], [3, true, true]);
+}
+
+// ---- the flowchart's scroll bar where the chart is no taller than its window ----
+{
+  const track = { x: 0, y: 40, w: 22, h: 400 };
+  same('a chart taller than its window: the thumb at the top, half-way and at the bottom', [thumbOf(track, 400, 1600, 0), thumbOf(track, 400, 1600, 600), thumbOf(track, 400, 1600, 1200)],
+    [{ thumb: 100, top: 40 }, { thumb: 100, top: 190 }, { thumb: 100, top: 340 }]);
+  same('a chart as tall as its window, or shorter: the thumb fills the track', [thumbOf(track, 400, 400, 0), thumbOf(track, 400, 300, 0)], [{ thumb: 400, top: 40 }, { thumb: 400, top: 40 }]);
+}
+
+// ---- a file of saves taken in: the album shows after a reload what it shows now ----
+{
+  const store = memory({ album: '[1,2,3]' });
+  const album = new Album({}, store);
+  store.set('album', '[3,40]'); // the file's list, put in the place of this browser's (records.js, importText)
+  album.readKept();
+  const reloaded = new Album({}, store);
+  same('the album after a file of saves is taken in, now and after a reload', [[...album.unlocked].sort((a, b) => a - b), [...reloaded.unlocked].sort((a, b) => a - b)], [[1, 2, 3, 40], [1, 2, 3, 40]]);
+  const cutShort = memory({ album: '[4,5,6' });
+  new Album({}, cutShort);
+  same('a list that was cut short is read, and left as it is until the next unlock', cutShort.get('album'), '[4,5,6');
+}
+
+// ---- the Pause Panel closes without its slide where it opened without it ----
+{
+  const ticksToClose = (calm) => {
+    let closed = 0;
+    const panel = new PausePanel({ closed() { closed++; }, calm: () => calm });
+    panel.open(true);
+    panel.close();
+    let n = 0;
+    while (panel.state !== 0 && n < 100) { panel.tick({ keys: [] }); n++; }
+    return [n, closed, panel.y];
+  };
+  const slid = ticksToClose(false);
+  same('the Pause Panel slides out, and says once that it has closed', [slid[0] > 5, slid[1], slid[2]], [true, 1, -600]);
+  same('asked for less motion, it is closed at the next tick, without the slide', ticksToClose(true), [1, 1, 0]);
+}
+
+// ---- a fade taken off a channel is taken off what is heard too ----
+// t1502 fades `se` and `se2` out, waits 2 s and clears both fades (sound.effect 2,0 and 3,0). With the wait cut
+// short the fade-outs are still under way: cleared in the game's state alone, they went on to stop both channels.
+{
+  const told = [];
+  const audio = new Proxy({}, { get: (_, word) => (n) => told.push(`${word} ${n}`) });
+  const sound = new Sound({ audio, now: () => 0, report: () => {} }, { se044: 1000 });
+  sound.play(2, 'SE044', true);
+  sound.fadeOut(2);
+  sound.effect(2, 0);
+  same('sound.effect n,0 clears the fade in what is heard as well', [told.slice(-2), sound.ch(2).fade], [['fadeOut 2', 'clearFade 2'], 0]);
+  told.length = 0;
+  sound.fadeIn(3);
+  sound.effect(3, 4);
+  same('mode 4 leaves a fade-in that is set', [told, sound.ch(3).fade], [['fadeIn 3'], 1]);
+  sound.fadeOut(3);
+  sound.effect(3, 4);
+  same('and takes any other fade off', [told.slice(-2), sound.ch(3).fade], [['fadeOut 3', 'clearFade 3'], 0]);
 }
 
 console.log(failed ? `Extras: ${failed} of ${checked} checks failed.` : `Extras: all ${checked} checks passed.`);

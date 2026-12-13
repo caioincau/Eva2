@@ -55,6 +55,16 @@ export function flowLayout(w, h) {
   return { w, h, scale, small, pad, view, back, prev, next, track, boxes, pitch, height: pitch * rows.length };
 }
 
+/**
+ * The scroll bar's thumb: its height and where its top is. A chart no taller than its window has nothing to scroll:
+ * the thumb fills the track (unguarded, its place was 0 / 0 and it was not drawn, or it was taller than the track).
+ */
+export function thumbOf(track, shown, height, scroll) {
+  const span = Math.max(0, height - shown);
+  const thumb = Math.min(track.h, Math.max(22, track.h * shown / height));
+  return { thumb, top: track.y + (span ? Math.min(1, scroll / span) : 0) * (track.h - thumb) };
+}
+
 export class FlowView {
   constructor(host) {
     this.host = host;
@@ -310,8 +320,7 @@ export class FlowView {
       if (box.y + box.h >= this.scroll && box.y < this.scroll + view.h) this.node(g, node, i);
     });
     g.restore();
-    const thumb = Math.max(22, track.h * view.h / height);
-    const top = track.y + this.scroll / (height - view.h) * (track.h - thumb);
+    const { thumb, top } = thumbOf(track, view.h, height, this.scroll);
     g.strokeStyle = this.hover === 'track' ? AMBER : BRASS;
     g.strokeRect(track.x + 4, track.y, 14, track.h);
     g.fillStyle = this.hover === 'track' ? WHITE : AMBER;

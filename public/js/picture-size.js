@@ -24,6 +24,7 @@ export const heightOf = (img) => img.height / scaleOf(img);
  * `paint(g, img, sx, sy, sw, sh, dx, dy, dw, dh)` a part of it, cut where the game counts.
  */
 export function paint(g, img, ...at) {
+  if (!img.width) return; // a picture the cache dropped and closed (assets.js, trim): drawing it would throw
   const f = scaleOf(img);
   if (at.length === 2) g.drawImage(img, at[0], at[1], img.width / f, img.height / f);
   else if (at.length === 4) g.drawImage(img, at[0], at[1], at[2], at[3]);

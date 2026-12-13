@@ -315,7 +315,7 @@ export function paintControls(panel, g, art, actions, drawBody, counter) {
     const on = selected === id;
     const cy = r.y + r.h / 2;
     const inset = phone ? 10 : 21;
-    if (on && !off) highlight(g, r, panel.press);
+    if (on && !off) highlight(g, r, panel.press?.control === id); // its own press: the Close box's is not the row's
     else if (on) marked(g, r); // the keys can stand on it: without a mark they seem to have gone nowhere
     const labelWidth = r.w - inset * 2 - 14;
     legend(g, caps(w.main[id]), r.x + inset, cy, labelWidth, r.w < 170 ? 16 : phone ? 18 : 23, off ? '#a29e90' : WHITE);

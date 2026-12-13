@@ -73,7 +73,16 @@ export class Album extends Panel {
       list = (String(text).match(/\d+/g) || []).map(Number);
     }
     if (!Array.isArray(list)) return; // read, and not a list: not the album's
-    for (const i of list) if (Number.isInteger(i) && i >= 0 && i < 81) this.unlocked.add(i);
+    const kept = new Set(list.filter((i) => Number.isInteger(i) && i >= 0 && i < 81));
+    for (const i of kept) this.unlocked.add(i);
+    // Unlocks in hand that storage has not: a file of saves taken in has put its own list there (records.js,
+    // importText). The whole is written back, or the album would show them until the page is loaded again and
+    // not after.
+    if (this.unlocked.size > kept.size) this.write();
+  }
+
+  write() {
+    this.storage?.set('album', JSON.stringify([...this.unlocked].sort((a, b) => a - b)));
   }
 
   /** bmp.load, bmp.overlap, anime.load, anime.LoadAndMask, anime.lm (0x407ec0): unlocks the entry it names. */
@@ -81,7 +90,7 @@ export class Album extends Panel {
     const i = INDEX.get(String(name).toLowerCase());
     if (i === undefined || this.unlocked.has(i)) return;
     this.unlocked.add(i);
-    this.storage?.set('album', JSON.stringify([...this.unlocked].sort((a, b) => a - b)));
+    this.write();
   }
 
   /** album.DebugAllShow (0x405d30); the route explorer uses it to see every entry. */

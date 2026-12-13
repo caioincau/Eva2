@@ -168,7 +168,9 @@ export class PausePanel {
     }
     if (this.chartOpen) this.pages.length = 1;
     this.state = 3;
-    this.motion = new Motion(4, 0, 0, 0, -600, SLIDE_FRAMES);
+    // without its slide where the player asked for less motion, as it opened (main.js, openPause): the next tick
+    // finds nothing left to move and closes it
+    this.motion = this.host.calm?.() ? null : new Motion(4, 0, 0, 0, -600, SLIDE_FRAMES);
   }
 
   say(text) {

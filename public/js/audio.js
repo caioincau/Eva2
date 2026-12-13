@@ -44,6 +44,7 @@ export class AudioOut {
       if (!n) return null;
       const c = {
         source: null,
+        ending: null, // the timer of the stop a fade-out ends in (`fadeOut`)
         volume: this.ctx.createGain(),
         fade: this.ctx.createGain(),
         left: this.ctx.createGain(),
@@ -121,6 +122,7 @@ export class AudioOut {
   }
 
   stopSource(c) {
+    this.keep(c);
     if (!c.source) return;
     const src = c.source;
     c.source = null;
@@ -140,6 +142,26 @@ export class AudioOut {
     c.fade.gain.setValueAtTime(1, this.ctx.currentTime);
   }
 
+  /** The stop a fade-out ends in is called off: the channel's sound is to play on. */
+  keep(c) {
+    clearTimeout(c.ending);
+    c.ending = null;
+  }
+
+  /**
+   * A fade taken off a channel (sound.effect n,0): whatever it was doing stops, a fade-out's end with it, and the
+   * sound plays on at full level. Likely: the exe's mode 0 was not followed past its setting the mode, but a play
+   * clears a fade through the same routine (0x432dc0) and is heard at full after a fade-out.
+   */
+  clearFade(n) {
+    const c = this.ch(n);
+    if (!c) return;
+    this.keep(c);
+    const t = this.ctx.currentTime;
+    c.fade.gain.cancelScheduledValues(t);
+    c.fade.gain.setValueAtTime(1, t);
+  }
+
   volume(n, v) {
     const c = this.ch(n);
     if (c) c.volume.gain.setValueAtTime(v / 1000, this.ctx.currentTime);
@@ -157,13 +179,19 @@ export class AudioOut {
   fadeIn(n) {
     const c = this.ch(n);
     if (!c?.source) return;
+    this.keep(c);
     const t = this.ctx.currentTime;
     c.fade.gain.cancelScheduledValues(t);
     c.fade.gain.setValueAtTime(0, t);
     c.fade.gain.linearRampToValueAtTime(1, t + FADE_IN_S);
   }
 
-  /** Down to silence over 1.8 s from full, then the channel stops. */
+  /**
+   * Down to silence over 1.8 s from full, then the channel stops. The stop is the page's to make when the fade is
+   * over, not the source's own at a set time: a stop set on a source can't be taken back, and a fade-out can be
+   * (a fade-in or a dip set during it, or the fade cleared: `clearFade`). The sound's clock stands still while
+   * the game is paused, so the end is looked for on that clock, and looked for again if it hasn't come.
+   */
   fadeOut(n) {
     const c = this.ch(n);
     if (!c?.source) return;
@@ -174,17 +202,21 @@ export class AudioOut {
     c.fade.gain.setValueAtTime(level, t);
     c.fade.gain.linearRampToValueAtTime(0, end);
     const src = c.source;
-    try {
-      src.stop(end);
-    } catch {
-      // already stopped
-    }
+    this.keep(c);
+    const over = () => {
+      if (c.source !== src) return;
+      const left = end - this.ctx.currentTime;
+      if (left > 0) c.ending = setTimeout(over, Math.max(20, left * 1000));
+      else this.stopSource(c);
+    };
+    c.ending = setTimeout(over, Math.max(0, FADE_OUT_S * level * 1000));
   }
 
   /** Toward 40 %, 2.8 s from full, and it stays there. */
   dip(n) {
     const c = this.ch(n);
     if (!c) return;
+    this.keep(c);
     const t = this.ctx.currentTime;
     const level = c.fade.gain.value;
     c.fade.gain.cancelScheduledValues(t);

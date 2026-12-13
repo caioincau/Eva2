@@ -176,6 +176,7 @@ export class Renderer {
     this.sceneCopy = this.offscreen(800, AREA_H);
     this.old = this.offscreen(800, AREA_H);
     this.fade = null; // the fade the snapshot was taken for
+    this.cleared = null; // the stage last drawn and how many times it had been reset (`draw`)
     this.measurer = this.offscreen(4, 4).getContext('2d');
     this.font = 'sans';
     this.setLang('en');
@@ -358,7 +359,8 @@ export class Renderer {
    */
   held(sw, picture) {
     if (picture) this.heldFor.set(sw, picture);
-    return picture || this.heldFor.get(sw) || null;
+    const last = picture || this.heldFor.get(sw);
+    return last?.width ? last : null; // not one the cache has dropped and closed since (assets.js, trim)
   }
 
   // ---- masks and keys, worked out once per picture ----
@@ -550,7 +552,16 @@ export class Renderer {
     this.begin(view.scene, { rows: view.scene.rows, crisp: false });
     this.ctx.fillStyle = '#000';
     this.ctx.fillRect(0, 0, 800, view.scene.rows);
-    this.drawScene(game.stage, between);
+    // A load, a jump, the way back to the title or a new game clears the screen (`Stage.reset`; the game's own
+    // load goes to black in `tsystem` first). A fade on the script's first line then starts from black, not from
+    // the scene that was left: no frame need be drawn between the two for the copy below to have gone black.
+    const { stage } = game;
+    if (this.cleared?.stage !== stage || this.cleared.resets !== stage.resets) {
+      this.cleared = { stage, resets: stage.resets };
+      this.fade = null;
+      this.sceneCopy.getContext('2d').clearRect(0, 0, this.sceneCopy.width, this.sceneCopy.height);
+    }
+    this.drawScene(stage, between);
     // the scene as shown, for a fade to start from: kept with the pixels the scratch has, so that a fade starts
     // from the scene as sharp as it was shown (an upscaled picture has more than the game's 800 × 436)
     const k = this.open.k;

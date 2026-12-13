@@ -236,6 +236,7 @@ export class Stage {
     this.events = { 2: new EventWindow(2, sizes, env), 3: new EventWindow(3, sizes, env) }; // the photo windows
     this.drawn = [];
     this.faceDrawn = [];
+    this.resets = 0; // how many times `reset` has cleared it: what draws it tells a cleared screen by this
   }
 
   random = () => (this.env.random ? this.env.random() : Math.random());
@@ -277,6 +278,7 @@ export class Stage {
    * 0x417340).
    */
   reset() {
+    this.resets++;
     this.init();
     this.bg.name = null;
     this.bg.fade = null;
