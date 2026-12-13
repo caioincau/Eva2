@@ -3,7 +3,8 @@
 // is a save's record as the core makes it (core/game.js, Checkpoints). Also the whole of the browser's storage for
 // this game written to a file and read back, to move saves to another browser.
 
-import { wellFormed } from './core/saves.js';
+import { wellFormed, writeChanges, writeSave } from './core/saves.js';
+import { Settings } from './settings.js';
 
 const VERSION = 1;
 const FILE_APP = 'girlfriend-of-steel-2nd';
@@ -16,6 +17,31 @@ export const SAVE_KEY = /^(save[0-7]|quick)$/;
 const NOT_STORY = new Set(['tinit', 'start', 'talbum', 'tsystem', 'tstaff', 't9999']);
 
 export const isStory = (stem) => !!stem && !NOT_STORY.has(String(stem).toLowerCase());
+
+// An export holds JSON strings inside JSON. Check every recognized value before replacing even one key.
+const table = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+function validValue(key, value, saves) {
+  if (typeof value !== 'string') return false;
+  if (key === 'latest') return SAVE_KEY.test(value);
+  if (key === 'lang') return ['en', 'ru', 'ja'].includes(value);
+  if (key === 'typing') return value === '0' || value === '1';
+  const data = JSON.parse(value);
+  if (key === 'album') return Array.isArray(data) && data.every(n => Number.isInteger(n) && n >= 0 && n < 81);
+  if (!table(data)) return false;
+  if (key === 'settings') {
+    return Object.entries(data).every(([k, v]) => k === 'v' ? Number.isInteger(v) : Settings.valid(k, v));
+  }
+  if (data.version !== VERSION) return false;
+  const accept = (rec, entry) => {
+    if (!wellFormed(rec) || !/^t\d{4}[a-z]?$/i.test(rec.stem) || !isStory(rec.stem)) return false;
+    if (entry ? !rec.entry || rec.at.pc !== 0 || rec.stack.length : rec.entry || rec.at.word !== 'savepoint') return false;
+    saves.push(rec);
+    return true;
+  };
+  if (key === 'entries') return table(data.entries) && Object.entries(data.entries).every(([stem, rec]) =>
+    accept(rec, true) && stem === rec.stem.toLowerCase());
+  return accept(data, key === 'quick' && data.entry);
+}
 
 export class Records {
   /** `storage`: { get(key), set(key, text), remove(key), keys() }. */
@@ -65,7 +91,7 @@ export class Records {
   }
 
   setQuick(rec) {
-    this.storage.set('quick', JSON.stringify({ version: VERSION, ...rec }));
+    return writeSave(this.storage, 'quick', rec);
   }
 
   /** Everything kept for this game, as the text of a file. */
@@ -75,22 +101,31 @@ export class Records {
     return JSON.stringify({ app: FILE_APP, version: VERSION, saved: new Date().toISOString(), keys }, null, 1);
   }
 
-  /** Takes a file's text in: true if it was a save file of this game. What it holds replaces what is kept. */
-  importText(text) {
-    let file;
+  /** The page can check saved positions against their scripts before committing any writes. */
+  prepareImport(text) {
+    const saves = [];
+    let changes;
     try {
-      file = JSON.parse(text);
+      const file = JSON.parse(text);
+      if (file?.app !== FILE_APP || file.version !== VERSION || !table(file.keys)) return false;
+      changes = new Map(Object.entries(file.keys).filter(([k]) => FILE_KEYS.test(k)));
+      if (!changes.size || ![...changes].every(([k, v]) => validValue(k, v, saves))) return false;
     } catch {
       return false;
     }
-    if (!file || file.app !== FILE_APP || file.version !== VERSION || typeof file.keys !== 'object' || !file.keys) return false;
-    const entries = Object.entries(file.keys).filter(([k, v]) => FILE_KEYS.test(k) && typeof v === 'string');
-    if (!entries.length) return false;
-    for (const [key, value] of entries) this.storage.set(key, value);
-    // which save is the last made is the file's to say, not the order its keys were written in here
-    if (typeof file.keys.latest === 'string') this.storage.set('latest', file.keys.latest);
-    else if (entries.some(([key]) => SAVE_KEY.test(key))) this.storage.remove('latest');
-    this.read();
-    return true;
+    if (!changes.has('latest') && [...changes.keys()].some(key => SAVE_KEY.test(key))) changes.set('latest', null);
+    return {
+      saves,
+      commit: () => {
+        if (!writeChanges(this.storage, changes)) return false;
+        this.read();
+        return true;
+      },
+    };
+  }
+
+  importText(text) {
+    const backup = this.prepareImport(text);
+    return backup && backup.commit();
   }
 }

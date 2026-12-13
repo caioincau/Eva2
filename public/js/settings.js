@@ -26,7 +26,7 @@ export class Settings {
       const kept = JSON.parse(this.storage.get('settings') || '{}');
       const early = !(kept.v >= VERSION);
       for (const [k, v] of Object.entries(kept)) {
-        if (!(k in DEFAULTS) || !this.valid(k, v)) continue;
+        if (!Settings.valid(k, v)) continue;
         if (early && k === 'layout' && v === 'original') continue;
         this.values[k] = v;
       }
@@ -51,7 +51,8 @@ export class Settings {
     this.storage.set('settings', JSON.stringify({ ...this.values, v: VERSION }));
   }
 
-  valid(key, v) {
+  static valid(key, v) {
+    if (!Object.hasOwn(DEFAULTS, key)) return false;
     if (key === 'font') return FONTS.includes(v);
     if (key === 'layout') return LAYOUTS.includes(v);
     if (key === 'auto' || key === 'full') return v === 0 || v === 1;
@@ -63,7 +64,7 @@ export class Settings {
   }
 
   set(key, v) {
-    if (!(key in DEFAULTS) || !this.valid(key, v) || this.values[key] === v) return;
+    if (!Settings.valid(key, v) || this.values[key] === v) return;
     this.values[key] = v;
     this.keep();
     this.changed(key, v);

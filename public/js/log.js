@@ -7,38 +7,40 @@ const MAX_ENTRIES = 400;
 
 export class MessageLog {
   constructor() {
-    this.entries = []; // each { en, ru, ja }: a window's text, `\n` where a row ends
-    this.open = null; // the entry the next print goes on with, per language (a print may clear in one and not another)
+    this.clear();
   }
 
   /** The window opened: what comes next starts a new entry. */
   opened() {
-    this.open = null;
+    this.open = {};
   }
 
   /** A print's text in each language: `@c` starts a new entry, `@n` a new row. */
   printed(both) {
-    const texts = Object.fromEntries(LANGS.map((l) => [l, both[l] ?? both.en ?? '']));
-    const clears = LANGS.every((l) => texts[l].includes('@c')) || LANGS.some((l) => texts[l].startsWith('@c'));
-    if (clears || !this.open) {
-      this.open = Object.fromEntries(LANGS.map((l) => [l, '']));
-      this.entries.push(this.open);
-      if (this.entries.length > MAX_ENTRIES) this.entries.shift();
-    }
     for (const l of LANGS) {
-      const cleared = texts[l].lastIndexOf('@c');
-      const after = cleared < 0 ? texts[l] : texts[l].slice(cleared + 2);
-      this.open[l] += after.replace(/@n/g, '\n').replace(/@./g, '');
+      // One print can contain two pages in one translation and only one in another.
+      const entries = this.entries[l];
+      const parts = (both[l] ?? both.en ?? '').split('@c');
+      for (const [i, part] of parts.entries()) {
+        if (i) this.open[l] = false;
+        if (!part) continue;
+        if (!this.open[l]) {
+          entries.push('');
+          if (entries.length > MAX_ENTRIES) entries.shift();
+          this.open[l] = true;
+        }
+        entries[entries.length - 1] += part.replace(/@n/g, '\n').replace(/@./g, '');
+      }
     }
   }
 
   /** The entries with any text in `lang`, oldest first. */
   textsIn(lang) {
-    return this.entries.map((e) => e[lang].trim()).filter(Boolean);
+    return this.entries[lang].map(text => text.trim()).filter(Boolean);
   }
 
   clear() {
-    this.entries = [];
-    this.open = null;
+    this.entries = Object.fromEntries(LANGS.map(l => [l, []]));
+    this.opened();
   }
 }

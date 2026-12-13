@@ -73,17 +73,18 @@ const storage = {
   set: (key, text) => {
     try {
       localStorage.setItem(`gos2.${key}`, text);
-      // which save was made last, the quick save or a slot: what the main menu's Continue loads (latestSave)
-      if (SAVE_KEY.test(key)) localStorage.setItem('gos2.latest', key);
+      return true;
     } catch (err) {
       report('error', `couldn't keep ${key}: ${err.message}`);
+      return false;
     }
   },
   remove: (key) => {
     try {
       localStorage.removeItem(`gos2.${key}`);
+      return true;
     } catch {
-      // nothing kept, nothing to remove
+      return false;
     }
   },
   keys: () => {
@@ -322,8 +323,7 @@ document.addEventListener('visibilitychange', () => {
 function quickSave() {
   const rec = game.checkpoint;
   if (!rec || !isStory(rec.stem)) return 'noSave';
-  records.setQuick(rec);
-  return 'saved';
+  return records.setQuick(rec) ? 'saved' : 'writeFailed';
 }
 
 // ---- the menus' art, which no line of a script names ----
@@ -429,7 +429,7 @@ function exportFile() {
 }
 
 /** Asks for a file and takes its saves in. Gives the note to show, or nothing if no file was picked. */
-function importFile() {
+function importFile(live) {
   return new Promise((resolve) => {
     importInput.value = '';
     let settled = false;
@@ -449,13 +449,20 @@ function importFile() {
       if (!file) return done(undefined);
       let ok = false;
       try {
-        ok = records.importText(await file.text());
+        const backup = records.prepareImport(await file.text());
+        if (backup && live()) {
+          // Check each script once, without fetching the pictures and sound for every visited scene.
+          const stems = new Set(backup.saves.map(rec => rec.stem.toLowerCase()));
+          for (const stem of stems) assets.ahead(stem, 0);
+          await assets.all([...stems].map(stem => ['script', stem]));
+          ok = live() && backup.saves.every(rec => game.fits(rec)) && backup.commit();
+        }
       } catch {
         // a file that can't be read is no save file
       }
       if (ok) { // what the game read when it started is read again
         settings.reread();
-        game.saves.rescan();
+        game.refreshSlots();
         game.album.readKept();
       }
       return done(ok ? 'imported' : 'badFile');
@@ -466,6 +473,10 @@ function importFile() {
     importInput.click();
   });
 }
+
+window.addEventListener('storage', ({ key }) => {
+  if (key === null || /^gos2\.save[0-7]$/.test(key)) game?.refreshSlots();
+});
 
 // ---- a script entered: its record for the jumps, the rest of its files, and the scripts it may load ----
 
@@ -623,16 +634,9 @@ function onSystemClose() {
  * art, and where the menu is up and its music was begun unheard (the file not in yet, or dropped since for room),
  * it is begun again once the file is in.
  */
-let tuneAsked = false;
 function menuTune() {
   const unheard = game.startPanel.state !== 0 && game.sound.musicOn && game.sound.musicName === MENU_MUSIC && audio.silent(CHANNEL.music);
-  if (!unheard || tuneAsked) return;
-  tuneAsked = true;
-  const played = game;
-  assets.all([['sound', MENU_MUSIC]]).then(() => {
-    tuneAsked = false;
-    if (game === played) played.playMenuMusic(true);
-  }, () => {}); // it cannot be had: the menu is silent, and it is not asked for over and over
+  if (unheard && assets.sound(MENU_MUSIC)) game.playMenuMusic(true);
 }
 
 /** Whether the pointer is on the team's logo over the main menu's title, with nothing over the menu. */
@@ -1208,6 +1212,11 @@ async function start(card) {
   await Promise.all([assets.all([['script', 'start'], ['script', 'tsystem'], ...(MENU_FIRST ? atMenu : uiPictures(game))]), card]);
   for (const [kind, name] of uiPictures(game)) assets.want(kind, name, true);
   game.start('start'); // straight to the start panel: the original runs tinit first, whose cards it waits 8 s on
+  if (game.ended) {
+    game = null;
+    pauseButton.hidden = fullButton.hidden = true;
+    throw new Error(wordsOf(lang).notes.startFailed);
+  }
   last = now();
   lastReal = performance.now();
   owed = uiOwed = 0;

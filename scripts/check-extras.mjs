@@ -181,6 +181,10 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('log, narration', dialogue('The time is 10:30.', 'en'), { text: 'The time is 10:30.' });
   log.clear();
   same('log, cleared', log.textsIn('en'), []);
+  log.printed({ en: '@cFirst@c', ru: '@cРаз@cДва', ja: '@c一' });
+  log.printed({ en: 'Second', ru: '!', ja: '二' });
+  same('log, clears within and at the end of a print', ['en', 'ru', 'ja'].map(l => log.textsIn(l)),
+    [['First', 'Second'], ['Раз', 'Два!'], ['一二']]);
 }
 
 // The fourth switch stays in the browser, and so does Start until New game is chosen. The three return the original
@@ -440,17 +444,20 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
 
 // ---- the records ----
 {
-  const storage = memory({ save0: '{"a":1}', lang: 'ru', album: '[1,2]', other: 'not ours' });
+  const storage = memory({ lang: 'ru', album: '[1,2]', other: 'not ours' });
   const records = new Records(storage);
   const num = (name, value) => ({ name, kind: 'number', value }); // a variable as a save holds it (core/vars.js, isVariable)
-  const rec = { lang: 'en', stem: 'T1102', at: { pc: 0 }, stack: [], music: 'm01', levels: [[1000, 0]], vars: [num('a', 1), num('b', 2), num('own', 3)], strings: [], entry: true };
+  const rec = { lang: 'en', stem: 'T1102', at: { pc: 0, line: 5, word: 'wait' }, stack: [], music: 'm01', levels: [[1000, 0]], vars: [num('a', 1), num('b', 2), num('own', 3)], strings: [], entry: true };
+  const slot = { ...rec, version: 1, at: { pc: 3, line: 12, word: 'savepoint' }, entry: false };
+  storage.set('save0', JSON.stringify(slot));
   records.entered('T1102', rec, 2);
   records.entered('tsystem', rec, 2); // not a scene
   same('records, an entry keeps the built-ins only', records.entry('t1102')?.vars, [num('a', 1), num('b', 2)]);
   same('records, no entry for what is not a scene', [records.visited('tsystem'), isStory('tsystem'), isStory('t1102')], [false, false, true]);
   same('records, entries read back', new Records(storage).entry('t1102')?.music, 'm01');
   same('records, no quick save yet', records.quick, null);
-  records.setQuick({ ...rec, entry: false });
+  same('records, successful quick save updates Continue', [records.setQuick(slot), storage.get('latest')], [true, 'quick']);
+  storage.remove('latest'); // earlier exports predate Continue
   same('records, the quick save', [records.quick?.stem, records.quick?.entry], ['T1102', false]);
   const text = records.exportText();
   const file = JSON.parse(text);
@@ -458,12 +465,26 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   const other = memory({ save0: 'old', save3: 'stays' });
   const there = new Records(other);
   same('file, read into another browser', there.importText(text), true);
-  same('file, its saves replace those kept', [other.get('save0'), other.get('save3'), other.get('lang'), other.get('other')], ['{"a":1}', 'stays', 'ru', null]);
+  same('file, its saves replace those kept', [other.get('save0'), other.get('save3'), other.get('lang'), other.get('other')], [JSON.stringify(slot), 'stays', 'ru', null]);
   same('file, entries and quick save in hand', [there.visited('t1102'), there.quick?.stem], [true, 'T1102']);
   same('file, not JSON', there.importText('hello'), false);
   same('file, another program\'s', there.importText('{"app":"x","version":1,"keys":{"save0":"z"}}'), false);
   same('file, nothing of ours in it', there.importText(JSON.stringify({ app: file.app, version: file.version, keys: { evil: 'x' } })), false);
-  same('file, a refused file changes nothing', other.get('save0'), '{"a":1}');
+  const before = [...other.map];
+  for (const [key, value] of [['quick', '{'], ['save0', '{"a":1}'], ['save3', null], ['entries', '{"version":1,"entries":{"x":{}}}'],
+    ['settings', '{"music":42}'], ['album', '[100]'], ['latest', 'save9'], ['typing', '2']]) {
+    const ok = there.importText(JSON.stringify({ ...file, keys: { lang: 'en', [key]: value } }));
+    same(`file, invalid ${key} leaves every key untouched`, [ok, [...other.map]], [false, before]);
+  }
+  const full = new Records({ ...other, set(k, v) {
+    if (k === 'latest') throw new Error('quota exceeded');
+    return other.set(k, v);
+  } });
+  same('quick save, a failed Continue write rolls back the save', [full.setQuick(rec), [...other.map]], [false, before]);
+  const partial = JSON.stringify({ ...file, keys: { lang: 'en', quick: JSON.stringify({ ...rec, version: 1 }), latest: 'quick' } });
+  same('file, quota failure restores prior values', [full.importText(partial), [...other.map]], [false, before]);
+  const blocked = new Records({ ...other, set: () => false });
+  same('blocked storage cannot report success', [blocked.setQuick(rec), blocked.importText(partial), [...other.map]], [false, false, before]);
   // which save was made last (main.js notes it as each is written) goes with the file, and a file from before it
   // was noted leaves no stale note behind
   other.set('latest', 'save3');
@@ -1054,6 +1075,9 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('and so is the waiting one, once a line names it', asked, ['event:now', 'event:later']);
   assets.want('script', 't1101');
   same('a script looked ahead to is not held', asked.at(-1), 'script:t1101');
+  assets.want('event', 'thumbnail');
+  assets.picture('event', 'thumbnail');
+  same('drawing a queued thumbnail bypasses the prefetch cap', asked.at(-1), 'event:thumbnail');
   // a file that was shown and has been idle goes, and the queue moves on
   assets.items.delete(assets.key('event', 'ahead2'));
   assets.bytes -= 150 * MB;

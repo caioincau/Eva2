@@ -153,7 +153,7 @@ export class Game {
 
   start(stem) {
     this.load(stem);
-    if (this.extras) this.mark(true);
+    if (this.extras && !this.ended) this.mark(true);
   }
 
   // ---- fork state: what decides where the script goes, for the route explorer ----
@@ -650,9 +650,14 @@ export class Game {
     const sp = this.lastSavepoint;
     if (!sp) {
       this.error('saveload.save with no savepoint run yet');
-      return;
+      return false;
     }
-    this.saves.write(n, this.recordOf(sp, this.sound.musicName));
+    return this.saves.write(n, this.recordOf(sp, this.sound.musicName));
+  }
+
+  refreshSlots() {
+    this.saves.rescan();
+    this.systemPanel.refresh(this.saves.used);
   }
 
   /** A save's record: the place `sp` with the call stack cut to its depth, and every variable as it is now. */
@@ -785,11 +790,18 @@ export class Game {
   /**
    * saveload.load n (0x41af30): the saved script loaded as `load` does it, the variables set by name, the levels
    * and the music restored, savepoint.flag set, and the script going on from the line after the savepoint.
-   * A slot with no save does nothing.
+   * A slot can disappear after the confirmation, when tsystem has already closed the panel.
    */
-  loadSave(n) {
+  loadSave(n, fromPanel = false) {
     const rec = this.saves.read(n);
-    if (!rec) return;
+    if (!rec) {
+      if (fromPanel) {
+        this.refreshSlots();
+        this.error(`save ${n} is no longer available`);
+        this.afterMisfit();
+      }
+      return;
+    }
     if (!this.fits(rec)) {
       this.error(`save ${n} doesn't fit script ${rec.stem} any more`);
       this.afterMisfit();
@@ -845,14 +857,15 @@ export class Game {
     // control flow
     on(['goto', 'jump'], (e) => this.goto(this.tok(e, 1)));
     on('call', (e) => this.call(this.tok(e, 1)));
-    on('return', () => {
+    const returnFromCall = () => {
       if (!this.stack.length) {
         this.error('return with an empty call stack');
         return;
       }
       this.pc = this.stack.pop();
       this.jumped = true;
-    });
+    };
+    on('return', returnFromCall);
     on('if', (e) => {
       const a = e.ins.args[0];
       let cond = 1;
@@ -1000,9 +1013,16 @@ export class Game {
     });
     on('systempanel.show', () => sys.refresh(this.saves.used));
     on('systempanel.hold', () => {});
-    on('saveload.save', (e) => this.save(this.num(e, 1)));
-    on('saveload.load', (e) => this.loadSave(this.num(e, 1)));
-    on('saveload.delete', (e) => this.saves.remove(this.num(e, 1)));
+    // Both tsystem routines print a success message next. On failure go straight back to the panel.
+    const updateSlot = (e, action) => {
+      const n = this.num(e, 1);
+      if (action(n)) return;
+      this.error(`couldn't update save slot ${n}`);
+      returnFromCall();
+    };
+    on('saveload.save', (e) => updateSlot(e, (n) => this.save(n)));
+    on('saveload.load', (e) => this.loadSave(this.num(e, 1), true));
+    on('saveload.delete', (e) => updateSlot(e, (n) => this.saves.remove(n)));
     // the album (0x418f30)
     const album = this.album;
     on('album.prefile', (e) => album.prefile(this.num(e, 1), e.ins.args.slice(1).map((_, k) => this.str(e, k + 2))));

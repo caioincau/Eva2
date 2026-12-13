@@ -7,7 +7,8 @@ import { isVariable } from './vars.js';
 export const SLOTS = 8;
 const VERSION = 1;
 
-const place = (x) => !!x && typeof x === 'object' && Number.isInteger(x.pc);
+const place = (x) => !!x && typeof x === 'object' && Number.isInteger(x.pc) && x.pc >= 0
+  && Number.isInteger(x.line) && typeof x.word === 'string';
 // a text variable's value in each language: English always (the others are filled from it), and nothing that is not text
 const text = (both) => !!both && typeof both === 'object' && typeof both.en === 'string' && Object.values(both).every((t) => t == null || typeof t === 'string');
 
@@ -19,12 +20,39 @@ const text = (both) => !!both && typeof both === 'object' && typeof both.en === 
 export function wellFormed(rec) {
   return !!rec && typeof rec === 'object'
     && typeof rec.stem === 'string' && rec.stem !== ''
+    && (rec.entry == null || typeof rec.entry === 'boolean')
     && place(rec.at)
     && Array.isArray(rec.stack) && rec.stack.every(place)
     && Array.isArray(rec.vars) && rec.vars.every(isVariable)
     && Array.isArray(rec.levels) && rec.levels.length <= 4 && rec.levels.every((l) => Array.isArray(l) && Number.isFinite(l[0]) && Number.isFinite(l[1]))
     && (rec.strings == null || (Array.isArray(rec.strings) && rec.strings.every((s) => Array.isArray(s) && typeof s[0] === 'string' && text(s[1]))))
     && (rec.music == null || typeof rec.music === 'string');
+}
+
+/** A slot and its Continue key, or all keys from a backup. Restore earlier writes if a later one fails. */
+export function writeChanges(storage, changes) {
+  const undo = [];
+  const write = (key, value) => value == null ? storage.remove(key) : storage.set(key, value);
+  try {
+    for (const [key, value] of changes) {
+      const before = storage.get(key);
+      if (before === value) continue;
+      if (write(key, value) === false) throw new Error('Storage refused the change');
+      undo.push([key, before]);
+      if (storage.get(key) !== value) throw new Error('Storage did not retain the change');
+    }
+    return true;
+  } catch {
+    for (const [key, before] of undo.reverse()) {
+      try { write(key, before); } catch { /* still try to restore the other keys */ }
+    }
+    return false;
+  }
+}
+
+export function writeSave(storage, key, rec) {
+  if (!storage || !wellFormed(rec)) return false;
+  return writeChanges(storage, [[key, JSON.stringify({ ...rec, version: VERSION })], ['latest', key]]);
 }
 
 export class Saves {
@@ -56,14 +84,16 @@ export class Saves {
   }
 
   write(n, rec) {
-    if (!this.storage || !(n >= 0 && n < SLOTS)) return;
-    this.storage.set(this.key(n), JSON.stringify({ version: VERSION, ...rec }));
+    if (!this.storage || !(n >= 0 && n < SLOTS)) return false;
+    const saved = writeSave(this.storage, this.key(n), rec);
     this.rescan();
+    return saved;
   }
 
   remove(n) {
-    if (!this.storage || !(n >= 0 && n < SLOTS)) return;
-    this.storage.remove(this.key(n));
+    if (!this.storage || !(n >= 0 && n < SLOTS)) return false;
+    const removed = writeChanges(this.storage, [[this.key(n), null]]);
     this.rescan();
+    return removed;
   }
 }

@@ -40,7 +40,8 @@ const WORDS = {
     notes: {
       saved: 'Quick save made.', noSave: 'Nothing to save here yet.', noQuick: 'There is no quick save.', loaded: 'Quick save loaded.',
       badSave: 'The quick save doesn\'t fit this version of the scripts.', exported: 'Saves written to a file.', imported: 'Saves loaded from the file.',
-      badFile: 'That file holds no saves of this game.', noLog: 'No lines yet.', unread: 'Not yet played', skipping: 'Skipping. A click stops it.',
+      writeFailed: 'Quick save failed. Check browser storage.', startFailed: 'Could not load the game. Reload the page and try again.',
+      badFile: 'Import failed. Check the file and browser storage.', noLog: 'No lines yet.', unread: 'Not yet played', skipping: 'Skipping. A click stops it.',
       auto: ['Auto-advance off', 'Auto-advance on'], noJump: 'This point has not been played yet.', loading: 'Loading…',
       title: 'Not during the start panel.', noFull: 'This browser does not allow full screen here.',
     },
@@ -92,7 +93,8 @@ const WORDS = {
     notes: {
       saved: 'Быстрое сохранение сделано.', noSave: 'Здесь пока нечего сохранять.', noQuick: 'Быстрого сохранения нет.', loaded: 'Быстрое сохранение загружено.',
       badSave: 'Быстрое сохранение не подходит к этой версии сценариев.', exported: 'Сохранения записаны в файл.', imported: 'Сохранения загружены из файла.',
-      badFile: 'В этом файле нет сохранений этой игры.', noLog: 'Строк пока нет.', unread: 'Ещё не пройдено', skipping: 'Пропуск. Щелчок останавливает.',
+      writeFailed: 'Ошибка записи. Проверьте хранилище браузера.', startFailed: 'Не удалось загрузить игру. Обновите страницу и повторите попытку.',
+      badFile: 'Ошибка импорта. Проверьте файл и хранилище браузера.', noLog: 'Строк пока нет.', unread: 'Ещё не пройдено', skipping: 'Пропуск. Щелчок останавливает.',
       auto: ['Автопереход выключен', 'Автопереход включён'], noJump: 'Это место ещё не пройдено.', loading: 'Загрузка…',
       noFull: 'Этот браузер не разрешает здесь полный экран.',
       title: 'На стартовой панели недоступно.',
@@ -145,7 +147,8 @@ const WORDS = {
     notes: {
       saved: 'クイックセーブしました。', noSave: 'ここではまだセーブできません。', noQuick: 'クイックセーブがありません。', loaded: 'クイックセーブを読み込みました。',
       badSave: 'クイックセーブがこの版のスクリプトに合いません。', exported: 'セーブをファイルに書き出しました。', imported: 'ファイルからセーブを読み込みました。',
-      badFile: 'このゲームのセーブが入っていないファイルです。', noLog: 'まだ文章がありません。', unread: '未プレイ', skipping: 'スキップ中。クリックで止まります。',
+      writeFailed: 'セーブできません。ブラウザの空き容量を確認してください。', startFailed: 'ゲームを読み込めませんでした。ページを再読み込みしてください。',
+      badFile: '読み込めませんでした。ファイルとブラウザの空き容量を確認してください。', noLog: 'まだ文章がありません。', unread: '未プレイ', skipping: 'スキップ中。クリックで止まります。',
       auto: ['オート：OFF', 'オート：ON'], noJump: 'この場面はまだプレイしていません。', loading: '読み込み中…',
       noFull: 'このブラウザではここで全画面にできません。',
       title: 'スタートパネルでは使えません。',

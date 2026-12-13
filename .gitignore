@@ -4,6 +4,8 @@ game-data/
 *.log
 # the static copy for Cloudflare Pages (npm run build:pages), which holds the game's files
 dist/
+# The Cloudflare CLI stages a second copy of dist here before uploading.
+.cloudflare/output/
 # beside it while a build runs: the copy being written, and the one it replaces
 dist.building/
 dist.replaced/

@@ -154,7 +154,7 @@ export class Assets {
     const key = this.key(kind, name, src);
     const item = this.items.get(key);
     if (item) {
-      if (first && item.state === 'queued') {
+      if (first && item.state === 'queued' && !item.first) {
         this.queue.splice(this.queue.indexOf(item), 1);
         this.queue.unshift(item);
         item.first = true;
@@ -291,7 +291,7 @@ export class Assets {
    * not yet in from the language now shown gives the other copy's meanwhile, so a switch doesn't blink.
    */
   get(kind, name) {
-    const item = this.items.get(this.key(kind, name)) || (name ? this.want(kind, name, true) : null);
+    const item = name ? this.want(kind, name, true) : null;
     const use = (x) => {
       x.used = now();
       x.touched = true;

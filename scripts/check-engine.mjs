@@ -578,5 +578,48 @@ if (store.japanese()) {
   check('a save with no music, loaded in a fade-out, stops what was fading', same(heard(), ['fadeOut 4', 'stop 4']) && !g.sound.musicOn && g.program.stem === 't1101', heard().join(', '));
 }
 
+// The system panel can be open while another tab deletes a save or a file brings in new ones.
+{
+  let now = 0;
+  const kept = new Map();
+  const storage = { get: k => kept.get(k) ?? null, set: (k, v) => kept.set(k, v), remove: k => kept.delete(k) };
+  const errors = [];
+  const env = { now: () => now, storage, script: s => store.script('en', s), ready: () => true, report: (_, msg) => errors.push(msg) };
+  const options = { lang: 'en', env, catalog: store.catalog('en'), settings: { extras: true, separateMenus: true } };
+  const broken = new Game({ ...options, env: { ...env, script: () => null } });
+  broken.start('start');
+  check('missing start script stops without trying to checkpoint', broken.ended && !broken.checkpoint && errors.length === 1);
+  const g = new Game(options);
+  const tick = (input = {}) => {
+    now += FRAME_MS;
+    g.menuFrame(input);
+    g.menuFrame();
+    g.tick(input);
+  };
+  const until = (done) => {
+    for (let i = 0; i < 400 && !done(); i++) tick();
+  };
+  const sys = g.systemPanel;
+  const chooseLoad = { keys: [KEY.down, KEY.down], enter: true };
+  g.start('start');
+  until(() => g.startPanel.state === 1);
+  tick(chooseLoad);
+  until(() => sys.state === 1 && !sys.held);
+  const at = g.programOf('t1104').ins.findIndex(e => e.ins.word === 'savepoint');
+  const record = g.recordOf({ stem: 't1104', pc: at, depth: 0, levels: g.sound.levels() }, '');
+  kept.set('save0', JSON.stringify({ version: 1, ...record }));
+  g.refreshSlots();
+  check('an import updates an open Load panel', sys.state === 1 && sys.enabled(9) && sys.lamps[0]);
+  tick(chooseLoad);
+  until(() => g.select.state === 1);
+  kept.delete('save0');
+  tick({ keys: [KEY.down], enter: true });
+  until(() => g.wait.click);
+  tick({ click: true });
+  until(() => g.startPanel.state === 1);
+  check('slot deleted during Load returns to the menu instead of repeating the confirmation',
+    g.startPanel.state === 1 && !g.select.state && !sys.lamps[0] && errors.at(-1).includes('no longer available'));
+}
+
 console.log(failures ? `${failures} check(s) failed.` : 'All checks passed.');
 if (failures) process.exitCode = 1;
