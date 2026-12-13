@@ -171,7 +171,7 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
 }
 .choices {
   display: grid;
-  grid-template-rows: auto 1fr 1fr;
+  grid-template-rows: auto repeat(3, 1fr);
   padding: 14px;
   gap: 4px;
 }
@@ -215,10 +215,11 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
   clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
   opacity: 0;
 }
-.choices button:enabled:is(:hover, :focus-visible), .choices:not(:has(:hover, :focus-visible)) #start:enabled {
+/* A choice is lit under the pointer or the keys, and none is while neither is on the menu. */
+.choices button:enabled:is(:hover, :focus-visible) {
   filter: drop-shadow(0 0 4px #e4791359);
 }
-.choices button:enabled:is(:hover, :focus-visible)::before, .choices:not(:has(:hover, :focus-visible)) #start:enabled::before { opacity: 1; }
+.choices button:enabled:is(:hover, :focus-visible)::before { opacity: 1; }
 .choices button:enabled:active::before { background-color: #ffb33966; }
 .choices button:disabled { opacity: 0.55; }
 .langs {
@@ -397,4 +398,20 @@ html:lang(ru) .front {
   html:lang(ru) .front { padding-top: 21px; }
   .title-art[data-title="ru"] { margin-top: calc(36px + env(safe-area-inset-top)); }
   .team { width: 196px; }
+}
+/* A phone on its side with the browser's bars showing has some 300 px of height: the four choices in closer rows. */
+@media (max-height: 340px) and (orientation: landscape) {
+  .front, html:lang(ru) .front { padding-block: 16px 6px; }
+  .console { padding-block: 24px 19px; gap: 7px; }
+  .choices { padding: 2px; }
+  .choices button { min-height: 40px; }
+  .langs button { min-height: 44px; }
+  .vents { height: 8px; bottom: 7px; }
+}
+/* The guide's three tabs and its close switch in 320 to 370 px. */
+@media (max-width: 370px) {
+  #guide { width: calc(100vw - 8px); padding-inline: 8px; }
+  .rail, .tabs { gap: 3px; }
+  .rail button[role="tab"] { padding-inline: 4px; font-size: 14px; }
+  .rail .close-guide { width: 40px; }
 }

@@ -16,6 +16,7 @@ import { clearOutside } from './panel-art.js';
 import { SYSTEM_CLOSE } from './layout.js';
 import { flow, reflows } from './reflow.js';
 import { AMBER, ROWS } from './core/text-window.js';
+import { marksOf } from './core/select.js';
 import { heightOf, paint, scaleOf, sized as scaledAs, widthOf } from './picture-size.js';
 
 const AREA_H = 436;
@@ -56,6 +57,10 @@ const TEXT_FIT = (GROUND.w - 2 * TEXT_PAD.x) / TEXT_W;
 const ITEM_FONT = TEXT_FONT * TEXT_FIT;
 const GREEN = [0, 255, 0]; // the colour a layer of light in mode 7 leaves out, with black
 const ITEM_TOP = 30; // an item's letters from the top of the box: their middle on the highlight's
+// A choice's marks are the first game's (its picture `select1`): a solid orange triangle at each end of the row,
+// pointing at it. The first game's outline round the row is left out. This game's own highlight, a magenta arrow
+// and outline that fade in a loop (frmslcc1 through frmslcm1 to 5), is not drawn.
+const MARK = 'rgb(255, 168, 0)';
 const JA_CHAR_PX = 30;
 // The dark edge of a line drawn straight on the picture (the wide layout), in the letters' own pixels: a black
 // outline this wide, half of it outside the letter, and a soft shadow round that.
@@ -75,8 +80,7 @@ export function menuPictures(game) {
 
 /** The text window and the choice box: a line shown from the menu has them (the album's, the system panel's questions). */
 export function windowPictures() {
-  return listed([], ['frmmes5', 'frmmes5m', 'frmmes5w', 'frmmes5v', 'frmslct', 'frmslcm', 'frmslcc1',
-    'frmslcm1', 'frmslcm2', 'frmslcm3', 'frmslcm4', 'frmslcm5']);
+  return listed([], ['frmmes5', 'frmmes5m', 'frmmes5w', 'frmmes5v', 'frmslct', 'frmslcm']);
 }
 
 /** The system panel's art: the menu's Load opens it, and no line of a script names it. */
@@ -809,13 +813,7 @@ export class Renderer {
   drawSelect(box) {
     const frame = this.masked('imgfrm', 'frmslct', 'frmslcm');
     if (frame?.grey) this.nineSlice(frame.canvas, box.x, box.y, BOX_COLS, BOX_ROWS, box.ncols, box.nrows);
-    if (box.highlight >= 0) {
-      const hl = this.masked('imgfrm', 'frmslcc1', `frmslcm${box.highlightFrame + 1}`);
-      if (hl?.grey) {
-        const middle = Math.max(0, Math.round((box.highlightWidth - 32) / 16));
-        this.nineSlice(hl.canvas, box.x + 21, box.y + 25 + 29 * box.highlight, [16, 16, 16], [32, 0, 0], middle, 0);
-      }
-    }
+    if (box.marked >= 0) this.drawChoiceMarks(marksOf(box, box.marked));
     const g = this.ctx;
     g.save();
     g.font = `${ITEM_FONT}px ${this.family}`;
@@ -824,6 +822,22 @@ export class Renderer {
     g.translate(box.x + 34, box.y + ITEM_TOP);
     g.scale(this.textScale, 1);
     box.items.forEach((t, i) => g.fillText(t, 0, 29 * i));
+    g.restore();
+  }
+
+  /** The two triangles at the ends of a choice (core/select.js, marksOf). */
+  drawChoiceMarks({ left, right, y, half }) {
+    const g = this.ctx;
+    g.save();
+    g.fillStyle = MARK;
+    g.beginPath();
+    for (const [base, tip] of [left, right]) {
+      g.moveTo(base, y - half);
+      g.lineTo(tip, y);
+      g.lineTo(base, y + half);
+      g.closePath();
+    }
+    g.fill();
     g.restore();
   }
 

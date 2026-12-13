@@ -735,6 +735,8 @@ Established, from `select.*` (`0x417a20`), the select box at `0x44bba0` and the 
   - It is hidden when nothing is highlighted.
   - **Its animation:** the five masks are five frames (`frmslcm1` first, then `frmslcm2`–`5` over `frmslcc1`; `0x4151d0`). Each shows for 6 frames, so the loop takes 30 frames, about 1.1 s, and repeats (`0x416980`). As elsewhere, the frame drawn is the one chosen the tick before.
   - The highlight is built once at start-up and only steps while a box is showing, so the loop doesn't restart when the highlight moves or a new box opens; it carries on where it stopped.
+  - **The port** draws the first game's marks in its place (`drawChoiceMarks` in `render.js`, `marksOf` in `core/select.js`): a solid triangle of RGB(255, 168, 0) at each end of the highlighted row, pointing at it, as the first game's `select1` has them, without that game's outline round the row. They are steady: the loop above still steps in the game's state and is not drawn.
+  - **A pick blinks** (the port's, after the first game): the picked row's marks go and come 3 times, 3 frames each way (0.67 s), and only then is the pick taken, as if it were made then (`SelectBox.blink`, `choose`, `chosenDue`). The keys, the pointer and a cancel do nothing meanwhile. The page sets it for the game being played; a run without a player (the checks, a hint's run ahead) takes a pick the frame it is made, as the game does.
 - **Position.** Likely the box's top-left, (400, 270) by default (`0x4154e7` → `0x414bb0`). No script moves it.
 - **For the port:** the first port's `panel-select02.js` draws a different box (the first game's row of boxes), but its approach carries over: draw the frame from the original pictures, and letter the items in the port's font.
 

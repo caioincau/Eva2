@@ -213,6 +213,26 @@ if (store.japanese()) {
   const slides = [browser.startPanel, browser.systemPanel, browser.album];
   check('60 Hz: slides retain their duration within half a menu frame', MENU_MS === 1000 / 60 &&
     slides.every((p, i) => Math.abs(p.slide * MENU_MS - [10, 6, 8][i] * FRAME_MS) <= MENU_MS / 2));
+
+  // The port's blink of a pick (core/select.js): the picked row's marks go and come 3 times, 3 frames each way,
+  // and the pick is taken then; a cancel and a key in the blink do nothing. Not set, a pick is taken at once (above).
+  const blinking = new Game({ lang: 'en', catalog: store.catalog('en'), env, settings: { typing: 1 } });
+  blinking.select.blink = 3;
+  blinking.start('tpick');
+  const marks = [];
+  for (let f = 0; f < 26; f++) {
+    const input = { keys: [] };
+    if (f === 3) input.keys.push(KEY.down);
+    if (f === 4) input.enter = true;
+    if (f === 8) input.rclick = true;
+    if (f === 9) input.keys.push(KEY.down);
+    if (f === 12) input.enter = true;
+    blinking.tick(input);
+    now += 37;
+    marks.push(blinking.select.state === 1 ? (blinking.select.marked >= 0 ? 'x' : '.') : '-');
+  }
+  check('a pick with the blink set: its marks go and come three times, then it is taken', marks.join('') === '-..x...xxx...xxx...xxx----'
+    && blinking.selectResult === 1 && blinking.vars.get('param').value[2] === 2, `${marks.join('')}, item ${blinking.selectResult}`);
   const switches = [browser.bar.row.switches[0], browser.systemPanel.row.switches[1], browser.album.switches[0]];
   check('60 Hz: all fourteen lift pictures are present', switches.every(s => s.frames.length === 14 && s.frames.every(name => s.sizes[name])));
 }
@@ -501,6 +521,61 @@ if (store.japanese()) {
   check('one operand or bracket is skipped, and the running value goes on', same(on, [5, 0, -2, 1, 1]), on.join(' '));
   const reached = ev('z&&(y%x)');
   check('a % by 0 that is reached is still reported', reached === 1 && said.length === 1, `${reached}, reports ${said.length}`);
+}
+
+// ---- the main menu's music, the port's: begun as the menu opens, kept under Load's panel, gone with a pick ----
+{
+  let now = 0;
+  const told = [];
+  const audio = new Proxy({}, { get: (_, word) => (n, name, loop, how) => told.push([word, n, name, loop, how?.fadeIn].filter((x) => x !== undefined).join(' ')) });
+  const kept = new Map();
+  const storage = { get: (k) => kept.get(k) ?? null, set: (k, v) => kept.set(k, v), remove: (k) => kept.delete(k) };
+  const env = { now: () => now, ready: () => true, report: () => {}, measure: (t) => t.length * 13, random: () => 0.5, script: (stem) => store.script('en', stem), audio, storage };
+  const run = (g, frames, input = () => ({})) => {
+    for (let f = 0; f < frames; f++) {
+      g.tick({ keys: [], ...input(f) });
+      now += 37;
+    }
+  };
+  const heard = () => told.filter((t) => /^(play|fadeOut|stop) 4/.test(t));
+  const silent = new Game({ lang: 'en', catalog: store.catalog('en'), env, settings: { typing: 1 } });
+  silent.start('start');
+  run(silent, 30);
+  check('the menu without a track named is silent, as the game has it', silent.startPanel.state === 1 && heard().length === 0, heard().join(', '));
+  told.length = 0;
+  const g = new Game({ lang: 'en', catalog: store.catalog('en'), env, settings: { typing: 1, menuMusic: 'm107' } });
+  g.start('start');
+  run(g, 30);
+  check('the menu opens with its track, looped and faded in at 400', g.startPanel.state === 1 && same(heard(), ['play 4 m107 true true']) && g.sound.ch(4).volume === 400
+    && told.indexOf('fadeIn 4') >= 0 && told.indexOf('fadeIn 4') < told.indexOf('play 4 m107 true true'), told.join(', '));
+  g.playMenuMusic();
+  check('and it is not begun again while it plays', heard().length === 1);
+  g.playMenuMusic(true);
+  check('but for when its file has only now come in', heard().length === 2);
+  // Load: the second switch. Its panel comes beside the menu and is closed again
+  told.length = 0;
+  const until = (done, input = () => ({})) => {
+    for (let f = 0; f < 400 && !done(); f++) run(g, 1, () => input(f));
+    run(g, 5);
+  };
+  until(() => g.systemPanel.state === 1, (f) => (f === 0 || f === 1 ? { keys: [KEY.down] } : f === 2 ? { enter: true } : {}));
+  const underPanel = { number: g.startPanel.number, panel: g.systemPanel.state, heard: heard().join(', '), on: g.sound.musicOn };
+  until(() => g.systemPanel.state === 0 && g.startPanel.state === 1, (f) => (f === 0 ? { rclick: true } : {}));
+  check('Load keeps it, and the menu come back does not begin it again', underPanel.number === 2 && underPanel.panel === 1 && underPanel.on && g.startPanel.state === 1 && g.systemPanel.state === 0 && heard().length === 0,
+    `${JSON.stringify(underPanel)}; then menu ${g.startPanel.state}, panel ${g.systemPanel.state}, heard ${heard().join(', ') || 'nothing'}`);
+  // Start: the first switch. The track fades out as the menu closes, and the first scene plays its own
+  told.length = 0;
+  until(() => g.startPanel.state !== 1, (f) => (f === 0 ? { keys: [KEY.up] } : f === 1 ? { enter: true } : {}));
+  const picked = g.startPanel.number;
+  until(() => /^t11/.test(g.program.stem) && heard().length > 1);
+  check('Start fades it out with the menu, and the scene\'s own music follows', picked === 1 && heard()[0] === 'fadeOut 4' && /^play 4 m109/i.test(heard()[1] || ''), `picked ${picked}; ${heard().join(', ')}`);
+  // A save with no music named, taken while a fade-out is still under way (the wait on black cut short by a right
+  // click): its load clears the fade, and what was fading would play on at full, the menu's track into the scene.
+  told.length = 0;
+  g.saves.write(0, g.recordOf({ stem: 't1101', pc: 0, depth: 0, levels: g.sound.levels() }, ''));
+  g.sound.fadeOut(4);
+  g.loadSave(0);
+  check('a save with no music, loaded in a fade-out, stops what was fading', same(heard(), ['fadeOut 4', 'stop 4']) && !g.sound.musicOn && g.program.stem === 't1101', heard().join(', '));
 }
 
 console.log(failures ? `${failures} check(s) failed.` : 'All checks passed.');

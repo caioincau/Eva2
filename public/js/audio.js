@@ -121,6 +121,12 @@ export class AudioOut {
     c.source = src;
   }
 
+  /** Whether channel n could sound and has nothing to: the page's sound is on, and no sound was begun on it or it ended. */
+  silent(n) {
+    const c = this.ch(n);
+    return !!c && !c.source;
+  }
+
   stopSource(c) {
     this.keep(c);
     if (!c.source) return;

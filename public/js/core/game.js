@@ -59,6 +59,9 @@ export class Game {
     this.sound = new Sound(env, catalog.sounds);
     // The browser clocks menus independently. Headless replays use the original single clock.
     this.separateMenus = !!settings.separateMenus;
+    // The port's: a track for the main menu, which in the game is silent (`start` plays none). Empty, as every run
+    // without a player has it, the menu is as silent as the game's.
+    this.menuMusic = settings.menuMusic || '';
     this.select = new SelectBox((t) => env.measure?.(t) ?? t.length * 16, this.separateMenus);
     this.bar = new CommandBar(catalog.pictures.imgfrm, this.separateMenus);
     this.startPanel = env.startPanel ?? new StartPanel(catalog.pictures.imgfrm, this.separateMenus);
@@ -516,7 +519,7 @@ export class Game {
         return true;
       }
       if (this.select.state !== 0) {
-        if (this.select.cancellable) {
+        if (this.select.cancellable && this.select.chosen < 0) { // not once an item is picked and its marks blink
           this.vars.setNumber('select.number', 0);
           this.selectResult = -1;
           this.select.close();
@@ -551,8 +554,10 @@ export class Game {
     }
     // 4. the choice box, then the panels that hold waits
     if (this.select.state !== 0) {
-      if (go && this.select.highlight >= 0) {
-        const n = this.select.highlight + 1;
+      const box = this.select;
+      if (box.chosen < 0 && box.blink > 0 && go && box.highlight >= 0) box.choose(); // the port's: held while its marks blink
+      if (box.chosen >= 0 ? box.chosenDue : go && box.highlight >= 0) {
+        const n = (box.chosen >= 0 ? box.chosen : box.highlight) + 1;
         this.vars.setNumber('select.number', n);
         this.selectResult = n;
         this.select.close();
@@ -728,6 +733,23 @@ export class Game {
     return true;
   }
 
+  /**
+   * The port's: the main menu's music (`menuMusic`), looped and faded in at the level the scenes play it at. Not
+   * begun again while it plays, as when Load's panel is closed and the menu opens where it stood. `again`: its
+   * file has only now come in, and the play before it was not heard.
+   */
+  playMenuMusic(again = false) {
+    const name = this.menuMusic;
+    if (!name || this.startPanel.state === 0) return;
+    const on = this.sound.musicOn && this.sound.musicName.toLowerCase() === name.toLowerCase();
+    if (on !== again) return;
+    this.sound.reset(CHANNEL.music);
+    this.sound.volume(CHANNEL.music, 400);
+    this.sound.fadeIn(CHANNEL.music);
+    this.sound.musicName = name;
+    this.sound.play(CHANNEL.music, name, true);
+  }
+
   /** Back to the title as a fresh start of the game finds it: the screen cleared, every variable at its start value. */
   toTitle() {
     this.resetPresentation();
@@ -801,6 +823,10 @@ export class Game {
     this.sound.effect(CHANNEL.music, 4); // the fade cleared unless fading in, then the music at once, looped
     this.sound.musicName = rec.music || '';
     if (rec.music) this.sound.play(CHANNEL.music, rec.music, true);
+    // The port's: a save that names no music is silent. Its load has just cleared the fade, and a fade-out still
+    // under way (`tsystem` fades the music out and waits on black, a wait a right click cuts short) would play on
+    // at full: the scene's music, or the main menu's, into a scene that has none.
+    else this.sound.stop(CHANNEL.music);
     if (!rec.entry) this.vars.setIfPresent('savepoint.flag', 1);
     this.vars.setIfPresent('flagSYSPANSTART', 0);
     this.vars.setIfPresent('flagSYSTEMPANEL', 0);
@@ -942,9 +968,20 @@ export class Game {
       if (this.bar.number === 11) this.call('TSYSTEM');
       else if (this.bar.number === 12) this.call('TSYSTEM_END');
     });
-    on('startpanel.open', () => this.startPanel.open());
+    on('startpanel.open', () => {
+      this.startPanel.open();
+      this.playMenuMusic();
+    });
     on('startpanel.select', () => this.setWait(null, 1)); // the same (0x4191d3)
-    on('startpanel.close', () => this.startPanel.close());
+    on('startpanel.close', () => {
+      this.startPanel.close();
+      // the menu's music goes with the menu, but for Load: its panel stands beside the menu, and `tsystem` fades
+      // the music itself when a save is taken
+      if (this.menuMusic && this.sound.musicOn && this.startPanel.number !== 2) {
+        this.sound.fadeOut(CHANNEL.music);
+        this.sound.musicName = '';
+      }
+    });
     // the system panel (0x4191f0) and saves (0x41a110)
     const sys = this.systemPanel;
     on('systempanel.open', () => {

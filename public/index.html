@@ -37,6 +37,7 @@
         <button type="button" id="start" data-t="start">Start game</button>
         <button type="button" data-guide="tab-controls" aria-haspopup="dialog" data-t="controls">Controls</button>
         <button type="button" data-guide="tab-about" aria-haspopup="dialog" data-t="tabAbout">About</button>
+        <button type="button" data-guide="tab-download" aria-haspopup="dialog" data-t="dlTitle">Download</button>
       </div>
       <div class="langs" role="group" aria-labelledby="language-title">
         <div id="language-title" data-t="langLabel">Language</div>
@@ -52,6 +53,7 @@
         <div class="tabs" role="tablist" aria-label="Game guide" data-t-label="tabsLabel">
           <button type="button" role="tab" id="tab-controls" aria-controls="panel-controls" aria-selected="true" data-t="controls">Controls</button>
           <button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1" data-t="tabAbout">About</button>
+          <button type="button" role="tab" id="tab-download" aria-controls="panel-download" aria-selected="false" tabindex="-1" data-t="dlTitle">Download</button>
         </div>
         <button type="button" class="close-guide" aria-label="Close" data-t-label="close">×</button>
       </div>
@@ -102,9 +104,15 @@
               <li data-t="x4">Auto-advance, a choice of typeface, and a wide layout that puts the text on the picture.</li>
               <li data-t="x5">Saves written to a file and read back, to move them to another browser.</li>
             </ul>
-            <h2 data-t="dlTitle">Download</h2>
-            <p data-t="dl">This version runs from a local server. There are no standalone desktop or phone apps yet.</p>
             <p data-t="foot">The server reads the game files from your own copies. The port does not include them.</p>
+          </div>
+        </div>
+
+        <!-- The port's apps. None is out yet (PLAN.md, phase 8); their links go here when one is. -->
+        <div role="tabpanel" id="panel-download" aria-labelledby="tab-download" hidden="until-found">
+          <div class="panel-body">
+            <h2 data-t="dlTitle">Download</h2>
+            <p data-t="dl">Desktop and Android apps are planned and not out yet. Until then the game plays here, in the browser.</p>
           </div>
         </div>
       </div>

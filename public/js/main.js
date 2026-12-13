@@ -40,7 +40,9 @@ const OWN_RATE = params.get('rate') !== '0'; // ?rate=0: sound decoded at the ma
 // all the same and held against the one before it, and `port.still` counts those that differ
 const STILL = params.get('still') !== '0';
 const CHECK_STILL = params.get('still') === 'check';
-const MENU_FIRST = params.get('first') !== '0'; // ?first=0: Start waits for every menu's art, not the main menu's alone
+const MENU_MUSIC = 'm107'; // the main menu's music, the port's own choice: the game's menu is silent
+const TEAM_SITE = 'https://evanotend.com/'; // where the team's logo over the Russian title leads, as on the start page
+const MENU_FIRST = params.get('first') !== '0'; // ?first=0: Start waits for all the interface's art, a scene's too
 const AHEAD_FILES = 16; // of each script a `load` line names: the first files its lines name
 const ALBUM_SCRIPT = 'talbum';
 const ALBUM_SWITCH = 2; // the main menu's
@@ -156,19 +158,23 @@ const log = new MessageLog();
 let game = null;
 let catalog = null;
 
+// A hold stops the game's clock, and its sound with it, but for the Pause Panel opened at the main menu (Settings,
+// Start's question): the player is still on the menu's page, whose music plays on under the panel. A page that is
+// hidden is silent whatever is up.
+let menuHold = false; // the panel's hold was taken at the main menu
+const silenced = () => holds.has('hidden') || (holds.has('pause') && !menuHold);
 function hold(why) {
-  if (!holds.size) {
-    heldSince = performance.now();
-    audio.suspend();
-  }
+  if (!holds.size) heldSince = performance.now();
   holds.add(why);
+  if (silenced()) audio.suspend();
 }
 
 function release(why) {
-  if (!holds.delete(why) || holds.size) return;
+  if (!holds.delete(why)) return;
+  if (!silenced()) audio.resume();
+  if (holds.size) return;
   heldTotal += performance.now() - heldSince;
   heldSince = null;
-  audio.resume();
 }
 if (document.hidden) hold('hidden');
 
@@ -239,6 +245,7 @@ function openPause(instant = false, root = 'main') {
   // not while the game's first files are coming either: there is no menu yet to open it over
   if (!game || !game.program || game.ended || panel.active) return;
   stopSkip();
+  menuHold = game.startPanel.presence(game) > 0; // the main menu is up, under Load's panel too
   hold('pause');
   panel.open(instant || calm.matches, root);
   beforeMenus = null;
@@ -319,21 +326,38 @@ function quickSave() {
 // ---- the menus' art, which no line of a script names ----
 
 const asNeed = ([kind, name]) => ({ kind, name });
-let art = null; // { window, system, all: { needs, in: whether they have come (kept for good once in) } }
+let art = null; // { needs: all of it; in: whether it has come (kept for good once in) }
 /**
- * Whether the line the game is at may run, for the art it could show: the main menu's own lines need only what
- * Start waited for; the album's, the text window as well (an entry's line); the system panel's, the window (its
- * questions) and its own art; a scene's, all of it, the command bar among it. As with a line's own files, a
- * picture that failed counts as come.
+ * Whether the line the game is at may run, for the art it could show. What the main menu can bring up, Start has
+ * waited for (`start`): the menu's own lines, the album's and the system panel's run at once, so Load's panel
+ * comes when its switch is pressed. A scene's line needs the rest as well, the command bar among it. As with a
+ * line's own files, a picture that failed counts as come.
  */
 function artIn() {
-  if (!art || art.all.in) return true;
-  const come = (part) => part.in || (part.in = assets.ready(part.needs));
+  if (!art || art.in) return true;
   const stem = String(game.program?.ins[game.pc]?.stem ?? '').toLowerCase();
-  if (stem === 'start') return true;
-  if (stem === ALBUM_SCRIPT) return come(art.window);
-  if (stem === 'tsystem') return come(art.window) && come(art.system);
-  return come(art.all);
+  if (stem === 'start' || stem === 'tsystem' || stem === ALBUM_SCRIPT) return true;
+  return (art.in = assets.ready(art.needs));
+}
+
+// ---- Load's panel, as its switch goes dark ----
+
+/**
+ * Between the menu's Load and its panel the scripts wait twice: ten frames once the menu is closed (`start`:
+ * `startpanel.close`, then `wait 10`), the time the game's menu takes to slide away, and six once the panel is set
+ * up and held (`tsystem`: `systempanel.open`, then `wait 6`). For Load the menu here stays where it stands
+ * (main-menu.js, `stays`), so for 0.6 s nothing moved between the switch going dark and the panel coming. Each of
+ * the two is left a single frame, as a pick leaves a wait. They stand everywhere else: after New game and the
+ * album, whose menu slides away in the first, and when the panel is called from a scene.
+ */
+const LOAD_WAITS = [['start', 'startpanel.close'], ['tsystem', 'systempanel.open']]; // the script, and the line before its wait
+function loadAtOnce() {
+  if (!game.startPanel.stays || game.wait.state <= 1) return;
+  const line = (i) => game.program?.ins[i];
+  const wait = line(game.pc - 1), before = line(game.pc - 2);
+  if (wait?.ins.word !== 'wait' || before?.stem !== wait.stem) return;
+  const stem = String(wait.stem ?? '').toLowerCase();
+  if (LOAD_WAITS.some(([script, word]) => script === stem && word === before.ins.word)) game.clearWait(1);
 }
 
 /**
@@ -589,6 +613,27 @@ function onSystemClose() {
   return !!p && sp.state === 1 && !sp.held && game.select.state === 0 && sp.row.switches.some((s) => s.hit && s.contains(p.x, p.y));
 }
 
+/**
+ * The main menu's music is not waited for, as its art is: Start would wait 2 MB longer. It is asked for with the
+ * art, and where the menu is up and its music was begun unheard (the file not in yet, or dropped since for room),
+ * it is begun again once the file is in.
+ */
+let tuneAsked = false;
+function menuTune() {
+  const unheard = game.startPanel.state !== 0 && game.sound.musicOn && game.sound.musicName === MENU_MUSIC && audio.silent(CHANNEL.music);
+  if (!unheard || tuneAsked) return;
+  tuneAsked = true;
+  const played = game;
+  assets.all([['sound', MENU_MUSIC]]).then(() => {
+    tuneAsked = false;
+    if (game === played) played.playMenuMusic(true);
+  }, () => {}); // it cannot be had: the menu is silent, and it is not asked for over and over
+}
+
+/** Whether the pointer is on the team's logo over the main menu's title, with nothing over the menu. */
+const onTeamLogo = () => !!game && !panel.active && game.select.state === 0 && game.systemPanel.state === 0 && !game.album.shown()
+  && game.startPanel.onLogo(pointer, view.start, game.lang);
+
 /** A click at the pointer: the strip's first, then the game's or the panel's. */
 function press(type) {
   if (!game) return;
@@ -600,6 +645,12 @@ function press(type) {
       const hit = stripHit();
       if (hit === 'pause') return openPause();
       if (hit === 'full') return toggleFull();
+      // the team's logo is by the top edge on a phone on its side: a tap on it is the logo's, and not the edge's
+      // that brings the tabs down. Its site opens in a tab of its own, and the game is left as it is
+      if (onTeamLogo()) {
+        window.open(TEAM_SITE, '_blank', 'noopener');
+        return undefined;
+      }
       // a tap at the top edge, or a click there while the tabs are on their way down, brings them down and is not the game's
       const p = onStrip();
       if (!tabsOut() && p && strip.y < 0 && p.y >= 0 && p.y < (type === 'touch' ? STRIP.h + 10 : 14)) return strip.show(type === 'touch' ? 3500 : 1500);
@@ -912,7 +963,7 @@ function showing() {
     const bare = text.state === 1 && (view.onPicture || view.picture);
     return JSON.stringify([
       stage.drawn, stage.bg, stage.faceDrawn, stage.events[2].drawn(), stage.events[3].drawn(),
-      text, text.marker ? Math.floor(game.frames / 4) % 2 : 0, bare ? game.printsAhead() : 0, game.select,
+      text, text.marker ? Math.floor(game.frames / 4) % 2 : 0, bare ? game.printsAhead() : 0, { ...game.select, anim: 0 },
       panelKey(game.bar), menu, panelKey(game.startPanel, menu > 0), panelKey(game.systemPanel),
       panelKey(game.album, game.album.shown() || !!game.album.lingers?.(game)),
       view, pointer, lang, game.lang, settings.values, canvas.width, canvas.height, assets.bytes, isFull(),
@@ -1019,11 +1070,13 @@ function loop(real) {
           else if (skipping) stopSkip(); // a choice: the skip is over
         } else autoClick(input);
         game.tick(input);
+        loadAtOnce();
         noteVoice();
         if (!skipping) owed -= frame;
         ran++;
       }
       albumGone();
+      menuTune();
       if (skipping || owed > frame * most) owed = 0; // too far behind: drop the debt rather than race
       if (!quick && SMOOTH && before) between = new Between(before, owed / FRAME_MS);
     }
@@ -1035,7 +1088,7 @@ function loop(real) {
     const over = panel.active ? null : stripHit();
     const dial = panel.active && panel.dialAt(forPanel({ pointer }).pointer);
     const chartControl = panel.chartOpen && panel.flow.hover !== null;
-    const startControl = !panel.active && (game.startPanel.under(pointOn(view.start, pointer)) || game.album.over(pointer));
+    const startControl = !panel.active && (game.startPanel.under(pointOn(view.start, pointer)) || game.album.over(pointer) || onTeamLogo());
     const cursor = dialDrag ? 'grabbing' : dial?.step === 0 ? 'grab'
       : chartControl || startControl || dial || over === 'pause' || over === 'full' ? 'pointer' : '';
     canvas.style.cursor = cursor;
@@ -1113,7 +1166,8 @@ async function start(card) {
   autoAt = null;
   voiceEnd = 0;
   voiceLine = -1;
-  game = new Game({ lang, catalog, env, settings: { typing: storage.get('typing') === '0' ? 0 : 1, extras: true, separateMenus: true } });
+  game = new Game({ lang, catalog, env, settings: { typing: storage.get('typing') === '0' ? 0 : 1, extras: true, separateMenus: true, menuMusic: MENU_MUSIC } });
+  game.select.blink = 3; // a choice picked blinks its marks three times, 3 frames each way, before the game takes it (core/select.js)
   game.album.onPick = albumScene;
   // the system panel's close box is drawn larger than the art's (render.js), and is hit where it is drawn
   game.systemPanel.row.switches.find((s) => s.pics.closed === 'spanrt1').hit = SYSTEM_CLOSE.hit;
@@ -1139,13 +1193,15 @@ async function start(card) {
   labelButtons();
   pauseButton.hidden = fullButton.hidden = false;
   assets.keep(uiPictures(game)); // in for good: a switch under the pointer never waits on its pictures
-  // Start waits for the main menu's art alone, 100 pictures of the 297; the rest comes while the menu is up, the text
-  // window's and the system panel's first (the last asked for is the first fetched), and no line that could show
-  // a part of it runs before that part is in (artIn)
-  const part = (list) => ({ needs: list.map(asNeed), in: false });
-  art = { window: part(windowPictures()), system: part(systemPictures(game)), all: part(uiPictures(game)) };
-  await Promise.all([assets.all([['script', 'start'], ['script', 'tsystem'], ...(MENU_FIRST ? menuPictures(game) : uiPictures(game))]), card]);
-  for (const list of [uiPictures(game), systemPictures(game), windowPictures()]) for (const [kind, name] of list) assets.want(kind, name, true);
+  // Start waits for the art the main menu can bring up: its own, the text window's and the system panel's, which
+  // Load's switch opens. Held back until its art had come, that panel stood a second and more behind its switch on
+  // a slow line, with nothing to say why. The rest, a scene's (the command bar, the portrait's and the photo
+  // window's frames: a third of it all), comes while the menu is up, and no scene's line runs before it is in (artIn)
+  art = { needs: uiPictures(game).map(asNeed), in: false };
+  const atMenu = [...menuPictures(game), ...windowPictures(), ...systemPictures(game)];
+  assets.all([['sound', MENU_MUSIC]]).catch(() => {}); // on its way with the menu's art, and not waited for (menuTune)
+  await Promise.all([assets.all([['script', 'start'], ['script', 'tsystem'], ...(MENU_FIRST ? atMenu : uiPictures(game))]), card]);
+  for (const [kind, name] of uiPictures(game)) assets.want(kind, name, true);
   game.start('start'); // straight to the start panel: the original runs tinit first, whose cards it waits 8 s on
   last = now();
   lastReal = performance.now();

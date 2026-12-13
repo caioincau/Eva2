@@ -5,6 +5,20 @@ import { menuFrames } from './timing.js';
 
 const ROW = 29;
 
+/**
+ * The port's marks at item `i`, in place of this game's arrow: a triangle at each end of the row, pointing at it
+ * (render.js, drawChoiceMarks), in the game's pixels. `left` and `right` are each a triangle's base and tip across,
+ * `y` the row's middle and `half` half a triangle's height. The first game's are 15 wide and 30 high beside rows
+ * of 37; these are 11 and 22 beside rows of 29. Each base lies on the inner edge of the box's frame, and a tip is
+ * 3 px from where the letters start.
+ */
+export function marksOf(box, i) {
+  return { left: [box.x + 20, box.x + 31], right: [box.x + box.width - 22, box.x + box.width - 33], y: box.y + 41.5 + ROW * i, half: 11 };
+}
+
+/** The port's: a pick's marks go and come this many times before the pick is taken, where `blink` is set. */
+export const BLINKS = 3;
+
 export class SelectBox {
   /** `measure(text)` gives an item's width in pixels at the item font. */
   constructor(measure, menuClock = false) {
@@ -21,11 +35,19 @@ export class SelectBox {
     this.lastRow = -1;
     this.anim = 0; // the highlight's loop, which only steps while a box shows
     this.closing = 0;
+    // The port's, after the first game: with `blink` set, a pick is not taken at once. Its marks go and come
+    // BLINKS times first, each for `blink` of the game's frames, and the game takes it then, as if it were made
+    // then. At 0, as the game has it and as every run without a player has it, a pick is taken the frame it is made.
+    this.menuClock = menuClock;
+    this.blink = 0;
+    this.chosen = -1; // the item picked, while its marks blink
+    this.blinked = 0; // ticks since it was picked
   }
 
   open(items, cancellable) {
     this.cancellable = cancellable;
     this.state = 2;
+    this.chosen = -1;
     this.highlight = this.keyboard && this.lastRow >= 0 ? Math.min(this.lastRow, items.length - 1) : -1;
     this.size(items);
   }
@@ -46,7 +68,30 @@ export class SelectBox {
     this.highlightWidth = 32 + 16 * Math.max(Math.ceil(widest / 17), 9);
   }
 
+  /** A pick of the highlighted item, held while its marks blink. */
+  choose() {
+    this.chosen = this.highlight;
+    this.blinked = 0;
+  }
+
+  /** Ticks in each half of a blink. */
+  get blinkTicks() {
+    return Math.max(1, this.menuClock ? menuFrames(this.blink) : this.blink);
+  }
+
+  /** The held pick's marks have blinked: the game takes it now. */
+  get chosenDue() {
+    return this.chosen >= 0 && this.blinked >= 2 * BLINKS * this.blinkTicks;
+  }
+
+  /** The item with the marks at its ends, or -1: the highlighted one, and a picked one in every second half of a blink. */
+  get marked() {
+    if (this.chosen < 0) return this.highlight;
+    return Math.floor(this.blinked / this.blinkTicks) % 2 === 1 ? this.chosen : -1;
+  }
+
   close() {
+    this.chosen = -1;
     this.state = 3;
     this.closing = this.closeTicks;
   }
@@ -67,6 +112,10 @@ export class SelectBox {
       return;
     }
     if (this.state === 2) this.state = 1;
+    if (this.chosen >= 0) { // picked: neither the keys nor the pointer move it
+      this.blinked++;
+      return;
+    }
     for (const k of input?.keys || []) {
       if (k !== KEY.up && k !== KEY.down) continue;
       this.keyboard = true;

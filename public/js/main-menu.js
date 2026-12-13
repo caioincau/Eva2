@@ -93,6 +93,18 @@ export class MainMenu extends Panel {
     return this.state === 1 && !!point && this.row.switches.some(sw => sw.contains(point.x, point.y));
   }
 
+  /**
+   * Whether `point`, in the window's pixels, is on the team's logo, which Russian has over the title: a click there
+   * opens the team's site (main.js). A few pixels round it count too, as the logo is thin under a finger.
+   */
+  onLogo(point, layout, lang) {
+    if (this.state !== 1 || lang !== 'ru' || !this.credit || !point) return false;
+    const { x, y, k } = lockup(layout, true);
+    const [left, top, w, h] = logoPlace(layout.tall);
+    const px = (point.x - x) / k, py = (point.y - y) / k;
+    return px >= left - 8 && px < left + w + 8 && py >= top - 8 && py < top + h + 8;
+  }
+
   tick(input) {
     if (!this.state) return;
     super.tick(input);
@@ -246,12 +258,24 @@ export function skyline(g, city, { width: w, height: h, tall }) {
   g.fillRect(0, 0, w, h);
 }
 
-// Set the title as a single lockup, using the full width of each line.
-function title(g, { width, height, tall, y }, lang, logo) {
+/** Where the title's lockup is on the window: its middle, and `k` of the window's pixels to one of its own 500. */
+function lockup({ width, height, tall, y }, logo) {
   const widthPx = tall ? Math.min(width * 0.84, y * (logo ? 1.5 : 1.74)) : Math.min(width * 0.46, height * 0.96);
+  return { x: width * (tall ? 0.5 : 0.3), y: tall ? y * (logo ? 0.6 : 0.52) : height * 0.365, k: widthPx / 500 };
+}
+
+/** The team's logo over the title, in the lockup's own pixels: x, y, width, height. */
+function logoPlace(tall) {
+  const w = tall ? 198 : 162;
+  return [-w / 2, -147 - w / 6, w, w / 6];
+}
+
+// Set the title as a single lockup, using the full width of each line.
+function title(g, layout, lang, logo) {
+  const at = lockup(layout, logo);
   g.save();
-  g.translate(width * (tall ? 0.5 : 0.3), tall ? y * (logo ? 0.6 : 0.52) : height * 0.365);
-  g.scale(widthPx / 500, widthPx / 500);
+  g.translate(at.x, at.y);
+  g.scale(at.k, at.k);
   const ivory = '#fff9e9';
   function line(text, x, y, size, w, face = SERIF, color = ivory, italic = false) {
     g.save();
@@ -267,10 +291,9 @@ function title(g, { width, height, tall, y }, lang, logo) {
   g.shadowBlur = 9;
   g.shadowOffsetY = 3;
   if (logo) {
-    const w = tall ? 198 : 162;
     g.save();
     g.imageSmoothingQuality = 'high';
-    g.drawImage(logo, -w / 2, -147 - w / 6, w, w / 6);
+    g.drawImage(logo, ...logoPlace(layout.tall));
     g.restore();
   }
   line('N E O N   G E N E S I S', 0, -90, 21, 238, SANS);
