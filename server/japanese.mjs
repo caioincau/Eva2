@@ -1,5 +1,5 @@
-// The Japanese lines of each English script, from the PS2 edition's scripts (server/ps2.mjs; PLAN.md, Languages,
-// Japanese). Japanese runs the English scripts, as Russian does, each text line carrying its Japanese:
+// The Japanese lines of each English script, from the PS2 edition's scripts (server/ps2.mjs).
+// Japanese runs the English scripts, as Russian does, each text line carrying its Japanese:
 //
 //   japaneseLines(store, stem) → { ja: { [instruction index]: { args } | { expr } }, lost: [line], written: [line] }
 //

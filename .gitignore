@@ -1,23 +1,26 @@
-.DS_Store
-node_modules/
+# Local research and planning
+/PLAN.md
+/tools/emulation/
+
+# Game data and generated media
 game-data/
-*.log
-# the static copy for Cloudflare Pages (npm run build:pages), which holds the game's files
 dist/
-# The Cloudflare CLI stages a second copy of dist here before uploading.
-.cloudflare/output/
-# beside it while a build runs: the copy being written, and the one it replaces
 dist.building/
 dist.replaced/
-# what build:pages has converted so far (WebP, Opus, FLAC), kept so a second run converts only what changed
 .cache/
-# Wrangler's local cache, with the Cloudflare account it signed in to
+
+# Cloudflare
+.cloudflare/output/
 .wrangler/
-# the Windows and Mac apps (desktop/): what they are packed into, and their icons, which are cut from the game's own picture
+
+# Desktop packaging
 desktop/release/
 desktop/build/
 desktop/dev-app-update.yml
-# the Android app (android/) will have an ignore list of its own, with the signing key first on it
+
+# Development
+node_modules/
 __pycache__/
-# what a browser tool leaves behind when it drives the port: console logs and page snapshots
 .playwright-cli/
+*.log
+.DS_Store

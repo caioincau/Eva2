@@ -28,7 +28,7 @@ const check = (ok, message) => {
 };
 const plural = (n, word) => `${n.toLocaleString('en')} ${word}${n === 1 ? '' : 's'}`;
 
-// What each copy must hold (PLAN.md, What We Have and Languages).
+// What each copy must hold.
 const EXPECTED = {
   en: {
     archives: { exec: 103, event: 1330, FACE: 166, imgfrm: 322 },
@@ -143,7 +143,7 @@ for (const [lang, want] of Object.entries(EXPECTED)) {
   check(!c.inBoth.length, `${lang}: sounds in both mpi1 and mpi2: ${c.inBoth.join(', ')}`);
 }
 {
-  // both copies have the same sounds (PLAN.md: byte for byte; here by name and size)
+  // compare sound files across both copies by name and size
   const en = store.copies.en.sounds;
   const ru = store.copies.ru.sounds;
   check(en.size === ru.size && [...en].every(([stem, s]) => ru.has(stem) && ru.get(stem).dir === s.dir

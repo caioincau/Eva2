@@ -1,4 +1,4 @@
-// Japanese, from the PlayStation 2 edition (SLPM-65867, 2004; PLAN.md, Languages, Japanese). Two of its archives,
+// Japanese, from the PlayStation 2 edition (SLPM-65867, 2004). Two of its archives,
 // read in place: the scripts (RES/002.AFS), the same script language as the Windows ones, in Shift-JIS, of which the
 // port reads only the text (server/japanese.mjs); and the pictures (RES/001.AFS), of which it takes the originals
 // of 13 the English patch translated, scaled to the Windows copy's sizes (store.mjs, JA_PICTURES).

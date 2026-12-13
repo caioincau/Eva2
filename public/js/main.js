@@ -2,12 +2,9 @@
 // play), runs menus at 60 Hz and story ticks every 37 ms, and draws at the display's rate, with what glides
 // placed between the last two ticks (smooth.js; ?smooth=0 draws each tick as it is).
 //
-// The port's extras are worked from here (PLAN.md, phase 6). The original's own keys stay as they are: a click, Enter
-// or Space goes on, and right click or Esc is its skip. So the Pause Panel (pause-panel.js) opens from the tab at
-// the top edge, with P, or with a swipe down; while it is open the game's clock and sound stand still, and they stand
-// still while the page is hidden too, which in a scene also brings the panel up. Skip runs the game ahead on the
-// original's skip until a choice (Ctrl held, two fingers held, or the panel's row); auto-advance clicks a read line
-// on by itself; L switches the language shown mid-scene.
+// Click, Enter or Space advances the dialogue. Hold Ctrl or two fingers to skip to the next choice.
+// P, Esc, the top tab or a swipe down opens the pause panel. Pausing or hiding the page stops the
+// clock and audio. L switches languages during a scene.
 import { Game, FRAME_MS } from './core/game.js';
 import { MENU_MS } from './core/timing.js';
 import { KEY } from './core/panels.js';
@@ -1146,7 +1143,7 @@ async function start(card) {
   release('pause');
   if (!audio.ctx) assets.audioContext = audio.start(OWN_RATE ? undefined : 0);
   if (!holds.size) audio.resume();
-  // the English copy's catalog serves all three: sizes and lengths are the same in both copies (checked in phase 5),
+  // the English copy's catalog serves all three: sizes and lengths are the same in both copies,
   // and `languages` lists the pictures Russian and Japanese have their own of, with the two only Russian has
   catalog = await catalogReady;
   for (const d of Object.values(catalog.languages || {})) for (const [kind, sizes] of Object.entries(d.only)) Object.assign(catalog.pictures[kind], sizes);

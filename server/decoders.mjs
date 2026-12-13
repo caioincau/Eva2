@@ -1,6 +1,6 @@
 // Readers for Girlfriend of Steel 2nd's files: the .idx/.lb5 archives, the encrypted scripts, BP3 pictures and
 // the .mpi sounds. Pure Node, no dependencies. The formats are those of the first game's 2006 edition, apart from
-// the sound (see docs/engine-spec.md and PLAN.md, "What Carries Over").
+// the sound (see docs/engine-spec.md).
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';

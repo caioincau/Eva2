@@ -5,13 +5,11 @@
 import { decodeText } from './decoders.mjs';
 import { splitLines } from './script-parser.mjs';
 
-// The English copy carries a fan's "Kaworu-kun Ending Patch" (made over the English translation; its release post
-// is linked in PLAN.md, Decision 3): a third answer at the climax, "Find Kaworu-kun", going to a scene its author put together from
-// another scene and lines from other parts of the game. The game has no Kaworu ending, so the port leaves the
-// patch out and the climax is the original's, as the Russian copy has it: two answers, kept in param[7] (PLAN.md,
-// Decision 3).
+// The fan patch adds a third choice and a new scene to the English climax.
+// Restore the two original answers stored in param[7] using the Russian script as
+// a reference. See the Languages section of docs/engine-spec.md.
 const KAWORU_PATCH = 'The Kaworu-kun Ending Patch replaced the original climax: its two answers, kept in param[7], '
-  + 'became three, the third going to the patch\'s scene (PLAN.md, Decision 3). This is the original, instruction for instruction '
+  + 'became three, the third going to the patch\'s scene. This is the original, instruction for instruction '
   + 'as the Russian copy has it.';
 
 export const SCRIPT_FIXES = [
@@ -22,7 +20,7 @@ export const SCRIPT_FIXES = [
     from: 'print"@cKensuke: We mustn\'t turn back. Let\'s keep@nmoving ahead.',
     to: 'print"@cKensuke: We mustn\'t turn back. Let\'s keep@nmoving ahead."',
     reason: 'The English patch left the quote open, so the original shows an error box and then "0" in the '
-      + 'text window, with the voice playing (PLAN.md, Decision 6).',
+      + 'text window, with the voice playing.',
   },
   ...['en', 'ru'].flatMap((lang) => [1, 2, 3].map((k) => ({
     lang,
@@ -32,7 +30,7 @@ export const SCRIPT_FIXES = [
     to: `if countSchool[10]==${k}`,
     reason: 'The rooftop (#DLG_MG010) has a remark for each of the first visits, but the writers typed = for == in '
       + 'three of its tests, which this engine reads as true whatever the count (spec, Expressions), so the original '
-      + 'shows the first three remarks in a row on every visit. Fixed, so each visit has its own (PLAN.md, Decision 5).',
+      + 'shows the first three remarks in a row on every visit. Fixed, so each visit has its own.',
   }))),
   ...[[622, ''], [634, '\t']].map(([line, indent]) => ({
     lang: 'en',
@@ -42,7 +40,7 @@ export const SCRIPT_FIXES = [
     to: `${indent}print "It's Tunnel Point MM011.@nThe sign's broken, though……"`,
     reason: 'The English patch left this line in Japanese, the one narration line it missed: at #MM017 in the mine '
       + 'shaft, on arriving and on Look. Put in English as the patch words the other points ("It\'s Tunnel Point '
-      + 'MM012."), keeping its line break and "……"; the Russian copy has it translated (PLAN.md, Decision 7).',
+      + 'MM012."), keeping its line break and "……"; the Russian copy has it translated.',
   })),
   {
     lang: 'en',
@@ -52,7 +50,7 @@ export const SCRIPT_FIXES = [
     to: 'print"@cAsuka: Shinji\'s mobile."',
     reason: 'The English patch names Shinji for Asuka\'s answer at #c141: the voice before it, v14107, is hers, and the '
       + 'Russian copy and the PS2 edition name her (Аска, アスカ). Shinji has just said "Asuka\'s mobile is ringing"; '
-      + 'she answers that it is his (PLAN.md, Decision 8).',
+      + 'she answers that it is his.',
   },
   ...[
     [86, 'if select.number==3', 'if param[7]==1'],
@@ -69,8 +67,8 @@ export const SCRIPT_FIXES = [
     line: 1118,
     from: ';\tKaworu Ending',
     cut: [1116, 1342],
-    reason: 'The Kaworu-kun Ending Patch\'s scene (#start09, headed "Kaworu Ending"), which the original doesn\'t have '
-      + '(PLAN.md, Decision 3). The script then ends as the Russian copy\'s does.',
+    reason: 'The Kaworu-kun Ending Patch\'s scene (#start09, headed "Kaworu Ending"), which the original doesn\'t have. '
+      + 'The script then ends as the Russian copy\'s does.',
   },
   {
     lang: 'en',
@@ -80,7 +78,7 @@ export const SCRIPT_FIXES = [
     drop: true,
     reason: 'An earlier draft of the Kaworu-kun Ending Patch\'s scene, headed "カヲル君と一緒" (with Kaworu-kun): the '
       + 'same c136 and c137 with an older line or two, calling labels only t8103 has. No script loads it and the '
-      + 'Russian copy hasn\'t got it (PLAN.md, Decision 3).',
+      + 'Russian copy hasn\'t got it.',
   },
 ];
 

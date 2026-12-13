@@ -265,7 +265,7 @@ function actionsAt(e, word, { audit: auditing = false } = {}) {
 }
 
 /**
- * The save and load check (PLAN, phase 4), at each command bar's first visit: a save there (which keeps the
+ * The save and load check, at each command bar's first visit: a save there (which keeps the
  * scene's last savepoint and the variables as they are now), its load, and the run on from the savepoint to the
  * next decision. That should be the same bar, with the same call stack and variables; any difference is listed.
  */

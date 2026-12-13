@@ -5,7 +5,7 @@
 //
 //   npm run build:pages [-- --out <folder>]      (default: dist)
 //
-// It reads the game as the server does (GOS2_EN_DIR, GOS2_RU_DIR, GOS2_JA_DIR, or the folders PLAN.md names) and
+// It reads the game as the server does (GOS2_EN_DIR, GOS2_RU_DIR, GOS2_JA_DIR, or the folders listed in README.md) and
 // makes the files smaller on the way:
 //   pictures   lossless WebP, each decoded again and compared with its source pixel for pixel. English's in full;
 //              Russian's and Japanese's only where their pixels are not English's, or English has none. A picture

@@ -15,7 +15,7 @@ const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 const DOWNLOADS = path.join(os.homedir(), 'Downloads');
 
 // Each copy's folder: GOS2_EN_DIR / GOS2_RU_DIR, else game-data/en or game-data/ru in the project, else where the
-// copies were unpacked (PLAN.md, What We Have). Japanese is not a copy of its own: it runs the English copy with the
+// copies were unpacked. Japanese is not a copy of its own: it runs the English copy with the
 // PS2 edition's text (server/japanese.mjs) and the original pictures (JA_PICTURES, below), when the PS2 files are
 // there.
 export const LANGS = ['en', 'ru'];

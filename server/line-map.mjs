@@ -1,4 +1,4 @@
-// The Russian lines of each English script (PLAN.md, phase 5). The English scripts drive the game in both
+// The Russian lines of each English script. The English scripts drive the game in both
 // languages; each instruction whose Russian differs carries the Russian copy's version of it, so the text can
 // change language mid-scene.
 //
@@ -6,7 +6,7 @@
 //
 // An entry is one of:
 //   { args }   a print or choice line's arguments, whole (tsystem's prints have 3 in English, 4 in Russian), or a
-//              timer.wait's (four scripts wait less in Russian: PLAN, Languages)
+//              timer.wait's (four scripts wait less in Russian)
 //   { expr }   a text assignment (str1="…" in t1502)
 //   { skip }   a timer.wait the Russian copy doesn't have (t2103 drops four)
 //

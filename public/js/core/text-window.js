@@ -167,7 +167,7 @@ export class TextWindow {
     this.col = 0;
   }
 
-  /** One cell through the layout (0x4132c0, 0x4131f0, 0x4133c0), as textsim.py replays it. */
+  /** One cell through the layout (0x4132c0, 0x4131f0, 0x4133c0). */
   place(cell) {
     if (cell.kind === 'clear') {
       this.clear();

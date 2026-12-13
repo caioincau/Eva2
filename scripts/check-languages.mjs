@@ -1,4 +1,4 @@
-// npm run check-languages: the Russian lines (server/line-map.mjs) against the Russian copy (PLAN.md, phase 5).
+// npm run check-languages: the Russian lines (server/line-map.mjs) against the Russian copy.
 //   1. Both copies have the same scripts; every text line of the English scripts has its Russian twin, and every
 //      line of the Russian scripts is some English line's twin, but in tinit, whose cards the page leaves out. The
 //      English climax, with the Kaworu-kun Ending Patch taken out (server/script-fixes.mjs), is the Russian copy's
@@ -422,7 +422,7 @@ else if (!store.japanese()) {
   const shape = (args) => JSON.stringify(args.filter((a) => a.type !== STRING).map((a) => [a.type, a.text.toLowerCase()]));
   // a witness for the unvoiced lines' pairing: a line the English starts with a name opens a speech by one Japanese
   // name, the same for every line of that English name
-  const NAME_EXCEPTIONS = {}; // a line the English names the wrong speaker in: none since the t5101 fix (PLAN.md, Decision 8)
+  const NAME_EXCEPTIONS = {}; // a line the English names the wrong speaker in: none since the t5101 fix
   const speakers = new Map(); // English name → Japanese name → lines
   let named = 0;
   for (const [stem] of store.copies.en.scripts) {

@@ -35,7 +35,7 @@ function check(name, ok, detail = '') {
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // ---- 1. expressions ----
-// the two that work as meant; t1105's three are fixed (server/script-fixes.mjs, PLAN Decision 5)
+// the two that work as meant; t1105's three are fixed (server/script-fixes.mjs)
 const KNOWN_TYPOS = ['t2104:113', 't3102:1102'];
 {
   let seed = 7;
