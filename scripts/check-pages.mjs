@@ -24,8 +24,8 @@ import { createStore, SHOWN_LANGS } from '../server/store.mjs';
 import { respond } from '../server/server.mjs';
 import { ARCHIVE_FOLDERS, MISSING, readSite, staticPath } from '../public/js/site-paths.js';
 import {
-  decodeSound, decodeWebp, each, FLAC_EXT, HEADERS, LENGTH_SLACK_S, levelDb, MAX_FILE_BYTES, MAX_FILES, mb, NOT_FOUND,
-  outDirOf, pageFor, PUBLIC_DIR, publicFiles, walk, wavInfo, WORKERS,
+  decodeSound, decodeWebp, each, FLAC_EXT, hashOf, HEADERS, LENGTH_SLACK_S, levelDb, MAX_FILE_BYTES, MAX_FILES, mb, NOT_FOUND,
+  outDirOf, pageFor, PUBLIC_DIR, publicFiles, setId, walk, wavInfo, WORKERS,
 } from './pages-lib.mjs';
 
 const OUT = outDirOf();
@@ -256,6 +256,20 @@ async function main() {
       if (unlisted.length) wrong.push(`${lang} ${archive}: the copy has its own ${unlisted.join(', ')}, which the catalog does not list for it`);
     }
   }
+  // ---- the ids in the addresses ----
+  // The host tells a browser to keep a picture or a sound for good. That holds only if an address never has other
+  // bytes: so the id in it must be the one these very files give, worked out here from the folder.
+  for (const [folder, kind, what] of [['g', 'pictures', 'pictures'], ['s', 'sounds', 'sounds']]) {
+    const id = siteJson[kind]?.id;
+    if (!/^[0-9a-f]{12}$/.test(id || '')) {
+      wrong.push(`site.json has no id for the ${what}: they would be at addresses that say nothing of what they hold`);
+      continue;
+    }
+    const at = `/${folder}/${id}/`;
+    const held = names.filter((f) => f.startsWith(at));
+    const from = setId(held.map((f) => ({ name: f.slice(at.length), hash: hashOf(read(f)) })));
+    if (from !== id) wrong.push(`the ${what} are under ${at}, and are not the ones that id is of (theirs is ${from}): a browser that has an earlier build's would keep them`);
+  }
   if (String(siteJson.languages) !== String(SHOWN_LANGS.filter((l) => l !== 'ja' || store.japanese()))) wrong.push(`site.json's languages are ${siteJson.languages}`);
   if (store.japaneseProblem()) wrong.push(`Japanese was not compared: ${store.japaneseProblem()}`);
 
@@ -276,7 +290,7 @@ async function main() {
     total += size;
     if (size > largest.size) largest = { rel: f, size };
     const parts = f.split('/');
-    const group = parts[1] === 'g' ? `pictures, ${parts[2]} ${parts[3]}` : parts[1] === 's' ? `sound, ${path.extname(f).slice(1)}`
+    const group = parts[1] === 'g' ? `pictures, ${parts[3]} ${parts[4]}` : parts[1] === 's' ? `sound, ${path.extname(f).slice(1)}`
       : parts[1] === 'data' ? (parts[2] === 'script' ? `scripts, ${parts[3]}` : 'catalogs and info') : 'the page and the host\'s files';
     const g = groups[group] ||= { files: 0, bytes: 0 };
     g.files++;

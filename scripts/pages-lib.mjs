@@ -3,6 +3,7 @@
 // The check decodes the copy's own files with these and compares them with what the server answers; how the build
 // made them is not its business.
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,14 +21,28 @@ export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 // The first line of the copy's _headers file: what tells a folder an earlier build made from any other.
 export const MARK = '# Made by scripts/build-pages.mjs (npm run build:pages)';
 
-// The pictures and the sound never change under a name, the scripts and the page may.
+// A picture's or a sound's address has in it an id made from all of them (setId): what is at one never changes,
+// and a browser keeps it without asking again. The scripts and the page may change under their names, and are
+// asked for each time, as the host has it without a rule.
 export const HEADERS = `${MARK}
-# The game's pictures and sound
+# The game's pictures and sound: each build that changes any of them puts them all at new addresses
 /g/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000, immutable
 /s/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000, immutable
 `;
+
+/**
+ * The id a set of the copy's files goes under in their addresses (site-paths.js): `files` is each one's name within
+ * the set and its bytes' SHA-256, in hex. The same names with the same bytes give the same id whatever their order,
+ * and any other set another.
+ */
+export function setId(files) {
+  const h = crypto.createHash('sha256');
+  for (const { name, hash } of [...files].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) h.update(`${name}\n${hash}\n`);
+  return h.digest('hex').slice(0, 12);
+}
+export const hashOf = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 // With a 404.html Pages answers an address it has no file for with a 404, as the server does; without one it would
 // send the start page instead, and a missing picture would look like a broken one.

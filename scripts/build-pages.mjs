@@ -31,9 +31,9 @@ import { respond } from '../server/server.mjs';
 import { mpiToWav } from '../server/decoders.mjs';
 import { ARCHIVE_FOLDERS, fileName, readSite, staticPath } from '../public/js/site-paths.js';
 import {
-  decodeSound, decodeWebp, each, edgeLevelDb, FFMPEG, FLAC_EXT, HEADERS, LENGTH_SLACK_S, LOOP_EDGE_DB, MARK,
+  decodeSound, decodeWebp, each, edgeLevelDb, FFMPEG, FLAC_EXT, hashOf, HEADERS, LENGTH_SLACK_S, LOOP_EDGE_DB, MARK,
   MAX_FILE_BYTES, MAX_FILES, mb,
-  NOT_FOUND, OPUS_EXT, outDirOf, pageFor, pamHeader, PUBLIC_DIR, publicFiles, ROOT, run, SOUND_FORMATS, soundKinds,
+  NOT_FOUND, OPUS_EXT, outDirOf, pageFor, pamHeader, PUBLIC_DIR, publicFiles, ROOT, run, setId, SOUND_FORMATS, soundKinds,
   wavInfo, WORKERS,
 } from './pages-lib.mjs';
 
@@ -221,7 +221,7 @@ async function main() {
 
   // ---- pictures: English's in full, another language's where its pixels are not English's ----
   const pictureCounts = { made: 0, kept: 0 };
-  const pictures = []; // { rel, file, kind }
+  const pictures = []; // { name: its place among the pictures, file, kind }
   const own = Object.fromEntries(langs.filter((l) => l !== 'en').map((l) => [l, {}]));
   let t = Date.now();
   for (const archive of ARCHIVES) {
@@ -242,7 +242,7 @@ async function main() {
         else (own[lang][folder] ||= []).push(stem);
         const what = `${lang} ${archive}/${stem}`;
         const file = await cached(`pictures/${MADE.webp}/${key.slice(0, 2)}/${key}.webp`, () => toWebp(pic, what), pictureCounts);
-        pictures.push({ rel: `g/${lang}/${folder}/${fileName(stem)}.webp`, file, kind: `pictures, ${lang} ${archive}` });
+        pictures.push({ name: `${lang}/${folder}/${fileName(stem)}.webp`, file, kind: `pictures, ${lang} ${archive}` });
       }
       if (++done % 200 === 0) console.log(`  ${archive}: ${done} of ${stems.length}`);
     });
@@ -254,7 +254,7 @@ async function main() {
   t = Date.now();
   const kindOf = soundKinds(store);
   const soundCounts = { made: 0, kept: 0 };
-  const sounds = []; // { rel, file, kind, stem, ext }
+  const sounds = []; // { name: its place among the sounds, file, kind, stem, ext }
   const fellBack = [];
   const list = [...store.copies.en.sounds.values()];
   // the copy has one file a sound: that holds only while the two copies' sounds are the same, as they are
@@ -302,7 +302,7 @@ async function main() {
         file = await flac();
       }
     }
-    sounds.push({ rel: `s/${fileName(s.stem)}.${ext}`, file, kind: `sound, ${kind} (${ext === FLAC_EXT ? 'FLAC' : 'Opus'})`, stem: s.stem, ext });
+    sounds.push({ name: `${fileName(s.stem)}.${ext}`, file, kind: `sound, ${kind} (${ext === FLAC_EXT ? 'FLAC' : 'Opus'})`, stem: s.stem, ext });
     if (++done % 500 === 0) console.log(`  sound: ${done} of ${list.length}`);
   });
   fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -310,11 +310,14 @@ async function main() {
   if (fellBack.length) console.log(`[build-pages] kept as FLAC, their Opus not being their WAV's length: ${fellBack.sort().join(', ')}`);
 
   // ---- the copy ----
+  // the pictures' addresses have an id made from them all in them, and the sounds' one from theirs (pages-lib.mjs,
+  // setId): the files are read once more for it
+  const idOf = (set) => setId(set.map((p) => ({ name: p.name, hash: hashOf(fs.readFileSync(p.file)) })));
   const siteJson = {
     version: 1,
     languages: langs,
-    pictures: { ext: 'webp', own },
-    sounds: { ext: OPUS_EXT, other: { [FLAC_EXT]: sounds.filter((s) => s.ext === FLAC_EXT).map((s) => s.stem).sort() } },
+    pictures: { ext: 'webp', own, id: idOf(pictures) },
+    sounds: { ext: OPUS_EXT, other: { [FLAC_EXT]: sounds.filter((s) => s.ext === FLAC_EXT).map((s) => s.stem).sort() }, id: idOf(sounds) },
   };
   const site = readSite(siteJson);
   const beside = prepare(out);
@@ -335,7 +338,8 @@ async function main() {
   answer('/api/info', 'data');
   for (const lang of LANGS) answer(`/api/catalog/${lang}`, 'data');
   for (const lang of LANGS) for (const stem of store.copies[lang].scripts.keys()) answer(`/api/script/${lang}/${encodeURIComponent(stem)}`, `scripts, ${lang}`);
-  for (const p of [...pictures, ...sounds].sort((a, b) => (a.rel < b.rel ? -1 : 1))) o.copy(p.rel, p.file, p.kind);
+  const placed = [...pictures.map((p) => ({ ...p, rel: `g/${siteJson.pictures.id}/${p.name}` })), ...sounds.map((s) => ({ ...s, rel: `s/${siteJson.sounds.id}/${s.name}` }))];
+  for (const p of placed.sort((a, b) => (a.rel < b.rel ? -1 : 1))) o.copy(p.rel, p.file, p.kind);
 
   if (o.count > MAX_FILES) throw new Error(`${o.count} files: Cloudflare Pages takes ${MAX_FILES}`);
   putInPlace(out, beside);

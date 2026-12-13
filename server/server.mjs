@@ -10,9 +10,11 @@
 //   GET /api/audio/:lang/:name    a sound from mpi1/mpi2 (WAV)
 // :lang is en, ru or ja. Japanese's files are the English copy's, but for the 14 original pictures it has its own
 // of (store.mjs, JA_PICTURES); without the PS2 files, ja is not served.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { createStore, JA_PICTURES, SHOWN_LANGS } from './store.mjs';
 import { scriptWithLines } from './line-map.mjs';
@@ -87,8 +89,39 @@ export function respond(store, pathname) {
   return notFound(pathname);
 }
 
-/** Sends a body, honouring a single byte range (audio elements ask for them). */
-function send(req, res, { status, type, body }) {
+// What a browser may keep, and ask about each time (`no-cache`): the files under public/ are edited while the
+// server runs, and must be the newest at each load. A tag says whether what the browser has is still that; if it
+// is, the answer is 304 and no body, where a reload used to bring every picture and sound again.
+const tags = new WeakMap(); // a body → its tag: a picture's PNG is the same buffer each time (store.mjs)
+const tagOf = (body) => {
+  let tag = tags.get(body);
+  if (!tag) {
+    tag = `"${crypto.createHash('sha1').update(body).digest('base64url')}"`;
+    tags.set(body, tag);
+  }
+  return tag;
+};
+const matches = (req, tag) => (req.headers['if-none-match'] || '').split(',').some((t) => t.trim().replace(/^W\//, '') === tag);
+const notChanged = (res, tag) => {
+  res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-cache' });
+  return res.end();
+};
+// Text is sent gzipped to a browser that takes it (a 66 KB script is 7 KB): not pictures or sound, which are
+// packed already, and not a part of a file.
+const TEXT = /^(text\/|application\/json|image\/svg)/;
+const GZIP_FROM = 1024;
+
+/**
+ * Sends a body, honouring a single byte range (audio elements ask for them). `tag` is the body's, if the caller
+ * has one that costs less than reading it (a file's size and date).
+ */
+function send(req, res, { status, type, body }, tag = null) {
+  const head = { 'Content-Type': type, 'Accept-Ranges': 'bytes' };
+  if (status === 200) {
+    head.ETag = tag ?? tagOf(body);
+    head['Cache-Control'] = 'no-cache';
+    if (matches(req, head.ETag)) return notChanged(res, head.ETag);
+  }
   const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
   if (status === 200 && range && (range[1] || range[2])) {
     let start = range[1] ? Number(range[1]) : body.length - Number(range[2]);
@@ -99,25 +132,31 @@ function send(req, res, { status, type, body }) {
       res.writeHead(416, { 'Content-Range': `bytes */${body.length}` });
       return res.end();
     }
-    res.writeHead(206, {
-      'Content-Type': type, 'Content-Length': end - start + 1, 'Accept-Ranges': 'bytes',
-      'Content-Range': `bytes ${start}-${end}/${body.length}`,
-    });
+    res.writeHead(206, { ...head, 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${body.length}` });
     return res.end(body.subarray(start, end + 1));
   }
-  res.writeHead(status, { 'Content-Type': type, 'Content-Length': body.length, 'Accept-Ranges': 'bytes' });
+  if (status === 200 && TEXT.test(type)) {
+    head.Vary = 'Accept-Encoding';
+    if (body.length >= GZIP_FROM && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+      const packed = zlib.gzipSync(body, { level: 4 });
+      res.writeHead(status, { ...head, 'Content-Encoding': 'gzip', 'Content-Length': packed.length });
+      return res.end(packed);
+    }
+  }
+  res.writeHead(status, { ...head, 'Content-Length': body.length });
   return res.end(body);
 }
 
 function serveStatic(req, res, pathname) {
   const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const file = path.resolve(PUBLIC_DIR, rel);
-  if (!file.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
-    return send(req, res, notFound(pathname));
-  }
+  const stat = file.startsWith(PUBLIC_DIR + path.sep) ? fs.statSync(file, { throwIfNoEntry: false }) : null;
+  if (!stat?.isFile()) return send(req, res, notFound(pathname));
+  const tag = `"${stat.size.toString(36)}-${Math.round(stat.mtimeMs).toString(36)}"`; // told from the last save without reading the file
+  if (matches(req, tag)) return notChanged(res, tag);
   return send(req, res, {
     status: 200, type: MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', body: fs.readFileSync(file),
-  });
+  }, tag);
 }
 
 export function startServer(port = PORT, store = createStore()) {
@@ -133,7 +172,17 @@ export function startServer(port = PORT, store = createStore()) {
       return send(req, res, json({ error: 'the server failed on this request; its log says why' }, 500));
     }
   });
-  server.listen(port, () => console.log(`Girlfriend of Steel 2nd: http://localhost:${port}/`));
+  server.listen(port, () => {
+    console.log(`Girlfriend of Steel 2nd: http://localhost:${port}/`);
+    // the catalog reads every picture's and sound's header: done now, the first page doesn't wait 1.2 s for it
+    setImmediate(() => {
+      try {
+        respond(store, '/api/catalog/en');
+      } catch (err) {
+        console.error(`The catalog can't be made: ${err?.message || err}`);
+      }
+    });
+  });
   return server;
 }
 

@@ -24,7 +24,8 @@ import { FRONT_WORDS } from '../public/js/front-words.js';
 import { arrange, phoneLayout, pointOn, uiScale, wantsPhonePanel, PHONE, SYSTEM_CLOSE, isAlbumPicture } from '../public/js/layout.js';
 import { dialogue, flow, unwrap, wrap } from '../public/js/reflow.js';
 import { readSite, staticPath } from '../public/js/site-paths.js';
-import { pageFor } from './pages-lib.mjs';
+import { HEADERS, pageFor, setId } from './pages-lib.mjs';
+import { Between, capture, capturePanels } from '../public/js/smooth.js';
 
 /** How far the phone panel's plate (279 wide in the art) stops short of its close box. */
 const PLATE_ROOM = (lay) => lay.close.x - (lay.x + 279 * lay.ft);
@@ -874,6 +875,49 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   assets.trim();
   const has = (kind, name) => assets.items.has(assets.key(kind, name));
   same('a trim drops the scene\'s files and passes the menus\' art by', [has('imgfrm', 'spsw1_07'), has('event', 'c220bg'), has('event', 'c013'), assets.dropped > 0], [true, true, false, true]);
+}
+
+// ---- a static copy's pictures and sound: an id in their addresses, and kept for good ----
+{
+  const json = { languages: ['en', 'ru'], pictures: { ext: 'webp', own: { ru: { event: ['dai1'] } }, id: '0123456789ab' }, sounds: { ext: 'webm', other: { flac: ['birds'] }, id: 'ba9876543210' } };
+  const site = readSite(json);
+  same('a picture and a sound are under their kind\'s id', ['/api/img/en/DAI1.bmp', '/api/img/ru/dai1', '/api/frm/ru/frmmes5', '/api/face/en/F01', '/api/audio/ru/BIRDS', '/api/audio/en/m105.mpi'].map((u) => staticPath(u, site)),
+    ['/g/0123456789ab/en/event/dai1.webp', '/g/0123456789ab/ru/event/dai1.webp', '/g/0123456789ab/en/imgfrm/frmmes5.webp', '/g/0123456789ab/en/face/f01.webp', '/s/ba9876543210/birds.flac', '/s/ba9876543210/m105.webm']);
+  same('the scripts and catalogs are not', ['/api/script/ru/T1101', '/api/catalog/en', '/api/info'].map((u) => staticPath(u, site)), ['/data/script/ru/t1101.json', '/data/catalog/en.json', '/data/info.json']);
+  const old = readSite({ ...json, pictures: { ...json.pictures, id: undefined }, sounds: { ext: 'webm' } });
+  same('a copy with no ids has them in the folders themselves', [staticPath('/api/img/en/dai1', old), staticPath('/api/audio/en/birds', old)], ['/g/en/event/dai1.webp', '/s/birds.webm']);
+  const files = [{ name: 'en/event/a.webp', hash: 'aa' }, { name: 'en/event/b.webp', hash: 'bb' }, { name: 'ru/event/a.webp', hash: 'cc' }];
+  const id = setId(files);
+  same('the id: twelve hex digits, the same whatever the files\' order', [/^[0-9a-f]{12}$/.test(id), setId([files[2], files[0], files[1]])], [true, id]);
+  same('other bytes in one file, another name, a file more or a file fewer: each another id',
+    [setId([files[0], { ...files[1], hash: 'bc' }, files[2]]), setId([files[0], { ...files[1], name: 'en/event/c.webp' }, files[2]]), setId([...files, { name: 'x', hash: 'dd' }]), setId(files.slice(0, 2))].map((x) => x !== id), [true, true, true, true]);
+  same('two files that changed bytes with one another: another id', setId([{ ...files[0], hash: 'bb' }, { ...files[1], hash: 'aa' }, files[2]]) !== id, true);
+  const rules = HEADERS.split('\n');
+  same('the host is told to keep both for good', ['/g/*', '/s/*'].map((r) => rules[rules.indexOf(r) + 1]?.trim()), Array(2).fill('Cache-Control: public, max-age=31536000, immutable'));
+}
+
+// ---- whether anything stands between two ticks' places (a frame that shows the same is not drawn again) ----
+{
+  const panelOf = (y, id = null) => ({ y, motion: id === null ? null : { id } });
+  const game = (over = {}) => ({
+    stage: { drawn: [], bg: { fade: null, ended: null }, events: [null, null, { drawn: () => null }, { drawn: () => null }], ...over.stage },
+    startPanel: panelOf(0), systemPanel: panelOf(0), album: panelOf(0), separateMenus: false, ...over.panels,
+  });
+  const layer = (glide, more = {}) => ({ layer: 3, runs: 7, at: [0, 0], x: glide[0], y: glide[1], scroll: [Math.round(glide[0]), Math.round(glide[1])], glide, ...more });
+  const still = (was, is) => new Between(capture(was), 0.4).still(is);
+  same('nothing was captured: still', new Between(null, 0.5).still(game()), true);
+  same('a game at rest: still', still(game(), game()), true);
+  same('a layer on the same run further along: not still', still(game({ stage: { drawn: [layer([10, 0])] } }), game({ stage: { drawn: [layer([12.5, 0])] } })), false);
+  same('the same layer where it was: still', still(game({ stage: { drawn: [layer([10, 0])] } }), game({ stage: { drawn: [layer([10, 0])] } })), true);
+  same('a layer on another run: drawn where the game has it, still', still(game({ stage: { drawn: [layer([10, 0])] } }), game({ stage: { drawn: [layer([40, 0], { runs: 8 })] } })), true);
+  const fading = (w) => game({ stage: { bg: { fade: { id: 5, w }, ended: null } } });
+  same('a fade under way: not still', [still(fading(0.6), fading(0.5)), still(game(), fading(0.9))], [false, false]);
+  same('a fade that ran out on this frame: not still, and the frame after it is', [still(fading(0.1), game({ stage: { bg: { fade: null, ended: 5 } } })), still(game({ stage: { bg: { fade: null, ended: 5 } } }), game({ stage: { bg: { fade: null, ended: 5 } } }))], [false, true]);
+  const sliding = (y) => game({ panels: { systemPanel: panelOf(y, 9) } });
+  same('a panel sliding: not still by the game\'s clock nor by the menus\'', [still(sliding(-300), sliding(-200)), new Between({ panels: capturePanels(sliding(-300)) }, 0.5).still(sliding(-200))], [false, false]);
+  same('a panel where it was, its slide over: still', [still(sliding(0), sliding(0)), new Between({ panels: capturePanels(sliding(0)) }, 0.5).still(game())], [true, true]);
+  const photo = (w, fade = 2) => game({ stage: { events: [null, null, { drawn: () => ({ framed: false, fade, fadeEnded: null, w, picture: 'c001' }) }, { drawn: () => null }] } });
+  same('a photo window fading: not still; whole: still', [still(photo(0.5), photo(0.25)), still(photo(0, null), photo(0, null))], [false, true]);
 }
 
 // ---- the flowchart's data is what the scripts give now ----

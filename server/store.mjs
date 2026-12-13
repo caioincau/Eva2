@@ -60,6 +60,35 @@ class LruCache {
   }
 }
 
+/** Buffers by key, the least recently used dropped once they pass `maxBytes` together. */
+class ByteCache {
+  constructor(maxBytes) {
+    this.max = maxBytes;
+    this.bytes = 0;
+    this.map = new Map();
+  }
+  get(key) {
+    const v = this.map.get(key);
+    if (v !== undefined) {
+      this.map.delete(key);
+      this.map.set(key, v);
+    }
+    return v;
+  }
+  set(key, v) {
+    const old = this.map.get(key);
+    if (old) this.bytes -= old.length;
+    this.map.delete(key);
+    this.map.set(key, v);
+    this.bytes += v.length;
+    for (const [k, b] of this.map) {
+      if (this.bytes <= this.max || k === key) break;
+      this.map.delete(k);
+      this.bytes -= b.length;
+    }
+  }
+}
+
 /** One copy: its archives, sounds and scripts. Throws if the folder is not a copy of the game. */
 function openCopy(lang, dir) {
   for (const base of ARCHIVES) {
@@ -108,6 +137,10 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
   const copies = {};
   for (const [lang, dir] of Object.entries(dirs)) copies[lang] = openCopy(lang, dir);
   const pictures = new LruCache(200);
+  // A picture's PNG, kept: made again for every request, a large one took the server 150 ms each time, and the
+  // small ones behind it waited. Japanese's pictures that are English's share English's.
+  const pngs = new ByteCache(192 * 1024 * 1024);
+  const keyOf = new WeakMap(); // a decoded picture → the key it is kept under
   let ps2;
   let ps2Problem = null;
   /**
@@ -160,6 +193,7 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
         const [w, h] = catalog('en').pictures.event[en.stem];
         pic = fitPicture(japanese().picture(stem), w, h);
         pictures.set(key, pic);
+        keyOf.set(pic, key);
       }
       return pic;
     }
@@ -170,6 +204,7 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     if (!pic) {
       pic = decodeBp3(readSlice(copy(lang).fds[archive], e.offset, e.size));
       pictures.set(key, pic);
+      keyOf.set(pic, key);
     }
     return pic;
   }
@@ -177,7 +212,14 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
   /** The same picture as a PNG, or null. */
   function picturePng(lang, archive, name) {
     const pic = picture(lang, archive, name);
-    return pic ? encodePng(pic.width, pic.height, pic.rgba) : null;
+    if (!pic) return null;
+    const key = keyOf.get(pic);
+    let png = pngs.get(key);
+    if (!png) {
+      png = encodePng(pic.width, pic.height, pic.rgba);
+      pngs.set(key, png);
+    }
+    return png;
   }
 
   /** A sound by name (as the scripts write it), or null: { name, stem, dir, file }. */

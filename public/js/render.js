@@ -59,21 +59,43 @@ const JA_CHAR_PX = 30;
 // outline this wide, half of it outside the letter, and a soft shadow round that.
 const BARE_EDGE = { width: 5, blur: 3 };
 
-/** The menus' art the frame needs whatever the script does: loaded once, before the game starts. */
+const switchArt = (switches) => switches.flatMap((s) => [...Object.values(s.pics), ...s.frames]);
+const listed = (events, names) => [...events.map((n) => ['event', n]), ...[...new Set(names)].map((n) => ['imgfrm', n])];
+
+/**
+ * The art the main menu needs, and what its switches open at once: the album, and the Pause Panel on Settings or
+ * on Start's question (its chassis is the album's, its dials the system panel's knob). The game starts on these.
+ */
+export function menuPictures(game) {
+  return listed([CITY, ...MENU_SCENES], ['starbase', ...switchArt(game.startPanel.row.switches), ...switchArt(game.album.switches),
+    'albm01', 'alb1msk', 'alb1sj1', 'albcrs1', 'albcrs1m', 'spanvirt']);
+}
+
+/** The text window and the choice box: a line shown from the menu has them (the album's, the system panel's questions). */
+export function windowPictures() {
+  return listed([], ['frmmes5', 'frmmes5m', 'frmmes5w', 'frmmes5v', 'frmslct', 'frmslcm', 'frmslcc1',
+    'frmslcm1', 'frmslcm2', 'frmslcm3', 'frmslcm4', 'frmslcm5']);
+}
+
+/** The system panel's art: the menu's Load opens it, and no line of a script names it. */
+export function systemPictures(game) {
+  const names = ['spanel', ...switchArt(game.systemPanel.row.switches), 'spanvilt', 'spanvirt', 'spantxlt', 'spantxrt'];
+  for (let i = 0; i < 8; i++) names.push(`span${i}on`, `span${i}of`);
+  return listed([], names);
+}
+
+/**
+ * The menus' art the frame needs whatever the script does: the menu's, the text window's and the system panel's,
+ * and a scene's (the portrait's frame, the photo window's and the command bar). Each part is in before a line that
+ * could show it runs (main.js, artIn), and all of it is kept for good.
+ */
 export function uiPictures(game) {
-  const names = new Set(['frmmes5', 'frmmes5m', 'frmmes5w', 'frmmes5v', 'frmslct', 'frmslcm', 'frmslcc1',
-    'frmslcm1', 'frmslcm2', 'frmslcm3', 'frmslcm4', 'frmslcm5', 'frmface0', 'frmfacem', 'frmfcb00', 'starbase',
-    'frmeve10', 'frmeve10m']);
-  for (const [plate] of game.bar.plates) names.add(plate);
-  for (const panel of [game.bar, game.startPanel, game.systemPanel]) {
-    for (const s of panel.row.switches) for (const n of [...Object.values(s.pics), ...s.frames]) names.add(n);
-  }
-  names.add('spanel');
-  for (const s of game.album.switches) for (const n of [...Object.values(s.pics), ...s.frames]) names.add(n);
-  for (const n of ['albm01', 'alb1msk', 'alb1sj1', 'albcrs1', 'albcrs1m']) names.add(n);
-  for (let i = 0; i < 8; i++) names.add(`span${i}on`).add(`span${i}of`);
-  for (const n of ['spanvilt', 'spanvirt', 'spantxlt', 'spantxrt']) names.add(n);
-  return [...[CITY, ...MENU_SCENES].map(n => ['event', n]), ...[...names].map((n) => ['imgfrm', n])];
+  const scene = ['frmface0', 'frmfacem', 'frmfcb00', 'frmeve10', 'frmeve10m', ...game.bar.plates.map(([plate]) => plate), ...switchArt(game.bar.row.switches)];
+  const seen = new Set();
+  return [...menuPictures(game), ...windowPictures(), ...systemPictures(game), ...listed([], scene)].filter(([kind, name]) => {
+    const key = `${kind}/${name}`;
+    return !seen.has(key) && seen.add(key);
+  });
 }
 
 /**
@@ -245,7 +267,10 @@ export class Renderer {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
-    g.clearRect(0, 0, 800 * k, rows * k);
+    // a row more than the part has: smoothed on its way to the window, the part's last row takes a share of the
+    // row under it, which else held what the part before had drawn there (the command bar, under a scene's foot),
+    // one frame behind
+    g.clearRect(0, 0, 800 * k, (rows + 1) * k);
     g.setTransform(k, 0, 0, k, 0, 0);
     // the interface's art goes on the scratch pixel for pixel, and is smoothed only on its way to the window, if at all
     g.imageSmoothingEnabled = !crisp;

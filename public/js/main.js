@@ -15,7 +15,7 @@ import { CHANNEL } from './core/sound.js';
 import { Assets } from './assets.js';
 import { at } from './site.js';
 import { AudioOut } from './audio.js';
-import { Renderer, uiPictures } from './render.js';
+import { Renderer, menuPictures, systemPictures, uiPictures, windowPictures } from './render.js';
 import { capture, capturePanels, Between } from './smooth.js';
 import { PausePanel, Strip } from './pause-panel.js';
 import { MainMenu, menuLayout } from './main-menu.js';
@@ -35,6 +35,12 @@ import { showTeamCard } from './team-card.js';
 const params = new URLSearchParams(location.search);
 const SMOOTH = params.get('smooth') !== '0';
 const AHEAD = params.get('ahead') !== '0'; // ?ahead=0: no look-ahead, to measure what it saves
+const OWN_RATE = params.get('rate') !== '0'; // ?rate=0: sound decoded at the machine's rate, not the files' own
+// ?still=0: every frame is drawn, the same as the last or not; ?still=check: a frame taken for the same is drawn
+// all the same and held against the one before it, and `port.still` counts those that differ
+const STILL = params.get('still') !== '0';
+const CHECK_STILL = params.get('still') === 'check';
+const MENU_FIRST = params.get('first') !== '0'; // ?first=0: Start waits for every menu's art, not the main menu's alone
 const AHEAD_FILES = 16; // of each script a `load` line names: the first files its lines name
 const ALBUM_SCRIPT = 'talbum';
 const ALBUM_SWITCH = 2; // the main menu's
@@ -91,7 +97,10 @@ const canvas = document.getElementById('screen');
 const stageBox = document.getElementById('stage');
 const frameBox = canvas.parentElement;
 const overlay = document.getElementById('panel-screen'); // the Pause Panel's phone form is drawn on this one (layout.js)
-const overlayCtx = overlay.getContext('2d');
+// (in ?still=check both canvases are read back each frame: said at the start, so the browser draws them one way
+// throughout, and not on the graphics card until it has seen a few readings and in memory after)
+if (CHECK_STILL) canvas.getContext('2d', { willReadFrequently: true });
+const overlayCtx = overlay.getContext('2d', CHECK_STILL ? { willReadFrequently: true } : undefined);
 const startButton = document.getElementById('start');
 const againButton = document.getElementById('again'); // on the picture: after the game's end, or a fault
 const notices = document.getElementById('notices');
@@ -306,13 +315,33 @@ function quickSave() {
   return 'saved';
 }
 
+// ---- the menus' art, which no line of a script names ----
+
+const asNeed = ([kind, name]) => ({ kind, name });
+let art = null; // { window, system, all: { needs, in: whether they have come (kept for good once in) } }
+/**
+ * Whether the line the game is at may run, for the art it could show: the main menu's own lines need only what
+ * Start waited for; the album's, the text window as well (an entry's line); the system panel's, the window (its
+ * questions) and its own art; a scene's, all of it, the command bar among it. As with a line's own files, a
+ * picture that failed counts as come.
+ */
+function artIn() {
+  if (!art || art.all.in) return true;
+  const come = (part) => part.in || (part.in = assets.ready(part.needs));
+  const stem = String(game.program?.ins[game.pc]?.stem ?? '').toLowerCase();
+  if (stem === 'start') return true;
+  if (stem === ALBUM_SCRIPT) return come(art.window);
+  if (stem === 'tsystem') return come(art.window) && come(art.system);
+  return come(art.all);
+}
+
 /**
  * Puts a record back, once its script and music are in. Gives a note's name if it can't. `live`: whether the panel
  * that asked still waits for it; closed meanwhile, the game has gone on and the record is left where it is.
  */
 async function resume(rec, live = () => true) {
   const from = game;
-  await assets.all([['script', rec.stem], ['script', 'tsystem'], ...(rec.music ? [['sound', rec.music]] : [])]);
+  await assets.all([['script', rec.stem], ['script', 'tsystem'], ...(rec.music ? [['sound', rec.music]] : []), ...uiPictures(game)]);
   if (!live() || game !== from) return null;
   if (!game.resume(rec)) return 'badSave';
   log.clear();
@@ -840,6 +869,114 @@ let before = null; // the game as it was before its last tick, for drawing betwe
 let beforeMenus = null;
 let introduced = false; // whether the tabs have shown themselves since the game started
 
+// ---- a frame that shows what the last one did is not drawn again ----
+
+const STIR_MS = 300; // after the player's last move every frame is drawn for so long, whatever it shows
+// and one is drawn in so long at the least: the pictures on the screen stay in use (assets.js drops what nothing
+// has drawn for KEEP_MS), and a change this page has no way to see is up no later than that
+const BEAT_MS = 1000;
+let stirred = 0;
+const stir = () => { stirred = performance.now(); };
+for (const type of ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'keydown', 'keyup', 'wheel', 'focus', 'blur', 'resize']) {
+  window.addEventListener(type, stir, { capture: true, passive: true });
+}
+for (const type of ['visibilitychange', 'fullscreenchange']) document.addEventListener(type, stir);
+document.fonts?.addEventListener?.('loadingdone', stir); // letters drawn before their font came are drawn again
+let shown = { key: null, exact: false, at: 0 }; // the frame last drawn
+const still = { drawn: 0, left: 0, checked: 0, wrong: [] }; // counts, for measuring (port.still)
+
+const switchKey = (s) => [s.phase, s.lit, s.highlighted, s.hit];
+/** One of the game's panels as it is drawn: all it holds, but of its switches what changes and not their tables. */
+function panelKey(p, up = p.state !== 0) {
+  if (!up) return 0;
+  return Object.keys(p).map((k) => {
+    if (k === 'row') return p.row?.switches ? [p.row.highlight, p.row.switches.map(switchKey)] : p.row;
+    if (k === 'switches') return p.switches.map(switchKey);
+    return k === 'sizes' || k === 'storage' || k === 'lay' ? 0 : p[k];
+  });
+}
+const plain = (o) => Object.values(o).filter((v) => typeof v !== 'object' && typeof v !== 'function');
+
+/**
+ * All that a frame is drawn from, as text: two frames of the same text show the same, but for what stands between
+ * two ticks' places (smooth.js, `still`). Wider than what is drawn rather than narrower: more in it costs a frame
+ * drawn for nothing, and something left out is a change that is not shown. Null where it cannot be told.
+ */
+function showing() {
+  try {
+    const { stage, text } = game;
+    const menu = game.startPanel.presence(game);
+    const bare = text.state === 1 && (view.onPicture || view.picture);
+    return JSON.stringify([
+      stage.drawn, stage.bg, stage.faceDrawn, stage.events[2].drawn(), stage.events[3].drawn(),
+      text, text.marker ? Math.floor(game.frames / 4) % 2 : 0, bare ? game.printsAhead() : 0, game.select,
+      panelKey(game.bar), menu, panelKey(game.startPanel, menu > 0), panelKey(game.systemPanel),
+      panelKey(game.album, game.album.shown() || !!game.album.lingers?.(game)),
+      view, pointer, lang, game.lang, settings.values, canvas.width, canvas.height, assets.bytes, isFull(),
+      strip.y, strip.over, strip.focus, overlay.hidden || [overlay.clientWidth, overlay.clientHeight, window.devicePixelRatio],
+      panel.active && [plain(panel), panel.pages.length, panel.page, panel.note, panel.press?.left, panel.hint,
+        panel.log.key, panel.log.scroll, panel.closeSwitch && switchKey(panel.closeSwitch), plain(panel.flow), !!dialDrag],
+    ]);
+  } catch {
+    return null;
+  }
+}
+
+/** Draws the frame: the game, the two tabs over it and the Pause Panel. */
+function paint(between, menus, part) {
+  renderer.draw(game, between, view, menus);
+  renderer.begin(view.strip, { rows: STRIP.h + 2 }); // the two tabs
+  strip.paint(renderer.ctx, part);
+  if (!overlay.hidden) {
+    sizePhone();
+    overlayCtx.setTransform(1, 0, 0, 1, 0, 0);
+    overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
+    overlayCtx.setTransform(phone.dpr, 0, 0, phone.dpr, 0, 0);
+    if (panel.chartOpen) panel.paintChart(overlayCtx, phone.w, phone.h, phone.dpr);
+    else panel.paint(overlayCtx, part);
+  } else if (panel.chartOpen) {
+    renderer.flush();
+    panel.paintChart(renderer.out, canvas.clientWidth, canvas.clientHeight, renderer.q);
+  } else if (panel.active) {
+    // the panel is smaller than the window: the game round it goes dark as it comes in, and it comes from the window's edge
+    const off = panel.offset(part);
+    renderer.dim(0.55 * (1 - Math.min(1, Math.abs(off) / 600)));
+    renderer.begin(view.panel, { dy: off * view.slide });
+    panel.paint(renderer.ctx, part, true);
+  }
+  renderer.flush();
+}
+
+// ?still=check: both canvases' pixels, and how many differ between a frame left as it was and the same frame drawn
+function pixels() {
+  return [[renderer.out, canvas], ...(overlay.hidden ? [] : [[overlayCtx, overlay]])]
+    .map(([g, c]) => new Uint32Array(g.getImageData(0, 0, c.width, c.height).data.buffer));
+}
+function compare(was, is, key) {
+  still.checked++;
+  const sizes = [canvas, overlay];
+  let differ = 0;
+  const box = [Infinity, Infinity, -1, -1]; // the pixels that differ lie within it
+  for (let c = 0; c < Math.max(was.length, is.length); c++) {
+    if (was[c]?.length !== is[c]?.length) {
+      differ = -1;
+      break;
+    }
+    const w = sizes[c].width;
+    for (let i = 0; i < is[c].length; i++) {
+      if (was[c][i] === is[c][i]) continue;
+      differ++;
+      const x = i % w;
+      const y = (i - x) / w;
+      box[0] = Math.min(box[0], x);
+      box[1] = Math.min(box[1], y);
+      box[2] = Math.max(box[2], x);
+      box[3] = Math.max(box[3], y);
+    }
+  }
+  if (differ && still.wrong.length < 20) still.wrong.push({ differ, box, stem: game.program?.stem, pc: game.pc, panel: panel.active && panel.page?.name, key });
+}
+
 function loop(real) {
   try {
     const passed = Math.max(0, real - lastReal);
@@ -902,27 +1039,24 @@ function loop(real) {
     if (phone) overlay.style.cursor = cursor;
     const part = uiOwed / MENU_MS;
     const menus = beforeMenus ? new Between(beforeMenus, part) : null;
-    renderer.draw(game, between, view, menus);
-    renderer.begin(view.strip, { rows: STRIP.h + 2 }); // the two tabs
-    strip.paint(renderer.ctx, part);
-    if (!overlay.hidden) {
-      sizePhone();
-      overlayCtx.setTransform(1, 0, 0, 1, 0, 0);
-      overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
-      overlayCtx.setTransform(phone.dpr, 0, 0, phone.dpr, 0, 0);
-      if (panel.chartOpen) panel.paintChart(overlayCtx, phone.w, phone.h, phone.dpr);
-      else panel.paint(overlayCtx, part);
-    } else if (panel.chartOpen) {
-      renderer.flush();
-      panel.paintChart(renderer.out, canvas.clientWidth, canvas.clientHeight, renderer.q);
-    } else if (panel.active) {
-      // the panel is smaller than the window: the game round it goes dark as it comes in, and it comes from the window's edge
-      const off = panel.offset(part);
-      renderer.dim(0.55 * (1 - Math.min(1, Math.abs(off) / 600)));
-      renderer.begin(view.panel, { dy: off * view.slide });
-      panel.paint(renderer.ctx, part, true);
+    // A frame that would show what the last one drawn shows is left as it is. That is so when the game, the
+    // menus and the page hold what they held then (`showing`), nothing stands between two ticks' places now or
+    // stood so then, and the player has done nothing for a moment.
+    const key = STILL ? showing() : null;
+    const exact = (!between || between.still(game)) && (!menus || menus.still(game))
+      && strip.y === strip.before && (!panel.active || panel.y === panel.before);
+    const same = key !== null && key === shown.key && exact && shown.exact
+      && real - stirred > STIR_MS && real - shown.at < BEAT_MS;
+    if (same && CHECK_STILL) {
+      const was = pixels();
+      paint(between, menus, part);
+      compare(was, pixels(), key);
+    } else if (same) still.left++;
+    else {
+      paint(between, menus, part);
+      shown = { key, exact, at: real };
+      still.drawn++;
     }
-    renderer.flush();
   } catch (err) { // a fault in the port: say so on the page rather than freeze
     setPhone(false);
     report('error', err.stack || String(err));
@@ -945,7 +1079,7 @@ async function start(card) {
   if (panel.active) panel.state = 0;
   setPhone(false);
   release('pause');
-  if (!audio.ctx) assets.audioContext = audio.start();
+  if (!audio.ctx) assets.audioContext = audio.start(OWN_RATE ? undefined : 0);
   if (!holds.size) audio.resume();
   // the English copy's catalog serves all three: sizes and lengths are the same in both copies (checked in phase 5),
   // and `languages` lists the pictures Russian and Japanese have their own of, with the two only Russian has
@@ -965,7 +1099,7 @@ async function start(card) {
     now, report, audio, random: Math.random, storage,
     startPanel: new MainMenu(() => openPause(false, 'settings'), document.querySelector('.team img'), () => openPause(false, 'begin')),
     album: (...args) => new AlbumView(...args),
-    ready: (needs) => assets.ready(needs),
+    ready: (needs) => assets.ready(needs) && artIn(),
     script: (stem) => assets.script(stem),
     measure: (text) => renderer.measureItem(text),
     settingsChanged: ({ typing }) => storage.set('typing', String(typing)),
@@ -995,13 +1129,19 @@ async function start(card) {
   window.game = game; // for checking from the console
   window.assets = assets;
   window.renderer = renderer;
-  window.port = { panel, strip, settings, records, log, openPause, findHint, view: () => view };
+  window.port = { panel, strip, settings, records, log, openPause, findHint, view: () => view, still };
   before = null;
   beforeMenus = null;
   labelButtons();
   pauseButton.hidden = fullButton.hidden = false;
   assets.keep(uiPictures(game)); // in for good: a switch under the pointer never waits on its pictures
-  await Promise.all([assets.all([['script', 'start'], ['script', 'tsystem'], ...uiPictures(game)]), card]);
+  // Start waits for the main menu's art alone, 100 pictures of the 297; the rest comes while the menu is up, the text
+  // window's and the system panel's first (the last asked for is the first fetched), and no line that could show
+  // a part of it runs before that part is in (artIn)
+  const part = (list) => ({ needs: list.map(asNeed), in: false });
+  art = { window: part(windowPictures()), system: part(systemPictures(game)), all: part(uiPictures(game)) };
+  await Promise.all([assets.all([['script', 'start'], ['script', 'tsystem'], ...(MENU_FIRST ? menuPictures(game) : uiPictures(game))]), card]);
+  for (const list of [uiPictures(game), systemPictures(game), windowPictures()]) for (const [kind, name] of list) assets.want(kind, name, true);
   game.start('start'); // straight to the start panel: the original runs tinit first, whose cards it waits 8 s on
   last = now();
   lastReal = performance.now();

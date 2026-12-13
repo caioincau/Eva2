@@ -10,7 +10,10 @@ import { EXPRESSION, parseScript, WORD } from '../server/script-parser.mjs';
 import { SCRIPT_FIXES } from '../server/script-fixes.mjs';
 import { EXE_COMMANDS, MERGED_SCRIPT, NAME_ARGS } from '../public/js/core/commands.js';
 import { createStore } from '../server/store.mjs';
-import { respond } from '../server/server.mjs';
+import http from 'node:http';
+import zlib from 'node:zlib';
+import { respond, startServer } from '../server/server.mjs';
+import { SOUND_RATE } from '../public/js/audio.js';
 
 const store = createStore();
 const failures = [];
@@ -153,7 +156,8 @@ for (const [lang, want] of Object.entries(EXPECTED)) {
       check(false, `${s.name}: ${err.message}`);
       continue;
     }
-    check(h.format === 1 && h.rate === 22050 && h.bits === 16 && (h.channels === 1 || h.channels === 2),
+    // the page decodes every sound at this rate (audio.js): one at another would be made over on its way in
+    check(h.format === 1 && h.rate === SOUND_RATE && h.bits === 16 && (h.channels === 1 || h.channels === 2),
       `${s.name}: ${JSON.stringify(h)}`);
     channels[h.channels]++;
   }
@@ -401,6 +405,55 @@ for (const lang of Object.keys(EXPECTED)) {
   } else {
     unchecked = ' Japanese was not checked: the PS2 edition\'s files are not there.';
     console.log('Routes: info, script, img, frm, face and audio answer; no Japanese (the PS2 edition\'s files are not there).');
+  }
+}
+
+// ---- the server itself, over HTTP: what a browser may keep, and what is sent packed ----
+{
+  assert.equal(SOUND_RATE, 22050);
+  assert.equal(store.picturePng('en', 'event', 'c041bg2'), store.picturePng('en', 'event', 'C041BG2'), 'a picture\'s PNG is made once');
+  const log = console.log;
+  console.log = () => {};
+  const server = startServer(0, store);
+  await new Promise((done) => server.once('listening', done));
+  console.log = log;
+  const ask = (pathname, headers = {}) => new Promise((done, fail) => {
+    http.get({ port: server.address().port, path: pathname, headers }, (res) => {
+      const parts = [];
+      res.on('data', (d) => parts.push(d));
+      res.on('end', () => done({ status: res.statusCode, headers: res.headers, body: Buffer.concat(parts) }));
+    }).on('error', fail);
+  });
+  try {
+    for (const at of ['/api/img/en/c041bg2', '/api/audio/en/BIRDS', '/api/script/en/t1101', '/js/main.js', '/']) {
+      const first = await ask(at);
+      assert.equal(first.status, 200, at);
+      assert.ok(first.headers.etag, `${at}: a tag`);
+      assert.equal(first.headers['cache-control'], 'no-cache', `${at}: asked about each time`);
+      const again = await ask(at, { 'If-None-Match': first.headers.etag });
+      assert.deepEqual([again.status, again.body.length, again.headers.etag], [304, 0, first.headers.etag], `${at}: not sent again to a browser that has it`);
+      assert.equal((await ask(at, { 'If-None-Match': '"other"' })).status, 200, `${at}: sent to one that has another`);
+    }
+    const plain = await ask('/api/script/en/t1101');
+    const packed = await ask('/api/script/en/t1101', { 'Accept-Encoding': 'gzip, br' });
+    assert.equal(plain.headers['content-encoding'], undefined);
+    assert.equal(packed.headers['content-encoding'], 'gzip');
+    assert.equal(packed.headers.vary, 'Accept-Encoding');
+    assert.ok(packed.body.length < plain.body.length / 4, 'a script packed is under a quarter of it');
+    assert.deepEqual(zlib.gunzipSync(packed.body), plain.body, 'and unpacks to the same');
+    assert.deepEqual(plain.body, respond(store, '/api/script/en/t1101').body);
+    const picture = await ask('/api/img/en/c041bg2', { 'Accept-Encoding': 'gzip' });
+    assert.equal(picture.headers['content-encoding'], undefined, 'a picture is packed already');
+    assert.deepEqual(picture.body, respond(store, '/api/img/en/c041bg2').body);
+    const whole = respond(store, '/api/audio/en/BIRDS').body;
+    const part = await ask('/api/audio/en/BIRDS', { Range: 'bytes=100-199', 'Accept-Encoding': 'gzip' });
+    assert.deepEqual([part.status, part.headers['content-range'], part.headers['content-encoding']], [206, `bytes 100-199/${whole.length}`, undefined]);
+    assert.deepEqual(part.body, whole.subarray(100, 200));
+    const none = await ask('/api/img/en/nosuch');
+    assert.deepEqual([none.status, none.headers.etag], [404, undefined]);
+    console.log('The server: a tag on each answer and 304 to a browser that has it, text gzipped, a part of a file as it is.');
+  } finally {
+    server.close();
   }
 }
 

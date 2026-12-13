@@ -8,10 +8,17 @@
 //   /api/info                   /data/info.json
 //   /api/catalog/:lang          /data/catalog/<lang>.json
 //   /api/script/:lang/:name     /data/script/<en|ru>/<name>.json   Japanese's are English's, as on the server
-//   /api/img/:lang/:name        /g/<lang>/event/<name>.<ext>       the language's own picture where it has one
-//   /api/frm/:lang/:name        /g/<lang>/imgfrm/<name>.<ext>      (site.json, pictures.own), else English's
-//   /api/face/:lang/:name       /g/<lang>/face/<name>.<ext>
-//   /api/audio/:lang/:name      /s/<name>.<ext>                    one set of sound for every language
+//   /api/img/:lang/:name        /g/<id>/<lang>/event/<name>.<ext>  the language's own picture where it has one
+//   /api/frm/:lang/:name        /g/<id>/<lang>/imgfrm/<name>.<ext> (site.json, pictures.own), else English's
+//   /api/face/:lang/:name       /g/<id>/<lang>/face/<name>.<ext>
+//   /api/audio/:lang/:name      /s/<id>/<name>.<ext>               one set of sound for every language
+//
+// <id> (site.json, pictures.id and sounds.id) is made from every picture of the copy, or every sound: their names
+// and their bytes (scripts/pages-lib.mjs, setId). A build in which any of them is other than it was has another
+// id, and so other addresses for them all; what is at an address is therefore that for good, and the host tells
+// the browser to keep it and never ask again (pages-lib.mjs, HEADERS). One id for each kind and not a hash in each
+// name: the page would need all 5,250 of those before its first request, and the pictures and sound change only
+// when the game's files or the build's encoders do.
 //
 // An address the copy has no file for leads to a file that is not there: its 404, as the server's.
 
@@ -46,11 +53,13 @@ export function readSite(json) {
   }
   return {
     languages: new Set(json.languages || ['en']),
-    pictures: { ext: json.pictures?.ext || 'webp', own },
-    sounds: { ext: json.sounds?.ext || 'webm', other: json.sounds?.other || {} },
+    pictures: { ext: json.pictures?.ext || 'webp', own, id: json.pictures?.id || '' },
+    sounds: { ext: json.sounds?.ext || 'webm', other: json.sounds?.other || {}, id: json.sounds?.id || '' },
     soundExt: new Map(Object.entries(json.sounds?.other || {}).flatMap(([ext, names]) => names.map((n) => [n, ext]))),
   };
 }
+
+const under = (folder, id) => (id ? `${folder}/${id}` : folder); // a copy with no id has its files in the folder itself
 
 /**
  * Where a static copy (`site`, as readSite gives it) has what the server answers at `url`, an /api/... address as
@@ -76,11 +85,11 @@ export function staticPath(url, site) {
     const folder = PICTURE_FOLDERS[route];
     const stem = pictureStem(name);
     const from = site.pictures.own[lang]?.[folder]?.has(stem) ? lang : 'en';
-    return `/g/${from}/${folder}/${fileName(stem)}.${site.pictures.ext}`;
+    return `${under('/g', site.pictures.id)}/${from}/${folder}/${fileName(stem)}.${site.pictures.ext}`;
   }
   if (route === 'audio') {
     const stem = soundStem(name);
-    return `/s/${fileName(stem)}.${site.soundExt.get(stem) || site.sounds.ext}`;
+    return `${under('/s', site.sounds.id)}/${fileName(stem)}.${site.soundExt.get(stem) || site.sounds.ext}`;
   }
   return MISSING;
 }

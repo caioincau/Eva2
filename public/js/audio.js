@@ -6,6 +6,10 @@ const FADE_IN_S = 2.8;
 const FADE_OUT_S = 1.8;
 const DIP_LEVEL = 0.4;
 const GROUP = [null, 'voice', 'se', 'se', 'music']; // each channel's volume setting
+// Every sound of the game is at this rate (`npm run verify` holds each file to it). A context decodes a sound to
+// its own rate, and one left at the machine's (48,000 as a rule) makes more than twice the samples of each: a tune
+// 44 MB where it is 20 MB, in four times the time. The browser brings the context's output to the machine's rate.
+export const SOUND_RATE = 22050;
 
 export class AudioOut {
   constructor(assets) {
@@ -16,9 +20,16 @@ export class AudioOut {
     this.groups = null;
   }
 
-  /** Called from the start gesture, so the browser lets it play. */
-  start() {
-    this.ctx = new AudioContext();
+  /**
+   * Called from the start gesture, so the browser lets it play. `rate`: the context's, or 0 for the machine's own;
+   * a browser that refuses the rate gets its own too.
+   */
+  start(rate = SOUND_RATE) {
+    try {
+      this.ctx = rate ? new AudioContext({ sampleRate: rate }) : new AudioContext();
+    } catch {
+      this.ctx = new AudioContext();
+    }
     this.master = this.ctx.createGain();
     this.master.connect(this.ctx.destination);
     if (this.muted) this.master.gain.value = 0;

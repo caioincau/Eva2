@@ -29,6 +29,32 @@ export class Between {
     this.t = Math.max(0, Math.min(1, t));
   }
 
+  /**
+   * Whether nothing glides: every value here is the game's own whatever `t` is, so a frame drawn now is the frame
+   * drawn at any other moment before the next tick. Asked of the methods themselves, at both ends of the way.
+   */
+  still(game) {
+    const { before } = this;
+    if (!before) return true;
+    const from = new Between(before, 0);
+    const to = new Between(before, 1);
+    if (before.panels && [game.startPanel, game.systemPanel, game.album].some((p, k) => from.panelY(p, k) !== to.panelY(p, k))) return false;
+    if (!before.layers) return true; // the menus' clock: panels alone
+    const { stage } = game;
+    if (from.fadeWeight(stage.bg) !== to.fadeWeight(stage.bg)) return false;
+    for (const d of stage.drawn) {
+      const a = from.layer(d);
+      const b = to.layer(d);
+      if (a[0] !== b[0] || a[1] !== b[1]) return false;
+    }
+    for (const k of [0, 1]) {
+      const d = stage.events[k + 2].drawn();
+      const a = from.event(d, k);
+      if (a !== d && JSON.stringify(a) !== JSON.stringify(to.event(d, k))) return false; // `d` itself: no glide
+    }
+    return true;
+  }
+
   /** Where a layer's draw entry goes: the scroll glides along its curve unrounded, a shake stays stepped. */
   layer(d) {
     const b = this.before?.layers.get(d.layer);
