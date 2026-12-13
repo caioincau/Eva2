@@ -73,8 +73,11 @@ export function uiScale(W, H, dpr = 1, touch = false) {
  *   select  the choice box: a little smaller than the rest of the band's things (SELECT_SIZE) where they are larger
  *           than the panels, and never smaller than the panels; about the middle of the band's top edge, so it
  *           stays as near the text window. Under a finger it keeps the band's size, its rows being what is hit
- *   panel   the start panel, the system panel, the Pause Panel: 800 × 600 in the window's middle (the album is
- *           laid out for the window by album-view.js)
+ *   panel   the start panel and the system panel: 800 × 600 in the window's middle (the album is laid out for the
+ *           window by album-view.js)
+ *   pausePanel  the Pause Panel, and `pauseSlide` its slide: the same place, but for when Load's system panel
+ *           stands beside the main menu and the Pause Panel is opened over it. The system panel keeps its narrow
+ *           room there, and the Pause Panel, which shared it and came out too small to read, is in the middle
  *   strip   the two tabs that hang from the top edge: 800 columns that end at the picture's right edge, so the tabs
  *           are at its corner; no smaller than a finger can read and hit
  *   slide   how far a panel that the game has 600 rows from its place is drawn from it, so that it comes in from
@@ -99,7 +102,8 @@ export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = fal
   const u = uiScale(W, H, dpr, touch);
   const fit = Math.min(W / 800, H / 600);
   const full = system && !pause && wantsPhonePanel(W, H, touch);
-  let panel = { x: (W - 800 * u) / 2, y: (H - 600 * u) / 2, s: u };
+  const centre = { x: (W - 800 * u) / 2, y: (H - 600 * u) / 2, s: u };
+  let panel = centre;
   if (full) {
     const s = Math.max(u, Math.min((W - 2 * FULL_GAP) / SYSTEM_ART.w, (H - 2 * FULL_GAP) / SYSTEM_ART.h));
     panel = { x: W / 2 - (SYSTEM_ART.x + SYSTEM_ART.w / 2) * s, y: H / 2 - (SYSTEM_ART.y + SYSTEM_ART.h / 2) * s, s };
@@ -111,6 +115,10 @@ export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = fal
     panel = { x: middle - (art.x + art.w / 2) * s, y: (H - 600 * s) / 2, s };
   }
   const slide = (panel.y + 600 * panel.s) / 600; // from where its last row is just off the window's top
+  // the Pause Panel is the panel beside the menu only on the menu's own Settings and Start (`pause`); opened while
+  // Load's system panel stands there, it is in the middle as in a game, and not in that panel's narrow room
+  const pausePanel = pause ? panel : centre;
+  const pauseSlide = (pausePanel.y + 600 * pausePanel.s) / 600;
   let scene;
   let hud;
   let text = { scale: 1, solid: 1 };
@@ -152,7 +160,7 @@ export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = fal
   if (panelUp) hud = full ? { x: panel.x, y: Math.min(panel.y, H - 600 * panel.s), s: panel.s } : panel;
   const k = touch ? hud.s : Math.max(Math.min(hud.s, u), SELECT_SIZE * hud.s);
   const select = k === hud.s ? hud : { x: hud.x + 400 * (hud.s - k), y: hud.y + WIDE.h * (hud.s - k), s: k };
-  return { u, scene, hud, select, panel, strip, slide, text, full, picture: !story && picture, onPicture: story && wide && !panelUp };
+  return { u, scene, hud, select, panel, pausePanel, strip, slide, pauseSlide, text, full, picture: !story && picture, onPicture: story && wide && !panelUp };
 }
 
 /** A point of the page (CSS pixels on the canvas) in a part's own pixels, the game's. */

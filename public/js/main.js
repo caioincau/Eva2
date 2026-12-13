@@ -636,7 +636,7 @@ onScreens('pointermove', (e) => {
       clearTimeout(longPress);
     }
     if (f.moved && !f.done && fingers.size === 1) {
-      if (panel.active) pending.scroll = (pending.scroll || 0) + (pointer ? (pointer.y - p.y) / (phone || panel.chartOpen ? 1 : view.panel.s) : 0); // a list moves with the finger
+      if (panel.active) pending.scroll = (pending.scroll || 0) + (pointer ? (pointer.y - p.y) / (phone || panel.chartOpen ? 1 : view.pausePanel.s) : 0); // a list moves with the finger
       else if (dy > SWIPE_PX && Math.abs(dx) < dy * 0.7 && performance.now() - f.at < 700) { // a swipe down
         f.done = true;
         openPause();
@@ -833,7 +833,7 @@ const offScreen = { x: -1, y: -1 };
 
 /** The Pause Panel's: the pointer in the panel's pixels (the phone's panel counts in its canvas's own). */
 function forPanel(input) {
-  return phone || panel.chartOpen ? input : { ...input, pointer: pointOn(view.panel, input.pointer) };
+  return phone || panel.chartOpen ? input : { ...input, pointer: pointOn(view.pausePanel, input.pointer) };
 }
 
 /**
@@ -941,7 +941,7 @@ function paint(between, menus, part) {
     // the panel is smaller than the window: the game round it goes dark as it comes in, and it comes from the window's edge
     const off = panel.offset(part);
     renderer.dim(0.55 * (1 - Math.min(1, Math.abs(off) / 600)));
-    renderer.begin(view.panel, { dy: off * view.slide });
+    renderer.begin(view.pausePanel, { dy: off * view.pauseSlide });
     panel.paint(renderer.ctx, part, true);
   }
   renderer.flush();

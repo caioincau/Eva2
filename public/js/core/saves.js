@@ -2,10 +2,14 @@
 // A save is what the last savepoint noted (the script, its line, the call stack cut to its depth then, the
 // channels' volumes and pans) with the music's name and every variable at the moment of saving.
 
+import { isVariable } from './vars.js';
+
 export const SLOTS = 8;
 const VERSION = 1;
 
 const place = (x) => !!x && typeof x === 'object' && Number.isInteger(x.pc);
+// a text variable's value in each language: English always (the others are filled from it), and nothing that is not text
+const text = (both) => !!both && typeof both === 'object' && typeof both.en === 'string' && Object.values(both).every((t) => t == null || typeof t === 'string');
 
 /**
  * Whether `rec` has what a save's record has, each part of the kind the game reads it as. What is kept in the
@@ -17,9 +21,9 @@ export function wellFormed(rec) {
     && typeof rec.stem === 'string' && rec.stem !== ''
     && place(rec.at)
     && Array.isArray(rec.stack) && rec.stack.every(place)
-    && Array.isArray(rec.vars) && rec.vars.every((v) => !!v && typeof v === 'object')
+    && Array.isArray(rec.vars) && rec.vars.every(isVariable)
     && Array.isArray(rec.levels) && rec.levels.length <= 4 && rec.levels.every((l) => Array.isArray(l) && Number.isFinite(l[0]) && Number.isFinite(l[1]))
-    && (rec.strings == null || (Array.isArray(rec.strings) && rec.strings.every((s) => Array.isArray(s) && typeof s[0] === 'string' && !!s[1] && typeof s[1] === 'object')))
+    && (rec.strings == null || (Array.isArray(rec.strings) && rec.strings.every((s) => Array.isArray(s) && typeof s[0] === 'string' && text(s[1]))))
     && (rec.music == null || typeof rec.music === 'string');
 }
 

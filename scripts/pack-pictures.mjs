@@ -9,11 +9,13 @@
 // Each becomes a WebP in game-data/pictures-2x/ (or GOS2_PICTURES_2X_DIR), which git does not hold:
 //   - a picture: lossy, at QUALITY. Shown at twice the game's size it is not told from the PNG, at a tenth of
 //     its bytes, and black well inside a black area stays black (a layer of light adds what it holds to the scene);
-//   - a mask (the picture `anime.lm` loads beside one: its name and "m"): lossless, so a sprite's edge is the
+//   - a mask (what `anime.lm` and `anime.LoadAndMask` load beside a picture; picture-roles.mjs lists them from
+//     the scripts, since four of them are not named for their picture): lossless, so a sprite's edge is the
 //     upscaler's and not the packing's. A mask that is grey in the game is made grey again where the upscaler
 //     tinted it, or the page would take it for a coloured one and draw it the costlier way (render.js, masked);
-//   - a layer of light (a picture a script sets to be added to the scene, SetHikariMonoMode): lossless, with the
-//     black that is well inside the original's black made black again. The upscaler lifts some of it by a few
+//   - a layer of light (every frame of a layer a script says SetHikariMonoMode on; picture-roles.mjs): lossless,
+//     with the black that is well inside the original's black made black again, and pure green where the
+//     original has it if the light is of the mode that leaves green out. The upscaler lifts some of it by a few
 //     levels (by 27 between a terminal's letters), and what a layer of light holds is added to the scene, so on a
 //     dark scene the lift would show as the picture's box;
 //   - a picture the upscaler could not keep (television static: brought back to its size it is far from the
@@ -42,6 +44,7 @@ import { createStore, PACK_DIR, PACKED_ARCHIVES } from '../server/store.mjs';
 import { ARCHIVE_FOLDERS, fileName } from '../public/js/site-paths.js';
 import { decodeWebp, each, FFMPEG, mb, pamHeader, run, WORKERS } from './pages-lib.mjs';
 import { CommandBar, StartPanel, SystemPanel } from '../public/js/core/panels.js';
+import { deepBlack, pictureRoles } from './picture-roles.mjs';
 
 const QUALITY = 90;
 const FACTOR = 2;
@@ -104,32 +107,18 @@ function doubled(pic) {
   return { width, height: pic.height * FACTOR, rgba };
 }
 
-/** How far from anything lit, in the game's pixels, black counts as well inside black. */
-const DEEP = 3;
 /**
- * `big` with black where `pic`, the original, is pure black for DEEP pixels around: a copy, and how many of its
- * pixels were lifted.
+ * `big` with black where `pic`, the original, is pure black for DEEP pixels around (picture-roles.js, deepBlack):
+ * a copy, and how many of its pixels were lifted.
  */
 function blackKept(pic, big) {
   const { width: w, height: h } = pic;
-  const black = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) black[i] = pic.rgba[i * 4] === 0 && pic.rgba[i * 4 + 1] === 0 && pic.rgba[i * 4 + 2] === 0 ? 1 : 0;
-  // black all along a row for DEEP each way, then all down a column: the square around is black (past an edge counts)
-  const row = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      let all = 1;
-      for (let i = Math.max(0, x - DEEP); all && i <= Math.min(w - 1, x + DEEP); i++) all = black[y * w + i];
-      row[y * w + x] = all;
-    }
-  }
+  const deep = deepBlack(pic);
   const rgba = Buffer.from(big.rgba);
   let lifted = 0;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      let all = 1;
-      for (let j = Math.max(0, y - DEEP); all && j <= Math.min(h - 1, y + DEEP); j++) all = row[j * w + x];
-      if (!all) continue;
+      if (!deep[y * w + x]) continue;
       for (let j = 0; j < FACTOR; j++) {
         for (let i = 0; i < FACTOR; i++) {
           const at = ((y * FACTOR + j) * big.width + x * FACTOR + i) * 4;
@@ -140,6 +129,23 @@ function blackKept(pic, big) {
     }
   }
   return { pic: { ...big, rgba }, lifted };
+}
+
+/**
+ * `big` with pure green exactly where `pic`, the original, has it: a copy. Light in mode 7 leaves pure green out
+ * (render.js, blit), so an upscaled picture has to have it where the game's has and nowhere else.
+ */
+function greenKept(pic, big) {
+  const rgba = Buffer.from(big.rgba);
+  const green = (d, i) => d[i] === 0 && d[i + 1] === 255 && d[i + 2] === 0;
+  for (let y = 0; y < big.height; y++) {
+    for (let x = 0; x < big.width; x++) {
+      const at = (y * big.width + x) * 4;
+      const from = (Math.floor(y / FACTOR) * pic.width + Math.floor(x / FACTOR)) * 4;
+      if (green(pic.rgba, from) !== green(rgba, at)) for (let c = 0; c < 3; c++) rgba[at + c] = pic.rgba[from + c];
+    }
+  }
+  return { ...big, rgba };
 }
 
 /** What the page's keys make of a pixel: 1 magenta (render.js, keyed), 2 black (keyed), 3 dark (clearOutside), 0 the rest. */
@@ -292,18 +298,9 @@ async function lossless(pic, what) {
 
 const store = createStore();
 const langs = ['en', 'ru', ...(store.japanese() ? ['ja'] : [])].filter((l) => l === 'ja' || store.copies[l]);
-// the pictures some script adds to the scene as light: the one its layer holds when SetHikariMonoMode comes
-const lights = new Set();
-for (const copy of Object.values(store.copies)) {
-  for (const script of copy.scripts.values()) {
-    let held = null;
-    for (const ins of script.parsed?.instructions || []) {
-      if (/^anime\.(load|lm)$/i.test(ins.word) && ins.args[0]) held = ins.args[0].text.toLowerCase();
-      else if (/^anime\.c$/i.test(ins.word)) held = null;
-      else if (/^anime\.SetHikari/i.test(ins.word) && held) lights.add(held);
-    }
-  }
-}
+// which pictures the scripts use as masks and add to the scene as light (picture-roles.mjs)
+const roles = pictureRoles(store.copies);
+if (roles.carried.size) console.warn(`[pack-pictures] ${[...roles.carried].join(', ')}: a picture loaded before any anime.init; counted as light, since a layer may come lit from the script before`);
 const jobs = [];
 const unknown = [];
 for (const lang of langs) {
@@ -381,16 +378,16 @@ await each(jobs, WORKERS, async (job) => {
     kind = 'doubled';
     webp = await lossless(doubled(pic), job.name);
     notes.push(`${job.name}: ${rms.toFixed(1)} from its original once brought back to size; the original is doubled instead`);
-  } else if (partner) {
+  } else if (partner || (job.archive === 'event' && roles.masks.has(job.stem.toLowerCase()))) {
     kind = 'mask';
     const grey = isGrey(pic);
     if (grey && !isGrey(big)) notes.push(`${job.name}: a grey mask the upscaler tinted, made grey again`);
     webp = await lossless(grey ? greyed(big) : big, job.name);
-  } else if (job.archive === 'event' && lights.has(job.stem.toLowerCase())) {
+  } else if (job.archive === 'event' && roles.lights.has(job.stem.toLowerCase())) {
     kind = 'light';
     const kept = blackKept(pic, big);
     if (kept.lifted) relit++;
-    webp = await lossless(kept.pic, job.name);
+    webp = await lossless(roles.green.has(job.stem.toLowerCase()) ? greenKept(pic, kept.pic) : kept.pic, job.name);
   } else {
     kind = 'lossy';
     webp = await run('cwebp', ['-quiet', '-q', String(QUALITY), '-m', '6', '-sharp_yuv', '-o', '-', '--', job.file]);

@@ -16,6 +16,7 @@ import { respond, startServer } from '../server/server.mjs';
 import { SOUND_RATE } from '../public/js/audio.js';
 import { spawnSync } from 'node:child_process';
 import { decodeWebp, each, WORKERS } from './pages-lib.mjs';
+import { deepBlack, pictureRoles } from './picture-roles.mjs';
 
 // the game's own files: the upscaled pictures packed in their place (PACK_DIR) are checked apart, further down
 const store = createStore(undefined, undefined, null);
@@ -477,6 +478,8 @@ for (const lang of Object.keys(EXPECTED)) {
   const packed = createStore();
   const counts = {};
   const menus = []; // the menus' art that is packed, each file once
+  const roles = pictureRoles(packed.copies);
+  const cast = []; // the packed scene pictures a script uses as a mask or as a layer of light, each file once
   for (const lang of ['en', 'ru', ...(packed.japanese() ? ['ja'] : [])]) {
     const sizes = packed.catalog(lang === 'ja' ? 'en' : lang).pictures;
     for (const archive of PACKED_ARCHIVES) {
@@ -493,6 +496,7 @@ for (const lang of Object.keys(EXPECTED)) {
         const same = !!en && en.width === own.width && en.height === own.height && Buffer.from(en.rgba.buffer, en.rgba.byteOffset, en.rgba.byteLength).equals(Buffer.from(own.rgba.buffer, own.rgba.byteOffset, own.rgba.byteLength));
         if (en) check(same === (webp === packed.packedPicture('en', archive, e.stem)), `${lang} ${archive}/${e.stem}: ${same ? 'English\'s pixels, but not English\'s packed file' : 'its own pixels, but English\'s packed file'}`);
         if (archive === 'imgfrm' && lang !== 'ja' && !same) menus.push({ lang, stem: e.stem, webp });
+        if (archive === 'event' && lang !== 'ja' && !same && (roles.masks.has(e.stem.toLowerCase()) || roles.lights.has(e.stem.toLowerCase()))) cast.push({ lang, stem: e.stem, webp });
       }
     }
   }
@@ -518,6 +522,47 @@ for (const lang of Object.keys(EXPECTED)) {
       check(off === 0, `${lang} imgfrm/${stem}: ${off} of its packed pixels are keyed otherwise than the game's`);
     });
     console.log(`Upscaled menus' art: ${menus.length} pictures, each keyed where the game's is.`);
+  }
+  // A mask and a layer of light are known from the scripts, not from their names (picture-roles.mjs). Each is
+  // packed lossless. A mask that is grey in the game is grey, or the page takes it for a coloured one and draws it
+  // the costlier way (render.js, masked). A layer of light is black wherever the game's is black well inside black,
+  // since what it holds is added to the scene; and one of the mode that leaves pure green out has pure green
+  // exactly where the game's has.
+  if (cast.length && spawnSync('dwebp', ['-version']).error) unchecked += ' The upscaled masks and layers of light were not checked: dwebp (libwebp) is not on the PATH.';
+  else if (cast.length) {
+    const isGrey = (d) => { for (let i = 0; i < d.length; i += 4) if (d[i] !== d[i + 1] || d[i] !== d[i + 2]) return false; return true; };
+    const green = (d, i) => d[i] === 0 && d[i + 1] === 255 && d[i + 2] === 0;
+    const told = { masks: 0, lights: 0, green: 0 };
+    await each(cast, WORKERS, async ({ lang, stem, webp }) => {
+      const name = stem.toLowerCase();
+      check(webp.toString('latin1', 12, 16) === 'VP8L', `${lang} event/${stem}: a ${roles.masks.has(name) ? 'mask' : 'layer of light'}, and not packed lossless`);
+      const pic = packed.picture(lang, 'event', stem);
+      const big = await decodeWebp(webp);
+      if (big.width !== 2 * pic.width || big.height !== 2 * pic.height) return; // told above
+      if (roles.masks.has(name)) {
+        told.masks++;
+        if (isGrey(pic.rgba)) check(isGrey(big.rgba), `${lang} event/${stem}: a mask, grey in the game, is packed with colour in it`);
+      }
+      if (!roles.lights.has(name)) return;
+      told.lights++;
+      const deep = deepBlack(pic);
+      let lifted = 0;
+      let moved = 0;
+      for (let y = 0; y < big.height; y++) {
+        for (let x = 0; x < big.width; x++) {
+          const at = (y * big.width + x) * 4;
+          const from = (y >> 1) * pic.width + (x >> 1);
+          if (deep[from] && (big.rgba[at] || big.rgba[at + 1] || big.rgba[at + 2])) lifted++;
+          if (roles.green.has(name) && green(big.rgba, at) !== green(pic.rgba, from * 4)) moved++;
+        }
+      }
+      check(lifted === 0, `${lang} event/${stem}: a layer of light with ${lifted} pixels lit where the game's is black well inside black`);
+      if (roles.green.has(name)) {
+        told.green++;
+        check(moved === 0, `${lang} event/${stem}: light that leaves pure green out, with ${moved} pixels green where the game's is not, or not where it is`);
+      }
+    });
+    console.log(`Upscaled masks and layers of light: ${told.masks} masks, ${told.lights} layers of light (${told.green} leaving green out), each lossless and as the page reads the game's.`);
   }
   if (Object.keys(counts).length) {
     const stem = packed.copies.en.archives.event.list.find((e) => packed.packedPicture('en', 'event', e.stem)).stem;

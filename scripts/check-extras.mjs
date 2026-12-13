@@ -17,7 +17,7 @@ import { clearOutside } from '../public/js/panel-art.js';
 import { menuFrames, MENU_MS } from '../public/js/core/timing.js';
 import { FlowView } from '../public/js/flow-view.js';
 import { NODES, CHAPTERS } from '../public/js/flow-data.js';
-import { KEY, SystemPanel } from '../public/js/core/panels.js';
+import { CommandBar, KEY, SystemPanel } from '../public/js/core/panels.js';
 import { NAME_ARGS } from '../public/js/core/commands.js';
 import { MessageLog } from '../public/js/log.js';
 import { Settings, VOLUME_STEPS } from '../public/js/settings.js';
@@ -400,10 +400,11 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
 {
   const storage = memory({ save0: '{"a":1}', lang: 'ru', album: '[1,2]', other: 'not ours' });
   const records = new Records(storage);
-  const rec = { lang: 'en', stem: 'T1102', at: { pc: 0 }, stack: [], music: 'm01', levels: [[1000, 0]], vars: [['a', 1], ['b', 2], ['own', 3]], strings: [], entry: true };
+  const num = (name, value) => ({ name, kind: 'number', value }); // a variable as a save holds it (core/vars.js, isVariable)
+  const rec = { lang: 'en', stem: 'T1102', at: { pc: 0 }, stack: [], music: 'm01', levels: [[1000, 0]], vars: [num('a', 1), num('b', 2), num('own', 3)], strings: [], entry: true };
   records.entered('T1102', rec, 2);
   records.entered('tsystem', rec, 2); // not a scene
-  same('records, an entry keeps the built-ins only', records.entry('t1102')?.vars, [['a', 1], ['b', 2]]);
+  same('records, an entry keeps the built-ins only', records.entry('t1102')?.vars, [num('a', 1), num('b', 2)]);
   same('records, no entry for what is not a scene', [records.visited('tsystem'), isStory('tsystem'), isStory('t1102')], [false, false, true]);
   same('records, entries read back', new Records(storage).entry('t1102')?.music, 'm01');
   same('records, no quick save yet', records.quick, null);
@@ -1041,6 +1042,65 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
     failed++;
     console.log(`  PROBLEM flowchart data: ${String(err.stdout || err.message).trim()}`);
   }
+}
+
+// ---- the Pause Panel opened while Load's system panel stands beside the main menu ----
+// The system panel is made small enough for the room at the menu's left; the Pause Panel, opened over it (P, or
+// its tab), is not the panel beside the menu and has its own place: the window's middle, at the size it has in a game.
+{
+  const least = 0.66; // layout.js, SMALLEST
+  for (const [W, H] of [[800, 600], [900, 600], [1280, 720]]) {
+    const start = menuLayout(W, H);
+    const v = arrange(W, H, { story: false, beside: start, system: true });
+    const game = arrange(W, H, { story: false });
+    same(`${W} x ${H}, Load's system panel beside the menu: the Pause Panel in the middle at its size in a game, the system panel where it was`,
+      [v.pausePanel, v.pauseSlide, v.panel.s < game.panel.s, v.panel.x + (4 + 792) * v.panel.s <= start.x], // the system panel's art (SYSTEM_ART) ends at the menu's left
+      [game.panel, game.slide, true, true]);
+    same(`${W} x ${H}: its rows no smaller than a row may be`, v.pausePanel.s >= Math.min(least, Math.min(W / 800, H / 600)), true);
+  }
+  const start = menuLayout(1280, 720);
+  const over = arrange(1280, 720, { story: false, beside: start, pause: true });
+  same('the Pause Panel on the menu\'s Settings is the panel beside the menu, as before', [over.pausePanel, over.pauseSlide], [over.panel, over.slide]);
+  const inGame = arrange(1470, 956, { dpr: 2 });
+  same('in a game the Pause Panel is where the panels are', [inGame.pausePanel, inGame.pauseSlide], [inGame.panel, inGame.slide]);
+}
+
+// ---- a panel opened again has every switch at rest ----
+// A panel's tick does nothing to its switches while it slides and while it closes, so one left lifted, lit or
+// highlighted when the panel went was drawn so all through the next opening.
+{
+  const state = (list) => list.map((s) => [s.phase, s.highlighted, s.lit]);
+  const rest = (list) => list.map(() => [0, false, false]);
+  const disturb = (list, i) => { list[i].phase = 3; list[i].highlighted = true; list[i].lit = true; };
+  const bar = new CommandBar({});
+  bar.open();
+  disturb(bar.row.switches, 1);
+  bar.state = 0; // closed with a cover up
+  bar.open();
+  same('the command bar opened again: every cover down, nothing lit or highlighted', state(bar.row.switches), rest(bar.row.switches));
+  const sys = new SystemPanel({});
+  sys.start(new Array(8).fill(false), true, true);
+  disturb(sys.row.switches, sys.row.switches.length - 1); // its close box, under the pointer as it was pressed
+  disturb(sys.row.switches, 3);
+  sys.shut();
+  same('the system panel shut: its switches at rest', state(sys.row.switches), rest(sys.row.switches));
+  disturb(sys.row.switches, sys.row.switches.length - 1);
+  sys.state = 0;
+  sys.start(new Array(8).fill(false), true, true);
+  same('the system panel opened again: its close box and covers at rest', state(sys.row.switches), rest(sys.row.switches));
+  const album = new Album({}, memory());
+  album.start();
+  disturb(album.switches, 2); // the close box pressed
+  disturb(album.switches, 0);
+  album.shut(); // left in the middle of a press, as the Pause Panel's way to the menu leaves it
+  same('the album shut in the middle of a press: its switches at rest', state(album.switches), rest(album.switches));
+  disturb(album.switches, 2);
+  album.state = 0; // closed in the ordinary way, the close box still highlighted
+  album.start();
+  same('the album opened again: its switches at rest', state(album.switches), rest(album.switches));
+  disturb(album.switches, 1);
+  album.recover();
+  same('the album shown again after a picture keeps its switches as they were', state(album.switches)[1], [3, true, true]);
 }
 
 console.log(failed ? `Extras: ${failed} of ${checked} checks failed.` : `Extras: all ${checked} checks passed.`);

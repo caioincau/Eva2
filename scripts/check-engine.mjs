@@ -450,6 +450,34 @@ if (store.japanese()) {
   g.saves.rescan();
   check('a damaged save: an empty slot, not put back, nothing thrown, the game where it was', !threw && taken.every((t) => t === false) && `${g.program.stem}:${g.pc}` === place && g.saves.used[5] === true,
     `${threw || taken.join(' ')}; a whole one in the slot: ${g.saves.used[5]}`);
+  // a variable that is not what its kind says: no name, a value of another kind, an array with something else
+  // than numbers in it, a text variable's other language that is no text. Each threw later, when the script read it
+  const withVar = (v) => ({ ...rec, vars: [...rec.vars, v] });
+  const odd = [withVar({}), withVar({ name: 'param', kind: 'array', value: null }), withVar({ name: 'str1', kind: 'string', value: 123 }),
+    withVar({ name: 'c1', kind: 'number', value: '5' }), withVar({ name: 'c1', kind: 'number', value: null }), withVar({ name: 'flags', kind: 'array', value: [1, 'x'] }),
+    withVar({ name: 7, kind: 'number', value: 1 }), withVar({ name: 'c1', kind: 'colour', value: 1 }), { ...rec, strings: [['str1', { en: 5 }]] }, { ...rec, strings: [[3, { en: 'a' }]] }, { ...rec, strings: [['str1', { ru: 'x' }]] }, { ...rec, strings: [['str1', {}]] }];
+  let oddThrew = '';
+  const oddTaken = odd.map((d) => {
+    kept.set('save5', JSON.stringify(d));
+    g.saves.rescan();
+    try {
+      g.loadSave(5);
+      return g.saves.used[5] || g.resume(d) || g.fits(d);
+    } catch (err) {
+      oddThrew = err.message;
+      return true;
+    }
+  });
+  // and a save as the game writes it is a save still: every kind of variable in it, and one from before Japanese
+  const whole = JSON.parse(JSON.stringify(rec));
+  const kinds = new Set(whole.vars.map((v) => v.kind));
+  const older = { ...whole, strings: [['str1', { en: 'a', ru: 'б' }]] };
+  kept.set('save5', JSON.stringify(rec));
+  g.saves.rescan();
+  check('a save with a variable that is not what its kind says: an empty slot, not put back, nothing thrown', !oddThrew && oddTaken.every((t) => t === false) && `${g.program.stem}:${g.pc}` === place,
+    oddThrew || oddTaken.join(' '));
+  check('a save as the game writes it is well formed, with each kind of variable, and so is one from before Japanese', g.fits(whole) && g.fits(older) && kinds.size === 3 && g.saves.used[5] === true,
+    `${g.fits(whole)} ${g.fits(older)} ${[...kinds]}`);
 }
 
 // ---- 8. `&&` and `||` skip their right side when the left decides it (docs/engine-spec.md, Expressions) ----

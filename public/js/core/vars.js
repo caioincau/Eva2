@@ -17,6 +17,17 @@ function makeVar(name, kind, value) {
   return { name, kind, value };
 }
 
+/**
+ * Whether `v` is a variable as a save holds one: a name, a kind, and a value of that kind (a whole number, an
+ * array of them, text). One that is not would be put back as it is and throw when a line read it.
+ */
+export function isVariable(v) {
+  if (!v || typeof v !== 'object' || typeof v.name !== 'string') return false;
+  if (v.kind === 'number') return Number.isFinite(v.value);
+  if (v.kind === 'string') return typeof v.value === 'string';
+  return v.kind === 'array' && Array.isArray(v.value) && v.value.every(Number.isFinite);
+}
+
 /** Splits `a, b, c` at commas outside quotes. */
 function splitValues(s) {
   const out = [];
@@ -162,6 +173,7 @@ export class Variables {
   /** Restores saved values by name; names that don't exist now are skipped (0x41fae0). */
   restore(list) {
     for (const s of list) {
+      if (!isVariable(s)) continue;
       const v = this.get(s.name);
       if (!v || v.kind !== s.kind) continue;
       v.value = Array.isArray(s.value) ? [...s.value] : s.value;

@@ -109,12 +109,21 @@ export class Panel {
     this.press = null;
     this.picked = false;
     this.row.highlight = -1;
-    this.unlight();
+    this.rest();
   }
 
-  /** No switch stays lit by a press that never finished (one begun as the panel closed, or cut off by a load). */
-  unlight() {
-    for (const s of this.row.switches || []) s.lit = false; // the album keeps no row of switches
+  /**
+   * Every switch closed, unlit and not highlighted. No switch stays lit by a press that never finished (one begun
+   * as the panel closed, or cut off by a load); and none comes back lifted or highlighted, since a tick does
+   * nothing to the switches while the panel slides or closes, and one left so was drawn so all through the next
+   * opening: the command bar's last cover up and falling shut, the system panel's close box pressed.
+   */
+  rest() {
+    for (const s of this.switches || this.row.switches || []) { // the album keeps its switches itself, not in a row
+      s.lit = false;
+      s.highlighted = false;
+      s.phase = 0;
+    }
   }
 
   close() {
@@ -130,7 +139,7 @@ export class Panel {
     this.count = 0;
     this.motion = null;
     this.press = null;
-    this.unlight();
+    this.rest();
     this.y = this.slide ? this.from : this.to;
   }
 

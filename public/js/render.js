@@ -54,6 +54,7 @@ const TEXT_FIT = (GROUND.w - 2 * TEXT_PAD.x) / TEXT_W;
 // (docs/engine-spec.md, Choices, Look); in the faces here that was a lighter yellow with a shadow, smaller than the
 // window's, and the two windows, up together, did not match.
 const ITEM_FONT = TEXT_FONT * TEXT_FIT;
+const GREEN = [0, 255, 0]; // the colour a layer of light in mode 7 leaves out, with black
 const ITEM_TOP = 30; // an item's letters from the top of the box: their middle on the highlight's
 const JA_CHAR_PX = 30;
 // The dark edge of a line drawn straight on the picture (the wide layout), in the letters' own pixels: a black
@@ -429,10 +430,13 @@ export class Renderer {
     return out;
   }
 
-  /** A switch picture with one colour keyed out (magenta on the start panel). */
-  keyed(name, rgb) {
-    const img = this.pic('imgfrm', name);
-    const slot = `key|${name}|${rgb}`;
+  /**
+   * A picture with one colour keyed out: a switch's (magenta on the start panel, black on the system panel), and a
+   * layer of light's that leaves pure green out (`blit`).
+   */
+  keyed(name, rgb, kind = 'imgfrm') {
+    const img = this.pic(kind, name);
+    const slot = `key|${kind}|${name}|${rgb}`;
     if (!img) return this.lastOf(slot);
     const key = `key|${idOf(img)}|${rgb}`;
     this.lastBaked.set(slot, key);
@@ -485,7 +489,9 @@ export class Renderer {
   blit(kind, { name, mask, light }, sx, sy, sw, sh, dx, dy) {
     const g = this.ctx;
     if (light) {
-      const img = this.pic(kind, name);
+      // light adds nothing where the picture is black; in the mode that leaves pure green out as well
+      // (SetHikariMonoMode 7: docs/engine-spec.md), the picture is drawn with its green cleared
+      const img = light.skipGreen ? this.keyed(name, GREEN, kind) : this.pic(kind, name);
       if (!img) return;
       g.save();
       g.globalCompositeOperation = light.op;
