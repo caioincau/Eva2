@@ -540,7 +540,7 @@ const PAGES = {
       const { do: act } = panel.host;
       const { save, load, back } = PAGES.main.actions(panel);
       return {
-        export: { label: w.data.export, help: w.data.exportHelp, act: () => panel.say(w.notes[act.exportFile()]) },
+        export: { label: w.data.export, help: w.data.exportHelp, act: () => { const note = act.exportFile(); if (note) panel.say(w.notes[note]); } }, // no note yet where an app writes the file
         import: { label: w.data.import, help: w.data.importHelp, act: () => panel.run(act.importFile) },
         save, load, back,
       };

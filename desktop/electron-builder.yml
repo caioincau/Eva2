@@ -1,0 +1,68 @@
+# How the Windows app (npm run build:win) and the Mac app (npm run build:mac) are packed. The game's files are the static copy in ../dist, which
+# `npm run build:pages` in the folder above writes; they go beside the app's own files, as they are.
+appId: date.ayanami.gos2
+productName: Girlfriend of Steel 2nd
+copyright: "Game © 2003 GAINAX. Port by waifwu."
+
+directories:
+  output: release          # not dist: that name is the static copy's, one folder up
+  buildResources: build
+
+# The app's own files, and nothing else of the project
+files:
+  - main.mjs
+  - updater.mjs
+  - package.json
+
+extraResources:
+  - from: ../dist
+    to: site
+    filter:
+      - "**/*"
+      - "!_headers"        # Cloudflare's, and the page's 404 page: the app answers a missing file itself
+      - "!404.html"
+      - "!**/.DS_Store"
+
+electronLanguages:
+  - en-US
+  - ru
+  - ja
+
+win:
+  target:
+    - target: nsis
+      arch: x64
+
+# The Mac app, for Apple silicon. It is signed with no certificate ("-": a signature that names nobody,
+# which an Apple silicon Mac needs before it runs anything at all), so macOS asks the player to allow it
+# the first time, and the app cannot replace itself with a newer version (updater.mjs).
+mac:
+  target:
+    - target: dmg
+      arch: arm64
+  category: public.app-category.games
+  icon: build/icon-mac.png
+  identity: "-"
+  hardenedRuntime: false
+
+dmg:
+  # the same name in every release, as the Windows installer's is
+  artifactName: GirlfriendOfSteel2nd.${ext}
+
+# One installer, for the person who runs it: no administrator is asked for, to install or to update
+nsis:
+  oneClick: true
+  perMachine: false
+  # The same name in every release: the site's Download button is a link to the newest release's file of
+  # this name, and the updater looks for the last version's block map under it
+  artifactName: GirlfriendOfSteel2nd-Setup.${ext}
+  shortcutName: Girlfriend of Steel 2nd
+  deleteAppDataOnUninstall: false     # the saves stay
+
+# Where the app looks for a newer version of itself: the releases of the project's repository. Packing
+# writes this beside the app (app-update.yml) and makes latest.yml, which goes up with each release.
+publish:
+  provider: github
+  owner: waifwu
+  repo: Eva2
+  releaseType: release

@@ -8,6 +8,8 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/css/front.css">
+  <!-- In one of the port's apps the start page is never shown: known before the first frame is drawn (js/in-app.js). -->
+  <script src="/js/in-app.js"></script>
 </head>
 <body>
   <main id="front" class="front">
@@ -115,7 +117,15 @@
         <div role="tabpanel" id="panel-download" aria-labelledby="tab-download" hidden="until-found">
           <div class="panel-body">
             <h2 data-t="dlTitle">Download</h2>
-            <p data-t="dl">Desktop and Android apps are planned and not out yet. Until then the game plays here, in the browser.</p>
+            <p data-t="dl">The apps hold the whole game and play offline. To take your saves along, export them to a file here and import it in the app.</p>
+            <!-- Each is a file of the newest release, under a name that is the same in every release (desktop/, android/). -->
+            <table class="keys">
+              <tbody>
+                <tr><th scope="row">Windows</th><td><a href="https://github.com/waifwu/Eva2/releases/latest/download/GirlfriendOfSteel2nd-Setup.exe">GirlfriendOfSteel2nd-Setup.exe</a><br><span data-t="dlWin">Windows 10 or later, about 470 MB. The installer is not signed: at the “unknown publisher” notice, choose More info, then Run anyway.</span></td></tr>
+                <tr><th scope="row">Mac</th><td><a href="https://github.com/waifwu/Eva2/releases/latest/download/GirlfriendOfSteel2nd.dmg">GirlfriendOfSteel2nd.dmg</a><br><span data-t="dlMac">Apple silicon, macOS 13 or later, about 480 MB. The app is not signed by Apple: try to open it, close the notice, then choose Open Anyway under System Settings &gt; Privacy &amp; Security.</span></td></tr>
+                <tr><th scope="row">Android</th><td><a href="https://github.com/waifwu/Eva2/releases/latest/download/GirlfriendOfSteel2nd.apk">GirlfriendOfSteel2nd.apk</a><br><span data-t="dlAndroid">Android 8 or later, about 385 MB. Open the downloaded file to install it.</span></td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>

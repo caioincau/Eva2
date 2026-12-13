@@ -22,6 +22,16 @@ function read() {
 }
 const site = read();
 
+/**
+ * The port's own apps (desktop/, android/). Each adds GirlfriendOfSteel2App/<its version> to the name its browser
+ * gives, and that is how the page knows it is in one (in-app.js reads the same before the first frame is drawn). The
+ * Android app also gives the page an object of that name, for what a WebView's page cannot do itself: write a file
+ * the page made (`saveFile`) and close the app (`exit`).
+ */
+export const APP_NAME = 'GirlfriendOfSteel2App';
+export const inApp = new RegExp(`\\b${APP_NAME}/`).test(globalThis.navigator?.userAgent || '');
+export const appBridge = () => globalThis[APP_NAME] || null;
+
 /** True on a static copy, which comes with the game's files. */
 export const staticCopy = site != null;
 

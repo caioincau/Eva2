@@ -10,7 +10,7 @@ import { MENU_MS } from './core/timing.js';
 import { KEY } from './core/panels.js';
 import { CHANNEL } from './core/sound.js';
 import { Assets } from './assets.js';
-import { at } from './site.js';
+import { appBridge, at, inApp } from './site.js';
 import { AudioOut } from './audio.js';
 import { Renderer, menuPictures, systemPictures, uiPictures, windowPictures } from './render.js';
 import { capture, capturePanels, Between } from './smooth.js';
@@ -94,7 +94,16 @@ const storage = {
 };
 
 const kept = storage.get('lang');
-let lang = LANGS.includes(params.get('lang')) ? params.get('lang') : LANGS.includes(kept) ? kept : 'en';
+// An app has no start page to pick a language on: it starts in the device's, if the game has it, until the player
+// picks one in the game (L, or the Pause Panel's Settings), which is kept as on the site.
+function deviceLang() {
+  for (const l of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+    const two = String(l || '').slice(0, 2).toLowerCase();
+    if (LANGS.includes(two)) return two;
+  }
+  return 'en';
+}
+let lang = LANGS.includes(params.get('lang')) ? params.get('lang') : LANGS.includes(kept) ? kept : inApp ? deviceLang() : 'en';
 document.documentElement.lang = lang;
 const canvas = document.getElementById('screen');
 const stageBox = document.getElementById('stage');
@@ -416,10 +425,18 @@ async function toTitle(live = () => true) {
 }
 
 function exportFile() {
+  const name = `girlfriend-of-steel-2nd-saves-${new Date().toISOString().slice(0, 10)}.json`;
+  // The Android app's page cannot download what the page itself made: the app asks where to put the file, writes
+  // it, and says when it is written (`appsaved`, below), which is when the note is shown.
+  const app = appBridge();
+  if (app?.saveFile) {
+    app.saveFile(name, 'application/json', records.exportText());
+    return null;
+  }
   const blob = new Blob([records.exportText()], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `girlfriend-of-steel-2nd-saves-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   return 'exported';
@@ -1129,6 +1146,13 @@ function loop(real) {
   if (game.ended) {
     againButton.textContent = 'The game has ended. Play again';
     againButton.hidden = false;
+    // The original closes when its End is confirmed, and so do the port's apps. A game stopped by a fault stays, to
+    // be read and played again.
+    if (inApp && game.over) {
+      const app = appBridge();
+      if (app?.exit) app.exit(); // Android: a WebView's page cannot close itself
+      else window.close();
+    }
     return;
   }
   requestAnimationFrame(loop);
@@ -1233,8 +1257,10 @@ for (const b of [startButton, againButton]) {
       // Nothing started: the button comes back. Start can be pressed while the catalog is still on its way, and a
       // catalog that then fails left the picture black, with no way on once the notice had gone. The start page
       // says itself that the game's files can't be had (front.js).
-      if (b === startButton) document.body.classList.remove('playing');
-      else againButton.hidden = false;
+      if (b === startButton) {
+        document.body.classList.remove('playing');
+        document.documentElement.classList.remove('in-app'); // in an app: the start page after all, which says what is wrong
+      } else againButton.hidden = false;
     }).finally(() => loading.remove());
   });
 }
@@ -1244,13 +1270,36 @@ const catalogReady = fetch(at('/api/catalog/en')).then((r) => {
   if (!r.ok) throw new Error(`the server answered ${r.status} for the catalog`);
   return r.json();
 });
+const available = catalogReady.then((c) => LANGS.filter((l) => l !== 'ja' || c.languages?.ja));
 initFront({
   lang,
-  available: catalogReady.then((c) => LANGS.filter((l) => l !== 'ja' || c.languages?.ja)),
+  available,
   onLang: (to, chosen = true) => {
     lang = to;
     if (chosen) storage.set('lang', lang);
     document.documentElement.lang = lang;
     assets.setLang(lang);
   },
+});
+
+// The original starts the moment it is launched, with its sound, and so do the port's apps (desktop/, android/),
+// which let their page make sound unasked: they open on the game itself, as Start's click does it, with the
+// translators' screens first in Russian. Once the languages the copy has are known, so that a device in a language
+// it has not got starts in English.
+if (inApp) {
+  const begin = () => startButton.click();
+  available.then(begin, begin); // with no catalog Start fails, and the start page is shown with what it says
+}
+// Back on a phone, which the Android app passes on as this event (android/): in the game it is Esc. Before the game
+// is up and once it has ended it is left to the app, which then steps aside as Back does.
+document.addEventListener('appback', (e) => {
+  if (!game || game.ended || !document.body.classList.contains('playing')) return;
+  e.preventDefault();
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', cancelable: true }));
+});
+// The Android app has written the save file where the player said (exportFile)
+document.addEventListener('appsaved', () => {
+  const text = wordsOf(lang).notes.exported;
+  if (panel.active) panel.say(text);
+  else say(text);
 });

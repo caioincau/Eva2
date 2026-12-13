@@ -18,6 +18,8 @@ button { font: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #111; }
 body.playing .front { display: none; }
+/* In one of the port's apps the page opens on the game itself (js/in-app.js): black until the game draws. */
+html.in-app .front { display: none; }
 
 /* ---- the game ---- */
 

@@ -4,6 +4,18 @@
 
 An unofficial browser port of GAINAX’s 2003 PC game *Neon Genesis Evangelion: Girlfriend of Steel 2nd*. Switch between English, Russian and Japanese mid-scene, revisit dialogue in the message log, or use the flowchart to explore other routes.
 
+## Apps
+
+The apps hold the whole game and play offline.
+
+| | Download |
+| --- | --- |
+| Windows | [GirlfriendOfSteel2nd-Setup.exe](https://github.com/waifwu/Eva2/releases/latest/download/GirlfriendOfSteel2nd-Setup.exe), about 470 MB, Windows 10 or later |
+| macOS | [GirlfriendOfSteel2nd.dmg](https://github.com/waifwu/Eva2/releases/latest/download/GirlfriendOfSteel2nd.dmg), about 480 MB, Apple silicon, macOS 13 or later |
+| Android | [GirlfriendOfSteel2nd.apk](https://github.com/waifwu/Eva2/releases/latest/download/GirlfriendOfSteel2nd.apk), about 385 MB, Android 8 or later |
+
+Neither desktop app is signed with a publisher’s certificate. On Windows choose **More info**, then **Run anyway**. On a Mac, try to open the app, close the notice, then choose **Open Anyway** under **System Settings → Privacy & Security**.
+
 ## Playing
 
 | Action | Keyboard, mouse or touch |
@@ -53,3 +65,33 @@ npm run check:pages
 The first command writes the site to `dist/` and caches converted media in `.cache/`. The second compares the static files with the development server’s responses. Serve `dist/` at the root of a domain. The live site uses Cloudflare Workers Static Assets.
 
 Keep `game-data/`, `dist/` and `.cache/` out of Git. They contain game files or converted media.
+
+## Building the apps
+
+The Windows, Mac and Android apps hold the static build. Build `dist/` first.
+
+```sh
+cd desktop
+npm ci
+npm run icon
+npm run build:mac
+npm run build:win
+```
+
+The disk image and the installer are written to `desktop/release/`. `npm start` runs the app from the folder without packing it.
+
+```sh
+cd android
+./gradlew assembleDebug
+```
+
+The Android build needs the Android SDK, named in `android/local.properties`, and the icon that `npm run icon` draws. A release build, `./gradlew assembleRelease`, is signed with the key that `android/keystore.properties` names, or the properties file given with `-Pkeys=<path>`. Keep the key and its properties file out of Git: an app signed with another key cannot be installed over this one.
+
+The apps take their version from `desktop/package.json` and look for a newer one in this repository’s releases. To put out a version, raise it there, build the three apps and make a release tagged `v` and that version, from `desktop/`:
+
+```sh
+gh release create v1.0.0 release/latest.yml release/GirlfriendOfSteel2nd-Setup.exe release/GirlfriendOfSteel2nd-Setup.exe.blockmap release/GirlfriendOfSteel2nd.dmg ../android/app/build/outputs/apk/release/GirlfriendOfSteel2nd.apk --title 1.0 --notes "What changed" --draft
+gh release edit v1.0.0 --draft=false --latest
+```
+
+The Windows app updates itself from `latest.yml`, the installer and its `.blockmap`. The Mac and Android apps say a newer version is out and link to its file. Every release holds all five files under the same names, since the download links and the apps ask for the newest release’s files by name. Keep older releases up.

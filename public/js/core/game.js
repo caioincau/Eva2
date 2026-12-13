@@ -82,6 +82,7 @@ export class Game {
     this.frames = 0;
     this.stalls = 0; // ticks spent waiting for a line's files
     this.ended = false;
+    this.over = false; // ended by its script's own `end`, not by a fault
     this.program = null;
     this.pc = 0;
     this.stack = [];
@@ -188,6 +189,7 @@ export class Game {
     this.lastSavepoint = s.lastSavepoint;
     this.sound.musicName = s.musicName;
     this.ended = false;
+    this.over = false;
     this.inFrames = false;
     this.lineDue = false;
     this.clearWait();
@@ -394,6 +396,7 @@ export class Game {
     switch (ins.op) {
       case 'end':
         this.ended = true;
+        this.over = true;
         return;
       case 'assign':
         this.assign(ins.expr, e);
@@ -734,6 +737,7 @@ export class Game {
     this.applyRecord(rec);
     if (!rec.entry) this.pc++; // past the savepoint, as the runner steps past it after saveload.load
     this.ended = false;
+    this.over = false;
     this.checkpoint = rec;
     return true;
   }
@@ -765,6 +769,7 @@ export class Game {
     this.lastSavepoint = null;
     this.load('start');
     this.ended = false;
+    this.over = false;
     if (this.extras) this.mark(true);
   }
 
@@ -895,7 +900,7 @@ export class Game {
       this.load(this.str(e, 1));
       if (this.extras && !this.ended) this.mark(true);
     });
-    on(['end', 'stop'], () => { this.ended = true; });
+    on(['end', 'stop'], () => { this.ended = true; this.over = true; }); // `over`: ended by its script, not by a fault
     on('random', (e) => {
       const n = Math.max(1, this.num(e, 1));
       this.vars.setNumber('rand', Math.floor((this.env.random?.() ?? Math.random()) * 0x8000) % n);
