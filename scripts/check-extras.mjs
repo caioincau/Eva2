@@ -550,14 +550,14 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
 // ---- the phone's Pause Panel: at every screen, each control a finger's size, on the screen, clear of the others ----
 {
   const sizes = [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [568, 320], [667, 320], [667, 375], [844, 390], [932, 430], [768, 1024], [1024, 768]];
-  // The system panel that the main menu's Load brings stands in the room to the menu's left, whole and clear of it
+  // The system panel that the main menu's Load brings stands in the room to the menu's right, whole and clear of it
   for (const [W, H, touch] of [[1280, 720, false], [1470, 956, false], [1920, 1080, false], [1024, 768, false], [1366, 1024, true]]) {
     const menu = menuLayout(W, H);
     const plain = arrange(W, H, { touch, story: false, panelUp: true, system: true });
     const { panel, hud, select, slide } = arrange(W, H, { touch, story: false, panelUp: true, beside: menu, system: true });
     const left = panel.x + 4 * panel.s;
     const right = panel.x + 796 * panel.s;
-    same(`load panel beside the menu at ${W} × ${H}`, [left >= 0, right <= menu.x, panel.y >= -1e-9, panel.y + 600 * panel.s <= H + 1e-9, panel.s <= plain.panel.s, hud === panel, select === panel], [true, true, true, true, true, true, true]);
+    same(`load panel beside the menu at ${W} × ${H}`, [left >= menu.right, right <= W, panel.y >= -1e-9, panel.y + 600 * panel.s <= H + 1e-9, panel.s <= plain.panel.s, hud === panel, select === panel], [true, true, true, true, true, true, true]);
     same(`load panel beside the menu at ${W} × ${H}: it slides in from the top edge`, Math.abs(panel.y - 600 * slide + 600 * panel.s) < 1e-6, true);
   }
   {
@@ -610,19 +610,19 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
     same('system panel close box: hit by the page\'s rectangle once it is given one', [plainHit, sw.contains(30, 122), sw.contains(20, 105), sw.contains(hit.x + hit.w, 120), sw.contains(20, 105, 0, -600)], [[true, false], true, true, false, false]);
   }
   // The Pause Panel that the menu's Start and Settings bring stands there too: whole and clear of the menu where
-  // the room is, never under a readable size, and then from the window's left edge over the menu's
+  // the room is, never under a readable size, and then to the window's right edge over the menu's
   for (const [W, H] of [[1280, 720], [1389, 799], [1470, 956], [1920, 1080], [1024, 768]]) {
     const menu = menuLayout(W, H);
     const plain = arrange(W, H, { story: false });
     const { panel } = arrange(W, H, { story: false, beside: menu, pause: true });
     const left = panel.x + 2 * panel.s;
     const right = panel.x + 788 * panel.s;
-    same(`pause panel beside the menu at ${W} × ${H}`, [left >= 0, right <= menu.x, panel.s <= plain.panel.s, panel.s >= 0.66, Math.abs((left + right) / 2 - menu.x / 2) < 1e-6], [true, true, true, true, true]);
+    same(`pause panel beside the menu at ${W} × ${H}`, [left >= menu.right, right <= W, panel.s <= plain.panel.s, panel.s >= 0.66, Math.abs((left + right) / 2 - (menu.right + W) / 2) < 1e-6], [true, true, true, true, true]);
   }
   {
     const menu = menuLayout(800, 600);
     const { panel } = arrange(800, 600, { story: false, beside: menu, pause: true });
-    same('pause panel beside the menu at 800 × 600: no smaller than can be read, from the left edge', [panel.s, Math.round(panel.x + 2 * panel.s), panel.x + 788 * panel.s > menu.x], [0.66, 8, true]);
+    same('pause panel beside the menu at 800 × 600: no smaller than can be read, to the right edge', [panel.s, Math.round(800 - (panel.x + 788 * panel.s)), panel.x + 2 * panel.s < menu.right], [0.66, 8, true]);
     const pad = menuLayout(1366, 1024);
     const touch = arrange(1366, 1024, { dpr: 2, touch: true, story: false, beside: pad, pause: true }).panel;
     same('pause panel beside the menu under a finger: its rows stay a finger tall', 29 * touch.s >= 44 - 1e-6, true);
@@ -1078,7 +1078,7 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
 }
 
 // ---- the Pause Panel opened while Load's system panel stands beside the main menu ----
-// The system panel is made small enough for the room at the menu's left; the Pause Panel, opened over it (P, or
+// The system panel is made small enough for the room at the menu's right; the Pause Panel, opened over it (P, or
 // its tab), is not the panel beside the menu and has its own place: the window's middle, at the size it has in a game.
 {
   const least = 0.66; // layout.js, SMALLEST
@@ -1087,7 +1087,7 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
     const v = arrange(W, H, { story: false, beside: start, system: true });
     const game = arrange(W, H, { story: false });
     same(`${W} x ${H}, Load's system panel beside the menu: the Pause Panel in the middle at its size in a game, the system panel where it was`,
-      [v.pausePanel, v.pauseSlide, v.panel.s < game.panel.s, v.panel.x + (4 + 792) * v.panel.s <= start.x], // the system panel's art (SYSTEM_ART) ends at the menu's left
+      [v.pausePanel, v.pauseSlide, v.panel.s < game.panel.s, v.panel.x + 4 * v.panel.s >= start.right], // the system panel's art (SYSTEM_ART) starts at the menu's right
       [game.panel, game.slide, true, true]);
     same(`${W} x ${H}: its rows no smaller than a row may be`, v.pausePanel.s >= Math.min(least, Math.min(W / 800, H / 600)), true);
   }

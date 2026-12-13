@@ -401,6 +401,14 @@ Five things asked for, none of them the original's, and one fault found on the w
 - **The tab says "Girlfriend of Steel 2nd"** where it said "Girlfriend of Steel 2nd: browser port", in English and Russian, and 鋼鉄のガールフレンド2nd in Japanese (`index.html`, `front.js`, `title` in `front-words.js`).
 - **Checked.** In Chromium, on the development server and on the copy served by a plain file server (`python3 -m http.server`, the portrait from `/g/<id>/en/face/fc013.webp`): both icons set, 64 and 180 pixels, looked at drawn at 16, 32, 64 and 180; the title, in the three languages on the development server; the console empty and no `favicon.ico` asked for. `check`, `check-extras` (396) and `check-languages`; `build:pages` and `check:pages`, the copy now 5,255 files. Not seen: the icon in Safari or on a phone's home screen, and in the apps, which take theirs from a file (phase 8).
 
+**The main menu's panel on the left, the title on the right** (2026-12-13)
+
+- Asked for: "put this whole switch menu on the left and the title on right". On a window wider than tall the panel's middle is at 0.236 of the width, where it was at 0.764, and the title's at 0.7, where it was at 0.3 (`menuLayout`, `lockup` in `main-menu.js`). A window taller than wide is as it was: the title over the panel.
+- **What stands beside the menu is on its right now**: Load's system panel, Start's question and the menu's Settings, in the room from the panel's right edge (`right` of `menuLayout`) to the window's, in its middle and as large as fits (`arrange` in `layout.js`). Where the Pause Panel would be too small to read there it ends at the window's right edge and lies over the menu's right, as it started at the left edge before. On a phone the system panel is in the window's middle as it was.
+- The team's logo goes with the title, and its link with it.
+- **Checked.** `check-extras` (396): the six checks of the room beside the menu, turned round. Headless at 1280 x 720, 1920 x 1080, 1024 x 768, 800 x 600, a phone on its side and 768 x 1024, in the three languages: the panel whole on the left, each switch taking the pointer where it is drawn and nothing where the menu was, Load's panel and Settings clear of the menu on its right (over it at 800 x 600), Start's question, the logo's link in Russian. `check`, `build:pages` and `check:pages`.
+- Seen and left: the title now lies over the lit buildings, where it lay over the dark hills.
+
 **8. Apps**
 
 - `desktop/` and `android/` with a new app id, product name and icon. The updater points at this game's releases.

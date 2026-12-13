@@ -28,13 +28,18 @@ const FADE = { after: 400, over: 500 };
 const TITLES = { en: 'MAIN MENU', ru: 'ГЛАВНОЕ МЕНЮ', ja: 'メインメニュー' };
 export const menuTitle = lang => TITLES[lang];
 
+/**
+ * Where the menu's panel is on a window: on the left, with the title on the right; under the title where the
+ * window is taller than wide (`tall`). `right` is the panel's right edge: the room from there to the window's
+ * right edge is where Load's panel and the Pause Panel stand beside the menu (layout.js, `beside`).
+ */
 export function menuLayout(width, height) {
   const tall = width < height * 1.05;
   const s = tall ? Math.min(width * 0.98 / W, height * 0.7 / H)
     : Math.min(width * 0.435 / W, height * 0.94 / H);
-  const x = (tall ? width / 2 : width * 0.764) - W * s / 2;
+  const x = (tall ? width / 2 : width * 0.236) - W * s / 2;
   const y = (tall ? height * 0.655 : height / 2) - H * s / 2;
-  return { x, y, s, width, height, tall };
+  return { x, y, s, width, height, tall, right: x + W * s };
 }
 
 // The art includes the part of the panel behind each moving cover. The whole
@@ -261,7 +266,7 @@ export function skyline(g, city, { width: w, height: h, tall }) {
 /** Where the title's lockup is on the window: its middle, and `k` of the window's pixels to one of its own 500. */
 function lockup({ width, height, tall, y }, logo) {
   const widthPx = tall ? Math.min(width * 0.84, y * (logo ? 1.5 : 1.74)) : Math.min(width * 0.46, height * 0.96);
-  return { x: width * (tall ? 0.5 : 0.3), y: tall ? y * (logo ? 0.6 : 0.52) : height * 0.365, k: widthPx / 500 };
+  return { x: width * (tall ? 0.5 : 0.7), y: tall ? y * (logo ? 0.6 : 0.52) : height * 0.365, k: widthPx / 500 };
 }
 
 /** The team's logo over the title, in the lockup's own pixels: x, y, width, height. */

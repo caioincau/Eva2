@@ -87,11 +87,11 @@ export function uiScale(W, H, dpr = 1, touch = false) {
  * `story`: a story scene, whose picture is 436 rows; `wide`: the wide layout; `panelUp`: one of the game's own panels
  * is up, and the band's things go where it is, as on the original's one screen. `beside`: the main menu's place
  * (main-menu.js, `menuLayout`) while the system panel that its Load brought is up over it: the panel goes in the
- * room to the menu's left, in the middle of it and as large as fits there, so the menu is still seen. A menu that
+ * room to the menu's right, in the middle of it and as large as fits there, so the menu is still seen. A menu that
  * is under its title (`tall`: a window taller than wide) has no such room, and the panel is in the middle as ever.
  * `pause`: the panel beside the menu is the Pause Panel, on Start's question or the menu's Settings. Its rows are
  * read and worked one by one, so it is never smaller than a row may be (16 px letters, a finger's row under a
- * finger): where the room is less than that it starts at the window's left edge and lies over the menu's.
+ * finger): where the room is less than that it ends at the window's right edge and lies over the menu's.
  * `system`: the system panel is up. On a phone (where the Pause Panel has its phone form, `wantsPhonePanel`) it is
  * in full (`full`): in the window's middle and as large as its art fits there, which is more than its 800 × 600
  * would allow, the art taking 482 of the 600 rows; over the menu, not beside it. The text window and the choice box
@@ -107,11 +107,12 @@ export function arrange(W, H, { dpr = 1, touch = false, story = true, wide = fal
   if (full) {
     const s = Math.max(u, Math.min((W - 2 * FULL_GAP) / SYSTEM_ART.w, (H - 2 * FULL_GAP) / SYSTEM_ART.h));
     panel = { x: W / 2 - (SYSTEM_ART.x + SYSTEM_ART.w / 2) * s, y: H / 2 - (SYSTEM_ART.y + SYSTEM_ART.h / 2) * s, s };
-  } else if (beside && !beside.tall && beside.x > 4 * BESIDE_GAP) {
+  } else if (beside && !beside.tall && W - beside.right > 4 * BESIDE_GAP) {
     const art = pause ? PAUSE_ART : SYSTEM_ART;
-    const room = (beside.x - 2 * BESIDE_GAP) / art.w;
+    const span = W - beside.right; // the room beside the menu: from its right edge to the window's
+    const room = (span - 2 * BESIDE_GAP) / art.w;
     const s = Math.min(u, pause ? Math.max(room, touch ? PHONE.tap / DESK_ROW : SMALLEST) : room);
-    const middle = Math.max(beside.x / 2, BESIDE_GAP + (art.w * s) / 2);
+    const middle = Math.min(beside.right + span / 2, W - BESIDE_GAP - (art.w * s) / 2);
     panel = { x: middle - (art.x + art.w / 2) * s, y: (H - 600 * s) / 2, s };
   }
   const slide = (panel.y + 600 * panel.s) / 600; // from where its last row is just off the window's top
