@@ -26,6 +26,11 @@
 //             (EN_KEPT_SCRIPTS), would keep the Windows English: the port writes those lines itself (EN_WRITTEN),
 //             so no line of the Windows copy's translation is shown, and `kept` comes out empty.
 //
+// Rewording. A line game-data/psp/edits.json has (psp.mjs, readEdits) shows that file's text in place of the PSP's.
+// It goes in once the rules above have settled which prints show what and where the window clears, and before the
+// rows are broken, so a reworded line needs no breaks of its own. What the port writes itself (EN_WRITTEN) is
+// changed there, not in that file.
+//
 // Rows. The PSP text is broken (`@n`) for a screen that holds some 55 letters to a row; the Windows window holds 41
 // columns and breaks a longer row mid-word. So each box is broken again for 41: a PSP break that only kept a row
 // inside the PSP's width becomes a space, one that ended a row short of it on purpose stays, and a new break goes
@@ -36,6 +41,7 @@
 import { STRING } from './script-parser.mjs';
 import { align, alignKeys, isText, isTextAssign, keyOf } from './line-map.mjs';
 import { japaneseLines } from './japanese.mjs'; // which imports this: both are used only once loaded
+import { editsFile } from './psp.mjs';
 
 /** The PSP edition's name for a script, where it is not the Windows copy's. */
 export const PSP_NAME = { t1101: 't0101', t1102: 't0102' };
@@ -80,7 +86,7 @@ export const EN_WRITTEN = [
   { script: 't3104', line: 691, args: [s(' (x'), w('countSchool[4]'), s(')')] },
   // The PSP script says "I need to find... " and then the names of those not yet told; the Windows one, as the
   // Japanese, says the names and then what to do about them, and has no print before the names.
-  { script: 't2103', line: 679, args: [s('@cWell... ')] },
+  { script: 't2103', line: 679, args: [s('@cWho\'s left? ')] },
   { script: 't2103', line: 717, args: [s('Asuka')] },
   { script: 't2103', line: 722, args: [s('... ')] },
   { script: 't2103', line: 723, args: [s('Ayanami')] },
@@ -90,9 +96,9 @@ export const EN_WRITTEN = [
   { script: 't2103', line: 735, args: [s('Toji')] },
   { script: 't2103', line: 737, args: [s('...@nI need to find them.')] },
   // The Windows script, as the Japanese, has the name three times over, spelt three ways; the PSP has one line
-  // in their place. It is the first, and the other two are the name as the PSP asks it a visit earlier.
-  { script: 't1401', line: 1072, args: [s('@cBeethoven...?')] },
-  { script: 't1401', line: 1074, args: [s('@cBeethoven...?')] },
+  // in their place. It is the first; the other two spellings are from the Japanese.
+  { script: 't1401', line: 1072, args: [s('@cOr was it Veethoben...?')] },
+  { script: 't1401', line: 1074, args: [s('@cOr maybe Veethoven...?')] },
   // Lines the PSP edition has not got, from the Japanese: a book Kaworu points out, with its author's name
   // blanked as in every edition; a cry; a play on Asuka's name and the Asuka period.
   { script: 't1202', line: 1753, args: [s('@cKaworu: Look, ')] },
@@ -104,7 +110,7 @@ export const EN_WRITTEN = [
   { script: 't1202', line: 1765, args: [s('@nA new one has come out.')] },
   { script: 't1202', line: 1768, args: [s('@cKaworu-kun sure has a sharp eye.')] },
   { script: 't2204', line: 914, args: [s('@c!')] },
-  { script: 't3201', line: 1492, args: [s('@cAsuka cuisine... It sounds like food from@nancient times.')] },
+  { script: 't3201', line: 1492, args: [s('@cAsuka cuisine... Sounds like some ancient@ndish from the Asuka period.')] },
   // The system panel's messages, the album's prompts and the last menu (EN_KEPT_SCRIPTS).
   { script: 'tsystem', line: 60, args: [s('@cSave in slot 0'), w('syspanel.number'), s('?')] },
   { script: 'tsystem', line: 62, args: YES_NO },
@@ -118,8 +124,8 @@ export const EN_WRITTEN = [
   { script: 'tsystem', line: 146, args: [s('@cQuit the game?')] },
   { script: 'tsystem', line: 148, args: YES_NO },
   { script: 'tsystem', line: 165, args: [s('@cGoodbye. Thank you for playing.')] },
-  { script: 'talbum', line: 55, args: [s('@cRight click to stop.')] },
-  { script: 'talbum', line: 60, args: [s('@cLeft click to close.')] },
+  { script: 'talbum', line: 55, args: [s('@cRight-click to stop.')] },
+  { script: 'talbum', line: 60, args: [s('@cLeft-click to close.')] },
   { script: 'talbum', line: 558, args: [s('@cClick for more Pen Pens.')] },
   { script: 't9999', line: 14, args: [s('Back to the start'), s('Quit')] },
 ];
@@ -191,13 +197,16 @@ export function rebreak(texts) {
       let s = '';
       for (const token of text.split(/(@[cn]| +)/)) {
         if (!token) continue;
+        if (token[0] === ' ') {
+          gap += token.length;
+          continue;
+        }
         if (token === '@c' || token === '@n') {
           s += token;
           col = 0;
           gap = 0;
           rows = token === '@c' ? 1 : rows + 1;
-        } else if (token[0] === ' ') gap += token.length;
-        else {
+        } else {
           const w = columns(token);
           const lead = col > 0 || gap > 1 || !begun ? gap : 0;
           if (breaks && col > 0 && col + gap + w > COLUMNS) {
@@ -219,6 +228,8 @@ export function rebreak(texts) {
       }
       out.push(s);
     }
+    // spaces left at the run's end stand before what the script goes on to print in the same row: "Uh-oh... "
+    out[out.length - 1] += ' '.repeat(gap);
     return { out, most };
   };
   const broken = lay(true);
@@ -359,6 +370,7 @@ function buildAll(store) {
   // the lines are paired by way of the PS2 scripts: without them English stays the Windows copy's
   if (!psp || !store.japanese()) return null;
   const maps = new Map();
+  for (const stem of psp.edits.keys()) if (!store.copies.en.scripts.has(stem)) throw new Error(`${editsFile()}: there is no script ${stem}`);
   for (const [stem] of store.copies.en.scripts) {
     const parsed = store.script('en', stem);
     const E = parsed.instructions;
@@ -366,13 +378,24 @@ function buildAll(store) {
     const P = found?.P;
     const en = {};
     const report = { kept: [], emptied: [], joined: [], moved: [], unplaced: [] };
+    const own = EN_WRITTEN.filter((x) => x.script === stem);
+    const edits = new Map(psp.edits.get(stem)); // the script's reworded lines, each taken out as it is put in
+    /** A line's reworded text, or a menu's where `options` is how many it has; undefined where it has none that fits. */
+    const reworded = (x, options = 0) => {
+      const t = edits.get(x.line);
+      if (own.some((h) => h.line === x.line) || (options ? !Array.isArray(t) || t.length !== options : typeof t !== 'string')) return undefined;
+      edits.delete(x.line);
+      return t;
+    };
     const written = () => {
-      for (const h of EN_WRITTEN.filter((x) => x.script === stem)) {
+      for (const h of own) {
         const i = E.findIndex((x) => x.line === h.line);
         if (i < 0 || !isText(E[i]) || E[i].op === 'assign') throw new Error(`EN_WRITTEN ${stem}:${h.line} is not a print or a menu`);
         en[i] = { args: h.args };
         report.kept = report.kept.filter((line) => line !== h.line);
       }
+      // this runs last: a reworded line still here has found no line to go to
+      for (const line of edits.keys()) throw new Error(`${editsFile()}: ${stem}:${line} is not a line of the translation's, or not a menu with as many options`);
     };
     if (!P) {
       report.kept = E.filter(isText).map((x) => x.line);
@@ -387,14 +410,16 @@ function buildAll(store) {
       if (E[i].word === 'print') continue;
       if (isTextAssign(E[i])) {
         // t1502's remarks are text variables in the Windows script and prints in the PSP's
-        const said = P[j].word === 'print' ? rebreak([asText(P[j].args).replace(LEAD, '')])[0] : null;
+        const said = P[j].word === 'print' ? rebreak([reworded(E[i]) ?? asText(P[j].args).replace(LEAD, '')])[0] : null;
         en[i] = { expr: said === null ? P[j].expr : `${E[i].expr.split('=')[0]}="${said.replaceAll('"', "'")}"` };
       }
       else if (P[j].args.length === E[i].args.length) {
         const args = P[j].args.map((a) => ({ ...a, text: quotes(a.text).trimEnd() }));
         const turned = EN_ORDER.find((h) => h.script === stem && h.line === E[i].line);
         if (turned && !args[turned.order[0] - 1].text.includes(turned.text)) throw new Error(`EN_ORDER ${stem}:${turned.line}: the PSP options are ${args.map((a) => a.text).join(' | ')}`);
-        en[i] = { args: turned ? turned.order.map((n) => args[n - 1]) : args };
+        const shown = turned ? turned.order.map((n) => args[n - 1]) : args;
+        const options = reworded(E[i], shown.length);
+        en[i] = { args: options ? shown.map((a, k) => ({ ...a, text: options[k] })) : shown };
       }
     }
     // a PSP print with no Windows print of its own goes on the PSP print before it in the same stretch (the window
@@ -483,6 +508,7 @@ function buildAll(store) {
         report.moved.push(x.line);
       } else if (/@c/.test(lead)) speaker = null;
       if (named) speaker = named;
+      t = reworded(x) ?? t;
       if (/\S/.test(t.replace(/@[cn]/g, ''))) unread = true;
       run.push({ i, text: t });
     });

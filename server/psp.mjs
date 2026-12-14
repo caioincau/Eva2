@@ -28,6 +28,30 @@ export function pspFile() {
   return path.join(os.homedir(), 'Downloads', 'blt-gfos_II_eng.iso');
 }
 
+/**
+ * The lines of the translation this version words otherwise: GOS2_PSP_EDITS, else game-data/psp/edits.json. They are
+ * made from its text, so they are kept with it and not in the repository.
+ */
+export function editsFile() {
+  return process.env.GOS2_PSP_EDITS || path.join(PROJECT_ROOT, 'game-data', 'psp', 'edits.json');
+}
+
+/**
+ * That file's lines, none without it: Map(script → Map(line of the Windows script → its text, the codes `@c` and `@n`
+ * with it, or a menu's options)). In the file: { "t1101": { "102": "@cText", "215": ["Yes", "No"] } }.
+ */
+export function readEdits(file = editsFile()) {
+  const out = new Map();
+  if (!fs.existsSync(file)) return out;
+  for (const [stem, lines] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')))) {
+    out.set(stem, new Map(Object.entries(lines).map(([line, text]) => {
+      if (typeof text !== 'string' && !(Array.isArray(text) && text.every((t) => typeof t === 'string'))) throw new Error(`${stem}:${line} is neither a text nor a menu's options`);
+      return [Number(line), text];
+    })));
+  }
+  return out;
+}
+
 function read(fd, offset, size) {
   const buf = Buffer.alloc(size);
   if (fs.readSync(fd, buf, 0, size, offset) !== size) throw new Error(`${size} bytes at ${offset} are past the file's end`);
@@ -87,12 +111,15 @@ export function readThfs(bytes) {
   return out;
 }
 
-/** The PSP edition's scripts: { file, raws: Map(stem → bytes), scripts: Map(stem → parsed) }. */
+/**
+ * The PSP edition's scripts: { file, raws: Map(stem → bytes), scripts: Map(stem → parsed), edits }, `edits` empty:
+ * the store fills it from readEdits.
+ */
 export function openPsp(file = pspFile()) {
   const raws = readThfs(archiveBytes(file));
   const scripts = new Map();
   for (const [stem, raw] of raws) scripts.set(stem, parseScript(`${stem}.txt`, raw, 'en'));
-  return { file, raws, scripts };
+  return { file, raws, scripts, edits: new Map() };
 }
 
 /** Whether the PSP edition's scripts are there. */

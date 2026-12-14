@@ -9,7 +9,7 @@ import {
 import { parseScript } from './script-parser.mjs';
 import { applyScriptFixes } from './script-fixes.mjs';
 import { fitPicture, hasPs2, openPs2, ps2Dir } from './ps2.mjs';
-import { hasPsp, openPsp, pspFile } from './psp.mjs';
+import { editsFile, hasPsp, openPsp, pspFile, readEdits } from './psp.mjs';
 import { ARCHIVE_FOLDERS, fileName } from '../public/js/site-paths.js';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -183,7 +183,8 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
   /**
    * The PSP edition's scripts (server/psp.mjs), whose English translation is the English text (server/english.mjs):
    * opened when first asked for, or null without the file, when English is the Windows copy's own. A file that is
-   * there and can't be read is null too, said once, as with the PS2 edition's above.
+   * there and can't be read is null too, said once, as with the PS2 edition's above. With them come the lines this
+   * version words otherwise; a file of those that can't be read leaves the translation as it was, said once.
    */
   const psp = () => {
     if (pspScripts !== undefined) return pspScripts;
@@ -194,10 +195,17 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     } catch (err) {
       pspProblem = `The PSP edition's scripts in ${englishFile} can't be read (${err.message})`;
       console.error(`${pspProblem}: going on with the Windows copy's English`);
+      return pspScripts;
+    }
+    try {
+      pspScripts.edits = readEdits();
+    } catch (err) {
+      pspProblem = `The reworded lines in ${editsFile()} can't be read (${err.message})`;
+      console.error(`${pspProblem}: going on without them`);
     }
     return pspScripts;
   };
-  /** Why English is not the PSP translation though its file is there, or null. */
+  /** Why English is not the PSP translation, or not as reworded, though the file for it is there, or null. */
   const englishProblem = () => {
     psp();
     return pspProblem;

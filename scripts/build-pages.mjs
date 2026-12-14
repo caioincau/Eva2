@@ -31,6 +31,7 @@ import { spawnSync } from 'node:child_process';
 import { createStore, copyDir, LANGS } from '../server/store.mjs';
 import { respond } from '../server/server.mjs';
 import { mpiToWav } from '../server/decoders.mjs';
+import { editsFile } from '../server/psp.mjs';
 import { ARCHIVE_FOLDERS, fileName, readSite, staticPath } from '../public/js/site-paths.js';
 import {
   decodeSound, decodeWebp, each, edgeLevelDb, FFMPEG, FLAC_EXT, hashOf, HEADERS, LENGTH_SLACK_S, LOOP_EDGE_DB, MARK,
@@ -217,6 +218,8 @@ async function main() {
   // the English is the PSP translation's: a copy is not made with the Windows copy's own text in its place
   if (!store.psp() || !japanese) throw new Error('The PSP edition\'s SCRIPT.THFS (GOS2_PSP_FILE, or game-data/psp/) or the PS2 edition\'s files, which its lines are paired through, were not found. Nothing was built.');
   console.log(`[build-pages] English text from the PSP edition's translation (${store.psp().file})`);
+  const reworded = [...store.psp().edits.values()].reduce((n, lines) => n + lines.size, 0);
+  console.log(reworded ? `[build-pages] ${reworded} of its lines reworded (${editsFile()})` : `[build-pages] NO REWORDED LINES: ${editsFile()} was not found, so this copy has the translation as it is`);
   console.log(`[build-pages] Russian from ${copyDir('ru')}`);
   console.log(japanese ? '[build-pages] Japanese from the PS2 edition\'s files'
     : '[build-pages] NO JAPANESE: the PS2 edition\'s files were not found (GOS2_JA_DIR), so this copy has English and Russian only');

@@ -40,6 +40,8 @@ Use Node.js with full ICU support and npm. The project has no npm dependencies. 
 
 Both PC directories need `exec`, `event`, `FACE` and `imgfrm` archive pairs (each with an `.idx` and an `.lb5` file), plus the `mpi1/` and `mpi2/` sound folders. For Japanese, place `001.AFS`, `001.IDX`, `002.AFS` and `002.IDX` under `game-data/ja/RES/`. The game’s English text is the PSP translation’s, lined up through the PS2 scripts: the site build needs both.
 
+`game-data/psp/edits.json` (or the file `GOS2_PSP_EDITS` names) holds the lines of that translation that have been reworded. Without it, the game shows the translation as it is. The [language notes](docs/engine-spec.md#languages) give its format. Restart the server after changing it.
+
 Run `npm run dev` and open [localhost:5174](http://localhost:5174/). Set `PORT` to change the port.
 
 The player reads the archives in place. It restores the original ending choices and applies [script corrections](server/script-fixes.mjs) in memory. The [language notes](docs/engine-spec.md#languages) explain how the translations, the PS2 text and the PSP translation line up with the PC scripts.
