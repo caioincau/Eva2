@@ -108,7 +108,13 @@ export class Layer {
     if (this.a) {
       [ox, oy] = this.a.step();
       runs = `${this.a.run}`;
-      glide = [...this.a.exact];
+      if (this.a.frameStrip) {
+        // Like a shake, this offset belongs to the current tick. Slot B can still pan over it.
+        sx += ox;
+        sy += oy;
+        ox = oy = 0;
+        glide = [0, 0];
+      } else glide = [...this.a.exact];
       if (this.b) {
         const [bx, by] = this.b.step();
         ox += bx;
@@ -132,6 +138,7 @@ export class Layer {
       crop: this.crop,
       light: this.light ? lightBlend(this.light, random) : null,
     };
+    if (this.a?.repeatX && this.a.loop) entry.repeatX = this.a.repeatX;
     this.stepFrames();
     return entry;
   }
@@ -356,7 +363,8 @@ export class Stage {
   /** SetScroll dir,steps,type,loop: edge to edge of the clip rectangle, in slot A. */
   scrollEdge(dir, steps, type, loop) {
     const l = this.current;
-    const [w, h] = sizeOf(this.sizes, l.frames[Math.min(l.shown, l.frames.length - 1)] ?? '') || [0, 0];
+    const name = l.frames[Math.min(l.shown, l.frames.length - 1)] ?? '';
+    const [w, h] = sizeOf(this.sizes, name) || [0, 0];
     const W = l.clip[2] - w;
     const H = l.clip[3] - h;
     const ends = [
@@ -364,6 +372,14 @@ export class Stage {
       [0, 0, W, H], [W, H, 0, 0], [0, H, W, 0], [W, 0, 0, H],
     ][dir] || [0, 0, 0, 0];
     this.scroll('a', ...ends, steps, type, loop);
+    // A linear scroll of one whole view per tick selects consecutive frames in a strip
+    // (all three monorails). Interpolating it would show pieces of two frames at once.
+    if (l.a.motion.type !== 2 || steps < 1) return;
+    l.a.frameStrip = (dir <= 1 && w === (steps + 1) * l.clip[2] && l.clip[0] === 0)
+      || ((dir === 2 || dir === 3) && h === (steps + 1) * l.clip[3] && l.clip[1] === 0);
+    // The roadside panorama has different trees at its two ends. Include the step from
+    // the last tick to the next loop's first tick in the width of the repeating picture.
+    if (loop && dir === 1 && name.toLowerCase() === 'c002') l.a.repeatX = Math.round(-W * (steps + 1) / steps);
   }
 
   circle(which, dir, phase) {

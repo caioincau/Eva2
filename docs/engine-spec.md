@@ -41,7 +41,8 @@ Established, except where marked.
 
 **For the port:** one frame every 37 ms in both languages, and the screen drawn at the display's rate (`public/js/main.js`, `public/js/smooth.js`). Before each frame the page notes where the moving things stand, and each draw places them between that and the frame's result, by how far the clock has come toward the next frame. So the display runs up to one frame behind the game.
 - **What glides:** layer scrolls (slots A and B; along each motion's curve unrounded, since a slow pan's whole pixels come several frames apart), the background's `bmp.overlap` fade and its last step, the panels' slides, and the photo windows' scroll, colour fade and overlap.
-- **Only between two values the same motion run gave:** a new motion, a looping slot's restart, `scrollEnd`'s jump to the end, a `locate` or a fade cut short by a load are drawn where the frame has them.
+- **Motion boundaries.** A new motion, a loop restart, a jump to the end, a `locate` or an interrupted fade normally takes effect immediately. The roadside trees in `c002` have a visible cut where the panorama repeats. The renderer blends the overlapping foliage once and continues scrolling through the restart, keeping the original 21-tick cycle.
+- **Frame strips.** A linear edge scroll that moves one whole view per tick selects animation frames. The three monorail pictures (`mw001`, `mw001n`, `mw001s`) each hold four 800 × 436 frames side by side. The train and its mask advance together in whole frames while the scenery behind them scrolls smoothly.
 - **What steps with the frame, as in the original:** shakes (they change direction every frame), animation frames, light flicker, typing, faces, the select box and the blinking marks.
 - Nothing the game reads changes. `npm run check` plays three routes with and without it and gets the same lines, waits and random numbers.
 - **`DDX_DDFLIP_WAIT`** in `girl02.ini` (0 in both copies) has not been traced.

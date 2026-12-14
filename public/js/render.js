@@ -494,6 +494,32 @@ export class Renderer {
     return scaledAs(c, scale);
   }
 
+  /** Join the roadside trees once, at the source resolution. Both ends then show the same 800 pixels. */
+  roadside(img, period) {
+    const key = `road|${idOf(img)}|${period}`;
+    if (this.baked.has(key)) return this.baked.get(key);
+    const f = scaleOf(img);
+    const width = 800 * f;
+    const offset = period * f;
+    const c = this.offscreen(offset + width, img.height);
+    const g = c.getContext('2d');
+    // In c002 the foliage lines up best around x=480 in the overlap. Blend there,
+    // so no trunk pops in and the rest of the panorama stays sharp.
+    g.drawImage(img, -offset, 0);
+    const fade = g.createLinearGradient(440 * f, 0, 520 * f, 0);
+    fade.addColorStop(0, '#000');
+    fade.addColorStop(1, 'transparent');
+    g.globalCompositeOperation = 'destination-in';
+    g.fillStyle = fade;
+    g.fillRect(0, 0, width, img.height);
+    g.globalCompositeOperation = 'destination-over';
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.drawImage(c, 0, 0, width, img.height, offset, 0, width, img.height);
+    this.baked.set(key, scaledAs(c, f));
+    return c;
+  }
+
   /** Draws a picture as a layer does: through its mask, or in light mode (which ignores the mask), or plain. */
   blit(kind, { name, mask, light }, sx, sy, sw, sh, dx, dy) {
     const g = this.ctx;
@@ -664,7 +690,8 @@ export class Renderer {
       const sw = Math.min(cx2, widthOf(img)) - cx1;
       const sh = Math.min(cy2, heightOf(img)) - cy1;
       const [x, y] = between ? between.layer(d) : [d.x, d.y];
-      if (sw > 0 && sh > 0) this.blit('event', d, cx1, cy1, sw, sh, x + cx1, y + cy1);
+      if (d.repeatX) paint(g, this.roadside(img, d.repeatX), x, y);
+      else if (sw > 0 && sh > 0) this.blit('event', d, cx1, cy1, sw, sh, x + cx1, y + cy1);
       g.restore();
     }
   }

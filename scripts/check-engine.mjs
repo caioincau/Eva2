@@ -290,6 +290,56 @@ if (store.japanese()) {
 
 // ---- 6. drawing between frames ----
 {
+  // Exercise the actual script commands, including each monorail variant and the album replay.
+  const scenes = [];
+  for (const { parsed } of store.copies.en.scripts.values()) {
+    for (const label of Object.keys(parsed.labels)) {
+      if (/^monorail\d+$/.test(label) || label === 'c002') scenes.push([parsed.stem, label]);
+    }
+  }
+  for (const [stem, label] of scenes) {
+    let now = 0;
+    const env = {
+      now: () => now, ready: () => true, report: () => {}, measure: t => t.length * 13,
+      script: s => store.script('en', s), random: () => 0.5,
+    };
+    const g = new Game({ lang: 'en', catalog: store.catalog('en'), env });
+    g.start(stem);
+    // The second train in t1402 returns immediately. Its caller holds the shot during dialogue.
+    if (label === 'monorail02') g.pc = g.program.ins.findIndex(e => e.ins.word === 'call' && e.ins.args[0].text === 'DensyaNori01Sengokuhara');
+    g.call(label);
+    const road = label === 'c002';
+    const ticks = road ? 43 : 9;
+    let seen = 0;
+    let moving = false;
+    let correct = true;
+    for (let i = 0; i < 60; i++) {
+      const prev = capture(g);
+      g.tick();
+      now += FRAME_MS;
+      const d = g.stage.drawn.find(e => road ? e.name === 'c002' : /^mw001[ns]?$/.test(e.name));
+      if (!d) continue;
+      for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+        const draw = new Between(prev, t);
+        const [x] = draw.layer(d);
+        if (road) {
+          if (seen && seen % 21 === 0) {
+            moving = true;
+            correct &&= x === -1587 + 76 * t && !draw.still(g);
+          }
+        } else {
+          correct &&= x === -800 * (seen % 4);
+          const sky = g.stage.drawn.find(e => e.layer === 2);
+          if (sky && draw.layer(sky)[0] !== sky.x) moving = true;
+        }
+      }
+      if (++seen === ticks) break;
+    }
+    check(`${stem} ${label}: ${road ? 'trees advance through both loop boundaries' : 'whole train frames over a gliding background'}`,
+      correct && moving && seen === ticks, `${seen} ticks`);
+  }
+}
+{
   /** A play's record: every text, choice and wait, and the frame, line and random state it ends on. */
   const run = (opts, smooth) => {
     const seen = [];

@@ -58,7 +58,14 @@ export class Between {
   /** Where a layer's draw entry goes: the scroll glides along its curve unrounded, a shake stays stepped. */
   layer(d) {
     const b = this.before?.layers.get(d.layer);
-    if (!b || !d.runs || b.runs !== d.runs || b.at[0] !== d.at[0] || b.at[1] !== d.at[1]) return [d.x, d.y];
+    if (!b || !d.runs || b.at[0] !== d.at[0] || b.at[1] !== d.at[1]) return [d.x, d.y];
+    if (b.runs !== d.runs) {
+      // A seamless panorama can keep moving across the restart, in the same direction.
+      if (d.repeatX && b.repeatX === d.repeatX && b.name === d.name && b.x > d.x) {
+        return [lerp(b.x - d.repeatX, d.x, this.t), d.y];
+      }
+      return [d.x, d.y];
+    }
     if (b.glide[0] === d.glide[0] && b.glide[1] === d.glide[1]) return [d.x, d.y]; // still
     return [d.x - d.scroll[0] + lerp(b.glide[0], d.glide[0], this.t), d.y - d.scroll[1] + lerp(b.glide[1], d.glide[1], this.t)];
   }
