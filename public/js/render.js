@@ -494,19 +494,20 @@ export class Renderer {
     return scaledAs(c, scale);
   }
 
-  /** Join a panorama once at source resolution. Both ends then show the same 800 pixels. */
-  panorama(img, period, trees) {
-    const key = `panorama|${idOf(img)}|${period}`;
+  /**
+   * Join a panorama once at source resolution, across the columns `blend` of the view. Both ends then show the same
+   * 800 pixels; with `fresh`, for a first lap, only the far end does and the near one is as it was drawn.
+   */
+  panorama(img, period, blend, fresh) {
+    const key = `panorama|${idOf(img)}|${period}|${!!fresh}`;
     if (this.baked.has(key)) return this.baked.get(key);
     const f = scaleOf(img);
     const width = 800 * f;
     const offset = period * f;
     const c = this.offscreen(offset + width, img.height);
     const g = c.getContext('2d');
-    // The trees line up near x=480. The speed lines change colour across the
-    // whole picture, so blend them over the full overlap on all three layers.
     g.drawImage(img, -offset, 0);
-    const fade = g.createLinearGradient(trees ? 440 * f : 0, 0, trees ? 520 * f : img.width - offset, 0);
+    const fade = g.createLinearGradient(blend[0] * f, 0, blend[1] * f, 0);
     fade.addColorStop(0, '#000');
     fade.addColorStop(1, 'transparent');
     g.globalCompositeOperation = 'destination-in';
@@ -516,6 +517,7 @@ export class Renderer {
     g.drawImage(img, 0, 0);
     g.globalCompositeOperation = 'source-over';
     g.drawImage(c, 0, 0, width, img.height, offset, 0, width, img.height);
+    if (fresh) g.drawImage(img, 0, 0, width, img.height, 0, 0, width, img.height);
     this.baked.set(key, scaledAs(c, f));
     return c;
   }
@@ -680,7 +682,7 @@ export class Renderer {
     for (const d of stage.drawn) {
       const source = this.pic('event', d.name);
       if (!source) continue;
-      const img = d.repeatX ? this.panorama(source, d.repeatX, d.name.toLowerCase() === 'c002') : source;
+      const img = d.loop?.blend ? this.panorama(source, Math.abs(d.loop.by[0]), d.loop.blend, d.loop.fresh) : source;
       g.save();
       if (d.clip) {
         g.beginPath();
@@ -703,6 +705,11 @@ export class Renderer {
         top = 0;
       }
       if (sw > 0 && sh > 0) this.blit('event', d, cx1, cy1, sw, sh, x + cx1, top + cy1, img);
+      const old = between ? between.oldLap(d) : 0;
+      if (old > 0) { // the lap before, still going the way it went
+        g.globalAlpha = old;
+        paint(g, img, x + d.loop.by[0], y + d.loop.by[1]);
+      }
       g.restore();
     }
   }

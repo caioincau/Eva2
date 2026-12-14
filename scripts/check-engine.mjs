@@ -18,6 +18,7 @@ import { cellsOf } from '../public/js/core/charset.js';
 import { japaneseLines } from '../server/japanese.mjs';
 import { Motion, S } from '../public/js/core/motion.js';
 import { Stage } from '../public/js/core/stage.js';
+import { LOOPS } from '../public/js/core/loops.js';
 import { SelectBox, marksOf } from '../public/js/core/select.js';
 import { Renderer } from '../public/js/render.js';
 import { Game } from '../public/js/core/game.js';
@@ -350,7 +351,98 @@ if (store.japanese()) {
   const before = capture(game);
   stage.tick();
   check('all three speed-line layers advance together through the restart', stage.drawn.length === 3
-    && stage.drawn.every(d => d.repeatX === 1126 && new Between(before, 0.5).layer(d)[0] === -1075));
+    && stage.drawn.every(d => d.loop.by[0] === 1126 && new Between(before, 0.5).layer(d)[0] === -1075));
+}
+{
+  // The looping scrolls as the scripts set them, one for each picture that carries on (public/js/core/loops.js).
+  const pictures = store.catalog('en').pictures.event;
+  const scrolls = [
+    ['light9', -1600, 0, 0, 0, 100], ['light9s', 0, 0, -1600, 0, 20], ['light10', 0, 0, -1600, 0, 500],
+    ['c041bg1', 0, 0, -275, -62, 4], ['c076bg', 0, -436, 0, 0, 200], ['c148bg1', -1400, 0, 0, 0, 700],
+    ['c148h1', -544, 0, 0, 0, 1400, 162], ['c161bb1', 0, -740, 0, 0, 20], ['c189e1', 0, 0, 0, -500, 30],
+    ['c212h', -841, 0, 0, 0, 130], ['c212k', -970, 0, 0, 0, 280], ['c002', -1511, 0, 0, 0, 20],
+    ['c011', -1024, 0, 0, 0, 10], ['c011r1', -1024, 0, 0, 0, 10], ['c011r2', -1024, 0, 0, 0, 10],
+    ['mw001bg', 0, 0, -1200, 0, 800], ['mn006bg', 0, 0, -640, 0, 800, -320],
+  ];
+  check('loops: every picture that carries on is checked', same(scrolls.map(([n]) => n).sort(), Object.keys(LOOPS).sort()));
+  const wrong = [];
+  let seams = 0;
+  for (const [name, x0, y0, x1, y1, steps, left = 0] of scrolls) {
+    const how = LOOPS[name];
+    if (how.every) { // the picture does repeat that far on
+      const { width, height, rgba } = store.picture('en', 'event', name);
+      const [ax, ay] = how.every;
+      let sum = 0;
+      let n = 0;
+      for (let y = 0; y + ay < height; y += 5) {
+        for (let x = 0; x + ax < width; x += 5, n++) {
+          const [i, j] = [(y * width + x) * 4, ((y + ay) * width + x + ax) * 4];
+          sum += Math.max(...[0, 1, 2].map((c) => Math.abs(rgba[i + c] - rgba[j + c])));
+        }
+      }
+      if (sum / n > 3) wrong.push(`${name} differs by ${(sum / n).toFixed(1)} a lap on`);
+    }
+    const stage = new Stage(pictures, { random: () => 0.5, report: () => {} });
+    const game = { stage, separateMenus: true };
+    stage.init();
+    stage.load(name);
+    stage.current.x = left;
+    stage.scroll('a', x0, y0, x1, y1, steps, 2, 1);
+    const i = Math.abs(x1 - x0) >= Math.abs(y1 - y0) ? 0 : 1;
+    const pace = [x1 - x0, y1 - y0][i] / steps / 4; // a quarter of a tick's way
+    // the part of the screen the original covers all through the scroll
+    const [lo, hi] = [[x0, x1], [y0, y1]][i].sort((a, b) => a - b).map((v) => v + (i ? 0 : left));
+    const from = Math.max(0, hi);
+    const to = Math.min([800, 436][i], lo + pictures[name][i]);
+    let was = null;
+    let weight = 1;
+    for (let k = 0; k < 2 * steps + 5; k++) {
+      const before = capture(game);
+      stage.tick();
+      const [d] = stage.drawn;
+      for (const t of [0, 0.25, 0.5, 0.75]) {
+        const between = new Between(before, t);
+        const at = between.layer(d)[i];
+        const lap = d.loop.by[i];
+        if (k && k + t > 1) { // the first tick shows where it starts
+          // on from the last draw, or from the same view a lap away: at most a fifth slower (five ticks for four
+          // steps, c041bg1), or on its restart two fifths faster (the art of c189e1 repeats 1.4 steps on)
+          const step = [at - was, at - was + lap, at - was - lap].sort((a, b) => Math.abs(a - pace) - Math.abs(b - pace))[0];
+          if (step / pace < 0.79 || step / pace > 1.45) wrong.push(`${name} tick ${k} + ${t}: ${step.toFixed(2)} for ${pace.toFixed(2)}`);
+          if (Math.abs(at - was) > Math.abs(lap) / 2) seams++;
+        }
+        if (at > from + 0.001 || at + d.loop.size[i] < to - 0.001) wrong.push(`${name} tick ${k} + ${t}: off its picture at ${at.toFixed(2)}`);
+        const w = between.oldLap(d);
+        const into = k % (steps + 1); // ticks into this lap
+        if (how.dissolve && k > steps && into < how.dissolve) {
+          const starts = into === 0 && t === 0;
+          if (starts ? w !== 1 : w >= weight) wrong.push(`${name} tick ${k} + ${t}: the lap before at ${w}`);
+          weight = w;
+        } else if (w) wrong.push(`${name} tick ${k} + ${t}: the lap before shows`);
+        was = at;
+      }
+      // a pause or a skip, with no frame to glide from, leaves it where the glide ends, to the game's whole pixel
+      const [ends, rests] = [new Between(before, 1), new Between(null, 1)];
+      const off = Math.abs(ends.layer(d)[i] - rests.layer(d)[i]);
+      if (Math.min(off, Math.abs(off - Math.abs(d.loop.by[i]))) >= 1 || ends.oldLap(d) !== rests.oldLap(d)) wrong.push(`${name} tick ${k}: ${off.toFixed(2)} off when paused`);
+    }
+  }
+  check('loops: each glides at its own pace through its restarts, and stays on its picture', !wrong.length && seams >= scrolls.length, wrong.slice(0, 4).join('; ') || `${seams} restarts`);
+
+  // one slot's restart leaves the other's glide alone (t2102's run: a pan, and a bounce that starts again every 5 ticks)
+  const stage = new Stage(pictures, { random: () => 0.5, report: () => {} });
+  const game = { stage, separateMenus: true };
+  stage.init();
+  stage.load('c073a1');
+  stage.scroll('a', 54, 0, -310, 0, 30, 2, 0);
+  stage.scroll('b', 0, 0, 0, 15, 4, 2, 1);
+  const pans = [];
+  for (let k = 0; k < 20; k++) {
+    const before = capture(game);
+    stage.tick();
+    if (k) pans.push(new Between(before, 1).layer(stage.drawn[0])[0] - new Between(before, 0).layer(stage.drawn[0])[0]);
+  }
+  check('loops: a bounce that starts again leaves the pan it rides on gliding', pans.every((v) => Math.abs(v - -12.13) < 0.01), pans.map((v) => v.toFixed(2)).slice(0, 6).join(' '));
 }
 {
   // Exercise the actual script commands, including each monorail variant and the album replay.
@@ -425,13 +517,15 @@ if (store.japanese()) {
           const same = new Between(now, t); // read twice with no frame between: nothing may move
           for (const d of g.stage.drawn) {
             const [x, y] = same.layer(d);
-            if (x !== d.x || y !== d.y) moved++;
+            // a loop that carries on may stand a lap from the game's own place, or a little off it: as still as the rest
+            const [rx, ry] = d.loop ? new Between(now, 1).layer(d) : [d.x, d.y];
+            if (x !== rx || y !== ry) moved++;
             else still++;
             if (b) {
               const p = b.before.layers.get(d.layer);
               const [bx, by] = b.layer(d);
               if (bx !== d.x || by !== d.y) glides.layers++;
-              else if (p && p.runs === d.runs && (p.scroll[0] !== d.scroll[0] || p.scroll[1] !== d.scroll[1])) moved++;
+              else if (p && d.slots.some((s) => p.slots.some((q) => q.run === s.run && (q.at[0] !== s.at[0] || q.at[1] !== s.at[1])))) moved++;
             }
           }
           if (g.stage.bg.fade && same.fadeWeight(g.stage.bg) !== g.stage.bg.fade.w) moved++;

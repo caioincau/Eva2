@@ -7,6 +7,18 @@
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
+/**
+ * Whether a loop scrolled by `q` has come to its picture's edge, or past it: the same view is a lap back. The edge
+ * is that of the part of the screen the picture covers all through its scroll: a masked one needn't fill the screen.
+ */
+function bare({ at, clip, loop: { by, size, span } }, q) {
+  const i = Math.abs(by[0]) >= Math.abs(by[1]) ? 0 : 1; // the way it mostly goes
+  const end = [800, 436][i];
+  const from = Math.max(clip ? clip[i] : 0, at[i] + span[i][1]);
+  const to = Math.min(clip ? clip[i + 2] : end, end, at[i] + span[i][0] + size[i]);
+  return by[i] > 0 ? at[i] + q[i] >= from : at[i] + q[i] + size[i] <= to;
+}
+
 export function capturePanels(game) {
   return [game.startPanel, game.systemPanel, game.album].map(p => ({ run: p.motion?.id ?? null, y: p.y }));
 }
@@ -55,19 +67,36 @@ export class Between {
     return true;
   }
 
-  /** Where a layer's draw entry goes: the scroll glides along its curve unrounded, a shake stays stepped. */
+  /**
+   * Where a layer's draw entry goes. Each scroll slot glides along its own curve unrounded, whatever the other one
+   * does; a shake stays stepped. A loop whose picture carries on (core/loops.js) glides through its restart too,
+   * toward where its next lap would be if it had not gone back. With nothing before it (a pause, a skip), it
+   * stands where this frame's glide ends.
+   */
   layer(d) {
-    const b = this.before?.layers.get(d.layer);
-    if (!b || !d.runs || b.at[0] !== d.at[0] || b.at[1] !== d.at[1]) return [d.x, d.y];
-    if (b.runs !== d.runs) {
-      // A seamless panorama can keep moving across the restart, in the same direction.
-      if (d.repeatX && b.repeatX === d.repeatX && b.name === d.name && b.x > d.x) {
-        return [lerp(b.x - d.repeatX, d.x, this.t), d.y];
-      }
-      return [d.x, d.y];
+    const p = [d.x, d.y];
+    const b = this.before?.layers?.get(d.layer);
+    const held = b && b.at[0] === d.at[0] && b.at[1] === d.at[1];
+    let turned = false; // whether it restarts on this frame
+    let q = null; // how far the loop has scrolled
+    for (const s of d.slots) {
+      const was = held ? b.slots.find((x) => x.run === s.run) : null;
+      const laps = was ? s.lap - was.lap : 0;
+      const to = laps ? s.exact.map((v, i) => v + laps * s.by[i]) : s.exact;
+      if (laps) turned = true;
+      const glides = was && (was.exact[0] !== to[0] || was.exact[1] !== to[1]);
+      const go = glides ? to.map((v, i) => lerp(was.exact[i], v, this.t)) : s.even ? to : s.at; // or it is still
+      for (const i of [0, 1]) p[i] += go[i] - s.at[i];
+      if (s.by) q = go;
     }
-    if (b.glide[0] === d.glide[0] && b.glide[1] === d.glide[1]) return [d.x, d.y]; // still
-    return [d.x - d.scroll[0] + lerp(b.glide[0], d.glide[0], this.t), d.y - d.scroll[1] + lerp(b.glide[1], d.glide[1], this.t)];
+    if (d.loop && (d.loop.dissolves ? turned : bare(d, q))) return [p[0] - d.loop.by[0], p[1] - d.loop.by[1]];
+    return p;
+  }
+
+  /** The weight of the lap before in a sky that dissolves from one lap to the next, or 0 (core/loops.js). */
+  oldLap(d) {
+    const { old } = d.loop || {};
+    return old ? 1 - lerp(old[0], old[1], this.t) : 0;
   }
 
   /**

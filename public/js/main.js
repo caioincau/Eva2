@@ -1073,7 +1073,7 @@ function loop(real) {
         strip.tick(onStrip(), tabsOut());
       }
     }
-    let between = null;
+    let between = SMOOTH ? new Between(null, 1) : null; // paused or skipping: where the last frame's glides end
     if (!panel.active) {
       const t = now();
       owed += t - last;

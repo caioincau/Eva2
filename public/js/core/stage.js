@@ -4,6 +4,7 @@
 // also says which layer drew it and which motion runs moved it, for the page's drawing between frames.
 import { Motion, newRun } from './motion.js';
 import { EventWindow } from './event-window.js';
+import { joinOf } from './loops.js';
 
 const LAYERS = 30; // made at start-up, each hidden (0x40dc36 builds the list; layer constructor 0x40e560)
 const AREA = [0, 0, 800, 436];
@@ -37,14 +38,35 @@ class Slot {
     this.make = make;
     this.loop = loop;
     this.motion = make();
+    this.join = null; // how it goes on through its restart (loops.js), and the laps it has run
+    this.laps = 0;
+  }
+
+  /** The picture this slot moves is `name`: a loop of a picture that carries on is one run, lap after lap. */
+  joined(name, size) {
+    this.join = this.loop ? joinOf(name, size, this.motion) : null;
+    if (this.join) this.join.run = newRun();
   }
 
   step() {
-    this.run = this.motion.id; // the run that gives this position, and the position unrounded
-    const p = this.motion.tick();
-    this.exact = this.motion.shownExact;
-    if (this.motion.finished && this.loop && this.motion.type !== 1) this.motion = this.make();
-    return p;
+    const { motion, join } = this;
+    const { k } = motion;
+    const at = motion.tick();
+    // for the page's drawing between frames: the run that gives this position, and the position unrounded
+    this.shown = { run: join ? join.run : motion.id, lap: this.laps, at, exact: motion.shownExact };
+    if (join) {
+      this.shown.by = join.by;
+      this.shown.tick = k;
+      if (join.even) {
+        this.shown.even = true;
+        this.shown.exact = [motion.x0, motion.y0].map((v, i) => v + (join.by[i] * k) / (motion.steps + 1));
+      }
+    }
+    if (motion.finished && this.loop && motion.type !== 1) {
+      this.motion = this.make();
+      this.laps++;
+    }
+    return at;
   }
 }
 
@@ -103,25 +125,16 @@ export class Layer {
     }
     let ox = 0;
     let oy = 0;
-    let runs = null;
-    let glide = null;
+    const slots = [];
     if (this.a) {
       [ox, oy] = this.a.step();
-      runs = `${this.a.run}`;
-      if (this.a.frameStrip) {
-        // Like a shake, this offset belongs to the current tick. Slot B can still pan over it.
-        sx += ox;
-        sy += oy;
-        ox = oy = 0;
-        glide = [0, 0];
-      } else glide = [...this.a.exact];
+      // A strip's offset, like a shake's, belongs to the current tick. Slot B can still pan over it.
+      if (!this.a.frameStrip) slots.push(this.a.shown);
       if (this.b) {
         const [bx, by] = this.b.step();
         ox += bx;
         oy += by;
-        runs += `/${this.b.run}`;
-        glide[0] += this.b.exact[0];
-        glide[1] += this.b.exact[1];
+        slots.push(this.b.shown);
       }
     }
     const k = Math.min(this.shown, this.frames.length - 1);
@@ -130,15 +143,23 @@ export class Layer {
       mask: this.masks.length ? this.masks[Math.min(k, this.masks.length - 1)] : null,
       x: this.x + sx + ox,
       y: this.y + sy + oy,
-      at: [this.x, this.y], // the layer's place, the scroll (and unrounded) and the runs that gave it (shakes stay stepped)
-      scroll: [ox, oy],
-      glide,
-      runs,
+      at: [this.x, this.y], // the layer's place, and what each scroll slot added to it (shakes stay stepped)
+      slots,
       clip: this.clipOn ? this.clip : null,
       crop: this.crop,
       light: this.light ? lightBlend(this.light, random) : null,
     };
-    if (this.a?.repeatX && this.a.loop) entry.repeatX = this.a.repeatX;
+    const looping = this.a && [this.a, this.b].find((s) => s?.join);
+    if (looping) {
+      const { by, size, span, blend, later, dissolve } = looping.join;
+      const { lap, tick } = looping.shown;
+      entry.loop = { by, size, span };
+      if (blend) Object.assign(entry.loop, { blend, fresh: later && lap === 0 });
+      if (dissolve) {
+        entry.loop.dissolves = true;
+        if (lap > 0 && tick < dissolve) entry.loop.old = [tick / dissolve, (tick + 1) / dissolve]; // how far it has faded
+      }
+    }
     this.stepFrames();
     return entry;
   }
@@ -364,6 +385,12 @@ export class Stage {
     }
     const t = type || 2;
     l[which] = new Slot(() => new Motion(t, x0, y0, x1, y1, steps), !!loop);
+    this.joinLoop(l, l[which]);
+  }
+
+  joinLoop(l, slot) {
+    const name = l.frames[Math.min(l.shown, l.frames.length - 1)] ?? '';
+    slot.joined(name, sizeOf(this.sizes, name));
   }
 
   /** SetScroll dir,steps,type,loop: edge to edge of the clip rectangle, in slot A. */
@@ -383,11 +410,6 @@ export class Stage {
     if (l.a.motion.type !== 2 || steps < 1) return;
     l.a.frameStrip = (dir <= 1 && w === (steps + 1) * l.clip[2] && l.clip[0] === 0)
       || ((dir === 2 || dir === 3) && h === (steps + 1) * l.clip[3] && l.clip[1] === 0);
-    // The roadside and all three speed-line layers need one more step from the
-    // last tick to the next loop's first tick. Leave other scrolls alone.
-    if (loop && dir === 1 && /^(c002|c011(?:r[12])?)$/i.test(name)) {
-      l.a.repeatX = Math.round(-W * (steps + 1) / steps);
-    }
   }
 
   circle(which, dir, phase) {
@@ -400,6 +422,7 @@ export class Stage {
     for (const s of [l.a, l.b]) {
       if (!s || s.motion.type === 1) continue;
       s.loop = false;
+      s.join = null;
       s.motion.k = s.motion.steps;
       s.motion.id = newRun(); // a jump to the end
     }
@@ -419,6 +442,7 @@ export class Stage {
       const slot = Object.create(Slot.prototype);
       Object.assign(slot, from[k], { loop, motion: Object.assign(Object.create(Motion.prototype), from[k].motion) });
       to[k] = slot;
+      this.joinLoop(to, slot);
     }
   }
 
