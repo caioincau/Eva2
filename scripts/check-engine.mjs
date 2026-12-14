@@ -18,6 +18,8 @@ import { cellsOf } from '../public/js/core/charset.js';
 import { japaneseLines } from '../server/japanese.mjs';
 import { Motion, S } from '../public/js/core/motion.js';
 import { Stage } from '../public/js/core/stage.js';
+import { SelectBox, marksOf } from '../public/js/core/select.js';
+import { Renderer } from '../public/js/render.js';
 import { Game } from '../public/js/core/game.js';
 import { FRAME_MS, MENU_MS } from '../public/js/core/timing.js';
 import { KEY } from '../public/js/core/panels.js';
@@ -119,11 +121,57 @@ if (store.japanese()) {
   check('text layout ja: wraps and scrolls, and the longest print in the 250-cell ring', same({ wraps, scrolls }, { wraps: 1077, scrolls: 0 }) && longest <= 250, JSON.stringify({ wraps, scrolls, longest }));
 }
 
+{
+  const box = new SelectBox(t => t.length * 20);
+  box.open(['short', 'x'.repeat(24)], true);
+  const [, tip] = marksOf(box, 1).left;
+  check('a long choice moves its marks and hit area together', box.x < 400 && box.x + box.width <= 800
+    && box.itemAt(tip, box.y + 70) === 1 && box.itemAt(box.x - 1, box.y + 70) === -1);
+  box.relayout(['x'.repeat(60)]);
+  check('an oversized choice stays inside the canvas', box.x >= 0 && box.x + box.width <= 800);
+  box.relayout(Array(8).fill('x'.repeat(24)));
+  check('a wide destination list clears the prompt and keeps its first row visible',
+    box.y >= 164 && marksOf(box, 7).y + 11 < 436);
+  box.relayout(['short']);
+  check('a shorter translation returns to the original anchor', box.x === 400 && box.y === 270);
+}
+
 // ---- 3. motions, frames and fades ----
 {
   const env = { random: () => 0.5, report: () => {} };
   const sizes = { a: [100, 100], b: [100, 100], big: [800, 600], wide: [1600, 436] };
   const ticks = (st, n, f) => Array.from({ length: n }, () => { st.tick(); return f(st); });
+
+  const pictures = store.catalog('en').pictures.event;
+  const reiPan = new Stage(pictures, env);
+  reiPan.init();
+  reiPan.load('c176');
+  reiPan.scroll('a', 0, -443, 0, 0, 300, 3, 0);
+  const ys = ticks(reiPan, 301, s => s.drawn[0].y);
+  check('c176 covers the previous scene throughout the pan', ys[0] === -433 && ys[300] === 0
+    && ys.every(y => y <= 0 && y + pictures.c176[1] >= 436));
+
+  // Record the painted vertical extent, including the train's overscan.
+  for (const [name, low, high] of [['c013', -133, -60], ['c171', -489, -450], ['mw002', -3, 3]]) {
+    const [width, height] = pictures[name];
+    const tops = new Set();
+    let covered = true;
+    for (const y of [low, low + 0.5, high]) {
+      let offset = 0, scale = 1;
+      const ctx = {
+        save() {}, restore() {}, beginPath() {}, rect() {}, clip() {},
+        translate(x, dy) { offset = dy; }, scale(x, sy) { scale = sy; },
+        drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh) {
+          const top = offset + dy * scale;
+          tops.add(top);
+          covered &&= top <= 0 && top + dh * scale >= 436;
+        },
+      };
+      const renderer = { ctx, pic: (_, n) => n && { width, height }, blit: Renderer.prototype.blit };
+      Renderer.prototype.drawScene.call(renderer, { bg: {}, drawn: [{ name, layer: 0, x: 0, y }] });
+    }
+    check(`${name} moves without exposing a border`, covered && tops.size > 1);
+  }
 
   let st = new Stage(sizes, env);
   st.init();
@@ -289,6 +337,21 @@ if (store.japanese()) {
 }
 
 // ---- 6. drawing between frames ----
+{
+  const stage = new Stage(store.catalog('en').pictures.event, {});
+  const game = { stage, separateMenus: true };
+  stage.init();
+  for (const [i, name] of ['c011', 'c011r2', 'c011r1'].entries()) {
+    stage.currentIndex = i;
+    stage.load(name);
+    stage.scrollEdge(1, 10, 2, 1);
+  }
+  for (let i = 0; i < 11; i++) stage.tick();
+  const before = capture(game);
+  stage.tick();
+  check('all three speed-line layers advance together through the restart', stage.drawn.length === 3
+    && stage.drawn.every(d => d.repeatX === 1126 && new Between(before, 0.5).layer(d)[0] === -1075));
+}
 {
   // Exercise the actual script commands, including each monorail variant and the album replay.
   const scenes = [];

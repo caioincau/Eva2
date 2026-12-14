@@ -4,6 +4,8 @@ import { KEY } from './panels.js';
 import { menuFrames } from './timing.js';
 
 const ROW = 29;
+const MARGIN = 8;
+const MAX_COLS = (800 - 2 * MARGIN - 256) / 16;
 
 /**
  * The port's marks at item `i`, in place of this game's arrow: a triangle at each end of the row, pointing at it
@@ -25,8 +27,8 @@ export class SelectBox {
     this.measure = measure;
     this.frameTicks = menuClock ? menuFrames(6) : 6;
     this.closeTicks = menuClock ? menuFrames(2) : 2;
-    this.x = 400;
-    this.y = 270;
+    this.width = this.height = 0;
+    this.locate(400, 270);
     this.state = 0;
     this.items = [];
     this.cancellable = false;
@@ -42,6 +44,17 @@ export class SelectBox {
     this.blink = 0;
     this.chosen = -1; // the item picked, while its marks blink
     this.blinked = 0; // ticks since it was picked
+  }
+
+  // Keep the script's preferred position across font and language changes. Drawing,
+  // the selection marks and pointer hits all use the same fitted left edge.
+  locate(x, y) {
+    this.anchorX = x;
+    this.anchorY = y;
+    this.x = Math.max(MARGIN, Math.min(x, 800 - MARGIN - this.width));
+    // A wide list moved left can cover its own question. Lift it above the text
+    // band, keeping its top inside the 436 visible rows even in wide mode.
+    this.y = this.x < x ? Math.min(y, Math.max(600 - 436, 436 - this.height)) : y;
   }
 
   open(items, cancellable) {
@@ -61,10 +74,11 @@ export class SelectBox {
   size(items) {
     this.items = items;
     const widest = Math.max(0, ...items.map((t) => this.measure(t)));
-    this.ncols = Math.ceil(Math.max(widest - 185, 0) / 15);
+    this.ncols = Math.min(MAX_COLS, Math.ceil(Math.max(widest - 185, 0) / 15));
     this.nrows = Math.floor((29 * items.length) / 16);
     this.width = 256 + 16 * this.ncols;
     this.height = 80 + 16 * this.nrows; // drawn; the mouse area is 16 px shorter
+    this.locate(this.anchorX, this.anchorY);
     this.highlightWidth = 32 + 16 * Math.max(Math.ceil(widest / 17), 9);
   }
 

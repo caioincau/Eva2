@@ -356,6 +356,12 @@ export class Stage {
   scroll(which, x0, y0, x1, y1, steps, type, loop) {
     const l = this.current;
     if (which === 'b' && !l.a) return; // SetScroll03 is refused unless slot A is on
+    // The c176 pan starts ten rows beyond the picture in both the story and the album.
+    // Start at its bottom edge so the previous scene can't show underneath.
+    if (which === 'a' && l.frames[0]?.toLowerCase() === 'c176' && y0 === -443) {
+      const size = sizeOf(this.sizes, l.frames[0]);
+      if (size) y0 = l.clip[3] - size[1];
+    }
     const t = type || 2;
     l[which] = new Slot(() => new Motion(t, x0, y0, x1, y1, steps), !!loop);
   }
@@ -377,9 +383,11 @@ export class Stage {
     if (l.a.motion.type !== 2 || steps < 1) return;
     l.a.frameStrip = (dir <= 1 && w === (steps + 1) * l.clip[2] && l.clip[0] === 0)
       || ((dir === 2 || dir === 3) && h === (steps + 1) * l.clip[3] && l.clip[1] === 0);
-    // The roadside panorama has different trees at its two ends. Include the step from
-    // the last tick to the next loop's first tick in the width of the repeating picture.
-    if (loop && dir === 1 && name.toLowerCase() === 'c002') l.a.repeatX = Math.round(-W * (steps + 1) / steps);
+    // The roadside and all three speed-line layers need one more step from the
+    // last tick to the next loop's first tick. Leave other scrolls alone.
+    if (loop && dir === 1 && /^(c002|c011(?:r[12])?)$/i.test(name)) {
+      l.a.repeatX = Math.round(-W * (steps + 1) / steps);
+    }
   }
 
   circle(which, dir, phase) {

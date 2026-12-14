@@ -494,19 +494,19 @@ export class Renderer {
     return scaledAs(c, scale);
   }
 
-  /** Join the roadside trees once, at the source resolution. Both ends then show the same 800 pixels. */
-  roadside(img, period) {
-    const key = `road|${idOf(img)}|${period}`;
+  /** Join a panorama once at source resolution. Both ends then show the same 800 pixels. */
+  panorama(img, period, trees) {
+    const key = `panorama|${idOf(img)}|${period}`;
     if (this.baked.has(key)) return this.baked.get(key);
     const f = scaleOf(img);
     const width = 800 * f;
     const offset = period * f;
     const c = this.offscreen(offset + width, img.height);
     const g = c.getContext('2d');
-    // In c002 the foliage lines up best around x=480 in the overlap. Blend there,
-    // so no trunk pops in and the rest of the panorama stays sharp.
+    // The trees line up near x=480. The speed lines change colour across the
+    // whole picture, so blend them over the full overlap on all three layers.
     g.drawImage(img, -offset, 0);
-    const fade = g.createLinearGradient(440 * f, 0, 520 * f, 0);
+    const fade = g.createLinearGradient(trees ? 440 * f : 0, 0, trees ? 520 * f : img.width - offset, 0);
     fade.addColorStop(0, '#000');
     fade.addColorStop(1, 'transparent');
     g.globalCompositeOperation = 'destination-in';
@@ -521,12 +521,12 @@ export class Renderer {
   }
 
   /** Draws a picture as a layer does: through its mask, or in light mode (which ignores the mask), or plain. */
-  blit(kind, { name, mask, light }, sx, sy, sw, sh, dx, dy) {
+  blit(kind, { name, mask, light }, sx, sy, sw, sh, dx, dy, source) {
     const g = this.ctx;
     if (light) {
       // light adds nothing where the picture is black; in the mode that leaves pure green out as well
       // (SetHikariMonoMode 7: docs/engine-spec.md), the picture is drawn with its green cleared
-      const img = light.skipGreen ? this.keyed(name, GREEN, kind) : this.pic(kind, name);
+      const img = light.skipGreen ? this.keyed(name, GREEN, kind) : source || this.pic(kind, name);
       if (!img) return;
       g.save();
       g.globalCompositeOperation = light.op;
@@ -549,7 +549,7 @@ export class Renderer {
       }
       return;
     }
-    const img = this.pic(kind, name);
+    const img = source || this.pic(kind, name);
     if (img) paint(g, img, sx, sy, sw, sh, dx, dy, sw, sh);
   }
 
@@ -678,8 +678,9 @@ export class Renderer {
     } else if (pic) paint(g, pic, 0, 0);
     g.restore();
     for (const d of stage.drawn) {
-      const img = this.pic('event', d.name);
-      if (!img) continue;
+      const source = this.pic('event', d.name);
+      if (!source) continue;
+      const img = d.repeatX ? this.panorama(source, d.repeatX, d.name.toLowerCase() === 'c002') : source;
       g.save();
       if (d.clip) {
         g.beginPath();
@@ -690,8 +691,18 @@ export class Renderer {
       const sw = Math.min(cx2, widthOf(img)) - cx1;
       const sh = Math.min(cy2, heightOf(img)) - cy1;
       const [x, y] = between ? between.layer(d) : [d.x, d.y];
-      if (d.repeatX) paint(g, this.roadside(img, d.repeatX), x, y);
-      else if (sw > 0 && sh > 0) this.blit('event', d, cx1, cy1, sw, sh, x + cx1, y + cy1);
+      // Bound the camera after interpolation. Foreground sprites must still be able to leave the view.
+      let top = y;
+      if (d.layer === 0 && /^(c013|c171)$/i.test(d.name)) {
+        top = Math.min(0, Math.max(AREA_H - sh, y));
+      } else if (d.layer === 0 && d.name.toLowerCase() === 'mw002') {
+        // The train has no spare rows. Give its ±3 px shake a fixed, centred overscan.
+        const zoom = (AREA_H + 6) / AREA_H;
+        g.translate(400 * (1 - zoom), y - 3);
+        g.scale(zoom, zoom);
+        top = 0;
+      }
+      if (sw > 0 && sh > 0) this.blit('event', d, cx1, cy1, sw, sh, x + cx1, top + cy1, img);
       g.restore();
     }
   }
@@ -876,7 +887,9 @@ export class Renderer {
     g.fillStyle = `rgb(${AMBER.join(',')})`;
     g.translate(box.x + 34, box.y + ITEM_TOP);
     g.scale(this.textScale, 1);
-    box.items.forEach((t, i) => g.fillText(t, 0, 29 * i));
+    // If even the widest frame cannot fit a label, keep it between the two marks.
+    const maxWidth = (box.width - 71) / this.textScale;
+    box.items.forEach((t, i) => g.fillText(t, 0, 29 * i, maxWidth));
     g.restore();
   }
 

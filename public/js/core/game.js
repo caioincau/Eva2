@@ -973,7 +973,7 @@ export class Game {
       this.select.open(texts[this.lang], e.ins.word === 'select.ic');
       this.setWait(null, 1);
     });
-    on('select.locate', (e) => { this.select.x = this.num(e, 1); this.select.y = this.num(e, 2); });
+    on('select.locate', (e) => this.select.locate(this.num(e, 1), this.num(e, 2)));
     // the command bar and the start panel
     on('command.open', () => { this.bar.open(); this.vars.setIfPresent('savepoint.flag', 0); });
     on('command.select', () => {
