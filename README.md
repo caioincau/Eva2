@@ -36,12 +36,13 @@ Use Node.js with full ICU support and npm. The project has no npm dependencies. 
 | `game-data/en/` | `GOS2_EN_DIR` | PC with Pearce Hillock’s 2015 English translation and the Kaworu-kun Ending Patch |
 | `game-data/ru/` | `GOS2_RU_DIR` | PC with Evangelion Not End’s 2012 Russian translation |
 | `game-data/ja/` | `GOS2_JA_DIR` | Optional Japanese PS2 edition (SLPM-65867) |
+| `game-data/psp/SCRIPT.THFS` | `GOS2_PSP_FILE` | Optional PSP edition with BlackLabel’s 2016 English translation: `PSP_GAME/USRDIR/SCRIPT.THFS`, or the disc image itself |
 
-Both PC directories need `exec`, `event`, `FACE` and `imgfrm` archive pairs (each with an `.idx` and an `.lb5` file), plus the `mpi1/` and `mpi2/` sound folders. For Japanese, place `001.AFS`, `001.IDX`, `002.AFS` and `002.IDX` under `game-data/ja/RES/`.
+Both PC directories need `exec`, `event`, `FACE` and `imgfrm` archive pairs (each with an `.idx` and an `.lb5` file), plus the `mpi1/` and `mpi2/` sound folders. For Japanese, place `001.AFS`, `001.IDX`, `002.AFS` and `002.IDX` under `game-data/ja/RES/`. The game’s English text is the PSP translation’s, lined up through the PS2 scripts: the site build needs both.
 
 Run `npm run dev` and open [localhost:5174](http://localhost:5174/). Set `PORT` to change the port.
 
-The player reads the archives in place. It restores the original ending choices and applies [script corrections](server/script-fixes.mjs) in memory. The [language notes](docs/engine-spec.md#languages) explain how the translations and PS2 text line up with the PC scripts.
+The player reads the archives in place. It restores the original ending choices and applies [script corrections](server/script-fixes.mjs) in memory. The [language notes](docs/engine-spec.md#languages) explain how the translations, the PS2 text and the PSP translation line up with the PC scripts.
 
 ## Checks
 

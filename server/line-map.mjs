@@ -15,6 +15,7 @@
 // English text line has its Russian twin (npm run check-languages).
 
 import { japaneseLines } from './japanese.mjs';
+import { englishLines } from './english.mjs';
 
 const TEXT_WORDS = new Set(['print', 'select', 'select.ic']);
 const ARG_WORDS = new Set(['timer.wait']); // compared without their arguments, then mapped
@@ -26,7 +27,7 @@ const argText = (i) => i.args.map((a) => a.text);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** What has to be the same for two instructions to be the same line in both copies. */
-function keyOf(i) {
+export function keyOf(i) {
   if (i.op === 'assign') return isTextAssign(i) ? `=${stripComment(i.expr).split('=')[0].trim()}` : `=${stripComment(i.expr)}`;
   if (TEXT_WORDS.has(i.word)) return `${i.op}|${i.word}`;
   if (ARG_WORDS.has(i.word)) return `${i.op}|${i.word}`;
@@ -35,8 +36,11 @@ function keyOf(i) {
 
 /** Pairs of indexes [english, russian], in order. */
 export function align(A, B) {
-  const a = A.map(keyOf);
-  const b = B.map(keyOf);
+  return alignKeys(A.map(keyOf), B.map(keyOf));
+}
+
+/** The same for two lists of keys: the pairs of indexes of their longest common run. */
+export function alignKeys(a, b) {
   if (a.length === b.length && a.every((k, n) => k === b[n])) return a.map((_, n) => [n, n]);
   const n = a.length;
   const m = b.length;
@@ -103,13 +107,29 @@ export function lineMap(store, stem) {
 }
 
 /**
- * An English script with its Russian lines, and its Japanese ones when the PS2 files are there (japanese.mjs), as
- * the page and the headless player load it.
+ * An English script with its Russian lines, its Japanese ones when the PS2 files are there (japanese.mjs), and the
+ * PSP translation's English when the PSP file is (english.mjs), as the page and the headless player load it.
  */
 export function scriptWithLines(store, stem) {
   const parsed = store.script('en', stem);
   if (!parsed) return null;
   const map = lineMap(store, stem);
   const ja = japaneseLines(store, stem);
-  return { ...parsed, lines: { ru: map ? map.ru : {}, ...(ja ? { ja: ja.ja } : {}) } };
+  const lines = { ru: map ? map.ru : {}, ...(ja ? { ja: ja.ja } : {}) };
+  const en = englishLines(store, stem)?.en;
+  if (!en || !Object.keys(en).length) return { ...parsed, lines };
+  // English is the PSP translation's text (english.mjs), put in the instructions themselves: they are what the
+  // page shows in English. A line Russian or Japanese took from the Windows English, having none of its own that
+  // differs, keeps that.
+  const own = (x) => (x.op === 'assign' ? { expr: x.expr } : { args: x.args });
+  for (const l of Object.keys(lines)) {
+    lines[l] = { ...lines[l] };
+    for (const i of Object.keys(en)) if (!lines[l][i]) lines[l][i] = own(parsed.instructions[i]);
+  }
+  const instructions = parsed.instructions.map((x, i) => {
+    const e = en[i];
+    if (!e) return x;
+    return e.expr !== undefined ? { ...x, expr: e.expr, word: e.expr } : { ...x, args: e.args };
+  });
+  return { ...parsed, instructions, lines };
 }

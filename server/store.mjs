@@ -9,6 +9,7 @@ import {
 import { parseScript } from './script-parser.mjs';
 import { applyScriptFixes } from './script-fixes.mjs';
 import { fitPicture, hasPs2, openPs2, ps2Dir } from './ps2.mjs';
+import { hasPsp, openPsp, pspFile } from './psp.mjs';
 import { ARCHIVE_FOLDERS, fileName } from '../public/js/site-paths.js';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -144,7 +145,7 @@ export const PACK_DIR = process.env.GOS2_PICTURES_2X_DIR || path.join(PROJECT_RO
 export const PACKED_ARCHIVES = ['event', 'FACE', 'imgfrm'];
 const bytesOf = (pic) => Buffer.from(pic.rgba.buffer, pic.rgba.byteOffset, pic.rgba.byteLength);
 
-export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyDir(l)])), japaneseDir = ps2Dir(), packDir = PACK_DIR) {
+export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyDir(l)])), japaneseDir = ps2Dir(), packDir = PACK_DIR, englishFile = pspFile()) {
   const copies = {};
   for (const [lang, dir] of Object.entries(dirs)) copies[lang] = openCopy(lang, dir);
   const pictures = new LruCache(200);
@@ -175,6 +176,31 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
   const japaneseProblem = () => {
     japanese();
     return ps2Problem;
+  };
+
+  let pspScripts;
+  let pspProblem = null;
+  /**
+   * The PSP edition's scripts (server/psp.mjs), whose English translation is the English text (server/english.mjs):
+   * opened when first asked for, or null without the file, when English is the Windows copy's own. A file that is
+   * there and can't be read is null too, said once, as with the PS2 edition's above.
+   */
+  const psp = () => {
+    if (pspScripts !== undefined) return pspScripts;
+    pspScripts = null;
+    if (!englishFile || !hasPsp(englishFile)) return pspScripts;
+    try {
+      pspScripts = openPsp(englishFile);
+    } catch (err) {
+      pspProblem = `The PSP edition's scripts in ${englishFile} can't be read (${err.message})`;
+      console.error(`${pspProblem}: going on with the Windows copy's English`);
+    }
+    return pspScripts;
+  };
+  /** Why English is not the PSP translation though its file is there, or null. */
+  const englishProblem = () => {
+    psp();
+    return pspProblem;
   };
 
   const copy = (lang) => {
@@ -330,5 +356,5 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     }]));
   }
 
-  return { copies, japanese, japaneseProblem, entry, picture, picturePng, packedPicture, sound, soundWav, script, info, catalog };
+  return { copies, japanese, japaneseProblem, psp, englishProblem, entry, picture, picturePng, packedPicture, sound, soundWav, script, info, catalog };
 }

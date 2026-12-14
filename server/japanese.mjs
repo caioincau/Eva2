@@ -64,6 +64,17 @@ export const JA_WRITTEN = [
   { script: 'talbum', line: 55, args: [s('@c右クリックで中断します。')] },
   { script: 'talbum', line: 60, args: [s('@c左クリックで閉じます。')] },
   { script: 'talbum', line: 558, args: [s('@cクリックするとペンペンが増えます。')] },
+  // the last menu: the PS2 edition asks there whether to save, the Windows copy whether to start again or leave
+  { script: 't9999', line: 14, args: [s('スタートに戻る'), s('終了する')] },
+];
+
+/**
+ * Menus whose options the PS2 script has in another order than the Windows one, which decides by an option's
+ * number what follows: `order` is, for each Windows option, the PS2 option that says it.
+ */
+export const JA_ORDER = [
+  // the Windows copy's ending patch asks Ayanami first; the PS2 edition, Asuka
+  { script: 't8101', line: 1107, order: [2, 1], text: '綾波' },
 ];
 
 // What may stand between two lines of one speech.
@@ -134,6 +145,12 @@ function buildAll(store) {
       const i = E.findIndex((x) => x.line === p.line);
       if (i < 0 || !isText(E[i])) throw new Error(`JA_WRITTEN ${stem}:${p.line} is not a text line`);
       ja[i] = { args: p.args, written: true };
+    }
+    for (const p of JA_ORDER.filter((x) => x.script === stem)) {
+      const i = E.findIndex((x) => x.line === p.line);
+      const args = ja[i]?.args;
+      if (!args || args.length !== p.order.length || !args[p.order[0] - 1].text.includes(p.text)) throw new Error(`JA_ORDER ${stem}:${p.line}: the PS2 options are ${args?.map((a) => a.text).join(' | ')}`);
+      ja[i] = { args: p.order.map((n) => args[n - 1]) };
     }
     // speakers: name「 on a speech's first line, 」 on its last, in the English order of lines
     const labels = new Set(Object.values(store.script('en', stem).labels));
