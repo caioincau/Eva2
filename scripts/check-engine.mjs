@@ -352,6 +352,22 @@ if (store.japanese()) {
   stage.tick();
   check('all three speed-line layers advance together through the restart', stage.drawn.length === 3
     && stage.drawn.every(d => d.loop.by[0] === 1126 && new Between(before, 0.5).layer(d)[0] === -1075));
+
+  // At the same restart, ?smooth=0 must draw the source art at the script's offsets.
+  const source = { width: 1824, height: 436 };
+  const joined = { width: 1926, height: 436 };
+  const draws = [];
+  const renderer = {
+    ctx: { save() {}, restore() {}, beginPath() {}, rect() {}, clip() {} },
+    pic: (_, name) => name && source,
+    panorama: () => joined,
+    blit: (_, d, sx, sy, sw, sh, x, y, img) => draws.push([img === source, x]),
+  };
+  Renderer.prototype.drawScene.call(renderer, stage, new Between(before, 0.5));
+  Renderer.prototype.drawScene.call(renderer, stage, null);
+  check('only smoothed loops use the joined panorama', draws.length === 6
+    && draws.slice(0, 3).every(([raw, x]) => !raw && x === -1075)
+    && draws.slice(3).every(([raw, x]) => raw && x === -1024));
 }
 {
   // The looping scrolls as the scripts set them, one for each picture that carries on (public/js/core/loops.js).

@@ -682,7 +682,9 @@ export class Renderer {
     for (const d of stage.drawn) {
       const source = this.pic('event', d.name);
       if (!source) continue;
-      const img = d.loop?.blend ? this.panorama(source, Math.abs(d.loop.by[0]), d.loop.blend, d.loop.fresh) : source;
+      const img = between && d.loop?.blend
+        ? this.panorama(source, Math.abs(d.loop.by[0]), d.loop.blend, d.loop.fresh)
+        : source;
       g.save();
       if (d.clip) {
         g.beginPath();

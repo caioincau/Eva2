@@ -1114,13 +1114,16 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
     stage: { drawn: [], bg: { fade: null, ended: null }, events: [null, null, { drawn: () => null }, { drawn: () => null }], ...over.stage },
     startPanel: panelOf(0), systemPanel: panelOf(0), album: panelOf(0), separateMenus: false, ...over.panels,
   });
-  const layer = (glide, more = {}) => ({ layer: 3, runs: 7, at: [0, 0], x: glide[0], y: glide[1], scroll: [Math.round(glide[0]), Math.round(glide[1])], glide, ...more });
+  const layer = (exact, run = 7) => {
+    const at = exact.map(Math.round);
+    return { layer: 3, at: [0, 0], x: at[0], y: at[1], slots: [{ run, lap: 0, at, exact }] };
+  };
   const still = (was, is) => new Between(capture(was), 0.4).still(is);
   same('nothing was captured: still', new Between(null, 0.5).still(game()), true);
   same('a game at rest: still', still(game(), game()), true);
   same('a layer on the same run further along: not still', still(game({ stage: { drawn: [layer([10, 0])] } }), game({ stage: { drawn: [layer([12.5, 0])] } })), false);
   same('the same layer where it was: still', still(game({ stage: { drawn: [layer([10, 0])] } }), game({ stage: { drawn: [layer([10, 0])] } })), true);
-  same('a layer on another run: drawn where the game has it, still', still(game({ stage: { drawn: [layer([10, 0])] } }), game({ stage: { drawn: [layer([40, 0], { runs: 8 })] } })), true);
+  same('a layer on another run: drawn where the game has it, still', still(game({ stage: { drawn: [layer([10, 0])] } }), game({ stage: { drawn: [layer([40, 0], 8)] } })), true);
   const fading = (w) => game({ stage: { bg: { fade: { id: 5, w }, ended: null } } });
   same('a fade under way: not still', [still(fading(0.6), fading(0.5)), still(game(), fading(0.9))], [false, false]);
   same('a fade that ran out on this frame: not still, and the frame after it is', [still(fading(0.1), game({ stage: { bg: { fade: null, ended: 5 } } })), still(game({ stage: { bg: { fade: null, ended: 5 } } }), game({ stage: { bg: { fade: null, ended: 5 } } }))], [false, true]);
