@@ -625,11 +625,13 @@ export class Renderer {
     }
     // An album entry's picture is shown alone: the hints the album's script prints under it are not drawn
     // (`quiet`), and a line of the entry's own is on the picture with no window, as the wide layout has a scene's
-    if (game.text.state === 1 && !game.text.hidden && !view.quiet) {
-      const bare = view.onPicture || view.picture;
+    const bare = view.onPicture || view.picture;
+    const drawText = () => {
+      if (game.text.state !== 1 || game.text.hidden || view.quiet) return;
       this.begin(view.hud);
       this.drawText(game.text, game.frames, view.text, bare, bare ? game.printsAhead() : '');
-    }
+    };
+    if (!bare) drawText();
     if (game.select.state === 1 || game.select.state === 2) {
       this.begin(view.select);
       this.drawSelect(game.select);
@@ -643,6 +645,9 @@ export class Renderer {
       this.begin(view.hud);
       this.drawFaces(game.stage);
     }
+    // The original draws its text window before these three; it stands under the picture, clear of the photo windows.
+    // Lines straight on the picture are on its last rows, where those windows do reach, so they go over all three
+    if (bare) drawText();
     if (game.album.shown()) { // the port's own, on the window (album-view.js)
       this.flush();
       game.album.paint(this, view.album, panelY(game.album, 2));

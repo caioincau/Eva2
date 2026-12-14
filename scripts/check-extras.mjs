@@ -97,6 +97,26 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('a point of the page on a part', [Math.round(p.x), Math.round(p.y)], [400, 300]);
 }
 
+// ---- what is drawn over what: a line straight on the picture goes over the windows there ----
+{
+  const orderOf = (view) => {
+    const order = [];
+    const note = (name) => () => { order.push(name); };
+    const g = { fillRect() {}, clearRect() {}, drawImage() {} };
+    const r = Object.assign(Object.create(Renderer.prototype), {
+      ctx: g, open: { k: 1 }, sceneCopy: { width: 800, height: 436, getContext: () => g },
+      clear() {}, begin() {}, flush() {}, drawScene() {},
+      drawText: note('text'), drawSelect: note('choice box'), drawEvent: note('photo window'), drawFaces: note('portraits'), drawBar: note('command bar'),
+    });
+    const stage = { events: { 2: { drawn: () => ({}) }, 3: { drawn: () => null } }, faceDrawn: [{}] };
+    const panels = { startPanel: { presence: () => 0 }, systemPanel: { state: 0 }, album: { shown: () => false } };
+    r.draw({ stage, ...panels, text: { state: 1 }, select: { state: 1 }, bar: { state: 1 }, printsAhead: () => '' }, null, { scene: { rows: 436 }, ...view });
+    return order;
+  };
+  same('wide layout, the line over the photo windows, the choice box and the portraits', orderOf({ onPicture: true }), ['choice box', 'photo window', 'portraits', 'text', 'command bar']);
+  same('original layout, the text window under them, as the original draws it', orderOf({}), ['text', 'choice box', 'photo window', 'portraits', 'command bar']);
+}
+
 // ---- the text window's rows, wrapped for the width of their letters ----
 {
   const fits = (n) => (t) => t.length <= n;
