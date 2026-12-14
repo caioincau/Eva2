@@ -91,8 +91,8 @@ The Android build needs the Android SDK, named in `android/local.properties`, an
 The apps take their version from `desktop/package.json` and look for a newer one in this repository’s releases. To put out a version, raise it there, build the three apps and make a release tagged `v` and that version, from `desktop/`:
 
 ```sh
-gh release create v1.0.0 release/latest.yml release/GirlfriendOfSteel2nd-Setup.exe release/GirlfriendOfSteel2nd-Setup.exe.blockmap release/GirlfriendOfSteel2nd.dmg ../android/app/build/outputs/apk/release/GirlfriendOfSteel2nd.apk --title 1.0 --notes "What changed" --draft
-gh release edit v1.0.0 --draft=false --latest
+gh release create v1.5.0 release/latest.yml release/GirlfriendOfSteel2nd-Setup.exe release/GirlfriendOfSteel2nd-Setup.exe.blockmap release/GirlfriendOfSteel2nd.dmg ../android/app/build/outputs/apk/release/GirlfriendOfSteel2nd.apk --title 1.5 --notes "What changed" --draft
+gh release edit v1.5.0 --draft=false --latest
 ```
 
 The Windows app updates itself from `latest.yml`, the installer and its `.blockmap`. The Mac and Android apps say a newer version is out and link to its file. Every release holds all five files under the same names, since the download links and the apps ask for the newest release’s files by name. Keep older releases up.
