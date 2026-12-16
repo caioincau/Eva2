@@ -19,8 +19,10 @@ export const GROUND = [6, 9, 7]; // the screen's ground: a display switched on, 
 // The plate's lettering: the box the old words are taken out of, and how the new ones are set.
 const PLATE = { box: [16, 27, 250, 62], japanese: 'dark' };
 const PLATE_TEXT = { x: 19, base: 58, maxW: 226, px: 37 };
+const SERIF_FACE = { font: '"Times New Roman", Times, "Liberation Serif", serif', ink: 'rgb(75,74,66)' };
 const PLATE_FACE = {
-  en: { font: '"Times New Roman", Times, "Liberation Serif", serif', ink: 'rgb(75,74,66)' },
+  en: SERIF_FACE,
+  es: { ...SERIF_FACE, px: 34 }, // MENÚ PRINCIPAL at the full size ran into the small print beside it
   ru: { font: 'Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Narrow", sans-serif', ink: 'rgb(102,100,90)', weight: 400, px: 32 },
 };
 // The frames' bands round a screen, and the stretches between screens they are carried across.
@@ -102,7 +104,7 @@ export function makeChassis(albm, lang, text) {
   const image = g.getImageData(0, 0, w, h);
   erase(image.data, w, h, { ...PLATE, box: PLATE.box.map((v) => v * f) }, f);
   clearOutside(image.data, w, h);
-  const face = PLATE_FACE[lang === 'ru' ? 'ru' : 'en'];
+  const face = PLATE_FACE[lang] || PLATE_FACE.en;
   joinScreens(image.data, w, f);
   const plain = canvasOf(w, h);
   plain.getContext('2d').putImageData(image, 0, 0);
@@ -133,6 +135,7 @@ const PIECE = {
 const PHONE_FACE = {
   en: PLATE_FACE.en,
   ru: PLATE_FACE.ru,
+  es: PLATE_FACE.es,
   ja: { font: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif', ink: 'rgb(75,74,66)', px: 31, tight: 0.6 },
 };
 
