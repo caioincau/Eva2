@@ -23,10 +23,12 @@ extraResources:
       - "!404.html"
       - "!**/.DS_Store"
 
+# The languages the game has: the app starts in the system's if it is one of these (public/js/main.js, deviceLang)
 electronLanguages:
   - en-US
   - ru
   - ja
+  - es
 
 win:
   target:
