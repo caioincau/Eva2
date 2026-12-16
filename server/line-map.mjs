@@ -16,6 +16,7 @@
 
 import { japaneseLines } from './japanese.mjs';
 import { englishLines } from './english.mjs';
+import { spanishLines } from './spanish.mjs';
 
 const TEXT_WORDS = new Set(['print', 'select', 'select.ic']);
 const ARG_WORDS = new Set(['timer.wait']); // compared without their arguments, then mapped
@@ -115,7 +116,8 @@ export function scriptWithLines(store, stem) {
   if (!parsed) return null;
   const map = lineMap(store, stem);
   const ja = japaneseLines(store, stem);
-  const lines = { ru: map ? map.ru : {}, ...(ja ? { ja: ja.ja } : {}) };
+  const es = spanishLines(store, stem);
+  const lines = { ru: map ? map.ru : {}, ...(ja ? { ja: ja.ja } : {}), ...(es ? { es: es.es } : {}) };
   const en = englishLines(store, stem)?.en;
   if (!en || !Object.keys(en).length) return { ...parsed, lines };
   // English is the PSP translation's text (english.mjs), put in the instructions themselves: they are what the

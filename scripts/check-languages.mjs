@@ -30,6 +30,7 @@
 import { createStore } from '../server/store.mjs';
 import { lineMap, align, isText, isTextAssign } from '../server/line-map.mjs';
 import { japaneseLines, JA_PAIRED } from '../server/japanese.mjs';
+import { spanishLines } from '../server/spanish.mjs';
 import { STRING } from '../server/script-parser.mjs';
 import { play } from './headless-player.mjs';
 import { TextWindow } from '../public/js/core/text-window.js';
@@ -155,7 +156,7 @@ function typedOut(t) {
 }
 
 const EVERY = 5;
-const NAMES = { en: 'English', ru: 'Russian', ja: 'Japanese' };
+const NAMES = { en: 'English', ru: 'Russian', ja: 'Japanese', es: 'Spanish' };
 /**
  * Switches after every 5th print, each script's first and every choice of a run in English, through `cycle`'s
  * languages in turn and back to English: the window and choice in each as a run in it all along has them.
@@ -379,7 +380,7 @@ function savesAcross(pairs, setters, { old = false } = {}) {
           g.loadSave(0);
           for (const [name, both] of saved) {
             const v = g.vars.get(name)?.value;
-            const want = old && to === 'ja' ? both.en : both[to];
+            const want = old && (to === 'ja' || to === 'es') ? both.en : both[to];
             if (v !== want) fail(`${start}, saved in ${from}${old ? ' (before Japanese)' : ''}, loaded in ${to}: ${name} is ${JSON.stringify(v)}, not ${JSON.stringify(want)}`);
           }
           if (old) {
@@ -510,6 +511,71 @@ else if (!store.japanese()) {
   const old = savesAcross([['en', 'ja'], ['ru', 'ja']], setters, { old: true });
   console.log(`   Saves loaded across Japanese with text variables set: ${sv.loads}, in ${[...sv.loadedIn].join(' ')}; saves from before Japanese loaded in it: ${old.loads}, their text variables in English, and in Russian after a switch`);
   if (!sv.loads || !old.loads) fail('no save with text variables set was loaded in or from Japanese');
+}
+
+// ---- 7. Spanish, the Spanish scripts on the English scripts (server/spanish.mjs) ----
+if (store.spanishProblem()) fail(`7. Spanish: ${store.spanishProblem()}`);
+else if (!store.spanish()) {
+  console.log('7. Spanish: the Spanish scripts are not there (server/spanish.mjs, esDir), so the page offers no Spanish; not checked');
+  unchecked += ' Spanish was not checked: the Spanish scripts are not there.';
+} else {
+  let esLines = 0;
+  const shape = (args) => JSON.stringify(args.filter((a) => a.type !== STRING).map((a) => [a.type, a.text.toLowerCase()]));
+  for (const [stem] of store.copies.en.scripts) {
+    const m = spanishLines(store, stem);
+    const E = store.script('en', stem).instructions;
+    if (m.lost.length) fail(`${stem}: text lines with no Spanish: ${m.lost.join(' ')}`);
+    for (const k of Object.keys(m.es).map(Number).sort((a, b) => a - b)) {
+      const e = m.es[k];
+      const x = E[k];
+      const where = `${stem}:${x.line}`;
+      if (!isText(x)) {
+        fail(`${where}: Spanish on a line that isn't text (${x.word || x.op})`);
+        continue;
+      }
+      esLines++;
+      if (isTextAssign(x)) {
+        if (e.expr === undefined) fail(`${where}: a text assignment with no Spanish expression`);
+        continue;
+      }
+      if (x.word === 'print' ? shape(e.args) !== shape(x.args) : e.args.length !== x.args.length) {
+        fail(`${where}: Spanish ${x.word} ${JSON.stringify(e.args.map((a) => a.text))}, English ${JSON.stringify(x.args.map((a) => a.text))}`);
+      }
+    }
+  }
+  console.log(`7. Spanish: ${esLines} text lines with their Spanish, every one of ${textLines} but the ${textLines - esLines} that print a text variable`);
+
+  let esEvents = 0;
+  for (const start of starts) {
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      const a = record({ lang: 'en', pickSeed: seed, start, lines: true }, ownStageRandom);
+      const b = record({ lang: 'es', pickSeed: seed, start }, ownStageRandom);
+      for (const kind of ['error', 'missing', 'unhandled']) for (const s of b.out.reports[kind] || []) fail(`${start} seed ${seed}, in Spanish: ${kind} ${s}`);
+      const n = Math.min(a.events.length, b.events.length);
+      for (let k = 0; k < n; k++) {
+        const x = a.events[k];
+        const y = b.events[k];
+        const same = x.kind === y.kind && x.stem === y.stem && (x.kind === 'wait' ? x.v === y.v : x.kind === 'choice' ? x.v.split(' / ').length === y.v.split(' / ').length : x.at === y.at);
+        if (same) continue;
+        fail(`from ${start}, seed ${seed}, event ${k}: English gives ${x.kind} ${JSON.stringify(x.v)} in ${x.stem} (${x.at}), Spanish ${y.kind} ${JSON.stringify(y.v)} in ${y.stem} (${y.at})`);
+        break;
+      }
+      esEvents += n;
+    }
+  }
+  console.log(`   The same routes as in English: ${esEvents} texts, choices and waits from ${starts.length} starts × ${SEEDS} seeds, at the same lines and with the same waits`);
+
+  const cycle = store.japanese() ? ['ru', 'ja', 'es'] : ['ru', 'es'];
+  const sw = switchesMidScene(cycle);
+  console.log(`   Switches mid-scene: ${sw.switches} after a print in ${sw.switchedIn.size} scripts, ${sw.choiceSwitches} at a choice, each through ${cycle.map((l) => NAMES[l]).join(', ')} and back`);
+  const st = staysIn('es');
+  console.log(`   Switches that stay: ${st.stays}; the window as in Spanish all along at ${st.windowsCompared} of them (${st.midTyping} while text typed), then ${st.stayEvents} events the same; ${st.stayStrings} with text variables set before the switch`);
+  const setters = starts.filter((k) => Object.values(spanishLines(store, k).es).some((e) => e.expr) && store.script('en', k).instructions.some(isTextAssign));
+  const pairs = [['en', 'es'], ['es', 'en'], ['ru', 'es'], ['es', 'ru'], ...(store.japanese() ? [['ja', 'es'], ['es', 'ja']] : [])];
+  const sv = savesAcross(pairs, setters);
+  const old = savesAcross([['en', 'es'], ['ru', 'es']], setters, { old: true });
+  console.log(`   Saves loaded across Spanish with text variables set: ${sv.loads}, in ${[...sv.loadedIn].join(' ')}; saves from before Spanish loaded in it: ${old.loads}, their text variables in English, and in Russian after a switch`);
+  if (!sv.loads || !old.loads) fail('no save with text variables set was loaded in or from Spanish');
 }
 
 if (failed) {

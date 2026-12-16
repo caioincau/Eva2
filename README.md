@@ -2,7 +2,7 @@
 
 **[Play in your browser](https://second.ayanami.date/)** · [Play the first game](https://ayanami.date/) · [Engine specification](docs/engine-spec.md)
 
-An unofficial browser port of GAINAX’s 2003 PC game *Neon Genesis Evangelion: Girlfriend of Steel 2nd*. Switch between English, Russian and Japanese mid-scene, revisit dialogue in the message log, or use the flowchart to explore other routes.
+An unofficial browser port of GAINAX’s 2003 PC game *Neon Genesis Evangelion: Girlfriend of Steel 2nd*. Switch between English, Russian, Japanese and Spanish mid-scene, revisit dialogue in the message log, or use the flowchart to explore other routes.
 
 ## Apps
 
@@ -37,6 +37,7 @@ Use Node.js with full ICU support and npm. The project has no npm dependencies. 
 | `game-data/ru/` | `GOS2_RU_DIR` | PC with Evangelion Not End’s 2012 Russian translation |
 | `game-data/ja/` | `GOS2_JA_DIR` | Optional Japanese PS2 edition (SLPM-65867) |
 | `game-data/psp/SCRIPT.THFS` | `GOS2_PSP_FILE` | Optional PSP edition with BlackLabel’s 2016 English translation: `PSP_GAME/USRDIR/SCRIPT.THFS`, or the disc image itself |
+| `game-data/es/` | `GOS2_ES_DIR` | Optional Spanish script JSONs (`script/en/*.json` or `*.json`) |
 
 Both PC directories need `exec`, `event`, `FACE` and `imgfrm` archive pairs (each with an `.idx` and an `.lb5` file), plus the `mpi1/` and `mpi2/` sound folders. For Japanese, place `001.AFS`, `001.IDX`, `002.AFS` and `002.IDX` under `game-data/ja/RES/`. The game’s English text is the PSP translation’s, lined up through the PS2 scripts: the site build needs both.
 

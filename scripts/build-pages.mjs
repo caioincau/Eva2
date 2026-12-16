@@ -212,8 +212,10 @@ async function main() {
   // files that are there and can't be read: the server goes on without Japanese, a copy must not be made without it
   if (store.japaneseProblem()) throw new Error(`${store.japaneseProblem()}. Nothing was built.`);
   if (store.englishProblem()) throw new Error(`${store.englishProblem()}. Nothing was built.`);
+  if (store.spanishProblem()) throw new Error(`${store.spanishProblem()}. Nothing was built.`);
   const japanese = !!store.japanese();
-  const langs = ['en', 'ru', ...(japanese ? ['ja'] : [])];
+  const spanish = !!store.spanish();
+  const langs = ['en', 'ru', ...(japanese ? ['ja'] : []), ...(spanish ? ['es'] : [])];
   console.log(`[build-pages] English from ${copyDir('en')}`);
   // the English is the PSP translation's: a copy is not made with the Windows copy's own text in its place
   if (!store.psp() || !japanese) throw new Error('The PSP edition\'s SCRIPT.THFS (GOS2_PSP_FILE, or game-data/psp/) or the PS2 edition\'s files, which its lines are paired through, were not found. Nothing was built.');
@@ -223,6 +225,8 @@ async function main() {
   console.log(`[build-pages] Russian from ${copyDir('ru')}`);
   console.log(japanese ? '[build-pages] Japanese from the PS2 edition\'s files'
     : '[build-pages] NO JAPANESE: the PS2 edition\'s files were not found (GOS2_JA_DIR), so this copy has English and Russian only');
+  console.log(spanish ? `[build-pages] Spanish from ${store.spanish().dir}`
+    : '[build-pages] NO SPANISH: the Spanish scripts were not found (GOS2_ES_DIR)');
   fs.mkdirSync(CACHE, { recursive: true });
   const tmpDir = path.join(CACHE, 'tmp');
   fs.rmSync(tmpDir, { recursive: true, force: true }); // what a stopped run left

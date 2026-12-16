@@ -91,6 +91,7 @@
    room between its lines, and under it the English name where the other two have the Japanese. */
 .title-art { display: none; }
 html:lang(en) .title-art[data-title="en"],
+html:lang(es) .title-art[data-title="en"],
 html:lang(ru) .title-art[data-title="ru"],
 html:lang(ja) .title-art[data-title="ja"] { display: block; }
 .title-art[data-title="ja"] p:first-of-type { letter-spacing: 0.34em; }
@@ -387,7 +388,7 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
   .choices :is(button, a) { font-size: 19px; padding-inline: 14px; }
   .langs { flex-direction: row; gap: 4px; }
   #language-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .langs button { min-height: 46px; min-width: 0; font-size: clamp(12px, 3.7vw, 16px); }
+  .langs button { min-height: 46px; min-width: 0; font-size: clamp(10.5px, 2.9vw, 15px); padding-inline: 3px; }
   .vents { height: 10px; width: 100px; bottom: 9px; }
   #guide { padding: 13px 12px 16px; }
   .rail button[role="tab"] { padding-inline: clamp(6px, 2vw, 13px); font-size: 15px; }
@@ -408,7 +409,7 @@ html:lang(ru) .front {
   .title-art p { font-size: max(10px, 1.6vw); letter-spacing: 0.07em; }
   .title-art p:last-child { font-size: max(10px, 1.6vw); }
   .console { width: min(47vw, 398px); margin-top: 0; padding-inline: 12px; }
-  .langs button { font-size: clamp(11px, 1.9vw, 15px); padding-inline: 3px; }
+  .langs button { font-size: clamp(10px, 1.65vw, 14px); padding-inline: 2px; }
   html:lang(ru) .front { padding-top: 21px; }
   .title-art[data-title="ru"] { margin-top: calc(36px + env(safe-area-inset-top)); }
   .team { width: 196px; }

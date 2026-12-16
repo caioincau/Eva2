@@ -14,7 +14,7 @@ export function play(store, { lang = 'en', until = 't1102', frames = 60000, esc 
   const clock = from?.clock || { now: 0, seed: 1 };
   const reports = from?.reports || { error: [], missing: [], unhandled: [], notice: [] };
   if (!game) {
-    if (lang === 'ja') lines = true;
+    if (lang === 'ja' || lang === 'es') lines = true;
     const env = {
       now: () => clock.now,
       ready: () => true,
@@ -27,7 +27,7 @@ export function play(store, { lang = 'en', until = 't1102', frames = 60000, esc 
       },
       storage,
     };
-    game = new Game({ lang, catalog: store.catalog(lang === 'ja' ? 'en' : lang), env, settings: { typing: 1 } });
+    game = new Game({ lang, catalog: store.catalog(lang === 'ja' || lang === 'es' ? 'en' : lang), env, settings: { typing: 1 } });
     game.start(start);
   }
 

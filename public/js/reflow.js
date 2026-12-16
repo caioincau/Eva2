@@ -26,7 +26,7 @@ export function dialogue(row, lang) {
 }
 
 /** Whether text in `lang` is wrapped again: where its letters are not the original's cells. */
-export const reflows = (lang) => lang === 'en' || lang === 'ru';
+export const reflows = (lang) => lang === 'en' || lang === 'ru' || lang === 'es';
 
 /**
  * Whether row `next` goes on the paragraph that row `prev` is in: `prev` was ended because the first word of

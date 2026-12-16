@@ -276,8 +276,9 @@ async function main() {
     const from = setId(held.map((f) => ({ name: f.slice(at.length), hash: hashOf(read(f)) })));
     if (from !== id) wrong.push(`the ${what} are under ${at}, and are not the ones that id is of (theirs is ${from}): a browser that has an earlier build's would keep them`);
   }
-  if (String(siteJson.languages) !== String(SHOWN_LANGS.filter((l) => l !== 'ja' || store.japanese()))) wrong.push(`site.json's languages are ${siteJson.languages}`);
+  if (String(siteJson.languages) !== String(SHOWN_LANGS.filter((l) => (l !== 'ja' || store.japanese()) && (l !== 'es' || store.spanish())))) wrong.push(`site.json's languages are ${siteJson.languages}`);
   if (store.japaneseProblem()) wrong.push(`Japanese was not compared: ${store.japaneseProblem()}`);
+  if (store.spanishProblem()) wrong.push(`Spanish was not compared: ${store.spanishProblem()}`);
 
   // ---- nothing extra, and the host's limits ----
   const extra = names.filter((f) => !reached.has(f));

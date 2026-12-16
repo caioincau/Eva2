@@ -55,8 +55,8 @@ const SKIP_SPEED = 2;
 const SKIP_MOST = 8; // game frames a display frame while a held skip catches up, at most
 const LONG_PRESS_MS = 500;
 const SWIPE_PX = 70;
-// Japanese is shown when the server has the PS2 edition's files (its catalog lists Japanese's pictures)
-let LANGS = ['en', 'ru', 'ja'];
+// Japanese and Spanish are shown when the server has their files (the catalog lists them under `languages`)
+let LANGS = ['en', 'ru', 'ja', 'es'];
 
 /** Saves and settings, kept in the browser (docs/engine-spec.md, Saves, For the port). */
 const storage = {
@@ -1173,13 +1173,11 @@ async function start(card) {
   for (const d of Object.values(catalog.languages || {})) for (const [kind, sizes] of Object.entries(d.only)) Object.assign(catalog.pictures[kind], sizes);
   assets.setSizes(catalog.pictures); // with the sizes of the pictures only another language has, just added
   assets.setLanguages(catalog.languages);
-  if (!catalog.languages?.ja) { // the server hasn't the PS2 edition's files
-    LANGS = LANGS.filter((l) => l !== 'ja');
-    if (lang === 'ja') {
-      lang = 'en';
-      assets.setLang(lang);
-      document.documentElement.lang = lang;
-    }
+  LANGS = LANGS.filter((l) => (l !== 'ja' || catalog.languages?.ja) && (l !== 'es' || catalog.languages?.es));
+  if (!LANGS.includes(lang)) {
+    lang = 'en';
+    assets.setLang(lang);
+    document.documentElement.lang = lang;
   }
   renderer.setLang(lang);
   const env = {
@@ -1270,7 +1268,7 @@ const catalogReady = fetch(at('/api/catalog/en')).then((r) => {
   if (!r.ok) throw new Error(`the server answered ${r.status} for the catalog`);
   return r.json();
 });
-const available = catalogReady.then((c) => LANGS.filter((l) => l !== 'ja' || c.languages?.ja));
+const available = catalogReady.then((c) => LANGS.filter((l) => (l !== 'ja' || c.languages?.ja) && (l !== 'es' || c.languages?.es)));
 initFront({
   lang,
   available,

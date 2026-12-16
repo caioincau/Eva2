@@ -10,6 +10,7 @@ import { parseScript } from './script-parser.mjs';
 import { applyScriptFixes } from './script-fixes.mjs';
 import { fitPicture, hasPs2, openPs2, ps2Dir } from './ps2.mjs';
 import { editsFile, hasPsp, openPsp, pspFile, readEdits } from './psp.mjs';
+import { esDir, hasSpanish, openSpanish } from './spanish.mjs';
 import { ARCHIVE_FOLDERS, fileName } from '../public/js/site-paths.js';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,7 +21,7 @@ const DOWNLOADS = path.join(os.homedir(), 'Downloads');
 // PS2 edition's text (server/japanese.mjs) and the original pictures (JA_PICTURES, below), when the PS2 files are
 // there.
 export const LANGS = ['en', 'ru'];
-export const SHOWN_LANGS = ['en', 'ru', 'ja'];
+export const SHOWN_LANGS = ['en', 'ru', 'ja', 'es'];
 
 /**
  * The pictures Japanese has its own of: the 14 the English patch translated (npm run compare-pictures,
@@ -145,7 +146,7 @@ export const PACK_DIR = process.env.GOS2_PICTURES_2X_DIR || path.join(PROJECT_RO
 export const PACKED_ARCHIVES = ['event', 'FACE', 'imgfrm'];
 const bytesOf = (pic) => Buffer.from(pic.rgba.buffer, pic.rgba.byteOffset, pic.rgba.byteLength);
 
-export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyDir(l)])), japaneseDir = ps2Dir(), packDir = PACK_DIR, englishFile = pspFile()) {
+export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyDir(l)])), japaneseDir = ps2Dir(), packDir = PACK_DIR, englishFile = pspFile(), spanishDir = esDir()) {
   const copies = {};
   for (const [lang, dir] of Object.entries(dirs)) copies[lang] = openCopy(lang, dir);
   const pictures = new LruCache(200);
@@ -211,6 +212,30 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     return pspProblem;
   };
 
+  let esScripts;
+  let esProblem = null;
+  /**
+   * The Spanish scripts (server/spanish.mjs), opened when first asked for, or null without the files. Files that are
+   * there and can't be read are null too, said once, as with the PS2 edition's above.
+   */
+  const spanish = () => {
+    if (esScripts !== undefined) return esScripts;
+    esScripts = null;
+    if (!hasSpanish(spanishDir)) return esScripts;
+    try {
+      esScripts = openSpanish(spanishDir);
+    } catch (err) {
+      esProblem = `The Spanish scripts in ${spanishDir} can't be read (${err.message})`;
+      console.error(`${esProblem}: going on without Spanish`);
+    }
+    return esScripts;
+  };
+  /** Why there is no Spanish though its files are there, or null. */
+  const spanishProblem = () => {
+    spanish();
+    return esProblem;
+  };
+
   const copy = (lang) => {
     const c = copies[lang];
     if (!c) throw new Error(`no ${lang} copy`);
@@ -227,6 +252,7 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
    * are the English copy's, but for JA_PICTURES.
    */
   function picture(lang, archive, name) {
+    if (lang === 'es') return picture('en', archive, name);
     if (lang === 'ja') {
       const stem = name.replace(/\.[^.]+$/, '').toLowerCase();
       const en = entry('en', archive, name);
@@ -276,13 +302,13 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
    */
   function packedPicture(lang, archive, name) {
     if (!packDir || !PACKED_ARCHIVES.includes(archive)) return null;
-    const e = entry(lang === 'ja' ? 'en' : lang, archive, name);
+    const e = entry(lang === 'ja' || lang === 'es' ? 'en' : lang, archive, name);
     if (!e) return null;
     const stem = e.stem.toLowerCase();
     let from = 'en';
     if (lang === 'ja') {
       if (archive === 'event' && JA_PICTURES.includes(stem) && japanese()) from = 'ja';
-    } else if (lang !== 'en' && copies.en) {
+    } else if (lang !== 'en' && lang !== 'es' && copies.en) {
       const k = `${lang}/${archive}/${stem}`;
       let same = sameAsEnglish.get(k);
       if (same === undefined) {
@@ -364,5 +390,5 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     }]));
   }
 
-  return { copies, japanese, japaneseProblem, psp, englishProblem, entry, picture, picturePng, packedPicture, sound, soundWav, script, info, catalog };
+  return { copies, japanese, japaneseProblem, psp, englishProblem, spanish, spanishProblem, entry, picture, picturePng, packedPicture, sound, soundWav, script, info, catalog };
 }

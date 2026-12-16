@@ -411,6 +411,41 @@ for (const lang of Object.keys(EXPECTED)) {
     unchecked = ' Japanese was not checked: the PS2 edition\'s files are not there.';
     console.log('Routes: info, script, img, frm, face and audio answer; no Japanese (the PS2 edition\'s files are not there).');
   }
+  // Spanish, when its scripts are there: the English copy's pictures and sound, and the English scripts carrying their Spanish lines.
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gos2-verify-es-'));
+    fs.writeFileSync(path.join(dir, 't1101.json'), 'not json');
+    const said = [];
+    const error = console.error;
+    console.error = (s) => said.push(String(s));
+    try {
+      const lame = createStore(undefined, undefined, null, undefined, dir);
+      assert.equal(respond(lame, '/api/catalog/en').status, 200);
+      assert.equal(JSON.parse(respond(lame, '/api/catalog/en').body).languages.es, undefined);
+      assert.equal(respond(lame, '/api/script/es/t1101').status, 404);
+      assert.match(lame.spanishProblem(), /can't be read/);
+      assert.equal(said.length, 1);
+    } finally {
+      console.error = error;
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  assert.equal(store.spanishProblem(), null);
+  if (store.spanish()) {
+    png('/api/img/es/DAI1', 800, 436);
+    png('/api/frm/es/syspnl01', 232, 145);
+    assert.deepEqual(get('/api/img/es/dai1').body, get('/api/img/en/dai1').body, 'es dai1: the English copy\'s');
+    assert.equal(get('/api/audio/es/BIRDS').status, 200);
+    const es = JSON.parse(get('/api/script/es/t1101').body);
+    assert.equal(es.stem, 't1101');
+    assert.ok(Object.values(es.lines.es).some((e) => e.args?.some((a) => a.text.includes('Asuka:'))), 'es t1101: Asuka speaks');
+    const catalog = JSON.parse(get('/api/catalog/en').body);
+    assert.deepEqual(catalog.languages.es, { differ: { event: [], imgfrm: [] }, only: { event: {}, imgfrm: {} } });
+    console.log('Routes: Spanish answers with the Spanish lines and the English copy\'s pictures and sound.');
+  } else {
+    unchecked += ' Spanish was not checked: the Spanish scripts are not there.';
+    console.log('Routes: no Spanish (the Spanish scripts are not there).');
+  }
 }
 
 // ---- the server itself, over HTTP: what a browser may keep, and what is sent packed ----

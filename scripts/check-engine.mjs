@@ -16,6 +16,7 @@ import { evaluate, splitAssignment } from '../public/js/core/expr.js';
 import { TextWindow } from '../public/js/core/text-window.js';
 import { cellsOf } from '../public/js/core/charset.js';
 import { japaneseLines } from '../server/japanese.mjs';
+import { spanishLines } from '../server/spanish.mjs';
 import { Motion, S } from '../public/js/core/motion.js';
 import { Stage } from '../public/js/core/stage.js';
 import { LOOPS } from '../public/js/core/loops.js';
@@ -120,6 +121,28 @@ if (store.japanese()) {
     scrolls += w.scrolled;
   }
   check('text layout ja: wraps and scrolls, and the longest print in the 250-cell ring', same({ wraps, scrolls }, { wraps: 1077, scrolls: 0 }) && longest <= 250, JSON.stringify({ wraps, scrolls, longest }));
+}
+if (store.spanish()) {
+  let wraps = 0;
+  let scrolls = 0;
+  let longest = 0;
+  for (const stem of [...store.copies.en.scripts.keys()].sort()) {
+    const { es } = spanishLines(store, stem);
+    const w = new TextWindow('es');
+    store.script('en', stem).instructions.forEach((i, k) => {
+      if (i.op !== 'command') return;
+      if (i.word === 'text.open' || i.word === 'text.clear') w.clear();
+      else if (i.word === 'print') {
+        const text = (es[k]?.args || i.args).map((a) => (a.type === 2 ? a.text : a.type === 1 ? '1' : '1 ')).join('');
+        longest = Math.max(longest, cellsOf(text, 'es').length);
+        w.add(text);
+        w.reveal(-1);
+      }
+    });
+    wraps += w.wraps;
+    scrolls += w.scrolled;
+  }
+  check('text layout es: longest print in the 250-cell ring', longest <= 250, JSON.stringify({ wraps, scrolls, longest }));
 }
 
 {

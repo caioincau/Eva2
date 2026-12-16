@@ -53,7 +53,15 @@ function shadowOf(real, script) {
   // what only shows, sounds or waits does nothing here: no line reads it back, and a scene's lines then run from one
   // pick to the next in a frame or two
   for (const word of game.handlers.keys()) if (QUIET.has(word.split('.')[0])) game.handlers.set(word, () => {});
-  return { game, clock, hit };
+  const realSelect = { select: game.handlers.get('select'), 'select.ic': game.handlers.get('select.ic') };
+  // during the search, choices only need their item count; the four languages' labels are read once for the winning path
+  const fastSelect = (e) => {
+    game.select.open(Array(e.ins.args.length).fill(''), e.ins.word === 'select.ic');
+    game.setWait(null, 1);
+  };
+  game.handlers.set('select', fastSelect);
+  game.handlers.set('select.ic', fastSelect);
+  return { game, clock, hit, realSelect };
 }
 
 const wordBefore = (game) => game.program?.ins[game.pc - 1]?.ins.word;
@@ -189,7 +197,7 @@ const hasBar = (game) => game.program.ins.some((e) => e.stem === game.program.st
  * Looks ahead from where `real` stands. Resolves to one of:
  *   { kind: 'story' }   nothing to pick before the story goes on
  *   { kind: 'choice' }  a choice of the story's own, which is the player's
- *   { kind: 'steps', steps: [{ verb: 0–2 or -1, items: [{ k, en, ru, ja }] }], to }  the picks, in order (k: the item's
+ *   { kind: 'steps', steps: [{ verb: 0–2 or -1, items: [{ k, en, ru, ja, es }] }], to }  the picks, in order (k: the item's
  *                       place in its choice); `to` is the script they lead to
  *                       `rough: true` when the fewest picks were not found in time and the rougher way is given
  *   { kind: 'none' }    no way on found within the search's bounds
@@ -199,7 +207,7 @@ const hasBar = (game) => game.program.ins.some((e) => e.stem === game.program.st
 export async function findHint(real, { script, budget = 4000, pause = () => new Promise((r) => setTimeout(r)), fewest: wanted = true }) {
   if (!real.program) return { kind: 'none' };
   const shadow = shadowOf(real, script);
-  const { game, hit } = shadow;
+  const { game, hit, realSelect } = shadow;
   const start = real.forkState();
   // a pick the real game waits on is opened again by running its line again
   const waiting = real.inFrames && ((real.select.state !== 0 && PICK_WORDS.has(wordBefore(real))) || (real.bar.state !== 0 && wordBefore(real) === 'command.select'));
@@ -241,7 +249,6 @@ export async function findHint(real, { script, budget = 4000, pause = () => new 
         goTo(node.place);
         if (run(shadow) !== node.kind) continue;
         const count = node.kind === 'bar' ? VERBS : game.select.items.length;
-        const texts = node.kind === 'select' ? game.select.texts : null;
         for (let k = 0; k < count; k++) {
           if (Date.now() - slice > SLICE_MS) {
             if (Date.now() > deadline) return { timeout: true };
@@ -255,7 +262,7 @@ export async function findHint(real, { script, budget = 4000, pause = () => new 
           // a step is a bar pick and the choices it opens
           const step = node.kind === 'bar'
             ? { verb: k, items: [] }
-            : { verb: node.open.verb, items: [...node.open.items, { k, ...Object.fromEntries(Object.entries(texts).map(([l, list]) => [l, list[k]])) }] };
+            : { verb: node.open.verb, items: [...node.open.items, k] };
           const steps = [...(node.kind === 'bar' ? node.steps : node.steps.slice(0, -1)), step];
           choose(shadow, node.kind, k);
           const result = run(shadow);
@@ -283,7 +290,27 @@ export async function findHint(real, { script, budget = 4000, pause = () => new 
   if (node.open) node.steps = [node.open];
   learn(node.place);
   const root = node;
-  const answer = (found) => ({ kind: 'steps', steps: found.steps.filter((s) => s.verb >= 0 || s.items.length), to: found.load });
+  const answer = (found) => {
+    game.handlers.set('select', realSelect.select);
+    game.handlers.set('select.ic', realSelect['select.ic']);
+    goTo(root.place);
+    const steps = [];
+    for (const s of found.steps.filter((x) => x.verb >= 0 || x.items.length)) {
+      if (s.verb >= 0) {
+        run(shadow);
+        choose(shadow, 'bar', s.verb);
+      }
+      const items = [];
+      for (const k of s.items) {
+        run(shadow);
+        const texts = game.select.texts;
+        items.push({ k, ...Object.fromEntries(Object.entries(texts).map(([l, list]) => [l, list[k]])) });
+        choose(shadow, 'select', k);
+      }
+      steps.push({ verb: s.verb, items });
+    }
+    return { kind: 'steps', steps, to: found.load };
+  };
   // a way on, a leg at a time
   let rough = null;
   for (let leg = 0; leg < MAX_LEGS && !rough; leg++) {

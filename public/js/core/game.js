@@ -21,7 +21,7 @@ import { EXE_COMMANDS, MERGED_SCRIPT, NAME_ARGS } from './commands.js';
 
 export { FRAME_MS } from './timing.js';
 /** The languages shown: the English scripts run in each, a line carrying the others' text (server/line-map.mjs). */
-export const LANGS = ['en', 'ru', 'ja'];
+export const LANGS = ['en', 'ru', 'ja', 'es'];
 const OTHER_LANGS = LANGS.filter((l) => l !== 'en');
 export const STALL = 'stall';
 export const PAUSE = 'pause'; // env.beforeLine held the line back

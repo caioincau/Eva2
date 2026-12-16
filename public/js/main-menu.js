@@ -16,6 +16,7 @@ const LABELS = {
   en: ['START', 'LOAD', 'ALBUM', 'SETTINGS'],
   ru: ['СТАРТ', 'ЗАГРУЗКА', 'АЛЬБОМ', 'НАСТРОЙКИ'],
   ja: ['開始', '読込', 'アルバム', '設定'],
+  es: ['EMPEZAR', 'CARGAR', 'ÁLBUM', 'AJUSTES'],
 };
 // starbase is 444 × 600. Insert one more bay at the seam below Album.
 const PITCH = 148, W = 444, H = 600 + PITCH;
@@ -25,7 +26,7 @@ const AT_TITLE = new Set(['start', 'tsystem']); // the scripts the menu and Load
 // ms: the menu going once Load's panel has closed for good. Closed by its own box the script is back at the menu
 // in some 220 ms (`wait 6`), well inside `after`; a load waits 2.5 s on black, the end of the game 0.5 s and a line.
 const FADE = { after: 400, over: 500 };
-const TITLES = { en: 'MAIN MENU', ru: 'ГЛАВНОЕ МЕНЮ', ja: 'メインメニュー' };
+const TITLES = { en: 'MAIN MENU', ru: 'ГЛАВНОЕ МЕНЮ', ja: 'メインメニュー', es: 'MENÚ PRINCIPAL' };
 export const menuTitle = lang => TITLES[lang];
 
 /**
@@ -306,7 +307,7 @@ function title(g, layout, lang, logo) {
   for (const x of [-246, 134]) g.fillRect(x, -99, 112, 2);
   line('EVANGELION', 0, 5, 116, 505);
   g.fillRect(-246, 15, 492, 3);
-  const name = { en: 'Girlfriend of Steel', ru: 'Стальная подружка', ja: '鋼鉄のガールフレンド' }[lang];
+  const name = { en: 'Girlfriend of Steel', ru: 'Стальная подружка', ja: '鋼鉄のガールフレンド', es: 'Girlfriend of Steel' }[lang];
   line(name, -46, 78, lang === 'ja' ? 40 : 58, 394, SERIF, ivory, lang !== 'ja');
   line('2', 192, 85, 86, 52, SERIF, '#ff503d', true);
   line('nd', 233, 52, 32, 36, SERIF, '#ff503d', true);
@@ -433,7 +434,7 @@ function extendCase(renderer, base, scenes) {
   g.fillStyle = '#494638';
   g.textAlign = 'center';
   g.font = 'bold 28px ' + SERIF;
-  g.fillText({ en: 'MENU', ru: 'МЕНЮ', ja: 'メニュー' }[renderer.lang], 119, 57, 107);
+  g.fillText({ en: 'MENU', ru: 'МЕНЮ', ja: 'メニュー', es: 'MENÚ' }[renderer.lang], 119, 57, 107);
 
   // Span both old labels with one photograph. Preserve the four original
   // screw heads and enamel border by widening just the centre of each frame.

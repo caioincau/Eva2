@@ -58,7 +58,7 @@ export function columnsOf(text, lang) {
 }
 
 /** Columns a line holds: 41, or 38 on the Russian exe (0x413089). */
-export const LINE_COLUMNS = { en: 41, ru: 38, ja: 41 };
+export const LINE_COLUMNS = { en: 41, ru: 38, ja: 41, es: 41 };
 
 /** Characters that may hang past the end of a line (`KINSOKU` in girl02.ini, the same in both copies). */
 export const KINSOKU = ['、', '。', '」'];

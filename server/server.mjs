@@ -47,9 +47,10 @@ function languages(store) {
     const sizes = store.catalog('ru').pictures[base];
     ru.only[base] = Object.fromEntries((d[base].onlyRu || []).map(stem).map((n) => [n, sizes[n] ?? sizes[Object.keys(sizes).find((k) => k.toLowerCase() === n)]]));
   }
-  if (!store.japanese()) return { ru };
-  const ja = { differ: { event: JA_PICTURES, imgfrm: LETTERED }, only: { event: {}, imgfrm: {} } };
-  return { ru, ja };
+  const out = { ru };
+  if (store.japanese()) out.ja = { differ: { event: JA_PICTURES, imgfrm: LETTERED }, only: { event: {}, imgfrm: {} } };
+  if (store.spanish()) out.es = { differ: { event: [], imgfrm: [] }, only: { event: {}, imgfrm: {} } };
+  return out;
 }
 
 const json = (obj, status = 200) => ({ status, type: MIME['.json'], body: Buffer.from(JSON.stringify(obj)) });
@@ -74,7 +75,8 @@ export function respond(store, pathname) {
     const c = store.catalog(parts[1]);
     return json(parts[1] === 'en' ? { ...c, languages: languages(store) } : c);
   }
-  if (parts.length !== 3 || !SHOWN_LANGS.includes(lang) || !(lang === 'ja' ? store.japanese() : store.copies[lang])) return notFound(pathname);
+  const hasLang = lang === 'ja' ? store.japanese() : lang === 'es' ? store.spanish() : store.copies[lang];
+  if (parts.length !== 3 || !SHOWN_LANGS.includes(lang) || !hasLang) return notFound(pathname);
   if (route === 'script') {
     const parsed = lang === 'ru' ? store.script(lang, name) : scriptWithLines(store, name);
     return parsed ? json(parsed) : notFound(`script ${name}`);
@@ -86,7 +88,7 @@ export function respond(store, pathname) {
     return png ? { status: 200, type: 'image/png', body: png } : notFound(`picture ${name}`);
   }
   if (route === 'audio') {
-    const wav = store.soundWav(lang === 'ja' ? 'en' : lang, name);
+    const wav = store.soundWav(lang === 'ja' || lang === 'es' ? 'en' : lang, name);
     return wav ? { status: 200, type: 'audio/wav', body: wav } : notFound(`sound ${name}`);
   }
   return notFound(pathname);
