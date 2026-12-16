@@ -1167,7 +1167,7 @@ async function start(card) {
   release('pause');
   if (!audio.ctx) assets.audioContext = audio.start(OWN_RATE ? undefined : 0);
   if (!holds.size) audio.resume();
-  // the English copy's catalog serves all three: sizes and lengths are the same in both copies,
+  // the English copy's catalog serves every language: sizes and lengths are the same in both copies,
   // and `languages` lists the pictures Russian and Japanese have their own of, with the two only Russian has
   catalog = await catalogReady;
   for (const d of Object.values(catalog.languages || {})) for (const [kind, sizes] of Object.entries(d.only)) Object.assign(catalog.pictures[kind], sizes);

@@ -3,6 +3,7 @@
 // takes, per copy.
 //   en: Shift-JIS. A character is one cell, one column if it is one byte (ASCII, half-width katakana), else two.
 //   ja: the same: the English copy's exe is the Japanese one, so Japanese lays out as the original does.
+//   es: the same as en, so an accented letter, ñ, ¿ or ¡ counts two columns; its scripts are wrapped for that.
 //   ru: Windows-1251 on test03_ru.exe. The cell split still pairs a byte in the Shift-JIS lead range with the
 //       byte after it; the layout then draws each byte as a letter in a column of its own.
 // `@c` and `@n` are codes; `@` before anything else takes a cell and shows nothing.

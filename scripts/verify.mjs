@@ -12,6 +12,7 @@ import { EXE_COMMANDS, MERGED_SCRIPT, NAME_ARGS } from '../public/js/core/comman
 import { createStore, PACK_DIR, PACKED_ARCHIVES } from '../server/store.mjs';
 import http from 'node:http';
 import zlib from 'node:zlib';
+import { misfit } from '../server/spanish.mjs';
 import { respond, startServer } from '../server/server.mjs';
 import { SOUND_RATE } from '../public/js/audio.js';
 import { spawnSync } from 'node:child_process';
@@ -412,9 +413,10 @@ for (const lang of Object.keys(EXPECTED)) {
     console.log('Routes: info, script, img, frm, face and audio answer; no Japanese (the PS2 edition\'s files are not there).');
   }
   // Spanish, when its scripts are there: the English copy's pictures and sound, and the English scripts carrying their Spanish lines.
-  {
+  // Files that can't be read, or don't fit the English scripts, leave the other languages as they were.
+  for (const [file, problem] of [['not json', /can't be read/], ['{"instructions":[]}', /don't fit/]]) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gos2-verify-es-'));
-    fs.writeFileSync(path.join(dir, 't1101.json'), 'not json');
+    fs.writeFileSync(path.join(dir, 't1101.json'), file);
     const said = [];
     const error = console.error;
     console.error = (s) => said.push(String(s));
@@ -423,12 +425,20 @@ for (const lang of Object.keys(EXPECTED)) {
       assert.equal(respond(lame, '/api/catalog/en').status, 200);
       assert.equal(JSON.parse(respond(lame, '/api/catalog/en').body).languages.es, undefined);
       assert.equal(respond(lame, '/api/script/es/t1101').status, 404);
-      assert.match(lame.spanishProblem(), /can't be read/);
+      assert.equal(respond(lame, '/api/script/en/t1101').status, 200);
+      assert.match(lame.spanishProblem(), problem);
       assert.equal(said.length, 1);
     } finally {
       console.error = error;
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  }
+  {
+    const english = store.copies.en.scripts;
+    const spanishWith = (change) => new Map([...english].map(([stem, { parsed }]) => [stem, { instructions: stem === 't1101' ? change([...parsed.instructions]) : parsed.instructions }]));
+    assert.equal(misfit(spanishWith((list) => list), english), null);
+    assert.match(misfit(spanishWith((list) => list.slice(1)), english), /^t1101\.json has \d+ instructions/);
+    assert.match(misfit(spanishWith((list) => [...list.slice(1), list[0]]), english), /^t1101\.json has another instruction/);
   }
   assert.equal(store.spanishProblem(), null);
   if (store.spanish()) {

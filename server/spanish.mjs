@@ -50,6 +50,23 @@ export function openSpanish(dir = esDir()) {
   return { dir: from, scripts };
 }
 
+/**
+ * Why `scripts` can't be laid over the English ones (`english`: Map<stem, { parsed }>), or null. Lines are paired by
+ * index, so each English script needs a Spanish one with the same instructions in the same places: one that is off
+ * by a line would show its text at the wrong moments.
+ */
+export function misfit(scripts, english) {
+  for (const [stem, { parsed }] of english) {
+    const E = parsed.instructions;
+    const S = scripts.get(stem)?.instructions;
+    if (!S) return `there is no ${stem}.json`;
+    if (S.length !== E.length) return `${stem}.json has ${S.length} instructions, the English ${E.length}`;
+    const off = E.find((x, i) => S[i]?.op !== x.op || (!isTextAssign(x) && S[i].word !== x.word));
+    if (off) return `${stem}.json has another instruction at line ${off.line}`;
+  }
+  return null;
+}
+
 const cache = new WeakMap();
 
 /** Every English script's Spanish lines, built once per store; null without the Spanish scripts. */
@@ -59,9 +76,7 @@ function buildAll(store) {
   const maps = new Map();
   for (const [stem] of store.copies.en.scripts) {
     const E = store.script('en', stem).instructions;
-    const S = sp.scripts.get(stem)?.instructions;
-    if (!S) throw new Error(`Spanish script ${stem}.json not found in ${sp.dir}`);
-    if (S.length !== E.length) throw new Error(`Spanish script ${stem}.json has ${S.length} instructions, English has ${E.length}`);
+    const S = sp.scripts.get(stem).instructions; // there, and as long: the store has seen that they fit (misfit)
     const es = {};
     const lost = [];
     for (let i = 0; i < E.length; i++) {

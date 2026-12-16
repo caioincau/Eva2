@@ -2,15 +2,17 @@
 //   GET /api/info                 what each copy holds
 //   GET /api/catalog/:lang        every picture's size and every sound's length (JSON); English's also says which
 //                                 pictures Russian and Japanese have their own of (languages, below)
-//   GET /api/script/:lang/:name   a parsed script (JSON); an English one carries its Russian and Japanese lines
-//                                 (line-map.mjs, japanese.mjs), and so does a Japanese one: Japanese runs English's
+//   GET /api/script/:lang/:name   a parsed script (JSON); an English one carries its Russian, Japanese and Spanish
+//                                 lines (line-map.mjs, japanese.mjs, spanish.mjs), and is what Japanese and Spanish
+//                                 are sent too: they run English's
 //   GET /api/img/:lang/:name      a picture from `event` (PNG), or the upscaled one packed for it (WebP, twice
 //                                 the size the catalog gives: store.mjs, PACK_DIR)
 //   GET /api/frm/:lang/:name      a picture from `imgfrm`, the menus' art (PNG)
 //   GET /api/face/:lang/:name     a portrait from `FACE` (PNG, or packed as `event`'s are)
 //   GET /api/audio/:lang/:name    a sound from mpi1/mpi2 (WAV)
-// :lang is en, ru or ja. Japanese's files are the English copy's, but for the 14 original pictures it has its own
-// of (store.mjs, JA_PICTURES); without the PS2 files, ja is not served.
+// :lang is en, ru, ja or es. Japanese's files are the English copy's, but for the 14 original pictures it has its
+// own of (store.mjs, JA_PICTURES); without the PS2 files, ja is not served. Spanish's files are all the English
+// copy's; without the Spanish scripts, es is not served.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -36,6 +38,7 @@ const MIME = {
  * The pictures each other language has its own of: those whose pixels differ from the English copy's (npm run
  * compare-pictures, data/picture-differences.json), by archive, and those only it has, with their sizes. Japanese's:
  * the PS2 originals, and the menu art the page letters in English (lettering.js), which Japanese shows as it is.
+ * Spanish's: none.
  */
 function languages(store) {
   const file = path.join(PROJECT_ROOT, 'data', 'picture-differences.json');

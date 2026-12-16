@@ -1,5 +1,5 @@
 // The title screen, guide and language switches. The page's HTML holds
-// the English, so it reads before any script runs; the other two are set over it from FRONT_WORDS.
+// the English, so it reads before any script runs; the other languages are set over it from FRONT_WORDS.
 //
 // The tabs are the ARIA pattern worked by hand: one tab in the Tab order, Left / Right / Home / End move between
 // them and select as they go, and each tab's panel is the element its aria-controls names. The panel not shown is

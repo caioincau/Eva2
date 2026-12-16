@@ -10,7 +10,7 @@ import { parseScript } from './script-parser.mjs';
 import { applyScriptFixes } from './script-fixes.mjs';
 import { fitPicture, hasPs2, openPs2, ps2Dir } from './ps2.mjs';
 import { editsFile, hasPsp, openPsp, pspFile, readEdits } from './psp.mjs';
-import { esDir, hasSpanish, openSpanish } from './spanish.mjs';
+import { esDir, hasSpanish, misfit, openSpanish } from './spanish.mjs';
 import { ARCHIVE_FOLDERS, fileName } from '../public/js/site-paths.js';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,7 +19,7 @@ const DOWNLOADS = path.join(os.homedir(), 'Downloads');
 // Each copy's folder: GOS2_EN_DIR / GOS2_RU_DIR, else game-data/en or game-data/ru in the project, else where the
 // copies were unpacked. Japanese is not a copy of its own: it runs the English copy with the
 // PS2 edition's text (server/japanese.mjs) and the original pictures (JA_PICTURES, below), when the PS2 files are
-// there.
+// there. Nor is Spanish: it runs the English copy with its own text (server/spanish.mjs), when that is there.
 export const LANGS = ['en', 'ru'];
 export const SHOWN_LANGS = ['en', 'ru', 'ja', 'es'];
 
@@ -135,7 +135,7 @@ function openCopy(lang, dir) {
   return { lang, dir, archives, fds, sounds, soundDirs, inBoth, scripts, originals, fixes };
 }
 
-/** Both copies, and the PS2 edition's Japanese if its files are there. `dirs` defaults to copyDir() for each. */
+/** Both copies, with the PS2 edition's Japanese and the Spanish if their files are there. `dirs`: copyDir() for each. */
 // The upscaled pictures (npm run pack-pictures): GOS2_PICTURES_2X_DIR, else game-data/pictures-2x in the project.
 // Each is a WebP twice as wide and as tall as the picture it stands for, at <lang>/<event|face>/<name>.webp, sent
 // in that picture's place; the catalog still gives the game's own sizes, which is how the page knows one from the
@@ -216,18 +216,22 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
   let esProblem = null;
   /**
    * The Spanish scripts (server/spanish.mjs), opened when first asked for, or null without the files. Files that are
-   * there and can't be read are null too, said once, as with the PS2 edition's above.
+   * there and can't be read, or don't fit the English scripts, are null too, said once, as with the PS2 edition's
+   * above: every language's scripts are served with their Spanish lines, and would all fail with them.
    */
   const spanish = () => {
     if (esScripts !== undefined) return esScripts;
     esScripts = null;
     if (!hasSpanish(spanishDir)) return esScripts;
     try {
-      esScripts = openSpanish(spanishDir);
+      const opened = openSpanish(spanishDir);
+      const why = misfit(opened.scripts, copy('en').scripts);
+      if (why) esProblem = `The Spanish scripts in ${spanishDir} don't fit the English ones (${why})`;
+      else esScripts = opened;
     } catch (err) {
       esProblem = `The Spanish scripts in ${spanishDir} can't be read (${err.message})`;
-      console.error(`${esProblem}: going on without Spanish`);
     }
+    if (esProblem) console.error(`${esProblem}: going on without Spanish`);
     return esScripts;
   };
   /** Why there is no Spanish though its files are there, or null. */
@@ -249,7 +253,7 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
 
   /**
    * A picture from `archive` ('event', 'FACE', 'imgfrm'), decoded: { width, height, rgba }, or null. Japanese's
-   * are the English copy's, but for JA_PICTURES.
+   * are the English copy's, but for JA_PICTURES, and Spanish's all are.
    */
   function picture(lang, archive, name) {
     if (lang === 'es') return picture('en', archive, name);

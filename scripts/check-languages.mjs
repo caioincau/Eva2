@@ -26,6 +26,9 @@
 //      Japanese name, the same for every line of that English name (a check on the unvoiced lines' pairing). Played in Japanese, every route is the English's, at the same
 //      lines and times. Then 3, 4 and 5 for Japanese: switches through Russian and Japanese and back, switches to
 //      Japanese that stay, and saves across Japanese, with saves from before it showing English in it.
+//   7. Spanish, when its scripts are there (server/spanish.mjs): every English text line has its Spanish, and only
+//      text lines do, with the English's variables and number of items; the routes are the English's, as for
+//      Japanese; and 3, 4 and 5 for Spanish, with saves from before it showing English in it.
 //   node scripts/check-languages.mjs [--seeds 2] [--frames 20000]
 import { createStore } from '../server/store.mjs';
 import { lineMap, align, isText, isTextAssign } from '../server/line-map.mjs';
@@ -350,8 +353,8 @@ const memory = () => {
 };
 /**
  * Saves made in one language and loaded in another, from each of `setters` once a line set a text variable whose
- * texts differ. `old`: the save is made as a save from before Japanese, its text variables in English and Russian
- * only; loaded in Japanese, they show the English, and switched to Russian, the Russian.
+ * texts differ. `old`: the save is made as a save from before Japanese and Spanish, its text variables in English
+ * and Russian only; loaded in either, they show the English, and switched to Russian, the Russian.
  */
 function savesAcross(pairs, setters, { old = false } = {}) {
   let loads = 0;
@@ -381,11 +384,11 @@ function savesAcross(pairs, setters, { old = false } = {}) {
           for (const [name, both] of saved) {
             const v = g.vars.get(name)?.value;
             const want = old && (to === 'ja' || to === 'es') ? both.en : both[to];
-            if (v !== want) fail(`${start}, saved in ${from}${old ? ' (before Japanese)' : ''}, loaded in ${to}: ${name} is ${JSON.stringify(v)}, not ${JSON.stringify(want)}`);
+            if (v !== want) fail(`${start}, saved in ${from}${old ? ' (with English and Russian only)' : ''}, loaded in ${to}: ${name} is ${JSON.stringify(v)}, not ${JSON.stringify(want)}`);
           }
           if (old) {
             g.setLang('ru');
-            for (const [name, both] of saved) if (g.vars.get(name)?.value !== both.ru) fail(`${start}, saved before Japanese, loaded in ${to}, switched to Russian: ${name} is ${JSON.stringify(g.vars.get(name)?.value)}, not ${JSON.stringify(both.ru)}`);
+            for (const [name, both] of saved) if (g.vars.get(name)?.value !== both.ru) fail(`${start}, saved with English and Russian only, loaded in ${to}, switched to Russian: ${name} is ${JSON.stringify(g.vars.get(name)?.value)}, not ${JSON.stringify(both.ru)}`);
             g.setLang(to);
           }
           return false;

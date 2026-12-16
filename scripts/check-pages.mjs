@@ -7,7 +7,7 @@
 // files), and the copy's files are read and decoded from the folder itself: the build's cache has no part in it.
 //   info, catalogs, scripts   the same bytes, in every language the server answers in
 //   pictures                  the server's PNG and the copy's WebP decoded: the same size and the same pixels, for
-//                             every picture of every archive in English, Russian and Japanese; where the server
+//                             every picture of every archive in every language; where the server
 //                             sends an upscaled picture (a WebP, from npm run pack-pictures), the same bytes
 //   sound                     the server's WAV and the copy's file decoded: a FLAC the same samples; an Opus file
 //                             the same channels, its length within 5 ms and its level within 1 dB

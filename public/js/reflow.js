@@ -1,9 +1,9 @@
 // The text window's lines, wrapped for the letters they are drawn in.
 //
 // The original draws every letter in a cell of one width, and its window holds 41 of them to a line (38 in the
-// Russian copy). The English and Russian scripts are written for that: each line of a paragraph is ended by hand
-// (`@n`) where the next word would pass the 41st cell. The port's letters are a present-day face's, each as wide as
-// it is, and a line of 38 of them ends two thirds of the way across the window. So for those two languages the
+// Russian copy). The English, Russian and Spanish scripts are written for that: each line of a paragraph is ended by
+// hand (`@n`) where the next word would pass the 41st cell. The port's letters are a present-day face's, each as wide as
+// it is, and a line of 38 of them ends two thirds of the way across the window. So for those languages the
 // window's rows are put back into the paragraphs they were written as and wrapped again by the width the letters
 // have. Japanese is left as the original lays it out: its letters are widened to the original's cells (render.js),
 // and a full line fills the window.

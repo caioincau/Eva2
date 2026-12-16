@@ -2,7 +2,8 @@
 //   1. Expressions: the engine reads left to right (with * / % first); every expression in the scripts gives
 //      the same truth as C precedence would, except the known typo lines.
 //   2. Text layout: replaying every print in file order gives the spec's wrap and scroll counts; Japanese's (the
-//      PS2 edition's text on the English scripts, when its files are there) wraps and never scrolls.
+//      PS2 edition's text on the English scripts, when its files are there) wraps and never scrolls. Spanish's,
+//      when its scripts are there, has the counts it had when it was added.
 //   3. Motions, frames and fades: the curves, time tables and bmp.overlap lengths the spec works out.
 //   4. The slice, played headless: tinit → start → t1100 → t1101 → t1102 with no errors, missing files or
 //      commands not done; Esc skips; Load and Album come back to the start panel.
@@ -142,7 +143,7 @@ if (store.spanish()) {
     wraps += w.wraps;
     scrolls += w.scrolled;
   }
-  check('text layout es: longest print in the 250-cell ring', longest <= 250, JSON.stringify({ wraps, scrolls, longest }));
+  check('text layout es: wraps and scrolls, and the longest print in the 250-cell ring', same({ wraps, scrolls }, { wraps: 25, scrolls: 1 }) && longest <= 250, JSON.stringify({ wraps, scrolls, longest }));
 }
 
 {

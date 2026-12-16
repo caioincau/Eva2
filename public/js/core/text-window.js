@@ -25,7 +25,7 @@ export class TextWindow {
     this.pending = [];
     this.wraps = 0; // running totals, for checks
     this.scrolled = 0;
-    this.history = []; // what each print added since the window opened, in each language: [{ en, ru }]
+    this.history = []; // what each print added since the window opened, in each language: [{ en, ru, ja, es }]
     this.clear();
   }
 
@@ -33,7 +33,7 @@ export class TextWindow {
   clear() {
     this.lines = [[]];
     // The rows gone off the top since the window was last cleared, the oldest first. The original has no use for
-    // them. The port wraps English and Russian again for the width their letters have (reflow.js), and a line of
+    // them. The port wraps all but Japanese again for the width their letters have (reflow.js), and a line of
     // five of the original's rows is four or fewer then: it is shown whole, from these (render.js, textRows).
     this.gone = [];
     this.row = 0;
@@ -73,7 +73,7 @@ export class TextWindow {
 
   /**
    * Keeps what a print added in each language, for relayout, until the window opens again. A long record starts
-   * again at a print that clears the window in both languages (`@c`), well behind where typing is.
+   * again at a print that clears the window in every language (`@c`), well behind where typing is.
    */
   remember(both) {
     this.history.push(both);
@@ -86,7 +86,7 @@ export class TextWindow {
   /**
    * The window in another language (the port's language switch): its text laid out again from the start of the
    * record, in that language's columns. Typing stands as far through the same print as it was, by share of its
-   * cells; switched back to a language shown since anything was typed (L goes through all three), it stands
+   * cells; switched back to a language shown since anything was typed (L goes through them all), it stands
    * exactly where it was in it.
    */
   relayout(lang) {

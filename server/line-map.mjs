@@ -108,8 +108,9 @@ export function lineMap(store, stem) {
 }
 
 /**
- * An English script with its Russian lines, its Japanese ones when the PS2 files are there (japanese.mjs), and the
- * PSP translation's English when the PSP file is (english.mjs), as the page and the headless player load it.
+ * An English script with its Russian lines, its Japanese ones when the PS2 files are there (japanese.mjs), its
+ * Spanish ones when the Spanish scripts are (spanish.mjs), and the PSP translation's English when the PSP file is
+ * (english.mjs), as the page and the headless player load it.
  */
 export function scriptWithLines(store, stem) {
   const parsed = store.script('en', stem);
@@ -121,7 +122,7 @@ export function scriptWithLines(store, stem) {
   const en = englishLines(store, stem)?.en;
   if (!en || !Object.keys(en).length) return { ...parsed, lines };
   // English is the PSP translation's text (english.mjs), put in the instructions themselves: they are what the
-  // page shows in English. A line Russian or Japanese took from the Windows English, having none of its own that
+  // page shows in English. A line another language took from the Windows English, having none of its own that
   // differs, keeps that.
   const own = (x) => (x.op === 'assign' ? { expr: x.expr } : { args: x.args });
   for (const l of Object.keys(lines)) {

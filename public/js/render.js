@@ -199,7 +199,7 @@ export class Renderer {
     }
     // Japanese is laid out on the window's columns, and the original drew a two-column character 30 px wide (a
     // 15 px average width: docs/engine-spec.md, Text Window, Pixels): its letters are widened to that, as the
-    // original's were, so a full line fills the window as it did. English and Russian keep their own widths.
+    // original's were, so a full line fills the window as it did. The other languages keep their own widths.
     this.measurer.font = `${TEXT_FONT}px ${this.family}`;
     this.textScale = lang === 'ja' ? JA_CHAR_PX / this.measurer.measureText('あ').width : 1;
     this.measurer.font = `${ITEM_FONT}px ${this.family}`;
@@ -722,12 +722,12 @@ export class Renderer {
   }
 
   /**
-   * What each of the text window's rows shows: the game's own rows, or for English and Russian those rows wrapped
+   * What each of the text window's rows shows: the game's own rows, or for all but Japanese those rows wrapped
    * again for the width their letters have (reflow.js). `g` has the text's font set.
    *
    * The original's window holds four rows, and a fifth sends the first off its top: "Shinji: The population has
    * been" was gone by the time his line ended, and so was his name. Wrapped again, those five rows are four lines.
-   * So for the two languages wrapped again, the rows gone off the top since the window was cleared (`text.gone`)
+   * So for the languages wrapped again, the rows gone off the top since the window was cleared (`text.gone`)
    * are wrapped with those still on it, and the window shows the last four lines of that: all of a line that fits
    * it, and of a longer one as much as it holds, a line going off the top as a fifth begins. `most`: the lines
    * there is room for, more than the window's four where they are drawn on the picture with no window (BARE_ROWS).

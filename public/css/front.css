@@ -86,9 +86,10 @@
   paint-order: stroke fill;
 }
 .title-art sup { font-size: 0.47em; vertical-align: 0.79em; margin-left: 0.055em; }
-/* The title is lettered three times, and the page's language shows one. Russian is the name the Russian copy's
-   window has, Стальная подружка 2. Japanese is set in Mincho, whose letters fill their squares: smaller, with
-   room between its lines, and under it the English name where the other two have the Japanese. */
+/* The title is lettered three times, and the page's language shows one (Spanish, the English). Russian is the
+   name the Russian copy's window has, Стальная подружка 2. Japanese is set in Mincho, whose letters fill their
+   squares: smaller, with room between its lines, and under it the English name where the other two have the
+   Japanese. */
 .title-art { display: none; }
 html:lang(en) .title-art[data-title="en"],
 html:lang(es) .title-art[data-title="en"],
