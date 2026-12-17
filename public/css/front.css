@@ -199,7 +199,7 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
   border-left: 10px solid var(--gold);
   border-right: 0;
 }
-.choices a::after {
+.choices a::after, .games a::after {
   flex: none;
   width: 16px;
   height: 16px;
@@ -270,17 +270,18 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
 .langs button:active { translate: 0 2px; }
 
 /* Keep the guide tabs and close switch in reach while the text scrolls. */
-#guide {
+:is(#guide, #more) {
   color: var(--ivory);
   width: min(780px, 95vw);
   max-width: none;
   max-height: none;
   padding: 16px 22px 24px;
 }
-#guide::backdrop { background: #0a0407bc; }
+#more { width: min(560px, 95vw); }
+:is(#guide, #more)::backdrop { background: #0a0407bc; }
 .rail, .tabs { display: flex; align-items: center; gap: 6px; }
 .rail { justify-content: space-between; margin-bottom: 12px; }
-.rail button {
+.rail :is(button, h2) {
   min-height: 44px;
   padding: 0 22px;
   background: linear-gradient(#f8f5e6, #c6c6af);
@@ -291,7 +292,9 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
   border-color: white #34342e #34342e white;
   box-shadow: 0 0 0 1px #38392c;
 }
-.rail button[aria-selected="true"] {
+/* The Play more window's title is drawn as its one tab. */
+.rail h2 { display: flex; align-items: center; margin: 0; }
+.rail :is(button[aria-selected="true"], h2) {
   color: var(--gold);
   background: #15140e;
   border-color: #111 #cdceb7 #cdceb7 #111;
@@ -337,6 +340,33 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
 .panel-body a:is(:hover, :focus-visible) { color: var(--ivory); }
 .panel-body a:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .panel-body .source { margin: 0; }
+/* The other games: a row each, its name over a line about it, with the menu's arrow for a link to another site. */
+.games {
+  margin: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  max-height: calc(94dvh - 108px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--gold) #211c13;
+}
+.games li { margin: 0; }
+.games li > a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: 12px 16px;
+  color: var(--ivory);
+  text-decoration: none;
+  border: 1px solid #543712;
+  background: #ffa11c0d;
+}
+.games a::after { content: ""; grid-area: 1 / 2 / 3; }
+.games :is(strong, span) { grid-column: 1; }
+.games strong { color: var(--gold); font: bold 1.2em/1.25 var(--serif); text-transform: uppercase; }
+.games li > a:is(:hover, :focus-visible) { border-color: var(--gold); background: #ffa11c26; }
 .hows { display: grid; gap: 24px; }
 .keys { width: 100%; border-collapse: collapse; }
 .keys th, .keys td { padding: 7px 0; text-align: left; vertical-align: top; }
@@ -391,8 +421,8 @@ html:lang(ja) .title-art[data-title="ja"] { display: block; }
   #language-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .langs button { min-height: 46px; min-width: 0; font-size: clamp(10.5px, 2.9vw, 15px); padding-inline: 3px; }
   .vents { height: 10px; width: 100px; bottom: 9px; }
-  #guide { padding: 13px 12px 16px; }
-  .rail button[role="tab"] { padding-inline: clamp(6px, 2vw, 13px); font-size: 15px; }
+  :is(#guide, #more) { padding: 13px 12px 16px; }
+  .rail :is(button[role="tab"], h2) { padding-inline: clamp(6px, 2vw, 13px); font-size: 15px; }
   .keys th, .keys td { display: block; width: auto; padding: 0 0 6px; }
   .keys th { padding-top: 6px; }
 }
@@ -426,7 +456,7 @@ html:lang(ru) .front {
 }
 /* The guide's three tabs and its close switch in 320 to 370 px. */
 @media (max-width: 370px) {
-  #guide { width: calc(100vw - 8px); padding-inline: 8px; }
+  :is(#guide, #more) { width: calc(100vw - 8px); padding-inline: 8px; }
   .rail, .tabs { gap: 3px; }
   .rail button[role="tab"] { padding-inline: 4px; font-size: 14px; }
   .rail .close-guide { width: 40px; }

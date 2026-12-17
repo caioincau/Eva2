@@ -42,7 +42,7 @@
         <button type="button" data-guide="tab-controls" aria-haspopup="dialog" data-t="controls">Controls</button>
         <button type="button" data-guide="tab-about" aria-haspopup="dialog" data-t="tabAbout">About</button>
         <button type="button" data-guide="tab-download" aria-haspopup="dialog" data-t="dlTitle">Download</button>
-        <a href="https://ayanami.date/" data-t="firstGame">Play first game</a>
+        <button type="button" id="play-more" aria-haspopup="dialog" data-t="more">Play more</button>
       </div>
       <div class="langs" role="group" aria-labelledby="language-title">
         <div id="language-title" data-t="langLabel">Language</div>
@@ -129,6 +129,20 @@
             </table>
           </div>
         </div>
+      </div>
+    </dialog>
+
+    <!-- The other two games, on sites of their own (github.com/waifwu/EvaSecret, github.com/waifwu/Eva). -->
+    <dialog id="more" class="chassis" aria-labelledby="more-title">
+      <div class="rail">
+        <h2 id="more-title" data-t="more">Play more</h2>
+        <button type="button" class="close-guide" aria-label="Close" data-t-label="close">×</button>
+      </div>
+      <div class="screen">
+        <ul class="panel-body games">
+          <li><a href="https://secret.ayanami.date/"><strong data-t="secretName">Secret of Evangelion</strong> <span data-t="secretAbout">The 2006 PlayStation 2 game, in English, Spanish and Japanese.</span></a></li>
+          <li><a href="https://ayanami.date/"><strong data-t="firstName">Girlfriend of Steel</strong> <span data-t="firstAbout">The first game’s 2006 Special Edition, in English, Russian, Spanish and Japanese.</span></a></li>
+        </ul>
       </div>
     </dialog>
   </main>

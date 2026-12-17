@@ -70,7 +70,12 @@ function initMenu(front) {
       tab.focus({ preventScroll: true });
     });
   }
-  guide.querySelector('.close-guide').addEventListener('click', () => guide.close());
+  const more = front.querySelector('#more');
+  front.querySelector('#play-more').addEventListener('click', () => {
+    more.showModal();
+    more.querySelector('a').focus({ preventScroll: true });
+  });
+  for (const close of front.querySelectorAll('.close-guide')) close.addEventListener('click', () => close.closest('dialog').close());
   const menu = front.querySelector('.console');
   menu.addEventListener('keydown', event => {
     const button = event.target;
