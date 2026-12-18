@@ -394,8 +394,11 @@ export class Renderer {
     });
     const p = pix.data;
     const q = mpix.data;
+    // Grey within 2: a browser that guards against fingerprinting (Brave, Safari's private windows, Firefox) reads
+    // a canvas back with its channels a unit or so apart. Every mask the game has is either exactly grey or has
+    // channels 8 or more apart, so none changes side; the choice box, which draws only a grey one, keeps its frame.
     let grey = true;
-    for (let i = 0; i < q.length && grey; i += 4) if (q[i] !== q[i + 1] || q[i] !== q[i + 2]) grey = false;
+    for (let i = 0; i < q.length && grey; i += 4) if (Math.max(q[i], q[i + 1], q[i + 2]) - Math.min(q[i], q[i + 1], q[i + 2]) > 2) grey = false;
     let out;
     if (grey) {
       for (let i = 0; i < p.length; i += 4) p[i + 3] = 255 - q[i];
