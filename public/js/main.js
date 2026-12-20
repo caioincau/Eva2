@@ -55,6 +55,7 @@ const SKIP_SPEED = 2;
 const SKIP_MOST = 8; // game frames a display frame while a held skip catches up, at most
 const LONG_PRESS_MS = 500;
 const SWIPE_PX = 70;
+const SWIPE_HINT_MS = 6000; // how long the hint of the swipe stays up
 // Japanese and Spanish are shown when the server has their files (the catalog lists them under `languages`)
 let LANGS = ['en', 'ru', 'ja', 'es'];
 
@@ -119,6 +120,7 @@ const notices = document.getElementById('notices');
 const pauseButton = document.getElementById('pause-button');
 const fullButton = document.getElementById('full-button');
 const importInput = document.getElementById('import-file');
+const swipeHint = document.getElementById('swipe-hint');
 
 // ---- reports: errors and notices show on the page as well as in the console ----
 const seen = new Set();
@@ -151,6 +153,27 @@ function say(text, ms = 2500) {
   said = p;
   if (ms) setTimeout(() => p.remove(), ms);
   return p;
+}
+
+/**
+ * The first scene has begun: on a touch screen the swipe that opens the Pause Panel is told at the top, under the two
+ * tabs. Only on the site, not in the port's apps. It goes by itself, or as the panel opens.
+ */
+let swipeHintTimer = 0;
+function hintSwipe() {
+  if (inApp || !touching()) return;
+  const p = document.createElement('p');
+  p.textContent = wordsOf(lang).notes.swipe;
+  swipeHint.replaceChildren(p);
+  clearTimeout(swipeHintTimer);
+  swipeHintTimer = setTimeout(dropSwipeHint, SWIPE_HINT_MS);
+}
+function dropSwipeHint() {
+  clearTimeout(swipeHintTimer);
+  const p = swipeHint.firstElementChild;
+  if (!p) return;
+  p.classList.add('leaving');
+  swipeHintTimer = setTimeout(() => p.remove(), 300); // its fade (css/site.css)
 }
 
 // ---- the clock: real time that stops while the page is hidden or the Pause Panel is open ----
@@ -255,6 +278,7 @@ function openPause(instant = false, root = 'main') {
   // not while the game's first files are coming either: there is no menu yet to open it over
   if (!game || !game.program || game.ended || panel.active) return;
   stopSkip();
+  dropSwipeHint();
   menuHold = game.startPanel.presence(game) > 0; // the main menu is up, under Load's panel too
   hold('pause');
   panel.open(instant || calm.matches, root);
@@ -619,6 +643,7 @@ function look() {
   const at = `${x}|${s}`;
   if (at !== stageBox.dataset.strip) {
     stageBox.dataset.strip = at;
+    stageBox.style.setProperty('--tabs', `${STRIP.h * s}px`); // the hint of the swipe stands under them (css/site.css)
     for (const [button, b] of [[pauseButton, STRIP.pause], [fullButton, STRIP.full]]) {
       Object.assign(button.style, { left: `${x + b.x * s}px`, top: `${b.y * s}px`, width: `${b.w * s}px`, height: `${b.h * s}px` });
     }
@@ -1107,6 +1132,7 @@ function loop(real) {
     if (!introduced && isStory(game.program?.stem)) { // the tabs show themselves once, over the first scene and not the start panel
       introduced = true;
       strip.show(4000);
+      hintSwipe();
     }
     const over = panel.active ? null : stripHit();
     const dial = panel.active && panel.dialAt(forPanel({ pointer }).pointer);

@@ -174,7 +174,7 @@ body.playing #stage { display: grid; }
   bottom: calc(var(--in-bottom) + 96px);
   font-size: 15px;
 }
-#notices p {
+#notices p, #swipe-hint p {
   margin: 0;
   max-width: 100%;
   padding: 0.3em 0.8em;
@@ -184,5 +184,26 @@ body.playing #stage { display: grid; }
   color: var(--amber);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+/* what a swipe down does, said at the top as the first scene begins (js/main.js, hintSwipe), under the two tabs, which
+   show themselves then too. It comes down, the way the finger is to go. Taps on it are the game's. */
+#swipe-hint {
+  position: absolute;
+  top: calc(max(var(--in-top), var(--tabs, 0px)) + 8px);
+  left: calc(var(--in-left) + 12px);
+  right: calc(var(--in-right) + 12px);
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  font-size: 15px;
+  text-align: center;
+}
+#swipe-hint p { transition: opacity 300ms ease-out, translate 300ms ease-out; }
+#swipe-hint p.leaving { opacity: 0; translate: 0 -24px; }
+@starting-style {
+  #swipe-hint p { opacity: 0; translate: 0 -24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #swipe-hint p { transition: none; }
 }
 #notices p.error, #notices p.missing { border-color: #ff7a5c; color: #ffd9cf; background: #3d0f05; }

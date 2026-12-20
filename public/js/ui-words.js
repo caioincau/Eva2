@@ -44,6 +44,7 @@ const WORDS = {
       badFile: 'Import failed. Check the file and browser storage.', noLog: 'No lines yet.', unread: 'Not yet played', skipping: 'Skipping. A click stops it.',
       auto: ['Auto-advance off', 'Auto-advance on'], noJump: 'This point has not been played yet.', loading: 'Loading…',
       title: 'Not during the start panel.', noFull: 'This browser does not allow full screen here.',
+      swipe: 'Swipe down to open the Pause Panel.',
     },
     hint: {
       now: 'NOW', story: 'Nothing to pick here: the scene goes on by itself.', choice: 'This choice is yours. The flowchart shows where the story branches.',
@@ -97,6 +98,7 @@ const WORDS = {
       badFile: 'Ошибка импорта. Проверьте файл и хранилище браузера.', noLog: 'Строк пока нет.', unread: 'Ещё не пройдено', skipping: 'Пропуск. Щелчок останавливает.',
       auto: ['Автопереход выключен', 'Автопереход включён'], noJump: 'Это место ещё не пройдено.', loading: 'Загрузка…',
       noFull: 'Этот браузер не разрешает здесь полный экран.',
+      swipe: 'Смахните вниз, чтобы открыть панель паузы.',
       title: 'На стартовой панели недоступно.',
     },
     hint: {
@@ -151,6 +153,7 @@ const WORDS = {
       badFile: '読み込めませんでした。ファイルとブラウザの空き容量を確認してください。', noLog: 'まだ文章がありません。', unread: '未プレイ', skipping: 'スキップ中。クリックで止まります。',
       auto: ['オート：OFF', 'オート：ON'], noJump: 'この場面はまだプレイしていません。', loading: '読み込み中…',
       noFull: 'このブラウザではここで全画面にできません。',
+      swipe: '下にスワイプするとポーズパネルが開きます。',
       title: 'スタートパネルでは使えません。',
     },
     hint: {
@@ -205,6 +208,7 @@ const WORDS = {
       badFile: 'Error al importar. Comprueba el archivo y el almacenamiento del navegador.', noLog: 'Todavía no hay líneas.', unread: 'Aún no jugado', skipping: 'Saltando. Un clic lo detiene.',
       auto: ['Autoavance desactivado', 'Autoavance activado'], noJump: 'Todavía no has llegado a este punto.', loading: 'Cargando…',
       title: 'No disponible en el menú principal.', noFull: 'Este navegador no permite la pantalla completa aquí.',
+      swipe: 'Desliza hacia abajo para abrir el Panel de pausa.',
     },
     hint: {
       now: 'AHORA', story: 'Aquí no hay nada que elegir: la escena continúa sola.', choice: 'Esta elección es tuya. El esquema muestra dónde se ramifica la historia.',
