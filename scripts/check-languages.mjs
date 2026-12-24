@@ -29,11 +29,13 @@
 //   7. Spanish, when its scripts are there (server/spanish.mjs): every English text line has its Spanish, and only
 //      text lines do, with the English's variables and number of items; the routes are the English's, as for
 //      Japanese; and 3, 4 and 5 for Spanish, with saves from before it showing English in it.
+//   8. Portuguese, when its line maps are there (server/portuguese.mjs): the same as Spanish.
 //   node scripts/check-languages.mjs [--seeds 2] [--frames 20000]
 import { createStore } from '../server/store.mjs';
 import { lineMap, align, isText, isTextAssign } from '../server/line-map.mjs';
 import { japaneseLines, JA_PAIRED } from '../server/japanese.mjs';
 import { spanishLines } from '../server/spanish.mjs';
+import { portugueseLines } from '../server/portuguese.mjs';
 import { STRING } from '../server/script-parser.mjs';
 import { play } from './headless-player.mjs';
 import { TextWindow } from '../public/js/core/text-window.js';
@@ -159,7 +161,7 @@ function typedOut(t) {
 }
 
 const EVERY = 5;
-const NAMES = { en: 'English', ru: 'Russian', ja: 'Japanese', es: 'Spanish' };
+const NAMES = { en: 'English', ru: 'Russian', ja: 'Japanese', es: 'Spanish', pt: 'Portuguese' };
 /**
  * Switches after every 5th print, each script's first and every choice of a run in English, through `cycle`'s
  * languages in turn and back to English: the window and choice in each as a run in it all along has them.
@@ -383,7 +385,7 @@ function savesAcross(pairs, setters, { old = false } = {}) {
           g.loadSave(0);
           for (const [name, both] of saved) {
             const v = g.vars.get(name)?.value;
-            const want = old && (to === 'ja' || to === 'es') ? both.en : both[to];
+            const want = old && (to === 'ja' || to === 'es' || to === 'pt') ? both.en : both[to];
             if (v !== want) fail(`${start}, saved in ${from}${old ? ' (with English and Russian only)' : ''}, loaded in ${to}: ${name} is ${JSON.stringify(v)}, not ${JSON.stringify(want)}`);
           }
           if (old) {
@@ -579,6 +581,71 @@ else if (!store.spanish()) {
   const old = savesAcross([['en', 'es'], ['ru', 'es']], setters, { old: true });
   console.log(`   Saves loaded across Spanish with text variables set: ${sv.loads}, in ${[...sv.loadedIn].join(' ')}; saves from before Spanish loaded in it: ${old.loads}, their text variables in English, and in Russian after a switch`);
   if (!sv.loads || !old.loads) fail('no save with text variables set was loaded in or from Spanish');
+}
+
+// ---- 8. Portuguese, the Portuguese line maps on the English scripts (server/portuguese.mjs) ----
+if (store.portugueseProblem()) fail(`8. Portuguese: ${store.portugueseProblem()}`);
+else if (!store.portuguese()) {
+  console.log('8. Portuguese: the Portuguese lines are not there (server/portuguese.mjs, ptDir), so the page offers no Portuguese; not checked');
+  unchecked += ' Portuguese was not checked: the Portuguese lines are not there.';
+} else {
+  let ptLines = 0;
+  const shape = (args) => JSON.stringify(args.filter((a) => a.type !== STRING).map((a) => [a.type, a.text.toLowerCase()]));
+  for (const [stem] of store.copies.en.scripts) {
+    const m = portugueseLines(store, stem);
+    const E = store.script('en', stem).instructions;
+    if (m.lost.length) fail(`${stem}: text lines with no Portuguese: ${m.lost.join(' ')}`);
+    for (const k of Object.keys(m.pt).map(Number).sort((a, b) => a - b)) {
+      const e = m.pt[k];
+      const x = E[k];
+      const where = `${stem}:${x.line}`;
+      if (!isText(x)) {
+        fail(`${where}: Portuguese on a line that isn't text (${x.word || x.op})`);
+        continue;
+      }
+      ptLines++;
+      if (isTextAssign(x)) {
+        if (e.expr === undefined) fail(`${where}: a text assignment with no Portuguese expression`);
+        continue;
+      }
+      if (x.word === 'print' ? shape(e.args) !== shape(x.args) : e.args.length !== x.args.length) {
+        fail(`${where}: Portuguese ${x.word} ${JSON.stringify(e.args.map((a) => a.text))}, English ${JSON.stringify(x.args.map((a) => a.text))}`);
+      }
+    }
+  }
+  console.log(`8. Portuguese: ${ptLines} text lines with their Portuguese, every one of ${textLines} but the ${textLines - ptLines} that print a text variable`);
+
+  let ptEvents = 0;
+  for (const start of starts) {
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      const a = record({ lang: 'en', pickSeed: seed, start, lines: true }, ownStageRandom);
+      const b = record({ lang: 'pt', pickSeed: seed, start }, ownStageRandom);
+      for (const kind of ['error', 'missing', 'unhandled']) for (const s of b.out.reports[kind] || []) fail(`${start} seed ${seed}, in Portuguese: ${kind} ${s}`);
+      const n = Math.min(a.events.length, b.events.length);
+      for (let k = 0; k < n; k++) {
+        const x = a.events[k];
+        const y = b.events[k];
+        const same = x.kind === y.kind && x.stem === y.stem && (x.kind === 'wait' ? x.v === y.v : x.kind === 'choice' ? x.v.split(' / ').length === y.v.split(' / ').length : x.at === y.at);
+        if (same) continue;
+        fail(`from ${start}, seed ${seed}, event ${k}: English gives ${x.kind} ${JSON.stringify(x.v)} in ${x.stem} (${x.at}), Portuguese ${y.kind} ${JSON.stringify(y.v)} in ${y.stem} (${y.at})`);
+        break;
+      }
+      ptEvents += n;
+    }
+  }
+  console.log(`   The same routes as in English: ${ptEvents} texts, choices and waits from ${starts.length} starts × ${SEEDS} seeds, at the same lines and with the same waits`);
+
+  const cycle = [...(store.japanese() ? ['ru', 'ja'] : ['ru']), ...(store.spanish() ? ['es'] : []), 'pt'];
+  const sw = switchesMidScene(cycle);
+  console.log(`   Switches mid-scene: ${sw.switches} after a print in ${sw.switchedIn.size} scripts, ${sw.choiceSwitches} at a choice, each through ${cycle.map((l) => NAMES[l]).join(', ')} and back`);
+  const st = staysIn('pt');
+  console.log(`   Switches that stay: ${st.stays}; the window as in Portuguese all along at ${st.windowsCompared} of them (${st.midTyping} while text typed), then ${st.stayEvents} events the same; ${st.stayStrings} with text variables set before the switch`);
+  const setters = starts.filter((k) => Object.values(portugueseLines(store, k).pt).some((e) => e.expr) && store.script('en', k).instructions.some(isTextAssign));
+  const pairs = [['en', 'pt'], ['pt', 'en'], ['ru', 'pt'], ['pt', 'ru'], ...(store.japanese() ? [['ja', 'pt'], ['pt', 'ja']] : []), ...(store.spanish() ? [['es', 'pt'], ['pt', 'es']] : [])];
+  const sv = savesAcross(pairs, setters);
+  const old = savesAcross([['en', 'pt'], ['ru', 'pt']], setters, { old: true });
+  console.log(`   Saves loaded across Portuguese with text variables set: ${sv.loads}, in ${[...sv.loadedIn].join(' ')}; saves from before Portuguese loaded in it: ${old.loads}, their text variables in English, and in Russian after a switch`);
+  if (!sv.loads || !old.loads) fail('no save with text variables set was loaded in or from Portuguese');
 }
 
 if (failed) {

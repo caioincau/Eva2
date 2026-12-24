@@ -3,7 +3,8 @@
 //      the same truth as C precedence would, except the known typo lines.
 //   2. Text layout: replaying every print in file order gives the spec's wrap and scroll counts; Japanese's (the
 //      PS2 edition's text on the English scripts, when its files are there) wraps and never scrolls. Spanish's,
-//      when its scripts are there, has the counts it had when it was added.
+//      when its scripts are there, has the counts it had when it was added. Portuguese's, when its maps are
+//      there, keeps every print inside the 250-cell ring.
 //   3. Motions, frames and fades: the curves, time tables and bmp.overlap lengths the spec works out.
 //   4. The slice, played headless: tinit → start → t1100 → t1101 → t1102 with no errors, missing files or
 //      commands not done; Esc skips; Load and Album come back to the start panel.
@@ -18,6 +19,7 @@ import { TextWindow } from '../public/js/core/text-window.js';
 import { cellsOf } from '../public/js/core/charset.js';
 import { japaneseLines } from '../server/japanese.mjs';
 import { spanishLines } from '../server/spanish.mjs';
+import { portugueseLines } from '../server/portuguese.mjs';
 import { Motion, S } from '../public/js/core/motion.js';
 import { Stage } from '../public/js/core/stage.js';
 import { LOOPS } from '../public/js/core/loops.js';
@@ -144,6 +146,28 @@ if (store.spanish()) {
     scrolls += w.scrolled;
   }
   check('text layout es: wraps and scrolls, and the longest print in the 250-cell ring', same({ wraps, scrolls }, { wraps: 25, scrolls: 1 }) && longest <= 250, JSON.stringify({ wraps, scrolls, longest }));
+}
+if (store.portuguese()) {
+  let wraps = 0;
+  let scrolls = 0;
+  let longest = 0;
+  for (const stem of [...store.copies.en.scripts.keys()].sort()) {
+    const { pt } = portugueseLines(store, stem);
+    const w = new TextWindow('pt');
+    store.script('en', stem).instructions.forEach((i, k) => {
+      if (i.op !== 'command') return;
+      if (i.word === 'text.open' || i.word === 'text.clear') w.clear();
+      else if (i.word === 'print') {
+        const text = (pt[k]?.args || i.args).map((a) => (a.type === 2 ? a.text : a.type === 1 ? '1' : '1 ')).join('');
+        longest = Math.max(longest, cellsOf(text, 'pt').length);
+        w.add(text);
+        w.reveal(-1);
+      }
+    });
+    wraps += w.wraps;
+    scrolls += w.scrolled;
+  }
+  check('text layout pt: the longest print in the 250-cell ring', longest <= 250, JSON.stringify({ wraps, scrolls, longest }));
 }
 
 {

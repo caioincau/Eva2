@@ -1,0 +1,502 @@
+{
+ "44": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Você só faz assistir TV."
+   }
+  ]
+ },
+ "46": {
+  "args": [
+   {
+    "type": 2,
+    "text": " É tão divertido assim?"
+   }
+  ]
+ },
+ "49": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Deixa eu ver só essa parte."
+   }
+  ]
+ },
+ "52": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMan on TV: Soldado Fujitani,"
+   }
+  ]
+ },
+ "54": {
+  "args": [
+   {
+    "type": 2,
+    "text": " corre!"
+   }
+  ]
+ },
+ "56": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Se a Guarda Secreta pegar a gente,"
+   }
+  ]
+ },
+ "58": {
+  "args": [
+   {
+    "type": 2,
+    "text": " a gente vai ser executado!"
+   }
+  ]
+ },
+ "61": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cWoman on TV: Eu não consigo ir mais longe,"
+   }
+  ]
+ },
+ "63": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nMasatoshi-san."
+   }
+  ]
+ },
+ "65": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Por favor, me deixa pra trás e corre!"
+   }
+  ]
+ },
+ "77": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Nossa,"
+   }
+  ]
+ },
+ "79": {
+  "args": [
+   {
+    "type": 2,
+    "text": " essa atriz"
+   }
+  ]
+ },
+ "81": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é boa demais."
+   }
+  ]
+ },
+ "90": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Asuka, seu celular tá tocando."
+   }
+  ]
+ },
+ "93": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: É o seu, Shinji."
+   }
+  ]
+ },
+ "96": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hã?"
+   }
+  ]
+ },
+ "98": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O meu?"
+   }
+  ]
+ },
+ "107": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Alô."
+   }
+  ]
+ },
+ "111": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Aqui é Ayanami Rei."
+   }
+  ]
+ },
+ "117": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ah..."
+   }
+  ]
+ },
+ "119": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "121": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "123": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ...Boa noite."
+   }
+  ]
+ },
+ "127": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu"
+   }
+  ]
+ },
+ "129": {
+  "args": [
+   {
+    "type": 2,
+    "text": " tô na plataforma da estação agora."
+   }
+  ]
+ },
+ "133": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: O que foi...?"
+   }
+  ]
+ },
+ "137": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu"
+   }
+  ]
+ },
+ "139": {
+  "args": [
+   {
+    "type": 2,
+    "text": " fui assistir o Kaworu-kun no concerto hoje."
+   }
+  ]
+ },
+ "142": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Entendi..."
+   }
+  ]
+ },
+ "144": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "146": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "148": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@n...Como foi?"
+   }
+  ]
+ },
+ "151": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu me emocionei..."
+   }
+  ]
+ },
+ "153": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "155": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "157": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ...Eu queria"
+   }
+  ]
+ },
+ "159": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nque você tivesse tocado também."
+   }
+  ]
+ },
+ "162": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu"
+   }
+  ]
+ },
+ "164": {
+  "args": [
+   {
+    "type": 2,
+    "text": " tinha outros planos hoje."
+   }
+  ]
+ },
+ "167": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu queria ouvir a sua voz..."
+   }
+  ]
+ },
+ "169": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@n..."
+   }
+  ]
+ },
+ "171": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "176": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ...Eu me arrumei toda,"
+   }
+  ]
+ },
+ "178": {
+  "args": [
+   {
+    "type": 2,
+    "text": " sabia."
+   }
+  ]
+ },
+ "181": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Aposto que você tá linda."
+   }
+  ]
+ },
+ "184": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu"
+   }
+  ]
+ },
+ "186": {
+  "args": [
+   {
+    "type": 2,
+    "text": " quero que você veja o meu vestido..."
+   }
+  ]
+ },
+ "188": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "190": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@n..."
+   }
+  ]
+ },
+ "192": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "194": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "198": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Vou te esperar na catraca."
+   }
+  ]
+ },
+ "205": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ela desligou..."
+   }
+  ]
+ },
+ "208": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Quem era?"
+   }
+  ]
+ },
+ "211": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Era a Ayanami."
+   }
+  ]
+ },
+ "213": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Parece que ela tá na estação."
+   }
+  ]
+ },
+ "216": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Entendi..."
+   }
+  ]
+ },
+ "218": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "220": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "222": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "224": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nO que você vai fazer?"
+   }
+  ]
+ },
+ "226": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Ficar com a Asuka"
+   },
+   {
+    "type": 2,
+    "text": "Ir ver a Ayanami"
+   }
+  ]
+ }
+}

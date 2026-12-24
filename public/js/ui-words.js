@@ -1,7 +1,7 @@
-// The port's own words, in the four languages the game shows: the Pause Panel, the strip at the top edge, and the
+// The port's own words, in the languages the game shows: the Pause Panel, the strip at the top edge, and the
 // notices. The game's own words (its scripts and menu art) are not here.
 
-export const LANG_NAMES = { en: 'English', ru: 'Русский', ja: '日本語', es: 'Español' };
+export const LANG_NAMES = { en: 'English', ru: 'Русский', ja: '日本語', es: 'Español', pt: 'Português (BR)' };
 
 const WORDS = {
   en: {
@@ -221,6 +221,60 @@ const WORDS = {
     begin: { fresh: 'Nueva partida', continue: 'Continuar', ask: '¿Empezar una nueva partida o continuar?', from: 'Último guardado', none: 'Todavía no hay ninguna partida para continuar.' },
     log: { first: 'Inicio', earlier: 'Pág. ant.', later: 'Pág. sig.', last: 'Final', help: 'Desplázate para revisar los diálogos.' },
     foot: { back: 'Clic derecho o Esc para volver', backTouch: 'Mantén pulsado para volver', pages: 'Izquierda y derecha pasan de página', change: 'Izquierda y derecha cambian el ajuste', volume: 'Gira el dial por el arco o usa − y +.' },
+  },
+  pt: {
+    plate: 'PAINEL DE PAUSA',
+    albumPlate: 'ÁLBUM',
+    strip: { pause: 'Pausa', full: 'Tela cheia', window: 'Janela' },
+    pages: {
+      main: 'PAUSA', log: 'REGISTRO DE TEXTO', chapters: 'CAPÍTULOS', flow: 'FLUXOGRAMA', settings: 'AJUSTES', data: 'DADOS SALVOS', hint: 'DICA', confirm: 'CONFIRMAR', begin: 'COMEÇAR',
+    },
+    main: {
+      resume: 'Continuar', skip: 'Pular', save: 'Salvar rápido', load: 'Carregar rápido', hint: 'Dica', log: 'Registro',
+      chapters: 'Capítulos', flow: 'Fluxograma', settings: 'Ajustes', data: 'Dados salvos', title: 'Tela de título',
+    },
+    help: {
+      resume: 'Voltar ao jogo.', skip: 'Pular até a próxima escolha.', save: 'Salvar no espaço rápido.', load: 'Carregar o último salvamento rápido.',
+      hint: 'Ver como avançar a história.', log: 'Ler os diálogos anteriores.', chapters: 'Voltar a um capítulo já alcançado.',
+      flow: 'Ver as rotas que você percorreu.', settings: 'Ajustar idioma, texto, tela e som.',
+      data: 'Exportar ou importar seus salvamentos.', title: 'Sair do jogo para o painel inicial.',
+    },
+    settings: {
+      lang: 'Idioma', typing: 'Texto', auto: 'Avanço automático', font: 'Fonte', layout: 'Layout', full: 'Tela cheia',
+      voice: 'Vozes', music: 'Música', se: 'Efeitos sonoros', seShort: 'Efeitos',
+    },
+    values: {
+      on: 'Ligado', off: 'Desligado', typing: ['De uma vez', 'Letra a letra'], font: { sans: 'Sem serifa', serif: 'Com serifa', rounded: 'Arredondada' },
+      layout: { original: 'Original', wide: 'Amplo' },
+    },
+    data: {
+      export: 'Exportar', import: 'Importar', slots: 'Espaços', album: 'Álbum', empty: 'Vazio', saved: 'Salvo',
+      exportHelp: 'Baixar todos os salvamentos e ajustes em um arquivo JSON.', importHelp: 'Substituir salvamentos e ajustes correspondentes a partir de um arquivo.',
+    },
+    confirm: {
+      load: 'Carregar o salvamento rápido?', title: 'Voltar à tela de título?', jump: 'Voltar a este ponto?',
+      warning: 'O progresso não salvo será perdido.', yes: 'Sim', no: 'Não',
+    },
+    notes: {
+      saved: 'Salvamento rápido feito.', noSave: 'Ainda não há nada para salvar aqui.', noQuick: 'Não há salvamento rápido.', loaded: 'Salvamento rápido carregado.',
+      badSave: 'O salvamento rápido não corresponde a esta versão dos roteiros.', exported: 'Salvamentos gravados em um arquivo.', imported: 'Salvamentos carregados do arquivo.',
+      writeFailed: 'Falha ao salvar. Verifique o armazenamento do navegador.', startFailed: 'Não foi possível carregar o jogo. Recarregue a página e tente de novo.',
+      badFile: 'Falha ao importar. Verifique o arquivo e o armazenamento do navegador.', noLog: 'Ainda não há falas.', unread: 'Ainda não jogado', skipping: 'Pulando. Um clique interrompe.',
+      auto: ['Avanço automático desligado', 'Avanço automático ligado'], noJump: 'Este ponto ainda não foi jogado.', loading: 'Carregando…',
+      title: 'Indisponível no painel inicial.', noFull: 'Este navegador não permite tela cheia aqui.',
+      swipe: 'Deslize para baixo para abrir o Painel de pausa.',
+    },
+    hint: {
+      now: 'AGORA', story: 'Não há nada para escolher aqui: a cena segue sozinha.', choice: 'Esta escolha é sua. O fluxograma mostra onde a história se ramifica.',
+      searching: 'Procurando o caminho…', none: 'Não achei um caminho curto daqui. Tente de novo cada lugar e cada pessoa.',
+      steps: 'As poucas escolhas que fazem a história avançar:', stepsRough: 'Um caminho para avançar (pode haver um mais curto):', verbs: ['Olhar', 'Falar', 'Ir'], goes: 'a história avança',
+    },
+    route: { story: 'História', explore: 'Explorar', choice: 'Escolha', scene: 'Cena', card: 'Capítulo', current: 'Cena atual' },
+    flow: { chapter: ['Prefácio', 'Capítulo 1', 'Capítulo 2', 'Capítulo 3', 'Capítulo 4', 'Capítulo 5', 'Capítulo 6', 'Capítulo 7', 'Capítulo 8'], over: 'Fim de jogo', here: 'O jogo está aqui', end: 'Final' },
+    phone: { back: 'Voltar' },
+    begin: { fresh: 'Novo jogo', continue: 'Continuar', ask: 'Começar um novo jogo ou continuar?', from: 'Último salvamento', none: 'Ainda não há salvamento para continuar.' },
+    log: { first: 'Mais antigo', earlier: 'Pág. anterior', later: 'Pág. seguinte', last: 'Mais recente', help: 'Role para rever as falas.' },
+    foot: { back: 'Clique direito ou Esc volta', backTouch: 'Toque e segure para voltar', pages: 'Esquerda e direita viram a página', change: 'Esquerda e direita mudam o ajuste', volume: 'Gire o dial pelo arco ou use − e +.' },
   },
 };
 

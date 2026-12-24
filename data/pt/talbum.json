@@ -1,0 +1,26 @@
+{
+ "29": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cClique com o botão direito para parar."
+   }
+  ]
+ },
+ "32": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cClique com o botão esquerdo para fechar."
+   }
+  ]
+ },
+ "433": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cClique para mais Pen Pens."
+   }
+  ]
+ }
+}

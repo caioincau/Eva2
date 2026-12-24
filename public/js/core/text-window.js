@@ -25,7 +25,7 @@ export class TextWindow {
     this.pending = [];
     this.wraps = 0; // running totals, for checks
     this.scrolled = 0;
-    this.history = []; // what each print added since the window opened, in each language: [{ en, ru, ja, es }]
+    this.history = []; // what each print added since the window opened, in each language: [{ en, ru, ja, es, pt }]
     this.clear();
   }
 

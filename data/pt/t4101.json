@@ -1,0 +1,1030 @@
+{
+ "22": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a Estação Tóquio-3."
+   }
+  ]
+ },
+ "30": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "32": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Rua principal"
+   }
+  ]
+ },
+ "46": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a rua principal."
+   }
+  ]
+ },
+ "54": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "56": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Estação"
+   },
+   {
+    "type": 2,
+    "text": "Área de escritórios"
+   },
+   {
+    "type": 2,
+    "text": "Centro"
+   },
+   {
+    "type": 2,
+    "text": "Avenida"
+   }
+  ]
+ },
+ "70": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a área de escritórios de Tóquio-3."
+   }
+  ]
+ },
+ "78": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "80": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Rua principal"
+   }
+  ]
+ },
+ "94": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o centro."
+   }
+  ]
+ },
+ "102": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "104": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Rua principal"
+   }
+  ]
+ },
+ "118": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a avenida."
+   }
+  ]
+ },
+ "126": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "128": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Rua principal"
+   },
+   {
+    "type": 2,
+    "text": "Distrito comercial"
+   },
+   {
+    "type": 2,
+    "text": "Teatro Nacional de Música"
+   }
+  ]
+ },
+ "151": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o distrito comercial."
+   }
+  ]
+ },
+ "159": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "161": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Avenida"
+   },
+   {
+    "type": 2,
+    "text": "Cinema"
+   },
+   {
+    "type": 2,
+    "text": "Café com terraço"
+   }
+  ]
+ },
+ "175": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é um cinema."
+   }
+  ]
+ },
+ "183": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "185": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Distrito comercial"
+   }
+  ]
+ },
+ "199": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é um café com terraço."
+   }
+  ]
+ },
+ "207": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "209": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Distrito comercial"
+   }
+  ]
+ },
+ "225": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é o Teatro Nacional de Música."
+   }
+  ]
+ },
+ "233": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "235": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Saguão"
+   }
+  ]
+ },
+ "249": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é o saguão."
+   }
+  ]
+ },
+ "257": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "259": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de espera"
+   },
+   {
+    "type": 2,
+    "text": "Sala de concertos"
+   },
+   {
+    "type": 2,
+    "text": "Sair"
+   }
+  ]
+ },
+ "276": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é a sala de concertos."
+   }
+  ]
+ },
+ "284": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "286": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Saguão"
+   }
+  ]
+ },
+ "296": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é a catraca da Estação@nSengokuhara."
+   }
+  ]
+ },
+ "303": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Vamos pegar o trem até a Estação Tóquio-3."
+   }
+  ]
+ },
+ "318": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Tóquio-3～♪ A Estação Tóquio-3 está@nmuito lotada no momento."
+   }
+  ]
+ },
+ "336": {
+  "args": [
+   {
+    "type": 2,
+    "text": "*vrooooooooooooooom*"
+   }
+  ]
+ },
+ "349": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Nesta cidade"
+   }
+  ]
+ },
+ "351": {
+  "args": [
+   {
+    "type": 2,
+    "text": " há uma sala de@nconcertos onde jovens talentos se reúnem."
+   }
+  ]
+ },
+ "354": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSó de pensar em ficar de pé num palco de sala de@nconcertos meu coração dispara."
+   }
+  ]
+ },
+ "366": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Shinji-kun, meu estimado amigo,"
+   }
+  ]
+ },
+ "368": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu@nvalorizo este tempo caminhando com você"
+   }
+  ]
+ },
+ "370": {
+  "args": [
+   {
+    "type": 2,
+    "text": " do@nfundo do meu coração."
+   }
+  ]
+ },
+ "373": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cParece que o Kaworu-kun realmente se afeiçoou@na mim..."
+   }
+  ]
+ },
+ "385": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Você está nervoso?"
+   }
+  ]
+ },
+ "387": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Você parece tenso."
+   }
+  ]
+ },
+ "390": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOuvir você dizer isso me deixa ainda mais@nnervoso..."
+   }
+  ]
+ },
+ "402": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Se ao menos eu pudesse te abraçar,"
+   }
+  ]
+ },
+ "404": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu@npoderia te libertar dos seus medos."
+   }
+  ]
+ },
+ "407": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMas as pessoas iam ficar olhando. Isso seria@nconstrangedor..."
+   }
+  ]
+ },
+ "419": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Me arrumei hoje ansioso@npra ouvir você tocar, Shinji-kun."
+   }
+  ]
+ },
+ "422": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cObrigado. Vou me esforçar pra fazer uma@nboa apresentação."
+   }
+  ]
+ },
+ "434": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Ah, o Shinji-kun errante."
+   }
+  ]
+ },
+ "436": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nVocê se perdeu, não foi?"
+   }
+  ]
+ },
+ "439": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu só queria olhar a cidade..."
+   }
+  ]
+ },
+ "451": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: O que é projetado na tela@nprateada?"
+   }
+  ]
+ },
+ "453": {
+  "args": [
+   {
+    "type": 2,
+    "text": " A visão do diretor..."
+   }
+  ]
+ },
+ "455": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O olhar@nde tristeza de uma atriz..."
+   }
+  ]
+ },
+ "457": {
+  "args": [
+   {
+    "type": 2,
+    "text": " E os nomes@ndos sem nome..."
+   }
+  ]
+ },
+ "460": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Kaworu-kun deve ser do tipo que assiste@naos créditos finais inteiros..."
+   }
+  ]
+ },
+ "472": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Um café onde o amor cresce selvagem como@nmato,"
+   }
+  ]
+ },
+ "474": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e um homem e uma mulher compartilham a@npaixão,"
+   }
+  ]
+ },
+ "476": {
+  "args": [
+   {
+    "type": 2,
+    "text": " hm...?"
+   }
+  ]
+ },
+ "479": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu-kun, tem alguma garota de quem você gosta?"
+   }
+  ]
+ },
+ "483": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: A única pessoa por quem eu já@nsuspiirei é você, Shinji-kun."
+   }
+  ]
+ },
+ "486": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cObrigado..."
+   }
+  ]
+ },
+ "561": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ preciso amor pela arte pra construir algo@ntão esplêndido."
+   }
+  ]
+ },
+ "567": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ tão esplêndido que me faz sentir@npequeno, porém..."
+   }
+  ]
+ },
+ "579": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPessoas que vieram ouvir o concerto@nestão se encontrando aqui."
+   }
+  ]
+ },
+ "588": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAr moderadamente seco, e paredes projetadas@npra reverberação certa. Elas@nprometem um bom concerto."
+   }
+  ]
+ },
+ "602": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Vamos tocar nesta@nsala de concertos enorme?"
+   }
+  ]
+ },
+ "605": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Há 32 grupos de@nparticipantes."
+   }
+  ]
+ },
+ "607": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Seremos o 8º grupo a@nse apresentar."
+   }
+  ]
+ },
+ "636": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: É a primeira vez que visto isto."
+   }
+  ]
+ },
+ "638": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nParece que estou num casamento."
+   }
+  ]
+ },
+ "642": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Combina com você."
+   }
+  ]
+ },
+ "644": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Acho que você está@nmuito adorável."
+   }
+  ]
+ },
+ "651": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Meus joelhos estão tremendo..."
+   }
+  ]
+ },
+ "654": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Estou@ncomeçando a suar..."
+   }
+  ]
+ },
+ "657": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Desculpa se a minha@nmão escorregar."
+   }
+  ]
+ },
+ "660": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Você não, Shinji-kun. Isso jamais@npoderia acontecer."
+   }
+  ]
+ },
+ "663": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Mas..."
+   }
+  ]
+ },
+ "666": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Ouvi dizer que você toca bem."
+   }
+  ]
+ },
+ "670": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu só toco por capricho quando estou em@ncasa..."
+   }
+  ]
+ },
+ "673": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Mas onde você ouviu falar@ndisso?"
+   }
+  ]
+ },
+ "676": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Eu sei tudo sobre você."
+   }
+  ]
+ },
+ "725": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: A Ayanami está aqui."
+   }
+  ]
+ },
+ "767": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Instrumentos são bem altos..."
+   }
+  ]
+ },
+ "791": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: A Ayanami está ouvindo..."
+   }
+  ]
+ },
+ "794": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ela está ouvindo o meu violoncelo."
+   }
+  ]
+ },
+ "803": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: É incrível conseguir tocar@num instrumento."
+   }
+  ]
+ },
+ "806": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Até o nosso Ikari-kun"
+   }
+  ]
+ },
+ "808": {
+  "args": [
+   {
+    "type": 2,
+    "text": " parece@no menino gênio de Salzburgo."
+   }
+  ]
+ },
+ "820": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Se ele me carregar enquanto estiver@nusando essa roupa,"
+   }
+  ]
+ },
+ "823": {
+  "args": [
+   {
+    "type": 2,
+    "text": " todos os poros do meu@ncorpo provavelmente vão se abrir"
+   }
+  ]
+ },
+ "825": {
+  "args": [
+   {
+    "type": 2,
+    "text": " até todos os@nfluidos em mim evaporarem..."
+   }
+  ]
+ },
+ "845": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: A sua apresentação"
+   }
+  ]
+ },
+ "847": {
+  "args": [
+   {
+    "type": 2,
+    "text": " realmente me@nemocionou,"
+   }
+  ]
+ },
+ "849": {
+  "args": [
+   {
+    "type": 2,
+    "text": " então pensei em te dar estas@nflores..."
+   }
+  ]
+ },
+ "866": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Obrigado."
+   }
+  ]
+ },
+ "869": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Você foi realmente ótimo hoje,@nIkari-kun."
+   }
+  ]
+ },
+ "872": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: E essa roupa"
+   }
+  ]
+ },
+ "874": {
+  "args": [
+   {
+    "type": 2,
+    "text": " também fica legal em@nvocê."
+   }
+  ]
+ },
+ "877": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ayanami,"
+   }
+  ]
+ },
+ "879": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você também está bonita."
+   }
+  ]
+ },
+ "882": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Queria poder tocar um@ninstrumento como você."
+   }
+  ]
+ },
+ "884": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "887": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Você está chorando?"
+   }
+  ]
+ },
+ "890": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Fiquei um pouco emocionada..."
+   }
+  ]
+ },
+ "893": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Além disso,"
+   }
+  ]
+ },
+ "895": {
+  "args": [
+   {
+    "type": 2,
+    "text": " tenho um favor pra pedir."
+   }
+  ]
+ },
+ "898": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: O que é?"
+   }
+  ]
+ },
+ "901": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Essa roupa..."
+   }
+  ]
+ },
+ "903": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Só por um@npouquinho,"
+   }
+  ]
+ },
+ "905": {
+  "args": [
+   {
+    "type": 2,
+    "text": " posso abraçá-la?"
+   }
+  ]
+ },
+ "908": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Fique à vontade, mas..."
+   }
+  ]
+ },
+ "919": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ikari-kun,"
+   }
+  ]
+ },
+ "921": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você está todo suado."
+   }
+  ]
+ },
+ "924": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Estava quente"
+   }
+  ]
+ },
+ "926": {
+  "args": [
+   {
+    "type": 2,
+    "text": " no palco."
+   }
+  ]
+ },
+ "929": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Consigo sentir cheiro de perfume de rosa."
+   }
+  ]
+ },
+ "932": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: É do Kaworu-kun."
+   }
+  ]
+ },
+ "939": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Depois que trocarmos de roupa,"
+   }
+  ]
+ },
+ "941": {
+  "args": [
+   {
+    "type": 2,
+    "text": " nós@n3 deveríamos tomar um chá juntos."
+   }
+  ]
+ }
+}

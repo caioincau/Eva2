@@ -3,11 +3,11 @@
 // check: true once every file a line names is in (or has failed, which is reported once and then counts as in),
 // otherwise it starts the loads.
 // Languages: the English scripts run in every language, with the others' lines (server/line-map.mjs, japanese.mjs,
-// spanish.mjs); a picture the Russian copy has its own of (its signs, maps, title cards and menu art) comes from it
+// spanish.mjs, portuguese.mjs); a picture the Russian copy has its own of (its signs, maps, title cards and menu art) comes from it
 // while Russian is shown, and the English copy's comes back when English is. Japanese's own: the PS2 edition's
 // title and chapter cards, and the menu art as the English copy has it, unlettered. The English copy's menu pictures
 // with Japanese-only labels are lettered in English as they arrive (lettering.js), when they come as English's.
-// Spanish has no pictures of its own: it shows English's.
+// Spanish and Portuguese have no pictures of their own: they show English's.
 import { NAME_ARGS } from './core/commands.js';
 import { letter, isLettered } from './lettering.js';
 import { at } from './site.js';

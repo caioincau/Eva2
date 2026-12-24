@@ -1,0 +1,1318 @@
+{
+ "18": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Esta é a passagem A-1."
+   }
+  ]
+ },
+ "29": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a escada rolante E-1."
+   }
+  ]
+ },
+ "44": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a escada rolante E-1."
+   }
+  ]
+ },
+ "59": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o elevador V-1."
+   }
+  ]
+ },
+ "65": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "67": {
+  "args": [
+   {
+    "type": 2,
+    "text": "L-1"
+   },
+   {
+    "type": 2,
+    "text": "L-2"
+   },
+   {
+    "type": 2,
+    "text": "L-3"
+   },
+   {
+    "type": 2,
+    "text": "L-4"
+   },
+   {
+    "type": 2,
+    "text": "L-5"
+   }
+  ]
+ },
+ "83": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a passagem C-1."
+   }
+  ]
+ },
+ "98": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a passagem C-1."
+   }
+  ]
+ },
+ "113": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o hall do elevador L-1."
+   }
+  ]
+ },
+ "121": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "123": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Elevador V-1"
+   },
+   {
+    "type": 2,
+    "text": "Passagem C-1"
+   },
+   {
+    "type": 2,
+    "text": "Passagem C-2"
+   }
+  ]
+ },
+ "135": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a passagem C-2."
+   }
+  ]
+ },
+ "141": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO que há adiante é..."
+   }
+  ]
+ },
+ "155": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a passagem C-2."
+   }
+  ]
+ },
+ "161": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMais uma safra recorde de melancias este@nano."
+   }
+  ]
+ },
+ "163": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE no ano passado?"
+   }
+  ]
+ },
+ "177": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o canteiro de melancias do@nKaji-san."
+   }
+  ]
+ },
+ "185": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "187": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Passagem C-2"
+   }
+  ]
+ },
+ "199": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o hall do elevador L-2."
+   }
+  ]
+ },
+ "207": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "209": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Elevador V-1"
+   },
+   {
+    "type": 2,
+    "text": "Máquinas de venda"
+   }
+  ]
+ },
+ "221": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o canto das máquinas de venda."
+   }
+  ]
+ },
+ "229": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "231": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Hall do elevador L-2"
+   },
+   {
+    "type": 2,
+    "text": "Vestiário"
+   }
+  ]
+ },
+ "243": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o vestiário."
+   }
+  ]
+ },
+ "251": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "253": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Máquinas de venda"
+   }
+  ]
+ },
+ "265": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o hall do elevador L-3."
+   }
+  ]
+ },
+ "273": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "275": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Elevador V-1"
+   },
+   {
+    "type": 2,
+    "text": "Sala de controle"
+   },
+   {
+    "type": 2,
+    "text": "Passagem G-4"
+   }
+  ]
+ },
+ "287": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a passagem G-4."
+   }
+  ]
+ },
+ "302": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a passagem G-4."
+   }
+  ]
+ },
+ "317": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o laboratório da Dra. Akagi."
+   }
+  ]
+ },
+ "325": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "327": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Passagem G-4"
+   }
+  ]
+ },
+ "339": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a sala central de controle de@noperações."
+   }
+  ]
+ },
+ "356": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "358": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de controle"
+   }
+  ]
+ },
+ "370": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o hall do elevador L-4."
+   }
+  ]
+ },
+ "378": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "380": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Elevador V-1"
+   },
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "395": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o corredor."
+   }
+  ]
+ },
+ "403": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "405": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de espera"
+   },
+   {
+    "type": 2,
+    "text": "Jaula da Unidade-00"
+   },
+   {
+    "type": 2,
+    "text": "Jaula da Unidade-01"
+   },
+   {
+    "type": 2,
+    "text": "Jaula da Unidade-02"
+   },
+   {
+    "type": 2,
+    "text": "Jaula da Unidade-03"
+   },
+   {
+    "type": 2,
+    "text": "Jaula da Unidade-05"
+   },
+   {
+    "type": 2,
+    "text": "Hall do elevador L-4"
+   }
+  ]
+ },
+ "420": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Esta é a sala de espera."
+   }
+  ]
+ },
+ "428": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "430": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "442": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Esta é a jaula da Unidade-00."
+   }
+  ]
+ },
+ "450": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "452": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "464": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Esta é a jaula da Unidade-01."
+   }
+  ]
+ },
+ "472": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "474": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "486": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Esta é a jaula da Unidade-02."
+   }
+  ]
+ },
+ "494": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "496": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "508": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Esta é a jaula da Unidade-03."
+   }
+  ]
+ },
+ "516": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "518": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "530": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Esta é a jaula da Unidade-05."
+   }
+  ]
+ },
+ "538": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "540": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "552": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Este é o hall do elevador L-5."
+   }
+  ]
+ },
+ "560": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "562": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Elevador V-1"
+   },
+   {
+    "type": 2,
+    "text": "Câmara de pressão"
+   }
+  ]
+ },
+ "574": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Esta é a câmara de pressão do doca do@ndepartamento de desenvolvimento."
+   }
+  ]
+ },
+ "582": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "584": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Hall do elevador L-5"
+   }
+  ]
+ },
+ "590": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o último andar do elevador."
+   }
+  ]
+ },
+ "600": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: Oi, Shinji-kun."
+   }
+  ]
+ },
+ "605": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Kaji-san,"
+   }
+  ]
+ },
+ "607": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você teve outra boa safra de melancias@neste ano."
+   }
+  ]
+ },
+ "612": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: Quando vejo o quanto as minhas@nmelancias cresceram,"
+   }
+  ]
+ },
+ "614": {
+  "args": [
+   {
+    "type": 2,
+    "text": " começo a querer uma geladeira grande."
+   }
+  ]
+ },
+ "619": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Mas"
+   }
+  ]
+ },
+ "621": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você vai comprar uma geladeira nova"
+   }
+  ]
+ },
+ "623": {
+  "args": [
+   {
+    "type": 2,
+    "text": " só pras suas melancias?"
+   }
+  ]
+ },
+ "625": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu acho que é desperdício."
+   }
+  ]
+ },
+ "630": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: Você está preocupado comigo,@nmorando sozinho?"
+   }
+  ]
+ },
+ "632": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Que gentileza a sua, Shinji-kun."
+   }
+  ]
+ },
+ "637": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Que tal cortar em 8 fatias,"
+   }
+  ]
+ },
+ "639": {
+  "args": [
+   {
+    "type": 2,
+    "text": " cobrir com filme plástico,"
+   }
+  ]
+ },
+ "641": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@ne guardar na geladeira?"
+   }
+  ]
+ },
+ "646": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: Esse é o Shin-chan que eu@nconheço."
+   }
+  ]
+ },
+ "648": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Esperto como sempre."
+   }
+  ]
+ },
+ "653": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ah, não foi nada."
+   }
+  ]
+ },
+ "656": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu e o Kaji-san passamos um tempo falando@nde melancias..."
+   }
+  ]
+ },
+ "662": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem um vestiário neste andar também.@nNão parece que é muito usado."
+   }
+  ]
+ },
+ "667": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cCafé no copo de papel ou na lata? Isso@né um problema..."
+   }
+  ]
+ },
+ "672": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem alguma coisa neste vestiário que me@nfaz voltar no tempo..."
+   }
+  ]
+ },
+ "677": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNeste andar fica a sala de controle."
+   }
+  ]
+ },
+ "682": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Ritsuko-san parece estar fora da sala."
+   }
+  ]
+ },
+ "694": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cFuyutsuki: Este"
+   }
+  ]
+ },
+ "696": {
+  "args": [
+   {
+    "type": 2,
+    "text": " prato de ostra frita"
+   }
+  ]
+ },
+ "698": {
+  "args": [
+   {
+    "type": 2,
+    "text": " não está tão fresco quanto deveria."
+   }
+  ]
+ },
+ "703": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cGendo: Você parece ser"
+   }
+  ]
+ },
+ "705": {
+  "args": [
+   {
+    "type": 2,
+    "text": " bem exigente com comida, Sensei."
+   }
+  ]
+ },
+ "710": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cFuyutsuki: Se eu comesse ostras ruins"
+   }
+  ]
+ },
+ "712": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e isso atrapalhasse a operação,"
+   }
+  ]
+ },
+ "714": {
+  "args": [
+   {
+    "type": 2,
+    "text": " a minha competência como oficial de@nestado-maior"
+   }
+  ]
+ },
+ "716": {
+  "args": [
+   {
+    "type": 2,
+    "text": " seria posta em dúvida."
+   }
+  ]
+ },
+ "721": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cGendo: Eu gosto."
+   }
+  ]
+ },
+ "723": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Aquela empanada"
+   }
+  ]
+ },
+ "725": {
+  "args": [
+   {
+    "type": 2,
+    "text": " gordurosa e grossa"
+   }
+  ]
+ },
+ "727": {
+  "args": [
+   {
+    "type": 2,
+    "text": " combina bem com uma cerveja antes da@nrefeição também."
+   }
+  ]
+ },
+ "732": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cFuyutsuki: A soberba precede a queda."
+   }
+  ]
+ },
+ "734": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu acho"
+   }
+  ]
+ },
+ "736": {
+  "args": [
+   {
+    "type": 2,
+    "text": " que vou pedir o peixe-espada grelhado ao@nestilo Kyoto."
+   }
+  ]
+ },
+ "741": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cGendo: Nesse caso, Sensei,"
+   }
+  ]
+ },
+ "743": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu fico com as suas ostras fritas."
+   }
+  ]
+ },
+ "746": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSinto que vi um lado inesperado do meu@npai. Se eu falar com ele agora, talvez a@ngente se aproxime."
+   }
+  ]
+ },
+ "748": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Falar com ele"
+   },
+   {
+    "type": 2,
+    "text": "Sair em silêncio"
+   }
+  ]
+ },
+ "756": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVou dar uma volta."
+   }
+  ]
+ },
+ "763": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe eu quiser voltar à superfície, é@nsó ir para os andares de cima."
+   }
+  ]
+ },
+ "769": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe eu quiser dar uma olhada na sala de@ncontrole, acho que é só ir até aquele@nandar."
+   }
+  ]
+ },
+ "775": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou, então?"
+   }
+  ]
+ },
+ "784": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTempo livre quer dizer que posso fazer o@nque eu quiser."
+   }
+  ]
+ },
+ "790": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEntão, pra onde eu vou?"
+   }
+  ]
+ },
+ "797": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a Unidade-00, a que a Ayanami@npilota."
+   }
+  ]
+ },
+ "802": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a Unidade-01, a que eu piloto.@nParece que está viva."
+   }
+  ]
+ },
+ "807": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a Unidade-02, a que a Asuka@npilota."
+   }
+  ]
+ },
+ "814": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a Unidade-03. Dizem que a gêmea,@na Unidade-04, sumiu num instituto na@nAmérica."
+   }
+  ]
+ },
+ "816": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDizem que foi um acidente durante um@nexperimento."
+   }
+  ]
+ },
+ "822": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOuvi dizer que a Unidade-03 é bem@nagressiva."
+   }
+  ]
+ },
+ "824": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAcho que combina com o Toji..."
+   }
+  ]
+ },
+ "833": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Unidade-05 branca."
+   }
+  ]
+ },
+ "839": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO corpo é branco, então deve ser@ndifícil manter limpa."
+   }
+  ]
+ },
+ "845": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cParece que existe até uma cera feita só@npra pintura branca."
+   }
+  ]
+ },
+ "851": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEra uma vez uma van branca chamada@nUnidade-GenPro."
+   }
+  ]
+ },
+ "853": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDepois de anos de uso, a Unidade-GenPro@ntinha ficado cor de creme."
+   }
+  ]
+ },
+ "862": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNeste andar fica a câmara de pressão."
+   }
+  ]
+ },
+ "868": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQuando a gente entra na câmara de@npressão, a pressão do ar faz os ouvidos@ndoerem."
+   }
+  ]
+ },
+ "874": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui também parece úmido, talvez porque@neste é o andar mais baixo."
+   }
+  ]
+ },
+ "883": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA porta está fechada, e não parece que@neu consigo abrir."
+   }
+  ]
+ },
+ "889": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA porta está bem fechada. Talvez estejam@nse preparando para um lançamento."
+   }
+  ]
+ },
+ "1119": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Todo mundo foi embora, né?"
+   }
+  ]
+ },
+ "1124": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Você não deveria provocar a@nAsuka."
+   }
+  ]
+ },
+ "1127": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ela reagiu à sua atitude,@nIkari-kun."
+   }
+  ]
+ },
+ "1130": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: A minha atitude?"
+   }
+  ]
+ },
+ "1142": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Hã? Cadê todo mundo?"
+   }
+  ]
+ },
+ "1145": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eles estão dando um tempo lá@nfora."
+   }
+  ]
+ },
+ "1148": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Ah, poxa..."
+   }
+  ]
+ },
+ "1150": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Nenhum senso de urgência, né?"
+   }
+  ]
+ },
+ "1153": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Quer que eu vá chamar eles?"
+   }
+  ]
+ },
+ "1156": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Tá tudo bem."
+   }
+  ]
+ },
+ "1158": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O alerta foi suspenso."
+   }
+  ]
+ },
+ "1160": {
+  "args": [
+   {
+    "type": 2,
+    "text": " A gente se encontra aqui daqui a 48@nhoras."
+   }
+  ]
+ },
+ "1162": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nA operação começa em 72 horas."
+   }
+  ]
+ },
+ "1164": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nAté lá, é tempo livre."
+   }
+  ]
+ },
+ "1181": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ikari-kun,"
+   }
+  ]
+ },
+ "1183": {
+  "args": [
+   {
+    "type": 2,
+    "text": " vamos ao parque,"
+   }
+  ]
+ },
+ "1185": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nsó nós dois!"
+   }
+  ]
+ },
+ "1190": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: O que deu em você,"
+   }
+  ]
+ },
+ "1192": {
+  "args": [
+   {
+    "type": 2,
+    "text": " me convidando do nada assim?"
+   }
+  ]
+ }
+}

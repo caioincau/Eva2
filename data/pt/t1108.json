@@ -1,0 +1,698 @@
+{
+ "11": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a área dos armários de sapato."
+   }
+  ]
+ },
+ "19": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "21": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "35": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o corredor."
+   }
+  ]
+ },
+ "43": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "45": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de economia doméstica"
+   },
+   {
+    "type": 2,
+    "text": "Biblioteca"
+   },
+   {
+    "type": 2,
+    "text": "Sala de aula"
+   },
+   {
+    "type": 2,
+    "text": "Sala dos professores"
+   },
+   {
+    "type": 2,
+    "text": "Enfermaria"
+   },
+   {
+    "type": 2,
+    "text": "Sala de música"
+   },
+   {
+    "type": 2,
+    "text": "Terraço"
+   },
+   {
+    "type": 2,
+    "text": "Armários de sapato"
+   }
+  ]
+ },
+ "60": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a sala de economia doméstica."
+   }
+  ]
+ },
+ "68": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "70": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de economia doméstica"
+   }
+  ]
+ },
+ "83": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a biblioteca."
+   }
+  ]
+ },
+ "91": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "93": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da biblioteca"
+   }
+  ]
+ },
+ "108": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Consigo sentir a presença de alguém."
+   }
+  ]
+ },
+ "110": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Entrar pra ver"
+   },
+   {
+    "type": 2,
+    "text": "Melhor não"
+   }
+  ]
+ },
+ "125": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a sala dos professores."
+   }
+  ]
+ },
+ "133": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "135": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala dos professores"
+   }
+  ]
+ },
+ "148": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a enfermaria."
+   }
+  ]
+ },
+ "156": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "158": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da enfermaria"
+   }
+  ]
+ },
+ "180": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a sala de música."
+   }
+  ]
+ },
+ "188": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "190": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de música"
+   }
+  ]
+ },
+ "203": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o terraço."
+   }
+  ]
+ },
+ "211": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "213": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Descer"
+   }
+  ]
+ },
+ "298": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPreciso trocar de roupa."
+   }
+  ]
+ },
+ "305": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Ritsuko-san é uma mulher tão madura."
+   }
+  ]
+ },
+ "307": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEla me fez um monte de perguntas e@nanotou tudo. Será que eu sou algum tipo@nde cobaia...?"
+   }
+  ]
+ },
+ "314": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA representante de classe vem pra cá."
+   }
+  ]
+ },
+ "321": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA sala de música, é?"
+   }
+  ]
+ },
+ "329": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEntão a gente se troca na sala de música, é?"
+   }
+  ]
+ },
+ "335": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cCadê meu uniforme de educação física...?"
+   }
+  ]
+ },
+ "341": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVou vestir o uniforme de educação física na@nsala de música."
+   }
+  ]
+ },
+ "349": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQuando o assunto é culinária da@nnobreza, tem que ser francesa."
+   }
+  ]
+ },
+ "351": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ tudo França, mas dizem que a comida@nde Paris não é igual à do sul."
+   }
+  ]
+ },
+ "357": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO sul da França fica perto da Itália, então a@ncomida se parece com a italiana."
+   }
+  ]
+ },
+ "363": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA garrafa de ombros redondos é um@ntinto de Bordeaux. Um pouco tânico, com sabor@nrico e encorpado."
+   }
+  ]
+ },
+ "369": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA garrafa de ombros caídos é um@nbranco da Borgonha. Aroma frutado e@nrefrescante."
+   }
+  ]
+ },
+ "375": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO vinho italiano também é famoso, mas o vinho@nfrancês tem um sistema de classificação rígido, e o@nprestígio que vem junto."
+   }
+  ]
+ },
+ "381": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMuitos dos países bons de@nfutebol também produzem vinho."
+   }
+  ]
+ },
+ "387": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu não bebo álcool, então só uso vinho@ntinto como tempero. Ainda tô no colégio,@nafinal..."
+   }
+  ]
+ },
+ "395": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs livros dos grandes mestres da literatura estão me@nchamando."
+   }
+  ]
+ },
+ "401": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOh, os livros estão me chamando!"
+   }
+  ]
+ },
+ "403": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c\"Empresta um livro! Empresta um livro!\""
+   }
+  ]
+ },
+ "409": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA biblioteca do meu bairro tem limite de@ncinco livros por duas semanas."
+   }
+  ]
+ },
+ "415": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAlgumas bibliotecas fecham às segundas, e@ntambém tem bibliotecas que fecham às@nsextas."
+   }
+  ]
+ },
+ "421": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem fileiras de livros de história. Também@ntem uns romances em exposição."
+   }
+  ]
+ },
+ "427": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem tantos álbuns antigos de foto em@npreto e branco que estão transbordando das@nprateleiras."
+   }
+  ]
+ },
+ "433": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQuando tem um álbum de fotos das ruínas da@nIlha Gunkan, não dá pra deixar de@nolhar, né?"
+   }
+  ]
+ },
+ "443": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA gente entra na sala dos professores como se nada. Acho@nque nossa escola tem a tradição de ser@ndespreocupada."
+   }
+  ]
+ },
+ "450": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que eu poderia me trocar aqui?"
+   }
+  ]
+ },
+ "456": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOnde procurar meu uniforme de educação física...?"
+   }
+  ]
+ },
+ "463": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que me trocar aqui no sol seria uma@nopção?"
+   }
+  ]
+ },
+ "465": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu ficaria à vista de todo o@npátio."
+   }
+  ]
+ },
+ "471": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHikari: Ikari-kun,"
+   }
+  ]
+ },
+ "473": {
+  "args": [
+   {
+    "type": 2,
+    "text": " a próxima aula é educação física."
+   }
+  ]
+ },
+ "476": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAh, é mesmo! Eu tinha esquecido completamente!"
+   }
+  ]
+ },
+ "478": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c(Só fiquei sabendo agora, mas...)"
+   }
+  ]
+ },
+ "482": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHikari: Os meninos se trocam na sala@nde música."
+   }
+  ]
+ },
+ "484": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "491": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: E aí,"
+   }
+  ]
+ },
+ "493": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ikari!"
+   }
+  ]
+ },
+ "496": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPosso me trocar na sala de música,@nné?"
+   }
+  ]
+ },
+ "500": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Mas se você não trouxer o uniforme@nde educação física, não dá pra se trocar."
+   }
+  ]
+ },
+ "502": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "505": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAh, é."
+   }
+  ]
+ },
+ "507": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Vim de mãos vazias."
+   }
+  ]
+ },
+ "511": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Vai na sala de aula e pega."
+   }
+  ]
+ },
+ "514": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA sala de aula, é...?"
+   }
+  ]
+ },
+ "521": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Oh! Ikari!"
+   }
+  ]
+ },
+ "523": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Tava te procurando!"
+   }
+  ]
+ },
+ "526": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVocê tá sempre de agasalho, Toji,"
+   }
+  ]
+ },
+ "528": {
+  "args": [
+   {
+    "type": 2,
+    "text": " então@nnem precisa se trocar, né?"
+   }
+  ]
+ },
+ "532": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: As mina tão se trocando na@nsala de aula,"
+   }
+  ]
+ },
+ "534": {
+  "args": [
+   {
+    "type": 2,
+    "text": " então eu trouxe seu uniforme@npra você, Sensei."
+   }
+  ]
+ },
+ "537": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cValeu,"
+   }
+  ]
+ },
+ "539": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você me salvou."
+   }
+  ]
+ },
+ "543": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Beleza. Agora vai se trocar."
+   }
+  ]
+ },
+ "546": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBeleza. Vou me trocar."
+   }
+  ]
+ },
+ "553": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Então, você achou o uniforme."
+   }
+  ]
+ },
+ "555": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nVou na frente pro pátio."
+   }
+  ]
+ },
+ "558": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBeleza."
+   }
+  ]
+ }
+}

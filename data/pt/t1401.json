@@ -1,0 +1,1018 @@
+{
+ "13": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o portão da escola."
+   }
+  ]
+ },
+ "21": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "23": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   },
+   {
+    "type": 2,
+    "text": "Padaria"
+   }
+  ]
+ },
+ "36": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a área dos armários de sapatos."
+   }
+  ]
+ },
+ "44": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "46": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   },
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "60": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o corredor."
+   }
+  ]
+ },
+ "68": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "70": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de economia doméstica"
+   },
+   {
+    "type": 2,
+    "text": "Biblioteca"
+   },
+   {
+    "type": 2,
+    "text": "Sala de aula"
+   },
+   {
+    "type": 2,
+    "text": "Sala dos professores"
+   },
+   {
+    "type": 2,
+    "text": "Enfermaria"
+   },
+   {
+    "type": 2,
+    "text": "Sala de música"
+   },
+   {
+    "type": 2,
+    "text": "Terraço"
+   },
+   {
+    "type": 2,
+    "text": "Armários de sapatos"
+   }
+  ]
+ },
+ "87": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a sala de economia doméstica."
+   }
+  ]
+ },
+ "95": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "97": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de economia doméstica"
+   }
+  ]
+ },
+ "112": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a biblioteca."
+   }
+  ]
+ },
+ "120": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "122": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da biblioteca"
+   }
+  ]
+ },
+ "135": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a minha sala de aula."
+   }
+  ]
+ },
+ "143": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "145": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de aula"
+   }
+  ]
+ },
+ "160": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a sala dos professores."
+   }
+  ]
+ },
+ "168": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "170": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala dos professores"
+   }
+  ]
+ },
+ "183": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a enfermaria."
+   }
+  ]
+ },
+ "191": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "193": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da enfermaria"
+   }
+  ]
+ },
+ "206": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a sala de música."
+   }
+  ]
+ },
+ "214": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "216": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de música"
+   }
+  ]
+ },
+ "229": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o terraço."
+   }
+  ]
+ },
+ "237": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "239": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Descer"
+   }
+  ]
+ },
+ "254": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou atrás da quadra de tênis."
+   }
+  ]
+ },
+ "262": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "264": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   }
+  ]
+ },
+ "277": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o pátio."
+   }
+  ]
+ },
+ "285": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "287": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Armários de sapatos"
+   },
+   {
+    "type": 2,
+    "text": "Portão da escola"
+   },
+   {
+    "type": 2,
+    "text": "Atrás da quadra de tênis"
+   },
+   {
+    "type": 2,
+    "text": "Atrás da piscina"
+   }
+  ]
+ },
+ "304": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou atrás da piscina."
+   }
+  ]
+ },
+ "312": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "314": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   }
+  ]
+ },
+ "322": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a padaria da esquina."
+   }
+  ]
+ },
+ "448": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que ela foi na frente?"
+   }
+  ]
+ },
+ "453": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOnde a Asuka pode estar...?"
+   }
+  ]
+ },
+ "460": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAposto que a Asuka tá em algum lugar lá fora."
+   }
+  ]
+ },
+ "465": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO tempo lá fora tá bom."
+   }
+  ]
+ },
+ "472": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOnde a Asuka pode estar...?"
+   }
+  ]
+ },
+ "482": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUma representante de classe selvagem apareceu!"
+   }
+  ]
+ },
+ "490": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHikari: Você tá procurando a Asuka?"
+   }
+  ]
+ },
+ "492": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ela tava trocando de sapato nos armários..."
+   }
+  ]
+ },
+ "494": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "497": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que ela já foi...?"
+   }
+  ]
+ },
+ "502": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Asuka não tá aqui."
+   }
+  ]
+ },
+ "510": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Nebukawa-sensei começa a falar comigo."
+   }
+  ]
+ },
+ "516": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Nebukawa-sensei vem andando pra cá."
+   }
+  ]
+ },
+ "526": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: Ora,"
+   }
+  ]
+ },
+ "528": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ikari-kun."
+   }
+  ]
+ },
+ "530": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Veio estudar na biblioteca?"
+   }
+  ]
+ },
+ "533": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou procurando uma amiga."
+   }
+  ]
+ },
+ "537": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: Às vezes a amizade floresce"
+   }
+  ]
+ },
+ "539": {
+  "args": [
+   {
+    "type": 2,
+    "text": " quando a gente se preocupa com os outros."
+   }
+  ]
+ },
+ "542": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMuito obrigado."
+   }
+  ]
+ },
+ "547": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Asuka não tá aqui."
+   }
+  ]
+ },
+ "554": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Asuka não tá aqui."
+   }
+  ]
+ },
+ "559": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Asuka não está aqui."
+   }
+  ]
+ },
+ "568": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Nebukawa-sensei começa a falar comigo."
+   }
+  ]
+ },
+ "574": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Nebukawa-sensei vem andando pra cá."
+   }
+  ]
+ },
+ "583": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: Se você procura a Katsuragi-sensei,"
+   }
+  ]
+ },
+ "585": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ela saiu."
+   }
+  ]
+ },
+ "588": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ mesmo?"
+   }
+  ]
+ },
+ "596": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: Quer um chá?"
+   }
+  ]
+ },
+ "599": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão, obrigado."
+   }
+  ]
+ },
+ "606": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Asuka não tá aqui."
+   }
+  ]
+ },
+ "608": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe ela tivesse que vir na enfermaria, não ia pro Instituto, né?"
+   }
+  ]
+ },
+ "613": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão tem ninguém aqui."
+   }
+  ]
+ },
+ "620": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Asuka não tá aqui."
+   }
+  ]
+ },
+ "626": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que eu toco flauta pra chamar ela?"
+   }
+  ]
+ },
+ "628": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Flautista de..."
+   }
+  ]
+ },
+ "630": {
+  "args": [
+   {
+    "type": 2,
+    "text": "."
+   }
+  ]
+ },
+ "634": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@n...Qual era o nome mesmo?"
+   }
+  ]
+ },
+ "640": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Beethoven tá me encarando..."
+   }
+  ]
+ },
+ "642": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOu era Veethoben...?"
+   }
+  ]
+ },
+ "648": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTô louco pra saber o que acontece depois naquele mangá épico inacabado, \"Ludwig B\"..."
+   }
+  ]
+ },
+ "654": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBeethoven...?"
+   }
+  ]
+ },
+ "656": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOu era Veethoben...?"
+   }
+  ]
+ },
+ "658": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOu talvez Veethoven...?"
+   }
+  ]
+ },
+ "664": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão tem ninguém aqui."
+   }
+  ]
+ },
+ "672": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Asuka não tá aqui."
+   }
+  ]
+ },
+ "677": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que a Asuka também tá andando por aí?"
+   }
+  ]
+ },
+ "686": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Oi."
+   }
+  ]
+ },
+ "689": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu-kun..."
+   }
+  ]
+ },
+ "691": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Na verdade, eu decidi ir com a Asuka."
+   }
+  ]
+ },
+ "695": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Vocês dois sempre foram tão próximos, afinal."
+   }
+  ]
+ },
+ "697": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Quanto a mim,"
+   }
+  ]
+ },
+ "699": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu vou viver na solidão."
+   }
+  ]
+ },
+ "702": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDesculpa..."
+   }
+  ]
+ },
+ "707": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Kaworu-kun foi embora..."
+   }
+  ]
+ },
+ "714": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOnde está a Asuka?"
+   }
+  ]
+ },
+ "719": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOnde a Asuka pode estar?"
+   }
+  ]
+ },
+ "728": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Ikari,"
+   }
+  ]
+ },
+ "730": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o que foi?"
+   }
+  ]
+ },
+ "733": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAh, Kensuke."
+   }
+  ]
+ },
+ "735": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Tô procurando a Asuka."
+   }
+  ]
+ },
+ "739": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Ah,"
+   }
+  ]
+ },
+ "741": {
+  "args": [
+   {
+    "type": 2,
+    "text": " brigou com a patroa?"
+   }
+  ]
+ },
+ "744": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDe novo essa história."
+   }
+  ]
+ },
+ "751": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: O Kensuke-sama vai na frente."
+   }
+  ]
+ },
+ "754": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde você vai?"
+   }
+  ]
+ },
+ "762": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Adeus!"
+   }
+  ]
+ },
+ "769": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEle simplesmente foi embora."
+   }
+  ]
+ },
+ "774": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOnde está a Asuka?"
+   }
+  ]
+ },
+ "817": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Asuka: Finalmente chegou a minha vez de aparecer."
+   }
+  ]
+ },
+ "823": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Asuka, você tava aqui."
+   }
+  ]
+ },
+ "826": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: *splat*"
+   }
+  ]
+ },
+ "829": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Uaaah! Você tá cuspindo comida em mim!"
+   }
+  ]
+ },
+ "832": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: *splat* *splat*"
+   }
+  ]
+ },
+ "835": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Para com isso!"
+   }
+  ]
+ },
+ "838": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Nesse calor infernal!"
+   }
+  ]
+ },
+ "840": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Como você ousa deixar uma garota frágil e linda esperando!?"
+   }
+  ]
+ },
+ "843": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Desculpa."
+   }
+  ]
+ },
+ "846": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Se a gente não se apressar, não vai chegar a tempo."
+   }
+  ]
+ },
+ "849": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ainda tem tempo de sobra."
+   }
+  ]
+ },
+ "852": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Mas eu quero ir no terraço da YU★ZAWAYA."
+   }
+  ]
+ }
+}

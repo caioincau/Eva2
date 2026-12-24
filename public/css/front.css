@@ -93,6 +93,7 @@
 .title-art { display: none; }
 html:lang(en) .title-art[data-title="en"],
 html:lang(es) .title-art[data-title="en"],
+html:lang(pt) .title-art[data-title="en"],
 html:lang(ru) .title-art[data-title="ru"],
 html:lang(ja) .title-art[data-title="ja"] { display: block; }
 .title-art[data-title="ja"] p:first-of-type { letter-spacing: 0.34em; }

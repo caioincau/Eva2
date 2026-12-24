@@ -456,6 +456,22 @@ for (const lang of Object.keys(EXPECTED)) {
     unchecked += ' Spanish was not checked: the Spanish scripts are not there.';
     console.log('Routes: no Spanish (the Spanish scripts are not there).');
   }
+  assert.equal(store.portugueseProblem(), null);
+  if (store.portuguese()) {
+    png('/api/img/pt/DAI1', 800, 436);
+    png('/api/frm/pt/syspnl01', 232, 145);
+    assert.deepEqual(get('/api/img/pt/dai1').body, get('/api/img/en/dai1').body, 'pt dai1: the English copy\'s');
+    assert.equal(get('/api/audio/pt/BIRDS').status, 200);
+    const pt = JSON.parse(get('/api/script/pt/t1101').body);
+    assert.equal(pt.stem, 't1101');
+    assert.ok(Object.values(pt.lines.pt).some((e) => e.args?.some((a) => a.text.includes('Asuka:'))), 'pt t1101: Asuka speaks');
+    const catalog = JSON.parse(get('/api/catalog/en').body);
+    assert.deepEqual(catalog.languages.pt, { differ: { event: [], imgfrm: [] }, only: { event: {}, imgfrm: {} } });
+    console.log('Routes: Portuguese answers with the Portuguese lines and the English copy\'s pictures and sound.');
+  } else {
+    unchecked += ' Portuguese was not checked: the Portuguese lines are not there.';
+    console.log('Routes: no Portuguese (the Portuguese lines are not there).');
+  }
 }
 
 // ---- the server itself, over HTTP: what a browser may keep, and what is sent packed ----

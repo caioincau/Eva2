@@ -1,0 +1,354 @@
+{
+ "42": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Eu ainda quero ver mais!@n"
+   }
+  ]
+ },
+ "46": {
+  "args": [
+   {
+    "type": 2,
+    "text": "."
+   }
+  ]
+ },
+ "50": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "54": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nJá tá na hora de ir pra casa"
+   }
+  ]
+ },
+ "56": {
+  "args": [
+   {
+    "type": 2,
+    "text": ", é?"
+   }
+  ]
+ },
+ "62": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Cê tá cheio de energia,@nKensuke."
+   }
+  ]
+ },
+ "67": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu, tô morto."
+   }
+  ]
+ },
+ "73": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Parece que amanhã a gente vai ficar ainda@nmais ocupado..."
+   }
+  ]
+ },
+ "79": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Eu sou piloto reserva,"
+   }
+  ]
+ },
+ "84": {
+  "args": [
+   {
+    "type": 2,
+    "text": " então tenho@nmuito tempo livre～"
+   }
+  ]
+ },
+ "97": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Você emprestou a câmera pra Asuka?"
+   }
+  ]
+ },
+ "103": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: É."
+   }
+  ]
+ },
+ "109": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Não vem chorar pra mim se ela@nquebrar."
+   }
+  ]
+ },
+ "115": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: A Asuka é surpreendentemente fofa."
+   }
+  ]
+ },
+ "117": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "122": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Quando@nela me pediu, eu não consegui recusar."
+   }
+  ]
+ },
+ "128": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Kensuke,"
+   }
+  ]
+ },
+ "133": {
+  "args": [
+   {
+    "type": 2,
+    "text": " cê tem um gosto estranho."
+   }
+  ]
+ },
+ "139": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Me dá a Asuka."
+   }
+  ]
+ },
+ "148": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji & Toji: Hã～?"
+   }
+  ]
+ },
+ "152": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Tô zoando."
+   }
+  ]
+ },
+ "157": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu nunca ia roubar@nela."
+   }
+  ]
+ },
+ "162": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Afinal, ela é a mina do Shinji."
+   }
+  ]
+ },
+ "167": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hã..."
+   }
+  ]
+ },
+ "172": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Sua câmera..."
+   }
+  ]
+ },
+ "177": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Você emprestou pra@nAyanami?"
+   }
+  ]
+ },
+ "183": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: É, emprestei."
+   }
+  ]
+ },
+ "188": {
+  "args": [
+   {
+    "type": 2,
+    "text": " A Ayanami tem@num jeitinho especial."
+   }
+  ]
+ },
+ "193": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ela parece@ntão doce e sincera."
+   }
+  ]
+ },
+ "199": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Entendi."
+   }
+  ]
+ },
+ "204": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Você emprestou pra ela..."
+   }
+  ]
+ },
+ "210": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Que foi?"
+   }
+  ]
+ },
+ "212": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Tá com ciúme?"
+   }
+  ]
+ },
+ "218": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Não é isso."
+   }
+  ]
+ },
+ "230": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Espero que a sua unidade"
+   }
+  ]
+ },
+ "232": {
+  "args": [
+   {
+    "type": 2,
+    "text": " fique pronta@nlogo também, Aida-kun."
+   }
+  ]
+ },
+ "240": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Sério!?"
+   }
+  ]
+ },
+ "245": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Aida Kensuke não poderia@nestar mais feliz, senhora!"
+   }
+  ]
+ },
+ "251": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: E Shinji-kun,"
+   }
+  ]
+ },
+ "253": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Suzuhara-kun,"
+   }
+  ]
+ },
+ "255": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nbom trabalho hoje."
+   }
+  ]
+ },
+ "262": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji & Toji: Obrigado!"
+   }
+  ]
+ },
+ "268": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Vocês são uns bons meninos."
+   }
+  ]
+ },
+ "270": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Cheguem em@ncasa em segurança, tá?"
+   }
+  ]
+ }
+}

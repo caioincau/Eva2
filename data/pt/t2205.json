@@ -1,0 +1,1006 @@
+{
+ "34": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Esta é a bifurcação a uns 500 metros@nno Túnel G26."
+   }
+  ]
+ },
+ "42": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "44": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Em frente"
+   },
+   {
+    "type": 2,
+    "text": "Pra direita"
+   }
+  ]
+ },
+ "78": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Este é o ponto MM011. É o que a@nplaca diz."
+   }
+  ]
+ },
+ "86": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "88": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Seguir em frente"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "122": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Este é o ponto MM012."
+   }
+  ]
+ },
+ "130": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "132": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Seguir em frente"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "171": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c014... Bifurcação... Hm..."
+   }
+  ]
+ },
+ "179": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "181": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pra esquerda"
+   },
+   {
+    "type": 2,
+    "text": "Pra direita"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "212": {
+  "args": [
+   {
+    "type": 2,
+    "text": "MM013, né...? Que número de sorte..."
+   }
+  ]
+ },
+ "220": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "222": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Seguir em frente"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "251": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOnde a gente tá agora...?"
+   }
+  ]
+ },
+ "259": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "261": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Seguir em frente"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "291": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c014... Bifurcação... Hm..."
+   }
+  ]
+ },
+ "303": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c014... Uma bifurcação, né?"
+   }
+  ]
+ },
+ "311": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "313": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pra esquerda"
+   },
+   {
+    "type": 2,
+    "text": "Em frente"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "340": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Este é o ponto MM012, né?"
+   }
+  ]
+ },
+ "349": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Este é o ponto MM012."
+   }
+  ]
+ },
+ "357": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "359": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Seguir em frente"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "382": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Este é o ponto MM011.@nA placa tá quebrada, porém..."
+   }
+  ]
+ },
+ "391": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Este é o ponto MM011.@nA placa tá quebrada, porém..."
+   }
+  ]
+ },
+ "399": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "401": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Seguir em frente"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "409": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAi, ai... "
+   }
+  ]
+ },
+ "413": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVoltamos pra primeira bifurcação."
+   }
+  ]
+ },
+ "421": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: A gente não voltou pro ponto de partida?"
+   }
+  ]
+ },
+ "424": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHm, você acha?"
+   }
+  ]
+ },
+ "428": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Enquanto eu estiver com você,@nShinji-kun, não me importo de me perder."
+   }
+  ]
+ },
+ "433": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Cala essa boca!"
+   }
+  ]
+ },
+ "436": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra que lado eu vou desta bifurcação?"
+   }
+  ]
+ },
+ "443": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui o caminho se divide em dois."
+   }
+  ]
+ },
+ "445": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPor isso se chama bifurcação."
+   }
+  ]
+ },
+ "447": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "452": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSeguir em frente, ou voltar?"
+   }
+  ]
+ },
+ "459": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPermitam-me explicar!"
+   }
+  ]
+ },
+ "460": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Uma bifurcação é, pra@nsimplificar, uma divisão no caminho."
+   }
+  ]
+ },
+ "466": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTá levemente quente aqui. Talvez a rocha@nesteja soltando calor."
+   }
+  ]
+ },
+ "472": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA parede parece inacabada. Será que@ncavaram este túnel às pressas?"
+   }
+  ]
+ },
+ "478": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cCheira a água e areia."
+   }
+  ]
+ },
+ "489": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Vocês não sentem como se alguém@nestivesse nos observando?"
+   }
+  ]
+ },
+ "494": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Eu falei pra cortar essa!"
+   }
+  ]
+ },
+ "497": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAh, o Toji ficou bravo de verdade..."
+   }
+  ]
+ },
+ "505": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Droga. Acho que eu me perdi..."
+   }
+  ]
+ },
+ "507": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEles vão ficar bravos comigo..."
+   }
+  ]
+ },
+ "509": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMas eu sou o guia, então é melhor não deixar@nninguém descobrir."
+   }
+  ]
+ },
+ "511": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c(I-Isso é horrível da minha parte...)"
+   }
+  ]
+ },
+ "516": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que é por aqui...?"
+   }
+  ]
+ },
+ "523": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos voltar, afinal."
+   }
+  ]
+ },
+ "532": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: A gente vai voltar?"
+   }
+  ]
+ },
+ "541": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ um tipo de medo diferente da@nparte de concreto perto da entrada."
+   }
+  ]
+ },
+ "547": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão consigo parar de pensar em ser esmagado@npor essas pedras."
+   }
+  ]
+ },
+ "556": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAquelas tábuas de madeira atrás da estrutura@nde aço... Elas não vão quebrar na gente,@nvão?"
+   }
+  ]
+ },
+ "565": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Toji: Sou só eu,"
+   }
+  ]
+ },
+ "567": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ou a gente fica voltando@npro mesmo lugar?"
+   }
+  ]
+ },
+ "571": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Urk. É só você. É só você."
+   }
+  ]
+ },
+ "578": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO túnel continua, pra sempre～♪"
+   }
+  ]
+ },
+ "583": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO túnel continua."
+   }
+  ]
+ },
+ "591": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTenho a impressão de que tá ficando cada vez@nmais escuro."
+   }
+  ]
+ },
+ "597": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que ele realmente liga ao GeoFront?"
+   }
+  ]
+ },
+ "603": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE se eu escorregar numa pedra molhada e cair..."
+   }
+  ]
+ },
+ "608": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE se o ar ficar tão rarefeito que eu não@nconsiga respirar..."
+   }
+  ]
+ },
+ "613": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNossa... Pensamento negativo... Quase deixei@nessas fantasias sombrias me dominarem."
+   }
+  ]
+ },
+ "622": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm túnel estreito, uma bagunça de estruturas@nde aço, pedras e lama. As placas escritas à mão@ndeixam tudo ainda mais solitário."
+   }
+  ]
+ },
+ "624": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "629": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO caminho se divide em dois."
+   }
+  ]
+ },
+ "631": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste túnel é tão misterioso."
+   }
+  ]
+ },
+ "640": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Pode ter criaturas@nnão identificadas aqui dentro."
+   }
+  ]
+ },
+ "643": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHein? Tipo um skyfish?"
+   }
+  ]
+ },
+ "647": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Ou um Tsuchinoko."
+   }
+  ]
+ },
+ "652": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Ou um Yeren."
+   }
+  ]
+ },
+ "657": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Yeren vive no fundo das montanhas."
+   }
+  ]
+ },
+ "662": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Eu quero pegar um skyfish."
+   }
+  ]
+ },
+ "667": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Cê acha que o Jersey Devil também@ntá aqui?"
+   }
+  ]
+ },
+ "669": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Que medo～"
+   }
+  ]
+ },
+ "674": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Esse aí é da América."
+   }
+  ]
+ },
+ "679": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu quero ver um Chupacabra!"
+   }
+  ]
+ },
+ "684": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Isso é empolgante."
+   }
+  ]
+ },
+ "687": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTodo mundo sabe surpreendentemente muito sobre@nesse assunto, né."
+   }
+  ]
+ },
+ "695": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm caminho bifurcado..."
+   }
+  ]
+ },
+ "701": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs caminhos depois desta bifurcação estão escuros."
+   }
+  ]
+ },
+ "707": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMas tem uma placa pendurada aqui, então esses@ncaminhos devem levar a algum lugar."
+   }
+  ]
+ },
+ "716": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHá muito tempo, a Apollo 13 partiu rumo à lua,@nsofreu um acidente imprevisto e teve@nque voltar sem pousar."
+   }
+  ]
+ },
+ "722": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPor outro lado, alguns lugares celebram o@ndia 13 como o dia de começar a se preparar@npro Ano Novo."
+   }
+  ]
+ },
+ "724": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAcho que tudo depende de como se olha..."
+   }
+  ]
+ },
+ "733": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA gente continua andando por um túnel escuro."
+   }
+  ]
+ },
+ "735": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDescemos tão fundo que as luzes@nmal conseguem chegar."
+   }
+  ]
+ },
+ "740": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO túnel continua."
+   }
+  ]
+ },
+ "747": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA luz fraca da lâmpada@nme deixa solitário."
+   }
+  ]
+ },
+ "753": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTalvez a eletricidade venha do@nequipamento que a gente viu antes."
+   }
+  ]
+ },
+ "762": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm dos caminhos desce ainda mais."
+   }
+  ]
+ },
+ "768": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO outro túnel tá escuro como breu, e ele@nfaz uma curva, então eu não consigo ver o que@ntem mais adiante."
+   }
+  ]
+ },
+ "777": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstamos envolvidos por um ar úmido."
+   }
+  ]
+ },
+ "783": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA rocha tá irregular em alguns pontos, talvez por@nter sido quebrada durante a construção."
+   }
+  ]
+ },
+ "792": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAs estruturas de aço que sustentam a rocha@nestão enferrujadas."
+   }
+  ]
+ },
+ "798": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDizem que o ferro fica quebradiço quando@nenferruja..."
+   }
+  ]
+ },
+ "803": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPor favor, não desabem, estruturas de aço."
+   }
+  ]
+ },
+ "850": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Shinji."
+   }
+  ]
+ },
+ "856": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hm?"
+   }
+  ]
+ },
+ "862": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Vamos dar as mãos."
+   }
+  ]
+ },
+ "868": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: O que foi?"
+   }
+  ]
+ },
+ "874": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Ei,"
+   }
+  ]
+ },
+ "879": {
+  "args": [
+   {
+    "type": 2,
+    "text": " vamos dar as mãos."
+   }
+  ]
+ },
+ "884": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "897": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ah!"
+   }
+  ]
+ },
+ "904": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Típico de menino."
+   }
+  ]
+ },
+ "910": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Sua mão tá@nfria."
+   }
+  ]
+ },
+ "917": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Fica frio no subterrâneo."
+   }
+  ]
+ },
+ "923": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Sua@nmão tá meio suada, Asuka."
+   }
+  ]
+ },
+ "938": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Hehehe."
+   }
+  ]
+ },
+ "945": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ninguém percebeu a gente@ndando as mãos."
+   }
+  ]
+ },
+ "952": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Asuka..."
+   }
+  ]
+ },
+ "959": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: De algum jeito"
+   }
+  ]
+ },
+ "965": {
+  "args": [
+   {
+    "type": 2,
+    "text": " meu coração começou a@ndisparar."
+   }
+  ]
+ }
+}

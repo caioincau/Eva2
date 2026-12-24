@@ -7,7 +7,7 @@
 //
 //   /api/info                   /data/info.json
 //   /api/catalog/:lang          /data/catalog/<lang>.json
-//   /api/script/:lang/:name     /data/script/<en|ru>/<name>.json   Japanese's and Spanish's are English's, as on
+//   /api/script/:lang/:name     /data/script/<en|ru>/<name>.json   Japanese's, Spanish's and Portuguese's are English's, as on
 //                                                              the server
 //   /api/img/:lang/:name        /g/<id>/<lang>/event/<name>.<ext>  the language's own picture where it has one
 //   /api/frm/:lang/:name        /g/<id>/<lang>/imgfrm/<name>.<ext> (site.json, pictures.own), else English's

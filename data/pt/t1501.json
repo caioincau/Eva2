@@ -1,0 +1,1598 @@
+{
+ "8": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu deveria voltar pra estação do@nIncline na superfície."
+   }
+  ]
+ },
+ "13": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu deveria procurar a estação do@nIncline na superfície."
+   }
+  ]
+ },
+ "19": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que o último membro é o Toji?"
+   }
+  ]
+ },
+ "25": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPor enquanto, eu deveria voltar pra@nestação do Incline na superfície."
+   }
+  ]
+ },
+ "30": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu deveria voltar pra estação do@nIncline na superfície."
+   }
+  ]
+ },
+ "35": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOnde está o último membro?"
+   }
+  ]
+ },
+ "51": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o portão principal do Instituto de@nPesquisa de Evolução Artificial."
+   }
+  ]
+ },
+ "61": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem outra estação depois daqui. É@nonde eu pego o trem pra casa."
+   }
+  ]
+ },
+ "64": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO portão principal está fechado."
+   }
+  ]
+ },
+ "71": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "73": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Via interna"
+   }
+  ]
+ },
+ "91": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Toji já voltou pro ponto de@nencontro..."
+   }
+  ]
+ },
+ "99": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a via interna."
+   }
+  ]
+ },
+ "109": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "111": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio interno"
+   },
+   {
+    "type": 2,
+    "text": "Estação do trem de carros"
+   },
+   {
+    "type": 2,
+    "text": "Hangar gigante"
+   },
+   {
+    "type": 2,
+    "text": "Portão principal"
+   }
+  ]
+ },
+ "132": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o pátio interno."
+   }
+  ]
+ },
+ "142": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "144": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Via interna"
+   },
+   {
+    "type": 2,
+    "text": "Estação do Incline na superfície"
+   },
+   {
+    "type": 2,
+    "text": "Sala de descanso"
+   }
+  ]
+ },
+ "175": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a sala de descanso."
+   }
+  ]
+ },
+ "185": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "187": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio interno"
+   },
+   {
+    "type": 2,
+    "text": "Quadro de avisos"
+   },
+   {
+    "type": 2,
+    "text": "Máquinas de venda"
+   }
+  ]
+ },
+ "201": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o quadro de avisos."
+   }
+  ]
+ },
+ "209": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cRecados de todo o Instituto estão@npregados aqui."
+   }
+  ]
+ },
+ "211": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAlguns desses cartazes chamam a minha atenção."
+   }
+  ]
+ },
+ "213": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c\"Cupons de desconto da piscina disponíveis,\" é..."
+   }
+  ]
+ },
+ "216": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAlguns desses cartazes chamam a minha atenção."
+   }
+  ]
+ },
+ "218": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c\"Por favor, devolvam o videogame do departamento de RP,\" é..."
+   }
+  ]
+ },
+ "221": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAlguns desses cartazes chamam a minha atenção."
+   }
+  ]
+ },
+ "223": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c\"Procuram-se membros pra banda,\" é..."
+   }
+  ]
+ },
+ "230": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "232": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de descanso"
+   }
+  ]
+ },
+ "261": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o hangar gigante."
+   }
+  ]
+ },
+ "271": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "273": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Via interna"
+   }
+  ]
+ },
+ "299": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a estação do Incline na superfície."
+   }
+  ]
+ },
+ "306": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEntão no fim não tinha nada a ver com o Toji..."
+   }
+  ]
+ },
+ "333": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a estação do trem de@ncarros na superfície."
+   }
+  ]
+ },
+ "341": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a entrada do trem que@ntransporta automóveis."
+   }
+  ]
+ },
+ "343": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ um trem diferente do Incline@nque a gente vai pegar."
+   }
+  ]
+ },
+ "350": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "352": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Via interna"
+   }
+  ]
+ },
+ "395": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o canto das máquinas de venda."
+   }
+  ]
+ },
+ "405": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "407": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de descanso"
+   },
+   {
+    "type": 2,
+    "text": "Vestiário masculino"
+   },
+   {
+    "type": 2,
+    "text": "Vestiário feminino"
+   }
+  ]
+ },
+ "420": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o canto das máquinas de venda."
+   }
+  ]
+ },
+ "428": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão tem ninguém aqui..."
+   }
+  ]
+ },
+ "435": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "437": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de descanso"
+   },
+   {
+    "type": 2,
+    "text": "Vestiário masculino"
+   },
+   {
+    "type": 2,
+    "text": "Vestiário feminino"
+   }
+  ]
+ },
+ "451": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o vestiário masculino."
+   }
+  ]
+ },
+ "459": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTodo mundo já terminou de se trocar.@nNão tem ninguém aqui."
+   }
+  ]
+ },
+ "466": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "468": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair do vestiário masculino"
+   }
+  ]
+ },
+ "489": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é o vestiário feminino."
+   }
+  ]
+ },
+ "499": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "501": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair do vestiário feminino"
+   }
+  ]
+ },
+ "582": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: E aí, Ikari!"
+   }
+  ]
+ },
+ "587": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Kensuke!"
+   }
+  ]
+ },
+ "589": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Qual é?"
+   }
+  ]
+ },
+ "591": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Por que você@ntá aqui?"
+   }
+  ]
+ },
+ "596": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Eu explico depois."
+   }
+  ]
+ },
+ "598": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Todo mundo vai se@nreunir"
+   }
+  ]
+ },
+ "600": {
+  "args": [
+   {
+    "type": 2,
+    "text": " na estação do Incline@nna superfície."
+   }
+  ]
+ },
+ "605": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: A estação do Incline@nna superfície..."
+   }
+  ]
+ },
+ "610": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Eu vou na frente."
+   }
+  ]
+ },
+ "615": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Espera!"
+   }
+  ]
+ },
+ "622": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Então, de qualquer jeito,"
+   }
+  ]
+ },
+ "624": {
+  "args": [
+   {
+    "type": 2,
+    "text": " vamos fingir que a gente já@ntrocou de Plugsuit"
+   }
+  ]
+ },
+ "626": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e ir logo!"
+   }
+  ]
+ },
+ "629": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAi, que droga."
+   }
+  ]
+ },
+ "631": {
+  "args": [
+   {
+    "type": 2,
+    "text": " É isso que dá brincar@ncom pinguins em Shin-Kichijoji: um atalho@nbarato de roteiro..."
+   }
+  ]
+ },
+ "637": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Nós também estamos prontos."
+   }
+  ]
+ },
+ "639": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Vamos."
+   }
+  ]
+ },
+ "642": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ,"
+   }
+  ]
+ },
+ "644": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o horário tá bom."
+   }
+  ]
+ },
+ "650": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Este é o chamado do destino."
+   }
+  ]
+ },
+ "652": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Poder@ntocar o Shinji-kun"
+   }
+  ]
+ },
+ "654": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é como atravessar@na porta do Céu."
+   }
+  ]
+ },
+ "656": {
+  "args": [
+   {
+    "type": 2,
+    "text": " De verdade, um momento de@nsuprema bem-aventurança."
+   }
+  ]
+ },
+ "659": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHahaha... Vamos depressa pro ponto de@nencontro."
+   }
+  ]
+ },
+ "666": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Olá!"
+   }
+  ]
+ },
+ "671": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Você chegou rápido."
+   }
+  ]
+ },
+ "676": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ora, sim, muito obrigada pela@ngentileza."
+   }
+  ]
+ },
+ "681": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Por que você tá se fazendo de fina?"
+   }
+  ]
+ },
+ "684": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cCalma, calma, se acalma."
+   }
+  ]
+ },
+ "690": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Não acredito que você me fez ir@nsozinha!"
+   }
+  ]
+ },
+ "693": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDesculpa,"
+   }
+  ]
+ },
+ "695": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu só tava mostrando o caminho pra ela."
+   }
+  ]
+ },
+ "699": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Graças ao Ikari-kun,"
+   }
+  ]
+ },
+ "701": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu consegui@nchegar até aqui."
+   }
+  ]
+ },
+ "706": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Hmph!"
+   }
+  ]
+ },
+ "709": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPor que você não vem com a gente pro ponto de@nencontro, Asuka?"
+   }
+  ]
+ },
+ "715": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Olá!"
+   }
+  ]
+ },
+ "720": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: É reconfortante ver outro@ncompatriota."
+   }
+  ]
+ },
+ "723": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cParece que todo mundo tá começando a aparecer."
+   }
+  ]
+ },
+ "730": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Shinji-kun,"
+   }
+  ]
+ },
+ "732": {
+  "args": [
+   {
+    "type": 2,
+    "text": " finalmente te@nachei."
+   }
+  ]
+ },
+ "735": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu tava te procurando, Kaworu-kun."
+   }
+  ]
+ },
+ "739": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Vamos pro ponto de encontro."
+   }
+  ]
+ },
+ "742": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos voltar pra estação do Incline@nna superfície."
+   }
+  ]
+ },
+ "748": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Então você estava me procurando."
+   }
+  ]
+ },
+ "750": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu consigo@nsentir o calor do amor."
+   }
+  ]
+ },
+ "753": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos juntos."
+   }
+  ]
+ },
+ "757": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ele é estranho,"
+   }
+  ]
+ },
+ "759": {
+  "args": [
+   {
+    "type": 2,
+    "text": " mas interessante."
+   }
+  ]
+ },
+ "762": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos voltar pra estação do Incline@nna superfície."
+   }
+  ]
+ },
+ "768": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Shinji, seu idiota."
+   }
+  ]
+ },
+ "770": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Saindo sozinho@ndesse jeito!"
+   }
+  ]
+ },
+ "773": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDesculpa."
+   }
+  ]
+ },
+ "777": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Todos os Children estão aqui."
+   }
+  ]
+ },
+ "779": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nHehehehehe..."
+   }
+  ]
+ },
+ "782": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos voltar pra estação do Incline@nna superfície."
+   }
+  ]
+ },
+ "789": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Você é o pior!"
+   }
+  ]
+ },
+ "792": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAh, desculpa."
+   }
+  ]
+ },
+ "798": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Poxa!"
+   }
+  ]
+ },
+ "800": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O quê!?"
+   }
+  ]
+ },
+ "802": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Então você é esse tipo@nde cara!?"
+   }
+  ]
+ },
+ "804": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Não acredito!"
+   }
+  ]
+ },
+ "807": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMe desculpa."
+   }
+  ]
+ },
+ "813": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Sua libido está em ebulição?"
+   }
+  ]
+ },
+ "816": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVocê é sempre tão cool, Kaworu-kun..."
+   }
+  ]
+ },
+ "822": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Todo mundo tá aqui?"
+   }
+  ]
+ },
+ "825": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSim."
+   }
+  ]
+ },
+ "829": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Parece que ainda falta um."
+   }
+  ]
+ },
+ "831": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nShin-chan, vai procurar, vai?"
+   }
+  ]
+ },
+ "834": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEntendido."
+   }
+  ]
+ },
+ "839": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Quê,"
+   }
+  ]
+ },
+ "841": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é só você, Ikari?"
+   }
+  ]
+ },
+ "844": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji, você também é cobaia de pesquisa?"
+   }
+  ]
+ },
+ "848": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Não me trata"
+   }
+  ]
+ },
+ "850": {
+  "args": [
+   {
+    "type": 2,
+    "text": " como se eu fosse um@nbicho de laboratório."
+   }
+  ]
+ },
+ "856": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Quê,"
+   }
+  ]
+ },
+ "858": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é só você, Ikari?"
+   }
+  ]
+ },
+ "861": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe eu tivesse que te comparar a um animal, eu diria@num chimpanzé."
+   }
+  ]
+ },
+ "865": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Que tal eu enfiar a mão no teu@ncu"
+   }
+  ]
+ },
+ "867": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e fazer teus dentes de trás tremerem!?"
+   }
+  ]
+ },
+ "922": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Certo, pessoal!"
+   }
+  ]
+ },
+ "927": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Olhem os bancos@nao lado de vocês."
+   }
+  ]
+ },
+ "932": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Todos os seus amigos estão aqui?"
+   }
+  ]
+ },
+ "941": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSim～!"
+   }
+  ]
+ },
+ "960": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Tudo livre à frente."
+   }
+  ]
+ },
+ "965": {
+  "args": [
+   {
+    "type": 2,
+    "text": " E lá vamos nós!"
+   }
+  ]
+ },
+ "991": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Uau, a gente tá caindo!"
+   }
+  ]
+ },
+ "994": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ha ha, você surtou de vez!"
+   }
+  ]
+ },
+ "1001": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: É a primeira vez que eu ando@nnuma coisa dessas."
+   }
+  ]
+ },
+ "1006": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: A gente tá descendo tão rápido."
+   }
+  ]
+ },
+ "1009": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Estou intrigado com o que pode@nacontecer a seguir."
+   }
+  ]
+ },
+ "1016": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Vocês estão no Incline da@nGehirn."
+   }
+  ]
+ },
+ "1024": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Muito obrigada por usarem@nnosso serviço."
+   }
+  ]
+ },
+ "1032": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Vamos descer 900 metros@nabaixo da terra."
+   }
+  ]
+ },
+ "1040": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O tempo de viagem até o GeoFront@né de"
+   }
+  ]
+ },
+ "1048": {
+  "args": [
+   {
+    "type": 2,
+    "text": " 5 minutos."
+   }
+  ]
+ },
+ "1072": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Kensuke: Uau!"
+   }
+  ]
+ },
+ "1074": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Incrível!"
+   }
+  ]
+ },
+ "1076": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Isso é@ninacreditável!"
+   }
+  ]
+ },
+ "1083": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Florestas e um lago,"
+   }
+  ]
+ },
+ "1091": {
+  "args": [
+   {
+    "type": 2,
+    "text": " monotrilhos e@nrodovias."
+   }
+  ]
+ },
+ "1099": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Que base chique pra@ncaramba!"
+   }
+  ]
+ },
+ "1104": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: E aí?"
+   }
+  ]
+ },
+ "1106": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Este é o GeoFront."
+   }
+  ]
+ },
+ "1113": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Você parece tão orgulhosa, Asuka."
+   }
+  ]
+ },
+ "1116": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: GeoFront..."
+   }
+  ]
+ },
+ "1118": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Melhor anotar@nisso."
+   }
+  ]
+ },
+ "1121": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Os humanos estão cheios de espírito@npioneiro."
+   }
+  ]
+ },
+ "1128": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: O chão tem 6 quilômetros de diâmetro,"
+   }
+  ]
+ },
+ "1136": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@ne a caverna tem cerca de 1 quilômetro de altura."
+   }
+  ]
+ },
+ "1144": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nSe alguma coisa acontecer lá em cima,"
+   }
+  ]
+ },
+ "1152": {
+  "args": [
+   {
+    "type": 2,
+    "text": " todos nós@nvamos nos mudar pra cá."
+   }
+  ]
+ },
+ "1169": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBem-vindos à NERV."
+   }
+  ]
+ },
+ "1172": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAgora vocês vão seguir"
+   }
+  ]
+ },
+ "1174": {
+  "args": [
+   {
+    "type": 2,
+    "text": " até as Jaulas@nsubterrâneas"
+   }
+  ]
+ },
+ "1176": {
+  "args": [
+   {
+    "type": 2,
+    "text": " da Sede da NERV."
+   }
+  ]
+ },
+ "1179": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDepois de passar pela câmara de@npressurização,"
+   }
+  ]
+ },
+ "1181": {
+  "args": [
+   {
+    "type": 2,
+    "text": " os pilotos farão contato"
+   }
+  ]
+ },
+ "1183": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@ncom as unidades reais."
+   }
+  ]
+ },
+ "1186": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDepois do tour,"
+   }
+  ]
+ },
+ "1188": {
+  "args": [
+   {
+    "type": 2,
+    "text": " cada um de vocês vai embarcar@nna sua unidade em caráter experimental."
+   }
+  ]
+ },
+ "1191": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a lista de pilotos..."
+   }
+  ]
+ },
+ "1194": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUnidade-00..."
+   }
+  ]
+ },
+ "1196": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ayanami Rei."
+   }
+  ]
+ },
+ "1199": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUnidade-01..."
+   }
+  ]
+ },
+ "1201": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ikari Shinji."
+   }
+  ]
+ },
+ "1204": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUnidade-02..."
+   }
+  ]
+ },
+ "1206": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Soryu Asuka Langley."
+   }
+  ]
+ },
+ "1209": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUnidade-03..."
+   }
+  ]
+ },
+ "1211": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Suzuhara Toji."
+   }
+  ]
+ },
+ "1214": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUnidade-05..."
+   }
+  ]
+ },
+ "1216": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Nagisa Kaworu."
+   }
+  ]
+ },
+ "1219": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPor favor, notem que,"
+   }
+  ]
+ },
+ "1221": {
+  "args": [
+   {
+    "type": 2,
+    "text": " como a Unidade-04 foi perdida num@nacidente,"
+   }
+  ]
+ },
+ "1223": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Aida Kensuke ficará de@nreserva."
+   }
+  ]
+ },
+ "1226": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPor favor, coloquem a segurança em primeiro lugar o tempo todo@ndentro das Jaulas."
+   }
+  ]
+ },
+ "1228": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "1238": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Ai, que droga."
+   }
+  ]
+ },
+ "1240": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu sou reserva!?"
+   }
+  ]
+ }
+}

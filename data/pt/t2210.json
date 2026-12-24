@@ -1,0 +1,718 @@
+{
+ "39": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUma bifurcação no túnel subterrâneo@nprofundo."
+   }
+  ]
+ },
+ "47": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "49": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pra direita"
+   },
+   {
+    "type": 2,
+    "text": "Pra esquerda"
+   }
+  ]
+ },
+ "75": {
+  "args": [
+   {
+    "type": 2,
+    "text": "É um beco sem saída."
+   }
+  ]
+ },
+ "83": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "85": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "133": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ a bifurcação da Fossa Magna."
+   }
+  ]
+ },
+ "141": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "143": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pra direita"
+   },
+   {
+    "type": 2,
+    "text": "Pra esquerda"
+   }
+  ]
+ },
+ "180": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Então não dá pra ir mais longe daqui..."
+   }
+  ]
+ },
+ "188": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "190": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Passar pela porta"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "196": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos dar uma espiada. Pode levar@na algum lugar."
+   }
+  ]
+ },
+ "211": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAi, ai... "
+   }
+  ]
+ },
+ "216": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstruturas de aço estão sustentando a pesada@nrocha."
+   }
+  ]
+ },
+ "223": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm monte de pilares de aço está contendo@na pressão da terra ao nosso redor."
+   }
+  ]
+ },
+ "231": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO túnel inteiro parece estar tremendo.@nSerá só porque estamos tão fundo@nno subterrâneo?"
+   }
+  ]
+ },
+ "237": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs pilares de aço são grossos, e devem ser@nde metal maciço até o núcleo, mas parecem@nprontos pra rachar a qualquer momento."
+   }
+  ]
+ },
+ "243": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe os pilares cedessem, a gente seria encontrado@ndezenas de milhares de anos depois, como@nfósseis."
+   }
+  ]
+ },
+ "249": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE aquele estrondo que eu ouço de vez em quando, será@no som do túnel desabando aqui@ne ali?"
+   }
+  ]
+ },
+ "258": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Fossa Magna: uma massa de rocha@ndesmoronando que corta os@nestratos."
+   }
+  ]
+ },
+ "266": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDeixa eu explicar."
+   }
+  ]
+ },
+ "268": {
+  "args": [
+   {
+    "type": 2,
+    "text": " É uma fenda gigante que@natravessa a região central de Honshu."
+   }
+  ]
+ },
+ "270": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe o Japão fosse afundar, começaria@ndesta área."
+   }
+  ]
+ },
+ "276": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cGeologicamente, a Fossa Magna é uma@nzona importante que divide o leste do Japão@ndo oeste do Japão."
+   }
+  ]
+ },
+ "281": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPega a comédia japonesa, por exemplo: a leste@ne a oeste da Fossa Magna, cada lado@ntem um estilo próprio."
+   }
+  ]
+ },
+ "287": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO caldo do udon também se divide na Fossa Magna:@nsabor dashi de um lado, sabor shoyu@ndo outro."
+   }
+  ]
+ },
+ "293": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDizem que pessoas do leste e do oeste@ndo Japão podem comer no mesmo restaurante de ramen e@nnunca concordar se tá bom."
+   }
+  ]
+ },
+ "301": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Minhas pernas estão cansando."
+   }
+  ]
+ },
+ "311": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAs estruturas de aço estão contendo a@nrocha com toda a força."
+   }
+  ]
+ },
+ "317": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cIa ser bem ruim se uma daquelas pedras@ncaísse bem na sua cabeça, né?"
+   }
+  ]
+ },
+ "323": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstamos bem embaixo de Hakone, então será que@ntem lava correndo do outro lado da@nparede?"
+   }
+  ]
+ },
+ "332": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm beco sem saída, né..."
+   }
+  ]
+ },
+ "336": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se controla, Ikari."
+   }
+  ]
+ },
+ "339": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu sabia. A culpa é minha, né...?"
+   }
+  ]
+ },
+ "346": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão importa quantas vezes eu volte,@ncontinua sendo um beco sem saída."
+   }
+  ]
+ },
+ "350": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se controla, Ikari."
+   }
+  ]
+ },
+ "353": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPor que você não guia o caminho então, Kensuke?"
+   }
+  ]
+ },
+ "357": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se controla, Ikari."
+   }
+  ]
+ },
+ "361": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Eu sabia, eu sabia... A culpa é toda@nminha..."
+   }
+  ]
+ },
+ "368": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA terceira vez é a da sorte."
+   }
+  ]
+ },
+ "372": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se controla, Ikari."
+   }
+  ]
+ },
+ "375": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMas eu tô me controlando..."
+   }
+  ]
+ },
+ "379": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se controla, Ikari."
+   }
+  ]
+ },
+ "382": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu tô agindo com base numa dedução: se eu voltar@nvezes suficientes, alguma coisa deve acontecer."
+   }
+  ]
+ },
+ "386": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se controla, Ikari."
+   }
+  ]
+ },
+ "390": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Eu sabia, eu sabia, eu sabiaaa... A@nculpa é toda minha, né..."
+   }
+  ]
+ },
+ "399": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se controla, Ikari."
+   }
+  ]
+ },
+ "402": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe controla, Kensuke."
+   }
+  ]
+ },
+ "406": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se controla, Ikari."
+   }
+  ]
+ },
+ "409": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe controla, Kensuke."
+   }
+  ]
+ },
+ "411": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cJá chega, tô te falando!"
+   }
+  ]
+ },
+ "418": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEeeh!? A gente vai fazer isso de novo?"
+   }
+  ]
+ },
+ "422": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se controla, Ikari."
+   }
+  ]
+ },
+ "425": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu tô me controlando, Kensuke."
+   }
+  ]
+ },
+ "429": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se controla, Ikari."
+   }
+  ]
+ },
+ "432": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu tô me controlando, Kensuke."
+   }
+  ]
+ },
+ "439": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão tem mais."
+   }
+  ]
+ },
+ "446": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu te falei, não tem mais."
+   }
+  ]
+ },
+ "453": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão tem mais."
+   }
+  ]
+ },
+ "460": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c..."
+   }
+  ]
+ },
+ "467": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTá bom, tá bom..."
+   }
+  ]
+ },
+ "474": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta realmente é a última vez..."
+   }
+  ]
+ },
+ "478": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se controla, Ikari."
+   }
+  ]
+ },
+ "481": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu tô me controlando, Kensuke."
+   }
+  ]
+ },
+ "489": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cConsigo ver uma coisa que parece uma@nporta."
+   }
+  ]
+ },
+ "495": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTenho um palpite de que dá pra abrir."
+   }
+  ]
+ },
+ "506": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Outro beco sem saída?"
+   }
+  ]
+ },
+ "508": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu desisto."
+   }
+  ]
+ },
+ "512": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem uma porta..."
+   }
+  ]
+ },
+ "517": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem uma porta."
+   }
+  ]
+ },
+ "570": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Foi o meu estômago..."
+   }
+  ]
+ },
+ "573": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: O que foi?"
+   }
+  ]
+ },
+ "576": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ayanami, você não sente nada?"
+   }
+  ]
+ },
+ "578": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nUgh..."
+   }
+  ]
+ },
+ "587": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: O que a gente faz? Temos que pedir@najuda!"
+   }
+  ]
+ },
+ "601": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ah!"
+   }
+  ]
+ },
+ "603": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Tem um telefone de@nemergência ali."
+   }
+  ]
+ },
+ "605": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu vou usar!"
+   }
+  ]
+ },
+ "621": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Waah! Espera um pouco!"
+   }
+  ]
+ },
+ "634": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Alô?"
+   }
+  ]
+ },
+ "642": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a sala de controle."
+   }
+  ]
+ },
+ "644": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Linha de emergência@nB5963,"
+   }
+  ]
+ },
+ "646": {
+  "args": [
+   {
+    "type": 2,
+    "text": " qual é a situação de vocês?"
+   }
+  ]
+ },
+ "649": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Temos uma pessoa doente aqui."
+   }
+  ]
+ },
+ "651": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nO piloto da EVA-01, Ikari Shinji."
+   }
+  ]
+ },
+ "654": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEntendido."
+   }
+  ]
+ },
+ "656": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Não saiam de onde estão.@nPor favor, aguardem."
+   }
+  ]
+ }
+}

@@ -1,0 +1,1042 @@
+{
+ "43": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o ponto dos 900 metros. O caminho se divide em três."
+   }
+  ]
+ },
+ "51": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "53": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pra esquerda"
+   },
+   {
+    "type": 2,
+    "text": "Em frente"
+   },
+   {
+    "type": 2,
+    "text": "Pra direita"
+   }
+  ]
+ },
+ "93": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ um beco sem saída."
+   }
+  ]
+ },
+ "101": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "103": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "137": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO caminho à frente tá bloqueado por um muro de concreto."
+   }
+  ]
+ },
+ "145": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "147": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "184": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui fica a cerca de 1 quilômetro da entrada do túnel."
+   }
+  ]
+ },
+ "192": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "194": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Seguir"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "255": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO ponto de 1,1 quilômetro."
+   }
+  ]
+ },
+ "263": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "265": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Seguir"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "280": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cIh... "
+   }
+  ]
+ },
+ "284": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO caminho se divide aqui."
+   }
+  ]
+ },
+ "288": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA gente voltou pra cá de novo."
+   }
+  ]
+ },
+ "292": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Se controla, tá?"
+   }
+  ]
+ },
+ "300": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO caminho da direita, o caminho em frente e a caverna da esquerda... São 3 ramificações."
+   }
+  ]
+ },
+ "306": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO túnel tá ficando mais claro, e o vento tá ficando mais forte."
+   }
+  ]
+ },
+ "312": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEssa corrente de ar deve ser o que deixa a gente respirar aqui embaixo."
+   }
+  ]
+ },
+ "318": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA umidade sumiu e o chão tá seco."
+   }
+  ]
+ },
+ "324": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE a minha garganta também tá ficando bem seca."
+   }
+  ]
+ },
+ "330": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPensando bem, nenhum de nós tem água pra beber."
+   }
+  ]
+ },
+ "336": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNosso passeio tranquilo no túnel tá virando uma expedição de caverna de verdade."
+   }
+  ]
+ },
+ "342": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPessoal, confiram se estão bem equipados antes de sair numa aventura."
+   }
+  ]
+ },
+ "351": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm beco sem saída?"
+   }
+  ]
+ },
+ "361": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Você veio confirmar tantas vezes."
+   }
+  ]
+ },
+ "363": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Muito prudente,"
+   }
+  ]
+ },
+ "365": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Shinji-kun."
+   }
+  ]
+ },
+ "368": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos voltar."
+   }
+  ]
+ },
+ "377": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ um beco sem saída."
+   }
+  ]
+ },
+ "386": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Não importa quantas vezes você volte, continua sendo um beco sem saída."
+   }
+  ]
+ },
+ "389": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos voltar."
+   }
+  ]
+ },
+ "403": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Hã?"
+   }
+  ]
+ },
+ "406": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO que foi? Você parou de andar de repente."
+   }
+  ]
+ },
+ "410": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Eu tava andando bem atrás agora há pouco, né?"
+   }
+  ]
+ },
+ "415": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: É,"
+   }
+  ]
+ },
+ "417": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o que foi?"
+   }
+  ]
+ },
+ "422": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Alguém bateu no meu ombro por trás."
+   }
+  ]
+ },
+ "427": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Não fala isso!"
+   }
+  ]
+ },
+ "429": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Deve ser coisa da sua cabeça!"
+   }
+  ]
+ },
+ "434": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Não, foi de verdade."
+   }
+  ]
+ },
+ "437": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Era uma mão fria..."
+   }
+  ]
+ },
+ "439": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Meu ombro ainda tá gelado..."
+   }
+  ]
+ },
+ "444": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Que sinistro!"
+   }
+  ]
+ },
+ "449": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Olha..."
+   }
+  ]
+ },
+ "451": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Bateu de novo agora..."
+   }
+  ]
+ },
+ "453": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Nenhum de vocês viu...?"
+   }
+  ]
+ },
+ "458": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Chega de brincadeira, tá?"
+   }
+  ]
+ },
+ "460": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu não vi nada,"
+   }
+  ]
+ },
+ "462": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e ninguém bateu no seu ombro!"
+   }
+  ]
+ },
+ "467": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Ah,"
+   }
+  ]
+ },
+ "469": {
+  "args": [
+   {
+    "type": 2,
+    "text": " dessa vez foi na minha cabeça!"
+   }
+  ]
+ },
+ "471": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nFrio..."
+   }
+  ]
+ },
+ "476": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Eu"
+   }
+  ]
+ },
+ "478": {
+  "args": [
+   {
+    "type": 2,
+    "text": " vi claramente dessa vez..."
+   }
+  ]
+ },
+ "483": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Hã?"
+   }
+  ]
+ },
+ "485": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Até o Aida-kun?"
+   }
+  ]
+ },
+ "490": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Para com isso logo."
+   }
+  ]
+ },
+ "495": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: E-então"
+   }
+  ]
+ },
+ "497": {
+  "args": [
+   {
+    "type": 2,
+    "text": " deve ser uma mão pálida..."
+   }
+  ]
+ },
+ "502": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Caiu uma gota d'água do teto."
+   }
+  ]
+ },
+ "504": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Tenta tocar a cabeça e o ombro."
+   }
+  ]
+ },
+ "509": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Você tem razão..."
+   }
+  ]
+ },
+ "511": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Tá molhado."
+   }
+  ]
+ },
+ "513": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Então era só água pingando."
+   }
+  ]
+ },
+ "522": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Kaworu-kun..."
+   }
+  ]
+ },
+ "524": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Isso não tem graça."
+   }
+  ]
+ },
+ "526": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Nenhuma..."
+   }
+  ]
+ },
+ "528": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos seguir."
+   }
+  ]
+ },
+ "535": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA rocha aqui tá seca e exposta."
+   }
+  ]
+ },
+ "541": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO cheiro de terra toma o ar. Será que o leito de rocha é mole por aqui?"
+   }
+  ]
+ },
+ "547": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDá medo pensar que umas pedras do teto podem cair."
+   }
+  ]
+ },
+ "553": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu deveria ter usado um capacete."
+   }
+  ]
+ },
+ "559": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPessoal, por favor usem capacete quando visitarem um túnel, tá?"
+   }
+  ]
+ },
+ "568": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO que espera à frente é a escuridão."
+   }
+  ]
+ },
+ "574": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO vento tá ficando mais forte, soprando do fundo do túnel."
+   }
+  ]
+ },
+ "580": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão sei dizer se contar uma piada tão sem graça foi o que trouxe esse vento, mas..."
+   }
+  ]
+ },
+ "582": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDaqui pra frente, até um trocadilho pode ser fatal."
+   }
+  ]
+ },
+ "588": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTrocadilho não causa dano direto às pessoas..."
+   }
+  ]
+ },
+ "590": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO medo é quando isso faz você baixar a guarda, escorregar numa pedra e cair."
+   }
+  ]
+ },
+ "592": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cClaro, trocadilho também pode custar a vida de um escritor... a vida profissional, digo."
+   }
+  ]
+ },
+ "598": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu tô com roupa casual e o vento forte tá me sacudindo."
+   }
+  ]
+ },
+ "604": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO vento se enrola em nós e passa pelas roupas, roubando o calor do corpo."
+   }
+  ]
+ },
+ "610": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO vento até passa pela saia da Asuka... Pena que eu não posso mostrar essa imagem."
+   }
+  ]
+ },
+ "619": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO muro de concreto parece resistente."
+   }
+  ]
+ },
+ "625": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQuer dizer, um muro de concreto com cara de mole seria perigoso."
+   }
+  ]
+ },
+ "631": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEles cavaram um túnel tão fundo, então o muro deve ser especialmente forte."
+   }
+  ]
+ },
+ "637": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA estrutura de aço que reforça o muro também parece confiável."
+   }
+  ]
+ },
+ "643": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA textura áspera do cimento, as letras em tinta branca, as marcas redondas deixadas ao despejar o concreto. Tudo isso é lindo."
+   }
+  ]
+ },
+ "649": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO jeito como a tinta do aço se desgastou também é requintado. Tô começando a me sentir um fã de ruínas..."
+   }
+  ]
+ },
+ "658": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO ar parou de circular."
+   }
+  ]
+ },
+ "664": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cConsigo ouvir barulhos estranhos vindo do fundo do túnel."
+   }
+  ]
+ },
+ "680": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Hã?"
+   }
+  ]
+ },
+ "683": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO que foi? Você parou de repente."
+   }
+  ]
+ },
+ "687": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Alguém bateu no meu ombro por trás."
+   }
+  ]
+ },
+ "692": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: De novo!?"
+   }
+  ]
+ },
+ "694": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Quem é!?"
+   }
+  ]
+ },
+ "696": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Quem tá fazendo gracinha com a gente!?"
+   }
+  ]
+ },
+ "706": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Espírito de autodestruição?"
+   }
+  ]
+ },
+ "709": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe chama espírito preso ao lugar."
+   }
+  ]
+ },
+ "713": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Não fala isso."
+   }
+  ]
+ },
+ "715": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Deve ser coisa da sua cabeça!"
+   }
+  ]
+ },
+ "720": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Não,"
+   }
+  ]
+ },
+ "722": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é de verdade."
+   }
+  ]
+ },
+ "724": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Meu ombro ainda tá gelado."
+   }
+  ]
+ },
+ "731": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: V-"
+   }
+  ]
+ },
+ "733": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Você!"
+   }
+  ]
+ },
+ "735": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Chega de brincadeira!"
+   }
+  ]
+ },
+ "740": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: O mais provável é..."
+   }
+  ]
+ },
+ "742": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o fantasma de um diretor"
+   }
+  ]
+ },
+ "744": {
+  "args": [
+   {
+    "type": 2,
+    "text": " cuja série foi cancelada no meio da temporada..."
+   }
+  ]
+ },
+ "747": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Dessa vez foi na minha cabeça!"
+   }
+  ]
+ },
+ "749": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nFrio..."
+   }
+  ]
+ },
+ "754": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Um homem pálido na frente de um processador de texto!"
+   }
+  ]
+ },
+ "759": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: A alma viva de um roteirista"
+   }
+  ]
+ },
+ "761": {
+  "args": [
+   {
+    "type": 2,
+    "text": " cujos rascunhos foram rejeitados por aquele diretor..."
+   }
+  ]
+ },
+ "776": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Uau! Tô sendo puxado pra baixo"
+   }
+  ]
+ },
+ "778": {
+  "args": [
+   {
+    "type": 2,
+    "text": " por uma mão vinda do subterrâneo!"
+   }
+  ]
+ },
+ "783": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Esse é dos grandes!"
+   }
+  ]
+ },
+ "788": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Não posso falar isso muito alto,"
+   }
+  ]
+ },
+ "790": {
+  "args": [
+   {
+    "type": 2,
+    "text": " mas deve ser um certo produtor."
+   }
+  ]
+ },
+ "795": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Este lugar tá assombrado pelos rancores da indústria inteira..."
+   }
+  ]
+ },
+ "800": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Chega, eu imploro～!"
+   }
+  ]
+ },
+ "805": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Aqui é perigoso."
+   }
+  ]
+ },
+ "807": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Temos que evacuar a área imediatamente!"
+   }
+  ]
+ }
+}

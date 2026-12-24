@@ -1,0 +1,1094 @@
+{
+ "22": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a catraca da Estação@nSengokuhara."
+   }
+  ]
+ },
+ "30": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "32": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Entrar em Sengokuhara"
+   }
+  ]
+ },
+ "49": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o parque perto da estação."
+   }
+  ]
+ },
+ "57": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "59": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Ir pra cidade"
+   }
+  ]
+ },
+ "76": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Esta é a passarela."
+   }
+  ]
+ },
+ "84": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "86": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Ir pra cidade"
+   },
+   {
+    "type": 2,
+    "text": "Loja de conveniência"
+   }
+  ]
+ },
+ "102": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é uma loja de conveniência."
+   }
+  ]
+ },
+ "110": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "112": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Ir pra cidade"
+   }
+  ]
+ },
+ "126": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o caminho da escola, no lado@nleste da cidade."
+   }
+  ]
+ },
+ "132": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "134": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Casa"
+   }
+  ]
+ },
+ "164": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Shinji, deixa eu ver TV na sua@ncasa."
+   }
+  ]
+ },
+ "166": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "169": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cIsso."
+   }
+  ]
+ },
+ "171": {
+  "args": [
+   {
+    "type": 2,
+    "text": " A Asuka vai matar o tempo na minha casa."
+   }
+  ]
+ },
+ "173": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe você quer saber por quê,"
+   }
+  ]
+ },
+ "175": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é porque a gente é amigo de@ninfância..."
+   }
+  ]
+ },
+ "181": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos, vamos logo pra casa."
+   }
+  ]
+ },
+ "187": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão me faz repetir."
+   }
+  ]
+ },
+ "193": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQual é..."
+   }
+  ]
+ },
+ "199": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPoxa..."
+   }
+  ]
+ },
+ "205": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTá, tá."
+   }
+  ]
+ },
+ "211": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c..."
+   }
+  ]
+ },
+ "217": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem mais surpresas esperando mais à@nfrente, sabia..."
+   }
+  ]
+ },
+ "223": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSurpresas como vozes de verdade, em carne@ne osso..."
+   }
+  ]
+ },
+ "229": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE quando eu digo carne, não é do tipo@nque se come."
+   }
+  ]
+ },
+ "235": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQuero dizer vozes humanas de verdade,@ngravadas ao vivo."
+   }
+  ]
+ },
+ "241": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos andando."
+   }
+  ]
+ },
+ "247": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c..."
+   }
+  ]
+ },
+ "258": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSengokuhara é só uma rua comprida,@nentão é bem fácil, né..."
+   }
+  ]
+ },
+ "264": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos pra casa."
+   }
+  ]
+ },
+ "270": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos logo pra casa."
+   }
+  ]
+ },
+ "276": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos correndo pra casa."
+   }
+  ]
+ },
+ "282": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos disparar pra casa."
+   }
+  ]
+ },
+ "288": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos em disparada pra casa."
+   }
+  ]
+ },
+ "294": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHora de ir pra casa."
+   }
+  ]
+ },
+ "300": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHora de retornar ao lar."
+   }
+  ]
+ },
+ "306": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs sapos estão coaxando, então vamos@npra casa."
+   }
+  ]
+ },
+ "312": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVai pra casa... Vai pra casa..."
+   }
+  ]
+ },
+ "318": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVai pra casa..."
+   }
+  ]
+ },
+ "324": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c..."
+   }
+  ]
+ },
+ "335": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsse caminho monótono não parece nem um@npouco um jogo de aventura..."
+   }
+  ]
+ },
+ "339": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: O que você tá resmungando@nsozinho?"
+   }
+  ]
+ },
+ "341": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "348": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c*resmungo* *resmungo* "
+   }
+  ]
+ },
+ "362": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Tinha suco na sua geladeira."
+   }
+  ]
+ },
+ "364": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nVamos logo pra casa."
+   }
+  ]
+ },
+ "367": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cComo você sabe o que eu tenho na@ngeladeira...?"
+   }
+  ]
+ },
+ "373": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAinda tem um pouco de bolinho de peixe de@nOdawara lá também..."
+   }
+  ]
+ },
+ "379": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE o wasabi em conserva de Izu..."
+   }
+  ]
+ },
+ "385": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE os pãezinhos de fonte termal de@nYumoto..."
+   }
+  ]
+ },
+ "391": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE os cartões-postais de Hakone..."
+   }
+  ]
+ },
+ "397": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE a caixinha de madeira marchetada de@nHakone..."
+   }
+  ]
+ },
+ "403": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEspera, essas últimas coisas não têm@nnada a ver com a geladeira..."
+   }
+  ]
+ },
+ "419": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Finalmente estamos perto de casa,@nné?"
+   }
+  ]
+ },
+ "421": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nA gente andou um monte hoje."
+   }
+  ]
+ },
+ "424": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMesmo conhecendo ela desde criança,"
+   }
+  ]
+ },
+ "426": {
+  "args": [
+   {
+    "type": 2,
+    "text": " meu coração dispara só de pensar em@nficar sozinho com ela em casa..."
+   }
+  ]
+ },
+ "468": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs mares tinham evaporado."
+   }
+  ]
+ },
+ "470": {
+  "args": [
+   {
+    "type": 2,
+    "text": " As florestas tinham sido queimadas até@no nada."
+   }
+  ]
+ },
+ "472": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA humanidade teve que migrar e viver no@nsubterrâneo."
+   }
+  ]
+ },
+ "474": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "476": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA água e o ar que restavam durariam só@n365 dias."
+   }
+  ]
+ },
+ "478": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "480": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEntão Okita pensou..."
+   }
+  ]
+ },
+ "482": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos para aquele planeta..."
+   }
+  ]
+ },
+ "488": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c"
+   }
+  ]
+ },
+ "492": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKosaku-san,"
+   }
+  ]
+ },
+ "494": {
+  "args": [
+   {
+    "type": 2,
+    "text": " acabou tudo"
+   }
+  ]
+ },
+ "496": {
+  "args": [
+   {
+    "type": 2,
+    "text": " entre nós, não é?"
+   }
+  ]
+ },
+ "499": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAiko-san,"
+   }
+  ]
+ },
+ "501": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você não pode perder a esperança!"
+   }
+  ]
+ },
+ "504": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVocê é chefe de seção na Hatsushiba,"
+   }
+  ]
+ },
+ "506": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e eu sou uma garota de bar em Ginza."
+   }
+  ]
+ },
+ "509": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVou me vingar desta sociedade@nhierárquica!"
+   }
+  ]
+ },
+ "515": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c"
+   }
+  ]
+ },
+ "519": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHoje apresentamos"
+   }
+  ]
+ },
+ "521": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o varal multiuso,"
+   }
+  ]
+ },
+ "523": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o P"
+   }
+  ]
+ },
+ "525": {
+  "args": [
+   {
+    "type": 2,
+    "text": "V"
+   }
+  ]
+ },
+ "527": {
+  "args": [
+   {
+    "type": 2,
+    "text": "-7!"
+   }
+  ]
+ },
+ "529": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "531": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDiga adeus ao seu varal velho!"
+   }
+  ]
+ },
+ "533": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "535": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nFeito de liga de titânio da era@nespacial, o PV-7 seca até 3 futons"
+   }
+  ]
+ },
+ "537": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ou 5 edredons"
+   }
+  ]
+ },
+ "539": {
+  "args": [
+   {
+    "type": 2,
+    "text": " de uma vez!"
+   }
+  ]
+ },
+ "541": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c"
+   }
+  ]
+ },
+ "560": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Haah～"
+   }
+  ]
+ },
+ "562": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Acho que fiquei sem coisa pra fazer."
+   }
+  ]
+ },
+ "568": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Ei,"
+   }
+  ]
+ },
+ "570": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o que você tá fazendo?"
+   }
+  ]
+ },
+ "575": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Tô jogando um jogo de@naventura..."
+   }
+  ]
+ },
+ "578": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: É divertido?"
+   }
+  ]
+ },
+ "581": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Fica quieta, tá?"
+   }
+  ]
+ },
+ "584": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Tô entediada."
+   }
+  ]
+ },
+ "589": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Ei, ei..."
+   }
+  ]
+ },
+ "592": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Não me atrapalha."
+   }
+  ]
+ },
+ "595": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Ah!"
+   }
+  ]
+ },
+ "597": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Você tem uma garota na tela!"
+   }
+  ]
+ },
+ "599": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Que nojo!"
+   }
+  ]
+ },
+ "601": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Iá!"
+   }
+  ]
+ },
+ "606": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Uaah!"
+   }
+  ]
+ },
+ "608": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Por que você tá mexendo no teclado!?"
+   }
+  ]
+ },
+ "615": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Iá!"
+   }
+  ]
+ },
+ "620": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Uaah!"
+   }
+  ]
+ },
+ "622": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Meu save..."
+   }
+  ]
+ },
+ "625": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Deixa eu te ensinar."
+   }
+  ]
+ },
+ "643": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Agora isso sim é uma garota de@nverdade."
+   }
+  ]
+ },
+ "646": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hã...?"
+   }
+  ]
+ },
+ "649": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Que tal?"
+   }
+  ]
+ },
+ "652": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ahn..."
+   }
+  ]
+ },
+ "655": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Daqui a mais seis anos,"
+   }
+  ]
+ },
+ "657": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você também vai ser adulto, Shinji."
+   }
+  ]
+ },
+ "660": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: E daí...?"
+   }
+  ]
+ },
+ "663": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Quando a gente crescer,"
+   }
+  ]
+ },
+ "665": {
+  "args": [
+   {
+    "type": 2,
+    "text": " não vai mais poder brincar assim, né?"
+   }
+  ]
+ },
+ "676": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Faz cócegas!"
+   }
+  ]
+ },
+ "679": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Um menino de 14 anos."
+   }
+  ]
+ },
+ "681": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Hehehe!"
+   }
+  ]
+ },
+ "689": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Uaah!"
+   }
+  ]
+ },
+ "691": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Não!"
+   }
+  ]
+ },
+ "693": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Para com isso!"
+   }
+  ]
+ },
+ "699": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Hohohohohohoho!"
+   }
+  ]
+ },
+ "706": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: A mãe chegou."
+   }
+  ]
+ },
+ "712": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Hah!"
+   }
+  ]
+ },
+ "725": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cYui: Shinji, você está em casa?"
+   }
+  ]
+ },
+ "728": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Sim!"
+   }
+  ]
+ },
+ "731": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Bem-vinda de volta."
+   }
+  ]
+ },
+ "736": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cYui: Cheguei, Shinji."
+   }
+  ]
+ },
+ "739": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Obrigada por me receber!"
+   }
+  ]
+ },
+ "741": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Boa noite!"
+   }
+  ]
+ }
+}

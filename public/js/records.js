@@ -23,7 +23,7 @@ const table = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 function validValue(key, value, saves) {
   if (typeof value !== 'string') return false;
   if (key === 'latest') return SAVE_KEY.test(value);
-  if (key === 'lang') return ['en', 'ru', 'ja', 'es'].includes(value);
+  if (key === 'lang') return ['en', 'ru', 'ja', 'es', 'pt'].includes(value);
   if (key === 'typing') return value === '0' || value === '1';
   const data = JSON.parse(value);
   if (key === 'album') return Array.isArray(data) && data.every(n => Number.isInteger(n) && n >= 0 && n < 81);

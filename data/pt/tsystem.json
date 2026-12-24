@@ -1,0 +1,162 @@
+{
+  "23": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSalvar no slot 0"
+      },
+      {
+        "type": 1,
+        "text": "syspanel.number"
+      },
+      {
+        "type": 2,
+        "text": "?"
+      }
+    ]
+  },
+  "25": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sim"
+      },
+      {
+        "type": 2,
+        "text": "Não"
+      }
+    ]
+  },
+  "31": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSalvo no slot 0"
+      },
+      {
+        "type": 1,
+        "text": "syspanel.number"
+      },
+      {
+        "type": 2,
+        "text": "."
+      }
+    ]
+  },
+  "37": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cCarregar o slot 0"
+      },
+      {
+        "type": 1,
+        "text": "syspanel.number"
+      },
+      {
+        "type": 2,
+        "text": "?"
+      }
+    ]
+  },
+  "39": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sim"
+      },
+      {
+        "type": 2,
+        "text": "Não"
+      }
+    ]
+  },
+  "44": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSlot 0"
+      },
+      {
+        "type": 1,
+        "text": "syspanel.number"
+      },
+      {
+        "type": 2,
+        "text": " carregado."
+      }
+    ]
+  },
+  "58": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cApagar o slot 0"
+      },
+      {
+        "type": 1,
+        "text": "syspanel.number"
+      },
+      {
+        "type": 2,
+        "text": "?"
+      }
+    ]
+  },
+  "60": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sim"
+      },
+      {
+        "type": 2,
+        "text": "Não"
+      }
+    ]
+  },
+  "69": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSlot 0"
+      },
+      {
+        "type": 1,
+        "text": "syspanel.number"
+      },
+      {
+        "type": 2,
+        "text": " apagado."
+      }
+    ]
+  },
+  "75": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSair do jogo?"
+      }
+    ]
+  },
+  "77": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sim"
+      },
+      {
+        "type": 2,
+        "text": "Não"
+      }
+    ]
+  },
+  "90": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAté logo. Obrigado por jogar."
+      }
+    ]
+  }
+}

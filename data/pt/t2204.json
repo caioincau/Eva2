@@ -1,0 +1,686 @@
+{
+ "43": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Estamos a uns 400 metros no Túnel G26.@nChegamos na primeira bifurcação."
+   }
+  ]
+ },
+ "51": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "53": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pra esquerda"
+   },
+   {
+    "type": 2,
+    "text": "Em frente"
+   }
+  ]
+ },
+ "90": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAinda estamos no túnel."
+   }
+  ]
+ },
+ "98": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "100": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Seguir em frente"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "139": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ um beco sem saída."
+   }
+  ]
+ },
+ "147": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "149": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "184": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Decidi pegar o caminho da esquerda."
+   }
+  ]
+ },
+ "195": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAcabamos de virar à esquerda na bifurcação."
+   }
+  ]
+ },
+ "203": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "205": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Seguir em frente"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "215": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO túnel se divide aqui."
+   }
+  ]
+ },
+ "216": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Pra que lado@na gente vai?"
+   }
+  ]
+ },
+ "223": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVoltamos pra onde o caminho se divide."
+   }
+  ]
+ },
+ "225": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAntes a gente foi em frente, então desta@nvez a gente deveria..."
+   }
+  ]
+ },
+ "229": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Se controla, vai?"
+   }
+  ]
+ },
+ "231": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@n(Grr...)"
+   }
+  ]
+ },
+ "234": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra que lado a gente vai?"
+   }
+  ]
+ },
+ "241": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVoltamos aqui de novo."
+   }
+  ]
+ },
+ "247": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTenho a impressão de que a gente fica indo e@nvoltando... Bom, é porque a gente fica mesmo..."
+   }
+  ]
+ },
+ "255": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cConsigo ouvir algum tipo de máquina zumbindo."
+   }
+  ]
+ },
+ "260": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEntão este túnel realmente liga ao@nGeoFront, né?"
+   }
+  ]
+ },
+ "271": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Cê tem certeza mesmo de que este é o@ncaminho certo?"
+   }
+  ]
+ },
+ "277": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPensando bem, vamos tentar ir@nem frente."
+   }
+  ]
+ },
+ "285": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos em frente."
+   }
+  ]
+ },
+ "292": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA gente já passou por aqui."
+   }
+  ]
+ },
+ "297": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA gente já passou por aqui."
+   }
+  ]
+ },
+ "304": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos voltar pelo caminho que viemos."
+   }
+  ]
+ },
+ "309": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOlha só, a gente vai acabar tendo que@nvoltar..."
+   }
+  ]
+ },
+ "317": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão tem sinal de ninguém. O equipamento@ndaqui parece ser sem operador."
+   }
+  ]
+ },
+ "322": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem um cheiro no ar de peça@nelétrica queimada."
+   }
+  ]
+ },
+ "327": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTá frio aqui, mas eu tenho a@nsensação de que esse arrepio vem de@noutro lugar..."
+   }
+  ]
+ },
+ "335": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ um beco sem saída."
+   }
+  ]
+ },
+ "337": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPedras se projetam, e a água subterrânea tá@nfiltrando. Melhor a gente voltar logo."
+   }
+  ]
+ },
+ "344": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVoltamos aqui de novo."
+   }
+  ]
+ },
+ "349": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão importa quantas vezes a gente venha,@ncontinua sendo um beco sem saída."
+   }
+  ]
+ },
+ "356": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cParece que o túnel foi cortado por uma@nparede de concreto."
+   }
+  ]
+ },
+ "361": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cCavaram até aqui, podiam ter@nterminado o serviço..."
+   }
+  ]
+ },
+ "366": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPerto do tamanho do GeoFront, eu@nacho que perder um túnel não faz@ndiferença nenhuma..."
+   }
+  ]
+ },
+ "376": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Andar juntos no escuro@ndesse jeito"
+   }
+  ]
+ },
+ "378": {
+  "args": [
+   {
+    "type": 2,
+    "text": " faz o coração disparar, né@nque faz?"
+   }
+  ]
+ },
+ "381": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ...@n(Ouvir isso me deixa um pouco feliz...)"
+   }
+  ]
+ },
+ "385": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Hmmm, eu não posso deixar essa@npassar."
+   }
+  ]
+ },
+ "390": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: É mesmo?"
+   }
+  ]
+ },
+ "395": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Hmph!"
+   }
+  ]
+ },
+ "397": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Shinji, do que você tá@nsorrindo desse jeito!?"
+   }
+  ]
+ },
+ "401": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Eu não tô sorrindo! Acredita em mim..."
+   }
+  ]
+ },
+ "409": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ei, a gente não tá indo e@nvoltando no mesmo lugar?"
+   }
+  ]
+ },
+ "413": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Ela me pegou, assim do nada...@nQue medo..."
+   }
+  ]
+ },
+ "421": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem luzes instaladas em intervalos regulares@naté o fundo do túnel à frente."
+   }
+  ]
+ },
+ "427": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cParece que essas pedras podem desmoronar."
+   }
+  ]
+ },
+ "433": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAi, ai... "
+   }
+  ]
+ },
+ "486": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: A gente se afastou demais do@nKensuke e dos outros."
+   }
+  ]
+ },
+ "492": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: É só a gente continuar@nem frente."
+   }
+  ]
+ },
+ "499": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Só nós dois, sozinhos...@nMe sinto meio sortudo."
+   }
+  ]
+ },
+ "506": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Dizem que quando duas pessoas compartilham uma@nexperiência assustadora,"
+   }
+  ]
+ },
+ "511": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o amor começa a florescer"
+   }
+  ]
+ },
+ "516": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nentre elas."
+   }
+  ]
+ },
+ "523": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hmm."
+   }
+  ]
+ },
+ "530": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Se o amor florescesse entre você e@nmim, Ikari-kun..."
+   }
+  ]
+ },
+ "535": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ia ser meio@nestranho, né?"
+   }
+  ]
+ },
+ "542": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Isso é meio constrangedor,@nné?"
+   }
+  ]
+ },
+ "547": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka's Voice: Shinji!"
+   }
+  ]
+ },
+ "549": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Você ainda tá com@na gente?"
+   }
+  ]
+ },
+ "553": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Tô!"
+   }
+  ]
+ },
+ "558": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu tô andando!"
+   }
+  ]
+ },
+ "570": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Então, sobre a Asuka..."
+   }
+  ]
+ },
+ "575": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hein?"
+   }
+  ]
+ },
+ "579": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Os meninos"
+   }
+  ]
+ },
+ "584": {
+  "args": [
+   {
+    "type": 2,
+    "text": " gostam de garotas como a Asuka,"
+   }
+  ]
+ },
+ "589": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nserá?"
+   }
+  ]
+ },
+ "595": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ela parece ser popular, sim."
+   }
+  ]
+ },
+ "601": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: E você?"
+   }
+  ]
+ },
+ "606": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Vocês dois estão@nsempre juntos."
+   }
+  ]
+ },
+ "612": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu e ela somos amigos."
+   }
+  ]
+ },
+ "617": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Acho que eu@nnão penso nela como uma garota."
+   }
+  ]
+ },
+ "624": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ah, entendi."
+   }
+  ]
+ },
+ "629": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Então ela é só uma@namiga."
+   }
+  ]
+ },
+ "635": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: E daí...?"
+   }
+  ]
+ },
+ "640": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c!"
+   }
+  ]
+ },
+ "643": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ah, tanto faz."
+   }
+  ]
+ },
+ "645": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Deixa pra lá."
+   }
+  ]
+ }
+}
