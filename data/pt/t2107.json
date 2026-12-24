@@ -1,0 +1,766 @@
+{
+ "13": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTogendai～♪ Togendai～♪@nFaçam a baldeação aqui para os ônibus."
+   }
+  ]
+ },
+ "22": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a Estação Togendai."
+   }
+  ]
+ },
+ "30": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO ar fresco daqui é ótimo."
+   }
+  ]
+ },
+ "35": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUma respirada funda, e parece que estou@nsendo lavado por dentro."
+   }
+  ]
+ },
+ "40": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cParece que é aqui que a gente troca pro@nônibus."
+   }
+  ]
+ },
+ "45": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "47": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Terminal de ônibus"
+   }
+  ]
+ },
+ "66": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o terminal de ônibus de Togendai."
+   }
+  ]
+ },
+ "74": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO ônibus pra Kojiri está aqui, esperando pra@nsair."
+   }
+  ]
+ },
+ "79": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTenho a sensação de que ele vai nos levar bem@npra dentro da natureza..."
+   }
+  ]
+ },
+ "84": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO nome Kojiri quer dizer o fim do lago,@nentão deve ter um lago..."
+   }
+  ]
+ },
+ "89": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que o túnel fica no fundo das@nmontanhas...?"
+   }
+  ]
+ },
+ "94": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOu será que o túnel desce até o fundo@nde um vale...?"
+   }
+  ]
+ },
+ "99": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSó de imaginar, meu coração dispara..."
+   }
+  ]
+ },
+ "104": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c*tum-tum* *tum-tum*"
+   }
+  ]
+ },
+ "109": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "111": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pegar o ônibus pra Kojiri"
+   }
+  ]
+ },
+ "139": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o ponto de ônibus de Kojiri."
+   }
+  ]
+ },
+ "147": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDá pra ouvir o som das ondas."
+   }
+  ]
+ },
+ "152": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEntão Kojiri era mesmo um ponto de ônibus perto de um@nlago."
+   }
+  ]
+ },
+ "158": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "160": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Beira do lago"
+   }
+  ]
+ },
+ "188": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a margem do lago de Kojiri."
+   }
+  ]
+ },
+ "196": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm lago de água doce se estende diante de@nnós."
+   }
+  ]
+ },
+ "201": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToda a água deste lago é água da chuva."
+   }
+  ]
+ },
+ "206": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOuvi dizer que este lugar já foi a@ncratera de um vulcão."
+   }
+  ]
+ },
+ "211": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO GeoFront fica embaixo deste lago."
+   }
+  ]
+ },
+ "216": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cIsso me parece bem ficção científica."
+   }
+  ]
+ },
+ "222": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "224": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Prédios-espelho"
+   },
+   {
+    "type": 2,
+    "text": "Ponto de ônibus"
+   }
+  ]
+ },
+ "249": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs prédios-espelho BK17 estão alinhados@nlado a lado."
+   }
+  ]
+ },
+ "256": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqueles espelhos gigantes estão alinhados pra@ndeixar a luz do sol chegar ao@nGeoFront."
+   }
+  ]
+ },
+ "261": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEspelhos do tamanho de um prédio são usados pra@ncaptar a luz do sol, e depois a luz é@nenviada pra baixo da terra por canos de@nvidro especiais."
+   }
+  ]
+ },
+ "266": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cGraças a essa luz, a vida e a paisagem no@nGeoFront são praticamente iguais às da@nsuperfície."
+   }
+  ]
+ },
+ "272": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "274": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Montanha"
+   },
+   {
+    "type": 2,
+    "text": "Campina"
+   }
+  ]
+ },
+ "288": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Já que viemos até aqui."
+   }
+  ]
+ },
+ "290": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Não faz sentido@nvoltar agora, né?"
+   }
+  ]
+ },
+ "293": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAh, é mesmo. Eu tô andando com todo mundo,@nnão tô?"
+   }
+  ]
+ },
+ "295": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQuase esqueci deles."
+   }
+  ]
+ },
+ "313": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDá pra ver o portão de superfície do Eva na@nencosta da montanha."
+   }
+  ]
+ },
+ "320": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUma porta de metal do tamanho de uma quadra de@ntênis está virada pro céu."
+   }
+  ]
+ },
+ "325": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cParece a porta de enrolar de uma loja, só que@ngigante."
+   }
+  ]
+ },
+ "330": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe essa porta de metal abrisse enquanto eu estivesse@nem cima dela, eu provavelmente cairia uns@n100 metros."
+   }
+  ]
+ },
+ "335": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ fácil falar \"100 metros\", mas@nimagina um prédio de 100 metros de altura.@nIsso é bem alto."
+   }
+  ]
+ },
+ "341": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "343": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Prédios-espelho"
+   }
+  ]
+ },
+ "368": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDá pra ver a tomada de energia do@nEva."
+   }
+  ]
+ },
+ "375": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUma tomada de energia, é."
+   }
+  ]
+ },
+ "380": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que eu levo um choque se eu@ntocar nela?"
+   }
+  ]
+ },
+ "385": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAinda lembro daquela sensação de formigamento@nde um choque no dedo quando@neu era criança."
+   }
+  ]
+ },
+ "387": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cFoi numa experiência de ciências, ou eu@nfazendo besteira em casa? Essa parte eu não@nlembro."
+   }
+  ]
+ },
+ "389": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTalvez o choque tenha apagado a minha memória..."
+   }
+  ]
+ },
+ "394": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQuero tentar tocar nela."
+   }
+  ]
+ },
+ "399": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTalvez eu tente tocar nela."
+   }
+  ]
+ },
+ "407": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUaaaah!"
+   }
+  ]
+ },
+ "412": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQue susto."
+   }
+  ]
+ },
+ "414": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAos telespectadores em casa, por favor não@ntentem isto vocês mesmos."
+   }
+  ]
+ },
+ "416": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAh não, meu cabelo ficou uma bagunça."
+   }
+  ]
+ },
+ "418": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm jeitinho rápido com o pente.@nPronto, assim tá melhor."
+   }
+  ]
+ },
+ "424": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "426": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Voltar aos prédios-espelho"
+   },
+   {
+    "type": 2,
+    "text": "Seguir pelo matagal"
+   }
+  ]
+ },
+ "453": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c*vrum* *vrum* *vrum* *vrum*@n*fon fon!*"
+   }
+  ]
+ },
+ "469": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUma trilha segue pelo matagal."
+   }
+  ]
+ },
+ "477": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Continuar andando..."
+   }
+  ]
+ },
+ "481": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO caminho continua como uma trilha de@nmontanha coberta de grama."
+   }
+  ]
+ },
+ "488": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Continuar andando...."
+   }
+  ]
+ },
+ "503": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Continuar andando....."
+   }
+  ]
+ },
+ "513": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEntão o Kensuke veio até aqui..."
+   }
+  ]
+ },
+ "515": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Continuar andando......"
+   }
+  ]
+ },
+ "538": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Toda coberta de árvores, pedras e@nmusgo."
+   }
+  ]
+ },
+ "540": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Então esta é a entrada do túnel."
+   }
+  ]
+ },
+ "545": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Este é o Portão nº 26."
+   }
+  ]
+ },
+ "547": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Tá escrito@nno túnel também, viu?"
+   }
+  ]
+ },
+ "549": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "556": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: A montanha tá se fechando em cima da gente,"
+   }
+  ]
+ },
+ "558": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@ntem um ar úmido vindo do@nlago,"
+   }
+  ]
+ },
+ "560": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e dentro do túnel"
+   }
+  ]
+ },
+ "562": {
+  "args": [
+   {
+    "type": 2,
+    "text": " tá@nescuro como breu..."
+   }
+  ]
+ },
+ "572": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Tá cercado."
+   }
+  ]
+ },
+ "574": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Dá pra entrar?"
+   }
+  ]
+ },
+ "585": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Aquela mancha na parede parece@num rosto humano..."
+   }
+  ]
+ },
+ "592": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: O vento soa como a voz de uma@nmulher..."
+   }
+  ]
+ },
+ "598": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Uaaah!"
+   }
+  ]
+ },
+ "600": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ei, vocês dois,"
+   }
+  ]
+ },
+ "602": {
+  "args": [
+   {
+    "type": 2,
+    "text": " parem de@nme assustar!"
+   }
+  ]
+ },
+ "609": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Você tá comigo nessa, né,@nIkari?"
+   }
+  ]
+ },
+ "612": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Até um túnel,"
+   }
+  ]
+ },
+ "614": {
+  "args": [
+   {
+    "type": 2,
+    "text": " se a gente entrar todo mundo@njunto,"
+   }
+  ]
+ },
+ "616": {
+  "args": [
+   {
+    "type": 2,
+    "text": " não tem nada a temer."
+   }
+  ]
+ },
+ "619": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Cê é cartaz de trânsito, é!?"
+   }
+  ]
+ },
+ "626": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Uaaah!"
+   }
+  ]
+ },
+ "634": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Corvos...?"
+   }
+  ]
+ },
+ "640": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ufa..."
+   }
+  ]
+ }
+}

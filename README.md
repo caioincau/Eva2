@@ -2,7 +2,7 @@
 
 **[Play in your browser](https://second.ayanami.date/)** · [Play the first game](https://ayanami.date/) · [Engine specification](docs/engine-spec.md)
 
-An unofficial browser port of GAINAX’s 2003 PC game *Neon Genesis Evangelion: Girlfriend of Steel 2nd*. Switch between English, Russian, Japanese and Spanish mid-scene, revisit dialogue in the message log, or use the flowchart to explore other routes.
+An unofficial browser port of GAINAX’s 2003 PC game *Neon Genesis Evangelion: Girlfriend of Steel 2nd*. Switch between English, Russian, Japanese, Spanish and Brazilian Portuguese mid-scene, revisit dialogue in the message log, or use the flowchart to explore other routes.
 
 ## Apps
 
@@ -23,7 +23,7 @@ Neither desktop app is signed with a publisher’s certificate. On Windows choos
 | Advance dialogue | Click, tap, Enter or Space |
 | Pause | P, Esc, the top tab or a swipe down |
 | Skip to the next choice | Hold Ctrl or press and hold with two fingers |
-| Switch language | L or the pause menu |
+| Switch language | L or the pause menu. English, Russian, Japanese, Spanish and Brazilian Portuguese |
 
 Saves stay in your browser. Before clearing site data or switching devices, open **Pause → Save data → Export**. Choose **Import** on the other device to restore them.
 
@@ -38,6 +38,7 @@ Use Node.js with full ICU support and npm. The project has no npm dependencies. 
 | `game-data/ja/` | `GOS2_JA_DIR` | Optional Japanese PS2 edition (SLPM-65867) |
 | `game-data/psp/SCRIPT.THFS` | `GOS2_PSP_FILE` | Optional PSP edition with BlackLabel’s 2016 English translation: `PSP_GAME/USRDIR/SCRIPT.THFS`, or the disc image itself |
 | `game-data/es/` | `GOS2_ES_DIR` | Optional script JSONs with mariosubaru’s Spanish translation (`script/en/*.json` or `*.json`) |
+| `data/pt/` | `GOS2_PT_DIR` | Brazilian Portuguese line maps, one JSON a script, keyed by instruction index |
 
 Both PC directories need `exec`, `event`, `FACE` and `imgfrm` archive pairs (each with an `.idx` and an `.lb5` file), plus the `mpi1/` and `mpi2/` sound folders. For Japanese, place `001.AFS`, `001.IDX`, `002.AFS` and `002.IDX` under `game-data/ja/RES/`. The game’s English text is the PSP translation’s, lined up through the PS2 scripts: the site build needs both.
 

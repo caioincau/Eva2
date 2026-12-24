@@ -1,0 +1,330 @@
+{
+ "9": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu"
+   }
+  ]
+ },
+ "11": {
+  "args": [
+   {
+    "type": 2,
+    "text": " fico com a Asuka."
+   }
+  ]
+ },
+ "17": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Adeus..."
+   }
+  ]
+ },
+ "19": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ikari-kun."
+   }
+  ]
+ },
+ "26": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Ikari."
+   }
+  ]
+ },
+ "29": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Kensuke..."
+   }
+  ]
+ },
+ "32": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Você é um cara legal."
+   }
+  ]
+ },
+ "39": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Falou! Ikari!"
+   }
+  ]
+ },
+ "49": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Shinji..."
+   }
+  ]
+ },
+ "52": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hm?"
+   }
+  ]
+ },
+ "55": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Tentando bancar o descolado, né..."
+   }
+  ]
+ },
+ "58": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Mas"
+   }
+  ]
+ },
+ "60": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu tô feliz."
+   }
+  ]
+ },
+ "73": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: No fim, somos só eu e você,@nShinji."
+   }
+  ]
+ },
+ "75": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Com tantas memórias quanto@nestrelas no céu."
+   }
+  ]
+ },
+ "101": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Então chegou a hora. O dia em que todos nós@npartimos pro mundo."
+   }
+  ]
+ },
+ "104": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Eu vou direto pro aeroporto@ndaqui."
+   }
+  ]
+ },
+ "107": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Eu vou me mudar pra América com a@nminha família."
+   }
+  ]
+ },
+ "110": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Eu vou pro continente@nafricano."
+   }
+  ]
+ },
+ "113": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Então você fica no Japão,@nIkari-kun."
+   }
+  ]
+ },
+ "116": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Espero ver vocês de novo@nalgum dia."
+   }
+  ]
+ },
+ "140": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Então finalmente chegou a hora de me despedir@nde você também."
+   }
+  ]
+ },
+ "143": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Asuka,"
+   }
+  ]
+ },
+ "145": {
+  "args": [
+   {
+    "type": 2,
+    "text": " se cuida."
+   }
+  ]
+ },
+ "148": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Não se esquece de mim."
+   }
+  ]
+ },
+ "150": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "153": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Você"
+   }
+  ]
+ },
+ "155": {
+  "args": [
+   {
+    "type": 2,
+    "text": " me ama tanto assim...?"
+   }
+  ]
+ },
+ "163": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Shinji..."
+   }
+  ]
+ },
+ "177": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Bom, é melhor eu ir."
+   }
+  ]
+ },
+ "183": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Não..."
+   }
+  ]
+ },
+ "187": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Waah! Espera um pouco!"
+   }
+  ]
+ },
+ "189": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Deixa eu@ndescer primeiro!"
+   }
+  ]
+ },
+ "213": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Agora eu não consigo descer do navio, e@na culpa é toda sua, Asuka!"
+   }
+  ]
+ },
+ "216": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: É que,"
+   }
+  ]
+ },
+ "218": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu não aguentei te deixar@nir!"
+   }
+  ]
+ },
+ "224": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ai, ai, ai,"
+   }
+  ]
+ },
+ "226": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o Japão tá ficando@ncada vez mais longe."
+   }
+  ]
+ },
+ "229": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Que tal nós dois"
+   }
+  ]
+ },
+ "231": {
+  "args": [
+   {
+    "type": 2,
+    "text": " irmos juntos@npra Alemanha?"
+   }
+  ]
+ },
+ "234": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eeeh!?"
+   }
+  ]
+ }
+}

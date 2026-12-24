@@ -1,0 +1,1074 @@
+{
+ "11": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o portão da escola."
+   }
+  ]
+ },
+ "19": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "21": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   },
+   {
+    "type": 2,
+    "text": "Padaria"
+   }
+  ]
+ },
+ "34": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a área dos armários de sapato."
+   }
+  ]
+ },
+ "42": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "44": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   },
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "57": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o corredor."
+   }
+  ]
+ },
+ "65": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "67": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de economia doméstica"
+   },
+   {
+    "type": 2,
+    "text": "Biblioteca"
+   },
+   {
+    "type": 2,
+    "text": "Sala de aula"
+   },
+   {
+    "type": 2,
+    "text": "Sala dos professores"
+   },
+   {
+    "type": 2,
+    "text": "Enfermaria"
+   },
+   {
+    "type": 2,
+    "text": "Sala de música"
+   },
+   {
+    "type": 2,
+    "text": "Terraço"
+   },
+   {
+    "type": 2,
+    "text": "Armários de sapato"
+   }
+  ]
+ },
+ "82": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a sala de economia doméstica."
+   }
+  ]
+ },
+ "90": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "92": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de economia doméstica"
+   }
+  ]
+ },
+ "105": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a biblioteca."
+   }
+  ]
+ },
+ "113": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "115": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da biblioteca"
+   }
+  ]
+ },
+ "134": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a minha sala de aula."
+   }
+  ]
+ },
+ "142": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "144": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de aula"
+   }
+  ]
+ },
+ "157": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a sala dos professores."
+   }
+  ]
+ },
+ "165": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "167": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala dos professores"
+   }
+  ]
+ },
+ "180": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a enfermaria."
+   }
+  ]
+ },
+ "188": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "190": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da enfermaria"
+   }
+  ]
+ },
+ "203": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a sala de música."
+   }
+  ]
+ },
+ "211": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "213": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de música"
+   }
+  ]
+ },
+ "226": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o terraço."
+   }
+  ]
+ },
+ "234": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "236": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Descer"
+   }
+  ]
+ },
+ "249": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou atrás da quadra de tênis."
+   }
+  ]
+ },
+ "257": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "259": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   }
+  ]
+ },
+ "272": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o pátio."
+   }
+  ]
+ },
+ "280": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "282": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Armários de sapato"
+   },
+   {
+    "type": 2,
+    "text": "Portão da escola"
+   },
+   {
+    "type": 2,
+    "text": "Atrás da quadra de tênis"
+   },
+   {
+    "type": 2,
+    "text": "Atrás da piscina"
+   }
+  ]
+ },
+ "295": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou atrás da piscina."
+   }
+  ]
+ },
+ "303": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "305": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   }
+  ]
+ },
+ "318": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a padaria da esquina."
+   }
+  ]
+ },
+ "326": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "328": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Portão da escola"
+   }
+  ]
+ },
+ "454": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a escola em que eu estudo, a@nPrimeira Escola Fundamental."
+   }
+  ]
+ },
+ "459": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ um prédio esplêndido, o orgulho dos@nalunos."
+   }
+  ]
+ },
+ "464": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHup... Pronto."
+   }
+  ]
+ },
+ "469": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cParece que cheguei na escola a tempo."
+   }
+  ]
+ },
+ "481": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs alunos vão chegando um atrás do@noutro."
+   }
+  ]
+ },
+ "487": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs senhores e as senhoras do corpo@ndiscente estão chegando."
+   }
+  ]
+ },
+ "493": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs alunos estão chegando na escola."
+   }
+  ]
+ },
+ "501": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs alunos andam pelo corredor antes da@naula começar."
+   }
+  ]
+ },
+ "511": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA sala de economia doméstica está@nenvolta em silêncio nesta manhã."
+   }
+  ]
+ },
+ "520": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTodo mundo ainda está chegando, então@neu sou o único aluno aqui."
+   }
+  ]
+ },
+ "525": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTodo mundo está vindo pra escola agora,@nentão eu vou acabar encontrando alguém."
+   }
+  ]
+ },
+ "531": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA aula ainda não começou."
+   }
+  ]
+ },
+ "541": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs professores estão se preparando pra@naula."
+   }
+  ]
+ },
+ "551": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Ritsuko-san está lendo papéis em@nsilêncio."
+   }
+  ]
+ },
+ "562": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs compositores na parede estão rindo...@nNão, claro que não estão..."
+   }
+  ]
+ },
+ "574": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO céu azul é revigorante."
+   }
+  ]
+ },
+ "579": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPode parecer o mesmo céu azul de sempre,@nmas agora é de manhã."
+   }
+  ]
+ },
+ "584": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTenho a impressão de já ter visto isso,@nmas isso é só imaginação minha."
+   }
+  ]
+ },
+ "589": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cCéu azul limpo."
+   }
+  ]
+ },
+ "594": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNuma manhã assim, talvez eu até@nencontre alguém."
+   }
+  ]
+ },
+ "600": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO sol da manhã brilha na quadra."
+   }
+  ]
+ },
+ "607": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDá pra ver os alunos chegando na escola."
+   }
+  ]
+ },
+ "612": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ um pátio bom. Eles são bem@ncuidadosos com a manutenção."
+   }
+  ]
+ },
+ "617": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSou o único parado no pátio."
+   }
+  ]
+ },
+ "622": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAcho que vou procurar alguém."
+   }
+  ]
+ },
+ "629": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsfregar aquele musgo verde com uma@nvassoura de piaçava, e fica bem@nlimpinho, né?"
+   }
+  ]
+ },
+ "635": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe eu esfregasse o meu coração com uma@nvassoura de piaçava, ele também ficaria@nbem limpinho...?"
+   }
+  ]
+ },
+ "641": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA brisa da manhã sopra sobre a@nsuperfície da água."
+   }
+  ]
+ },
+ "647": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNuma manhã boa assim, tenho a sensação@nde que vou encontrar alguém."
+   }
+  ]
+ },
+ "656": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ aqui que a gente compra lanche no@nintervalo."
+   }
+  ]
+ },
+ "658": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm dia desses, eu queria desvendar o@nmistério do pão de yakisoba."
+   }
+  ]
+ },
+ "665": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaki-pi mistura amendoim com uns@nbiscoitos de arroz que parecem semente de@ncaqui..."
+   }
+  ]
+ },
+ "667": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm saquinho só tem as calorias de uma@nrefeição."
+   }
+  ]
+ },
+ "674": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDa próxima vez, eu queria falar do@nazarão do mundo dos doces, o Siberia."
+   }
+  ]
+ },
+ "681": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBom, já está na hora de eu entrar na@nescola."
+   }
+  ]
+ },
+ "691": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: Ora,"
+   }
+  ]
+ },
+ "693": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ikari Shinji-kun."
+   }
+  ]
+ },
+ "696": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBom dia."
+   }
+  ]
+ },
+ "705": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: Venho à biblioteca para@naprender,"
+   }
+  ]
+ },
+ "707": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@ne falo com vocês para dar vida a esse@naprendizado..."
+   }
+  ]
+ },
+ "710": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO senhor é tão dedicado, Sensei."
+   }
+  ]
+ },
+ "719": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: O tempo que um homem vive se@nchama \"vida\"."
+   }
+  ]
+ },
+ "721": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Viver este momento é tudo..."
+   }
+  ]
+ },
+ "724": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Sensei está olhando quieto pela@njanela."
+   }
+  ]
+ },
+ "732": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Shin-chan,"
+   }
+  ]
+ },
+ "734": {
+  "args": [
+   {
+    "type": 2,
+    "text": " bom dia!"
+   }
+  ]
+ },
+ "737": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato-san,"
+   }
+  ]
+ },
+ "739": {
+  "args": [
+   {
+    "type": 2,
+    "text": " que coincidência te encontrar num lugar@nassim..."
+   }
+  ]
+ },
+ "743": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Ainda meio dormindo?"
+   }
+  ]
+ },
+ "745": {
+  "args": [
+   {
+    "type": 2,
+    "text": " A aula de classe já vai começar,"
+   }
+  ]
+ },
+ "747": {
+  "args": [
+   {
+    "type": 2,
+    "text": " então corre pra sala."
+   }
+  ]
+ },
+ "750": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSim, senhora."
+   }
+  ]
+ },
+ "757": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cRitsuko: Ora, ora..."
+   }
+  ]
+ },
+ "759": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Sua barriga dói"
+   }
+  ]
+ },
+ "761": {
+  "args": [
+   {
+    "type": 2,
+    "text": " tão cedo de manhã?"
+   }
+  ]
+ },
+ "764": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBom dia..."
+   }
+  ]
+ },
+ "766": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nEspera, por que você está na@nenfermaria?"
+   }
+  ]
+ },
+ "770": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cRitsuko: Shinji-kun, eu é que pergunto."
+   }
+  ]
+ },
+ "772": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Por que você está aqui, hein?"
+   }
+  ]
+ },
+ "775": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUgh..."
+   }
+  ]
+ },
+ "779": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cRitsuko: Volta logo pra aula."
+   }
+  ]
+ },
+ "781": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Você vai se atrasar."
+   }
+  ]
+ },
+ "784": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSim, senhora."
+   }
+  ]
+ },
+ "791": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Aluno novo?"
+   }
+  ]
+ },
+ "793": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Queria saber que tipo de pessoa a gente@nvai receber."
+   }
+  ]
+ },
+ "796": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQueria saber que tipo de pessoa a gente@nvai receber..."
+   }
+  ]
+ },
+ "808": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: A gola da sua camisa..."
+   }
+  ]
+ },
+ "810": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Tá toda amassada!"
+   }
+  ]
+ },
+ "813": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Deve ter sido quando eu caí."
+   }
+  ]
+ },
+ "815": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Tá tudo bem!"
+   }
+  ]
+ },
+ "818": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Quando o assunto é esse tipo de@nconsideraçãozinha,"
+   }
+  ]
+ },
+ "820": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu sou a melhor que você tem!"
+   }
+  ]
+ },
+ "832": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHikari: Ikari-kun,"
+   }
+  ]
+ },
+ "834": {
+  "args": [
+   {
+    "type": 2,
+    "text": " bom dia!"
+   }
+  ]
+ },
+ "838": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Bom dia."
+   }
+  ]
+ },
+ "842": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHikari: Hoje vai chegar um aluno novo."
+   }
+  ]
+ },
+ "844": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Espero que a gente se dê bem!"
+   }
+  ]
+ },
+ "847": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm aluno novo..."
+   }
+  ]
+ },
+ "875": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: As rosas chamadas amizade estão@nflorescendo em profusão selvagem."
+   }
+  ]
+ },
+ "878": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Kaworu-kun!"
+   }
+  ]
+ },
+ "880": {
+  "args": [
+   {
+    "type": 2,
+    "text": " É como um sonho te encontrar assim."
+   }
+  ]
+ },
+ "882": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "885": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: O reencontro com um amigo que@npode compartilhar a alegria."
+   }
+  ]
+ },
+ "887": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Uma única rosa"
+   }
+  ]
+ },
+ "889": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ofusca até o mais extravagante dos@nornamentos."
+   }
+  ]
+ },
+ "891": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ }
+}

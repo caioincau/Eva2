@@ -1,0 +1,330 @@
+{
+ "96": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Todas as unidades"
+   }
+  ]
+ },
+ "98": {
+  "args": [
+   {
+    "type": 2,
+    "text": " cumpriram a missão"
+   }
+  ]
+ },
+ "100": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e retornaram em segurança."
+   }
+  ]
+ },
+ "103": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Mas eu tava com dor de barriga."
+   }
+  ]
+ },
+ "106": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Ainda bem que ninguém se machucou,@nsabia."
+   }
+  ]
+ },
+ "109": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: E a gente ainda tirou alguma coisa@ndisso."
+   }
+  ]
+ },
+ "112": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Nossa amizade se aprofundou, não@né?"
+   }
+  ]
+ },
+ "115": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Foi uma boa experiência."
+   }
+  ]
+ },
+ "124": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Vou me despedir aqui."
+   }
+  ]
+ },
+ "127": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hã?"
+   }
+  ]
+ },
+ "130": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Adeus,"
+   }
+  ]
+ },
+ "132": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Shinji-kun."
+   }
+  ]
+ },
+ "135": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Adeus..."
+   }
+  ]
+ },
+ "148": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Kaworu-kun..."
+   }
+  ]
+ },
+ "163": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Que bom que você está bem,@nIkari-kun."
+   }
+  ]
+ },
+ "168": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nEu me sinto um pouco responsável."
+   }
+  ]
+ },
+ "171": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Já tô totalmente bem."
+   }
+  ]
+ },
+ "174": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Talvez a gente possa esconder@nisso da Asuka"
+   }
+  ]
+ },
+ "176": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e se encontrar, só nós dois."
+   }
+  ]
+ },
+ "179": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Só você e eu?"
+   }
+  ]
+ },
+ "181": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Escondido da Asuka...?"
+   }
+  ]
+ },
+ "190": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Vocês me chamaram?"
+   }
+  ]
+ },
+ "200": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Não!"
+   }
+  ]
+ },
+ "202": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Não é nada!"
+   }
+  ]
+ },
+ "205": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Você é engraçado, Ikari-kun."
+   }
+  ]
+ },
+ "212": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Se você gosta tanto dele,"
+   }
+  ]
+ },
+ "214": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu embrulho ele de presente"
+   }
+  ]
+ },
+ "216": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e escrevo 'Feliz Natal' na etiqueta!"
+   }
+  ]
+ },
+ "248": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Ei, Shin-chan, vamos."
+   }
+  ]
+ },
+ "251": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hã? Tá..."
+   }
+  ]
+ },
+ "258": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Deixa eu te ensinar com calma e@ncapricho."
+   }
+  ]
+ },
+ "263": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Tá..."
+   }
+  ]
+ },
+ "273": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Uaaaaaah!"
+   }
+  ]
+ },
+ "275": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Que invejaaaa!"
+   }
+  ]
+ },
+ "278": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Toji!"
+   }
+  ]
+ },
+ "280": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O que foi!?"
+   }
+  ]
+ },
+ "318": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Por que só o Shinji se dá bem!?"
+   }
+  ]
+ },
+ "320": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Droga!"
+   }
+  ]
+ },
+ "331": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Ei, Toji!"
+   }
+  ]
+ },
+ "345": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Droga! Droga!"
+   }
+  ]
+ },
+ "350": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Droga!"
+   }
+  ]
+ }
+}

@@ -1,0 +1,746 @@
+{
+ "42": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Este é o ponto dos 700 metros. Um caminho lateral@nse ramifica à direita."
+   }
+  ]
+ },
+ "50": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "52": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Seguir em frente"
+   },
+   {
+    "type": 2,
+    "text": "Entrar na caverna à direita"
+   }
+  ]
+ },
+ "106": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Este é o ponto dos 800 metros. A gente já andou@nbastante."
+   }
+  ]
+ },
+ "114": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "116": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Continuar"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "124": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAi, ai... "
+   }
+  ]
+ },
+ "131": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: É tudo porque o Shinji saiu@ncorrendo pra aquele lado."
+   }
+  ]
+ },
+ "134": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDesculpa...@n(Então a culpa é minha...?)"
+   }
+  ]
+ },
+ "138": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu fiquei com medo."
+   }
+  ]
+ },
+ "143": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Foi nojento."
+   }
+  ]
+ },
+ "148": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Até cobras são bem sinistras"
+   }
+  ]
+ },
+ "150": {
+  "args": [
+   {
+    "type": 2,
+    "text": " quando@na gente vê tantas de uma vez."
+   }
+  ]
+ },
+ "155": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Uma cobra só já é sinistra o bastante."
+   }
+  ]
+ },
+ "158": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO que foi, Toji? Você parece inquieto."
+   }
+  ]
+ },
+ "162": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Ah,"
+   }
+  ]
+ },
+ "164": {
+  "args": [
+   {
+    "type": 2,
+    "text": " bom,"
+   }
+  ]
+ },
+ "166": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu meio que preciso ir."
+   }
+  ]
+ },
+ "171": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Ah?"
+   }
+  ]
+ },
+ "173": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Tem uma mancha no@nmoletom do Suzuhara-kun..."
+   }
+  ]
+ },
+ "175": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Efeito dos@nnervos, da empolgação e do medo, pelo visto."
+   }
+  ]
+ },
+ "178": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA gente espera bem aqui, Toji, então por que você@nnão vai cuidar disso sozinho?"
+   }
+  ]
+ },
+ "182": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: N-N-Não!"
+   }
+  ]
+ },
+ "184": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Não me deixa pra trás!"
+   }
+  ]
+ },
+ "189": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: É,"
+   }
+  ]
+ },
+ "191": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e dizem que se você mijar@nnuma cobra, o seu sei-lá-o-quê incha."
+   }
+  ]
+ },
+ "196": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Nada, isso é com minhoca!"
+   }
+  ]
+ },
+ "201": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Do que vocês estão falando?"
+   }
+  ]
+ },
+ "204": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ melhor a gente seguir."
+   }
+  ]
+ },
+ "211": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem um caminho à direita. Vamos@npor ali."
+   }
+  ]
+ },
+ "215": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Tem certeza de que não tem problema?"
+   }
+  ]
+ },
+ "218": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDeixa comigo!"
+   }
+  ]
+ },
+ "223": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão quero encontrar aquelas cobras@nde novo."
+   }
+  ]
+ },
+ "230": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDá pra sentir um ar quente vindo da caverna@nà direita."
+   }
+  ]
+ },
+ "236": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO caminho em frente parece descer@nbem fundo."
+   }
+  ]
+ },
+ "258": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c..."
+   }
+  ]
+ },
+ "260": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c........."
+   }
+  ]
+ },
+ "262": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUah!"
+   }
+  ]
+ },
+ "266": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Kyaa! Kyaa～!"
+   }
+  ]
+ },
+ "273": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: O-O que é isso～!?"
+   }
+  ]
+ },
+ "278": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: C-Cobras～!"
+   }
+  ]
+ },
+ "283": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Kyaa! Eu pisei nelas!"
+   }
+  ]
+ },
+ "285": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nNojento!"
+   }
+  ]
+ },
+ "293": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Aquelas são cascavéis."
+   }
+  ]
+ },
+ "301": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Estas são najas."
+   }
+  ]
+ },
+ "303": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Cobras@nvenenosas, e mortais."
+   }
+  ]
+ },
+ "308": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Por que tem cobra aqui!?"
+   }
+  ]
+ },
+ "313": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Ouvi dizer que a píton de estimação de um amigo meu@nfugiu."
+   }
+  ]
+ },
+ "315": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Cobras fugidas às vezes se reproduzem,@nsabe."
+   }
+  ]
+ },
+ "317": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQue bando egoísta"
+   }
+  ]
+ },
+ "319": {
+  "args": [
+   {
+    "type": 2,
+    "text": " nós humanos somos..."
+   }
+  ]
+ },
+ "324": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Você tem amigos, Kaworu-kun?"
+   }
+  ]
+ },
+ "327": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nAh,"
+   }
+  ]
+ },
+ "329": {
+  "args": [
+   {
+    "type": 2,
+    "text": " uma tá se enrolando na minha perna!"
+   }
+  ]
+ },
+ "337": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Uah! Tá entrando na minha calça!"
+   }
+  ]
+ },
+ "339": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nUah! Mordeu o meu sapato!"
+   }
+  ]
+ },
+ "341": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu vou morrer～!"
+   }
+  ]
+ },
+ "345": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Vamos sair daqui!"
+   }
+  ]
+ },
+ "349": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Ei!"
+   }
+  ]
+ },
+ "351": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Não me deixa pra trás!"
+   }
+  ]
+ },
+ "354": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka! Anda logo!"
+   }
+  ]
+ },
+ "358": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Me ajuda～!"
+   }
+  ]
+ },
+ "375": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO ar úmido gruda na gente."
+   }
+  ]
+ },
+ "381": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cCheira como quando você come ovo cozido@nnuma fonte termal e arrota."
+   }
+  ]
+ },
+ "386": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c\"Arroto de ovo cozido\" não foi uma expressão@nadequada. Peço desculpas."
+   }
+  ]
+ },
+ "391": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Associação Japonesa do Ovo Cozido pode@nficar brava comigo."
+   }
+  ]
+ },
+ "396": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDizer que fontes termais cheiram \"a@novo podre\" também pode magoar os@nsentimentos dos produtores de ovos."
+   }
+  ]
+ },
+ "401": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE uma senhora que administra uma pousada termal@ntambém não ia gostar de ouvir que cheira \"a@novo podre\"."
+   }
+  ]
+ },
+ "406": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTalvez \"Cheira a enxofre\" sirva."
+   }
+  ]
+ },
+ "411": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMas espera, eu nunca senti de verdade o cheiro@nde enxofre."
+   }
+  ]
+ },
+ "416": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE respirar gás de enxofre de verdade@nseria perigoso."
+   }
+  ]
+ },
+ "421": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTalvez eu devesse criar coragem e simplesmente@ndizer \"Cheira a peido\"."
+   }
+  ]
+ },
+ "426": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão, espera. A senhora da pousada jamais@naceitaria que a fonte dela cheirasse \"a@npeido\"."
+   }
+  ]
+ },
+ "431": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTalvez o simples \"Cheira a fonte@ntermal\" já baste..."
+   }
+  ]
+ },
+ "436": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO cheiro de fonte termal paira no@nar..."
+   }
+  ]
+ },
+ "438": {
+  "args": [
+   {
+    "type": 2,
+    "text": " (Não, não é bem isso...)"
+   }
+  ]
+ },
+ "482": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Parece alguém@ngemendo..."
+   }
+  ]
+ },
+ "488": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Exploração:"
+   }
+  ]
+ },
+ "493": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o ato de enfrentar o@nperigo"
+   }
+  ]
+ },
+ "495": {
+  "args": [
+   {
+    "type": 2,
+    "text": " para investigar um lugar"
+   }
+  ]
+ },
+ "497": {
+  "args": [
+   {
+    "type": 2,
+    "text": " pessoalmente."
+   }
+  ]
+ },
+ "503": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Será que"
+   }
+  ]
+ },
+ "508": {
+  "args": [
+   {
+    "type": 2,
+    "text": " tem alguma coisa mais à frente."
+   }
+  ]
+ },
+ "515": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: O seu perfil é adorável,@nShinji-kun."
+   }
+  ]
+ },
+ "521": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Obrigado."
+   }
+  ]
+ },
+ "526": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O seu rosto também é lindo,@nKaworu-kun."
+   }
+  ]
+ },
+ "532": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: O seu sorriso"
+   }
+  ]
+ },
+ "537": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é como um girassol numa@ncampina."
+   }
+  ]
+ },
+ "542": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: ..."
+   }
+  ]
+ },
+ "546": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Me dá vontade de te tomar nos@nmeus braços."
+   }
+  ]
+ },
+ "552": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Não, não faz isso."
+   }
+  ]
+ },
+ "557": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu vou me sentir todo@nesquisito..."
+   }
+  ]
+ }
+}

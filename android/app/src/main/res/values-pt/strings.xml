@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Girlfriend of Steel 2nd</string>
+    <string name="update_title">A versão %1$s já saiu</string>
+    <string name="update_text">Você tem a %1$s. Baixe a nova versão e abra o arquivo para instalá-la por cima desta. Seus salvamentos permanecem.</string>
+    <string name="update_get">Baixar</string>
+    <string name="update_later">Depois</string>
+    <string name="save_failed">Não foi possível gravar o arquivo de salvamentos</string>
+</resources>

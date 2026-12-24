@@ -1,0 +1,610 @@
+{
+ "20": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a Estação Tóquio-3."
+   }
+  ]
+ },
+ "28": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "30": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Rua principal"
+   }
+  ]
+ },
+ "45": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a rua principal."
+   }
+  ]
+ },
+ "53": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "55": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Estação"
+   },
+   {
+    "type": 2,
+    "text": "Área de escritórios"
+   },
+   {
+    "type": 2,
+    "text": "Centro"
+   },
+   {
+    "type": 2,
+    "text": "Avenida"
+   }
+  ]
+ },
+ "69": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a área de escritórios de Tóquio-3."
+   }
+  ]
+ },
+ "77": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "79": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Rua principal"
+   }
+  ]
+ },
+ "93": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o centro."
+   }
+  ]
+ },
+ "101": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "103": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Rua principal"
+   }
+  ]
+ },
+ "117": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a avenida."
+   }
+  ]
+ },
+ "125": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "127": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Rua principal"
+   },
+   {
+    "type": 2,
+    "text": "Distrito comercial"
+   },
+   {
+    "type": 2,
+    "text": "Teatro Nacional de Música"
+   }
+  ]
+ },
+ "143": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o distrito comercial."
+   }
+  ]
+ },
+ "151": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "153": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Avenida"
+   },
+   {
+    "type": 2,
+    "text": "Cinema"
+   },
+   {
+    "type": 2,
+    "text": "Café com terraço"
+   }
+  ]
+ },
+ "169": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é um cinema."
+   }
+  ]
+ },
+ "177": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "179": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Distrito comercial"
+   }
+  ]
+ },
+ "195": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é o Teatro Nacional de Música."
+   }
+  ]
+ },
+ "203": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "205": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Avenida"
+   }
+  ]
+ },
+ "218": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Não, você ainda não pode ir pra casa!"
+   }
+  ]
+ },
+ "220": {
+  "args": [
+   {
+    "type": 2,
+    "text": " A gente@nvai tomar chá juntos, lembra?!"
+   }
+  ]
+ },
+ "223": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDesculpa... Mas você não precisa ficar@ntão brava..."
+   }
+  ]
+ },
+ "229": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Ayanami está emburrada."
+   }
+  ]
+ },
+ "240": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: A cidade de Tóquio,"
+   }
+  ]
+ },
+ "242": {
+  "args": [
+   {
+    "type": 2,
+    "text": " um mundo que@nvaloriza a beleza acima de tudo."
+   }
+  ]
+ },
+ "245": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Kaworu-kun deve realmente amar coisas@nbonitas..."
+   }
+  ]
+ },
+ "254": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cE o próprio Kaworu-kun também é belo..."
+   }
+  ]
+ },
+ "260": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Ayanami tem uma bolsa pra carregar, então tanta@ncaminhada está deixando ela de mau humor..."
+   }
+  ]
+ },
+ "272": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Esta bolsa de roupas é pesada,"
+   }
+  ]
+ },
+ "275": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@no reflexo da rua é horrível,"
+   }
+  ]
+ },
+ "278": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e eu@nquero entrar numa loja agora mesmo!"
+   }
+  ]
+ },
+ "281": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou procurando uma loja, mas pra onde eu@ndeveria ir...?"
+   }
+  ]
+ },
+ "293": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Shinji-kun,"
+   }
+  ]
+ },
+ "295": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você tem um olhar de@nexpectativa misturado com timidez."
+   }
+  ]
+ },
+ "298": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEh? S-Sério...?"
+   }
+  ]
+ },
+ "300": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@n(Ele consegue me ler...)"
+   }
+  ]
+ },
+ "312": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Seria ótimo se a gente achasse um@nlugar pra relaxar tomando um chá."
+   }
+  ]
+ },
+ "317": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Concordo com essa proposta."
+   }
+  ]
+ },
+ "320": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPode haver um lugar assim@nem algum canto desta cidade."
+   }
+  ]
+ },
+ "332": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Tem um café com terraço por@naqui."
+   }
+  ]
+ },
+ "335": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos àquele café."
+   }
+  ]
+ },
+ "347": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Filmes"
+   }
+  ]
+ },
+ "349": {
+  "args": [
+   {
+    "type": 2,
+    "text": " realmente fazem a gente sonhar,@nnão é?"
+   }
+  ]
+ },
+ "352": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ..."
+   }
+  ]
+ },
+ "428": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDepois que a Ayanami, o Kaworu-kun e eu nos@ntrocamos, saímos pela cidade pra@nachar um lugar pra relaxar."
+   }
+  ]
+ },
+ "436": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOnde nós 3 podemos relaxar juntos?"
+   }
+  ]
+ },
+ "442": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é uma sala de concertos grande."
+   }
+  ]
+ },
+ "469": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Seu violoncelo, Shinji-kun, existe"
+   }
+  ]
+ },
+ "471": {
+  "args": [
+   {
+    "type": 2,
+    "text": " pra@ncantar a alegria da humanidade."
+   }
+  ]
+ },
+ "474": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu toco Bach"
+   }
+  ]
+ },
+ "476": {
+  "args": [
+   {
+    "type": 2,
+    "text": " desde que me@nentendo por gente."
+   }
+  ]
+ },
+ "479": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Fico feliz"
+   }
+  ]
+ },
+ "481": {
+  "args": [
+   {
+    "type": 2,
+    "text": " de ter tocado bem hoje."
+   }
+  ]
+ },
+ "488": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Quero experimentar um gole"
+   }
+  ]
+ },
+ "490": {
+  "args": [
+   {
+    "type": 2,
+    "text": " do seu chá,@nIkari-kun."
+   }
+  ]
+ },
+ "493": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Mas eu já bebi desta@nxícara..."
+   }
+  ]
+ },
+ "496": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu quero experimentar."
+   }
+  ]
+ },
+ "498": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ei,"
+   }
+  ]
+ },
+ "500": {
+  "args": [
+   {
+    "type": 2,
+    "text": " posso?"
+   }
+  ]
+ },
+ "503": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Tá..."
+   }
+  ]
+ },
+ "505": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: ........."
+   }
+  ]
+ },
+ "511": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Delicioso."
+   }
+  ]
+ },
+ "514": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Será que isto"
+   }
+  ]
+ },
+ "516": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é um sinal de que ela está dando@nem cima de mim...?"
+   }
+  ]
+ },
+ "519": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Deixa eu realizar o seu desejo."
+   }
+  ]
+ },
+ "521": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Entre@nela e eu, qual você vai escolher?"
+   }
+  ]
+ },
+ "523": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Ficar a sós com Kaworu"
+   },
+   {
+    "type": 2,
+    "text": "Ficar a sós com Ayanami"
+   }
+  ]
+ }
+}

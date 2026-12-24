@@ -1,0 +1,1954 @@
+{
+  "37": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Instituto de Pesquisa de Evolução@nArtificial～♪ Instituto de Pesquisa de@nEvolução Artificial～♪"
+      }
+    ]
+  },
+  "50": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a estação de Shin-Kichijoji."
+      }
+    ]
+  },
+  "57": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Vamos pegar o trem até o Instituto de@nPesquisa de Evolução Artificial."
+      }
+    ]
+  },
+  "69": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSaímos na praça da estação."
+      }
+    ]
+  },
+  "80": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a praça da estação."
+      }
+    ]
+  },
+  "88": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "90": {
+    "args": [
+      {
+        "type": 2,
+        "text": "YU★ZAWAYA"
+      },
+      {
+        "type": 2,
+        "text": "Parque Inokashira"
+      },
+      {
+        "type": 2,
+        "text": "Sun Road"
+      }
+    ]
+  },
+  "92": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEntão a YU★ZAWAYA fica bem na frente da@nestação, é..."
+      }
+    ]
+  },
+  "94": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Entrar na YU★ZAWAYA"
+      },
+      {
+        "type": 2,
+        "text": "Passear pela cidade"
+      }
+    ]
+  },
+  "100": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSe isso vai ser a \"Grande Aventura do@nShinji-kun\", eu queria ir pra cidade@nprimeiro."
+      }
+    ]
+  },
+  "101": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sun Road"
+      },
+      {
+        "type": 2,
+        "text": "Parque Inokashira"
+      }
+    ]
+  },
+  "130": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a praça da estação."
+      }
+    ]
+  },
+  "140": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "142": {
+    "args": [
+      {
+        "type": 2,
+        "text": "YU★ZAWAYA"
+      },
+      {
+        "type": 2,
+        "text": "Parque Inokashira"
+      },
+      {
+        "type": 2,
+        "text": "Sun Road"
+      }
+    ]
+  },
+  "156": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 1-1."
+      }
+    ]
+  },
+  "164": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "166": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 1-2"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 1-4"
+      },
+      {
+        "type": 2,
+        "text": "Big Apple Diner"
+      }
+    ]
+  },
+  "180": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 1-2."
+      }
+    ]
+  },
+  "188": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "190": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 1-1"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 3-2"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 2-2"
+      }
+    ]
+  },
+  "204": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 1-4."
+      }
+    ]
+  },
+  "212": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "214": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 1-1"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 3-2"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 5-1"
+      },
+      {
+        "type": 2,
+        "text": "Yamano Music"
+      }
+    ]
+  },
+  "231": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a entrada da Sun Road, Bloco@n2-2."
+      }
+    ]
+  },
+  "241": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "243": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 1-2"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 2-3"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 6-2"
+      },
+      {
+        "type": 2,
+        "text": "Praça da estação"
+      }
+    ]
+  },
+  "261": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 2-3."
+      }
+    ]
+  },
+  "269": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "271": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 2-2"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 3-2"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 4-3"
+      },
+      {
+        "type": 2,
+        "text": "Fast food"
+      }
+    ]
+  },
+  "285": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 3-2."
+      }
+    ]
+  },
+  "293": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "295": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 1-4"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 1-2"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 3-3"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 2-3"
+      }
+    ]
+  },
+  "309": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 3-3."
+      }
+    ]
+  },
+  "317": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "319": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 5-1"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 3-2"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 4-3"
+      },
+      {
+        "type": 2,
+        "text": "Canteiro de flores"
+      }
+    ]
+  },
+  "333": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 4-3."
+      }
+    ]
+  },
+  "341": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "343": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 2-3"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 3-3"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 5-3"
+      },
+      {
+        "type": 2,
+        "text": "BOOKSjb.co"
+      }
+    ]
+  },
+  "357": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 5-1."
+      }
+    ]
+  },
+  "365": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "367": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 1-4"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 3-3"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 5-4"
+      },
+      {
+        "type": 2,
+        "text": "LE NORD"
+      }
+    ]
+  },
+  "381": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 5-3."
+      }
+    ]
+  },
+  "389": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "391": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 5-4"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 4-3"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 6-3"
+      },
+      {
+        "type": 2,
+        "text": "SAYYOU"
+      }
+    ]
+  },
+  "405": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 5-4."
+      }
+    ]
+  },
+  "413": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "415": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 5-1"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 5-3"
+      }
+    ]
+  },
+  "429": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 6-2."
+      }
+    ]
+  },
+  "437": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "439": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 2-2"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 6-3"
+      }
+    ]
+  },
+  "453": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Bloco 6-3."
+      }
+    ]
+  },
+  "461": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "463": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 6-2"
+      },
+      {
+        "type": 2,
+        "text": "Bloco 5-3"
+      },
+      {
+        "type": 2,
+        "text": "Loja de acessórios"
+      }
+    ]
+  },
+  "477": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEstou na frente de um canteiro de flores."
+      }
+    ]
+  },
+  "483": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "485": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 3-3"
+      }
+    ]
+  },
+  "503": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é uma loja de acessórios."
+      }
+    ]
+  },
+  "511": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "513": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 6-3"
+      }
+    ]
+  },
+  "531": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Big Apple Diner."
+      }
+    ]
+  },
+  "539": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "541": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 1-1"
+      }
+    ]
+  },
+  "550": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a YU★ZAWAYA."
+      }
+    ]
+  },
+  "568": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a SAYYOU."
+      }
+    ]
+  },
+  "576": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "578": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 5-3"
+      }
+    ]
+  },
+  "592": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o Parque Inokashira."
+      }
+    ]
+  },
+  "600": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "602": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Praça da estação"
+      }
+    ]
+  },
+  "616": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a Yamano Music."
+      }
+    ]
+  },
+  "624": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "626": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 1-4"
+      }
+    ]
+  },
+  "640": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a BOOKSjb.co."
+      }
+    ]
+  },
+  "648": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "650": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 4-3"
+      }
+    ]
+  },
+  "664": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é uma lanchonete de fast food."
+      }
+    ]
+  },
+  "672": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "674": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 2-3"
+      }
+    ]
+  },
+  "688": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o LE NORD."
+      }
+    ]
+  },
+  "696": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "698": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Bloco 5-1"
+      }
+    ]
+  },
+  "716": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Ei,"
+      }
+    ]
+  },
+  "718": {
+    "args": [
+      {
+        "type": 2,
+        "text": " pra onde você pensa que@nvai?"
+      }
+    ]
+  },
+  "721": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEu também me interesso por outros lugares."
+      }
+    ]
+  },
+  "730": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: A YU★ZAWAYA fica logo ali na@nesquina."
+      }
+    ]
+  },
+  "733": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cA gente pode descobrir alguma coisa se passear@npela cidade."
+      }
+    ]
+  },
+  "742": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Eu disse o terraço da YU★ZAWAYA!"
+      }
+    ]
+  },
+  "745": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cTá..."
+      }
+    ]
+  },
+  "765": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Muito bem,"
+      }
+    ]
+  },
+  "767": {
+    "args": [
+      {
+        "type": 2,
+        "text": " agora você pode me escoltar até@na YU★ZAWAYA."
+      }
+    ]
+  },
+  "770": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cÉ um lugar que você quer visitar, mas quer@nque eu te mostre o caminho...?"
+      }
+    ]
+  },
+  "780": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Então, já se fartou de@nolhar a cidade?"
+      }
+    ]
+  },
+  "783": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cHmm, o que eu faço?"
+      }
+    ]
+  },
+  "791": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Não adianta continuar andando@npor aí."
+      }
+    ]
+  },
+  "793": {
+    "args": [
+      {
+        "type": 2,
+        "text": ""
+      }
+    ]
+  },
+  "796": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cNão consigo parar de pensar em que outro lugar@na gente poderia ir..."
+      }
+    ]
+  },
+  "823": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a entrada da longa galeria@ncomercial."
+      }
+    ]
+  },
+  "829": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVoltamos pra entrada da galeria@ncomercial."
+      }
+    ]
+  },
+  "840": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Isso é a direção oposta."
+      }
+    ]
+  },
+  "843": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos só dar uma voltinha."
+      }
+    ]
+  },
+  "851": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cViu? Voltamos pra entrada da galeria@ncomercial."
+      }
+    ]
+  },
+  "855": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Eu sei disso!"
+      }
+    ]
+  },
+  "857": {
+    "args": [
+      {
+        "type": 2,
+        "text": ""
+      }
+    ]
+  },
+  "860": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cCalma..."
+      }
+    ]
+  },
+  "869": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Vamos em direção à estação de trem."
+      }
+    ]
+  },
+  "872": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cTá."
+      }
+    ]
+  },
+  "880": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Tem uns bichos interessantes no@nterraço!"
+      }
+    ]
+  },
+  "883": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cUns animais raros?"
+      }
+    ]
+  },
+  "955": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Ah!"
+      }
+    ]
+  },
+  "957": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Aquele anelzinho de diamante@nque eu queria."
+      }
+    ]
+  },
+  "959": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Quero experimentar."
+      }
+    ]
+  },
+  "962": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAh, não! Melhor ir pra outro lugar."
+      }
+    ]
+  },
+  "966": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Espera aí!"
+      }
+    ]
+  },
+  "969": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cCriança não tem nada que ficar olhando@njoia."
+      }
+    ]
+  },
+  "977": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Brincos de prata com pérolas de verdade!"
+      }
+    ]
+  },
+  "979": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@nQuero experimentar."
+      }
+    ]
+  },
+  "982": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos, vamos pra outro lugar."
+      }
+    ]
+  },
+  "986": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Ei,"
+      }
+    ]
+  },
+  "988": {
+    "args": [
+      {
+        "type": 2,
+        "text": " você tá fazendo isso de propósito,@nné?"
+      }
+    ]
+  },
+  "991": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEntão, de qual loja era o terraço mesmo?"
+      }
+    ]
+  },
+  "999": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Na volta eu com certeza passo nesta loja."
+      }
+    ]
+  },
+  "1002": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cBom, pra onde a gente vai?"
+      }
+    ]
+  },
+  "1022": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cToku-san: Ora, ora!"
+      }
+    ]
+  },
+  "1024": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Que bela"
+      }
+    ]
+  },
+  "1026": {
+    "args": [
+      {
+        "type": 2,
+        "text": " mocinha!"
+      }
+    ]
+  },
+  "1031": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Nossa,"
+      }
+    ]
+  },
+  "1033": {
+    "args": [
+      {
+        "type": 2,
+        "text": " obrigada!"
+      }
+    ]
+  },
+  "1035": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Vamos comer aqui."
+      }
+    ]
+  },
+  "1038": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cDepois disso temos que ir ao Instituto, então fica pra outra hora, tá?"
+      }
+    ]
+  },
+  "1042": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cToku-san: Você é um verdadeiro conquistador,@nShinji-san!"
+      }
+    ]
+  },
+  "1044": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Hahahaha."
+      }
+    ]
+  },
+  "1047": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cHm..."
+      }
+    ]
+  },
+  "1055": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cToku-san: De verdade, que princesa@nadorável!"
+      }
+    ]
+  },
+  "1057": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Posso recomendar o curry@nde cordeiro?"
+      }
+    ]
+  },
+  "1062": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Dois curries, bem grandes!"
+      }
+    ]
+  },
+  "1065": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEstamos a caminho da YU★ZAWAYA..."
+      }
+    ]
+  },
+  "1069": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cToku-san: Ah,"
+      }
+    ]
+  },
+  "1071": {
+    "args": [
+      {
+        "type": 2,
+        "text": " nesse caso,"
+      }
+    ]
+  },
+  "1073": {
+    "args": [
+      {
+        "type": 2,
+        "text": " fica do@noutro lado da estação."
+      }
+    ]
+  },
+  "1076": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cMuito obrigado."
+      }
+    ]
+  },
+  "1088": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Eu não gosto de"
+      }
+    ]
+  },
+  "1090": {
+    "args": [
+      {
+        "type": 2,
+        "text": " cenoura,"
+      }
+    ]
+  },
+  "1092": {
+    "args": [
+      {
+        "type": 2,
+        "text": " pimentão@nverde,"
+      }
+    ]
+  },
+  "1094": {
+    "args": [
+      {
+        "type": 2,
+        "text": " nem cebola～"
+      }
+    ]
+  },
+  "1097": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVocê parece uma criança."
+      }
+    ]
+  },
+  "1105": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Picar carne e legumes,"
+      }
+    ]
+  },
+  "1107": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@nfritar,"
+      }
+    ]
+  },
+  "1109": {
+    "args": [
+      {
+        "type": 2,
+        "text": " é tudo um saco～"
+      }
+    ]
+  },
+  "1112": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cCozinhar é divertido quando você começa."
+      }
+    ]
+  },
+  "1120": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Ah～"
+      }
+    ]
+  },
+  "1122": {
+    "args": [
+      {
+        "type": 2,
+        "text": " quero comer pudim～"
+      }
+    ]
+  },
+  "1125": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cTá, finge que já comeu. Agora vamos@nembora."
+      }
+    ]
+  },
+  "1137": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: A gente termina se vier ao@nParque Inokashira!"
+      }
+    ]
+  },
+  "1139": {
+    "args": [
+      {
+        "type": 2,
+        "text": ""
+      }
+    ]
+  },
+  "1142": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVocê me ama tanto assim?"
+      }
+    ]
+  },
+  "1146": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Pelo amor,"
+      }
+    ]
+  },
+  "1148": {
+    "args": [
+      {
+        "type": 2,
+        "text": " você se empolga@nfácil demais."
+      }
+    ]
+  },
+  "1151": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSabia que você ia dizer isso."
+      }
+    ]
+  },
+  "1159": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Os pombos estão me cercando～"
+      }
+    ]
+  },
+  "1162": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSerá que eles vieram pra te comer, Asuka?"
+      }
+    ]
+  },
+  "1174": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Você sabe tocar um instrumento,@nné?"
+      }
+    ]
+  },
+  "1176": {
+    "args": [
+      {
+        "type": 2,
+        "text": ""
+      }
+    ]
+  },
+  "1179": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSó sei tocar violoncelo."
+      }
+    ]
+  },
+  "1191": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Será que tem algum livro@nsobre mim?"
+      }
+    ]
+  },
+  "1194": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cFaz anos que não vejo nenhum."
+      }
+    ]
+  },
+  "1198": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Que grosseria!"
+      }
+    ]
+  },
+  "1201": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cFoi malzinho."
+      }
+    ]
+  },
+  "1209": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Deixa eu ver."
+      }
+    ]
+  },
+  "1213": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Talvez eu devesse conferir@nas tendências da moda."
+      }
+    ]
+  },
+  "1216": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cCom licença, senhorita. Não pode ficar aí@nparada lendo essa revista."
+      }
+    ]
+  },
+  "1220": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: E assim?"
+      }
+    ]
+  },
+  "1224": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Agora eu tô sentada@ne lendo."
+      }
+    ]
+  },
+  "1230": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSe você abrir as pernas desse jeito,"
+      }
+    ]
+  },
+  "1232": {
+    "args": [
+      {
+        "type": 2,
+        "text": " dá pra@nver sua calcinha."
+      }
+    ]
+  },
+  "1236": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Não olha,"
+      }
+    ]
+  },
+  "1238": {
+    "args": [
+      {
+        "type": 2,
+        "text": " seu idiota!"
+      }
+    ]
+  },
+  "1241": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cÉ branca..."
+      }
+    ]
+  },
+  "1243": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Não, quer dizer, pra onde a gente@nvai...?"
+      }
+    ]
+  },
+  "1253": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cMcDonald's, é..."
+      }
+    ]
+  },
+  "1257": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: É Méqui, ouviu?"
+      }
+    ]
+  },
+  "1259": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Méqui!"
+      }
+    ]
+  },
+  "1262": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cCada um chama do seu jeito...@nPra onde a gente vai?"
+      }
+    ]
+  },
+  "1268": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka, você gosta de hambúrguer, né?"
+      }
+    ]
+  },
+  "1272": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Gosto,"
+      }
+    ]
+  },
+  "1274": {
+    "args": [
+      {
+        "type": 2,
+        "text": " também gosto de massa."
+      }
+    ]
+  },
+  "1277": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde a gente vai?"
+      }
+    ]
+  },
+  "1287": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cUm aroma gostoso de chá está pairando@nno ar."
+      }
+    ]
+  },
+  "1291": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Quero afogar um scone em calda@nde bordo"
+      }
+    ]
+  },
+  "1293": {
+    "args": [
+      {
+        "type": 2,
+        "text": " e me empanturrar!"
+      }
+    ]
+  },
+  "1296": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cIsso deve ser superdoce."
+      }
+    ]
+  },
+  "1399": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a catraca da estação@nde Sengokuhara."
+      }
+    ]
+  },
+  "1407": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos pegar o trem até a estação@nde Shin-Kichijoji."
+      }
+    ]
+  },
+  "1425": {
+    "args": [
+      {
+        "type": 2,
+        "text": "*vrooooooooooooooom*"
+      }
+    ]
+  },
+  "1449": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEm breve chegaremos à estação@nde Shin-Kichijoji."
+      }
+    ]
+  },
+  "1452": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Eba, mal posso esperar!"
+      }
+    ]
+  },
+  "1455": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: A passagem fica mais cara se a gente descer@nno meio do caminho..."
+      }
+    ]
+  },
+  "1458": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Não seja tão pão-duro!"
+      }
+    ]
+  },
+  "1517": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Olha quantos Pen Pens."
+      }
+    ]
+  },
+  "1520": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Será que pinguins de fonte termal"
+      }
+    ]
+  },
+  "1522": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@nsão algum tipo de coisa de biotecnologia."
+      }
+    ]
+  },
+  "1550": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Que fofo."
+      }
+    ]
+  },
+  "1557": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPen Pen: Para de me encarar, vai!"
+      }
+    ]
+  },
+  "1560": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Parece que ele tá tentando dizer@nalguma coisa..."
+      }
+    ]
+  },
+  "1563": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Tenho certeza de que ele gostou de você, Asuka."
+      }
+    ]
+  },
+  "1565": {
+    "args": [
+      {
+        "type": 2,
+        "text": ""
+      }
+    ]
+  },
+  "1568": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Hehehe..."
+      }
+    ]
+  },
+  "1571": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Já sei!"
+      }
+    ]
+  },
+  "1573": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Vamos tentar traduzir o@npinguinês."
+      }
+    ]
+  },
+  "1578": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPen Pen: Ei!"
+      }
+    ]
+  },
+  "1580": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Eu sou do elenco fixo desde@no começo!"
+      }
+    ]
+  },
+  "1584": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: \"Fico tão feliz"
+      }
+    ]
+  },
+  "1586": {
+    "args": [
+      {
+        "type": 2,
+        "text": " de ter conhecido@na Asuka.\""
+      }
+    ]
+  },
+  "1591": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPen Pen: Anda logo e me tira daqui!"
+      }
+    ]
+  },
+  "1595": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: \"Quero comer peixe.\""
+      }
+    ]
+  },
+  "1598": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Que tal umas sardinhas frescas?"
+      }
+    ]
+  },
+  "1606": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPen Pen: Me tira daqui!"
+      }
+    ]
+  },
+  "1608": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Por favor!"
+      }
+    ]
+  },
+  "1610": {
+    "args": [
+      {
+        "type": 2,
+        "text": " A gente@né amigo, não é!?"
+      }
+    ]
+  },
+  "1613": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Vamos?"
+      }
+    ]
+  },
+  "1616": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Tá..."
+      }
+    ]
+  },
+  "1626": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPen Pen: Uaah!"
+      }
+    ]
+  },
+  "1628": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Asuka!"
+      }
+    ]
+  },
+  "1630": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Shinji!"
+      }
+    ]
+  },
+  "1632": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Espera!"
+      }
+    ]
+  },
+  "1640": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPen Pen: ＃％＠＆＊～％＠＆＊～"
+      }
+    ]
+  }
+}

@@ -187,9 +187,9 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
 {
   const log = new MessageLog();
   log.opened();
-  log.printed({ en: '@cShinji: I can\'t help it, ', ru: '@cСиндзи: Что поделать, ', ja: '@cシンジ「しかたないだろ、', es: '@cShinji: Qué le voy a hacer, ' });
-  log.printed({ en: 'I\'m in the back!', ru: 'я же сзади!', ja: '後ろなんだから！」', es: 'si voy detrás.' });
-  log.printed({ en: '@cOne row@nand another', ru: '@cСтрока@nи ещё', ja: '@c一行@n二行', es: '@cUna línea@ny otra' });
+  log.printed({ en: '@cShinji: I can\'t help it, ', ru: '@cСиндзи: Что поделать, ', ja: '@cシンジ「しかたないだろ、', es: '@cShinji: Qué le voy a hacer, ', pt: '@cShinji: Não tem jeito, ' });
+  log.printed({ en: 'I\'m in the back!', ru: 'я же сзади!', ja: '後ろなんだから！」', es: 'si voy detrás.', pt: 'eu tô atrás!' });
+  log.printed({ en: '@cOne row@nand another', ru: '@cСтрока@nи ещё', ja: '@c一行@n二行', es: '@cUna línea@ny otra', pt: '@cUma linha@ne outra' });
   log.opened();
   log.printed({ en: 'After the window opened again' });
   same('log, English', log.textsIn('en'), ['Shinji: I can\'t help it, I\'m in the back!', 'One row\nand another', 'After the window opened again']);
@@ -200,13 +200,15 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   same('log, Russian speaker', dialogue(log.textsIn('ru')[0], 'ru'), { speaker: 'Синдзи', text: 'Что поделать, я же сзади!' });
   same('log, Japanese speaker', dialogue(log.textsIn('ja')[0], 'ja'), { speaker: 'シンジ', text: '「しかたないだろ、後ろなんだから！」' });
   same('log, Spanish speaker', dialogue(log.textsIn('es')[0], 'es'), { speaker: 'Shinji', text: 'Qué le voy a hacer, si voy detrás.' });
+  same('log, Portuguese', log.textsIn('pt').slice(0, 2), ['Shinji: Não tem jeito, eu tô atrás!', 'Uma linha\ne outra']);
+  same('log, Portuguese speaker', dialogue(log.textsIn('pt')[0], 'pt'), { speaker: 'Shinji', text: 'Não tem jeito, eu tô atrás!' });
   same('log, narration', dialogue('The time is 10:30.', 'en'), { text: 'The time is 10:30.' });
   log.clear();
   same('log, cleared', log.textsIn('en'), []);
-  log.printed({ en: '@cFirst@c', ru: '@cРаз@cДва', ja: '@c一', es: '@cUno@cDos' });
-  log.printed({ en: 'Second', ru: '!', ja: '二', es: '!' });
-  same('log, clears within and at the end of a print', ['en', 'ru', 'ja', 'es'].map(l => log.textsIn(l)),
-    [['First', 'Second'], ['Раз', 'Два!'], ['一二'], ['Uno', 'Dos!']]);
+  log.printed({ en: '@cFirst@c', ru: '@cРаз@cДва', ja: '@c一', es: '@cUno@cDos', pt: '@cUm@cDois' });
+  log.printed({ en: 'Second', ru: '!', ja: '二', es: '!', pt: '!' });
+  same('log, clears within and at the end of a print', ['en', 'ru', 'ja', 'es', 'pt'].map(l => log.textsIn(l)),
+    [['First', 'Second'], ['Раз', 'Два!'], ['一二'], ['Uno', 'Dos!'], ['Um', 'Dois!']]);
 }
 
 // The fourth switch stays in the browser, and so does Start until New game is chosen. The three return the original
@@ -324,7 +326,7 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
   const { x, y } = panel.m.controls.confirm.yes;
   await answer({ click: true, pointer: { x: x + 20, y: y + 20 } });
   same('start question, a click on New game', [fresh, continued, panel.state], [2, 1, 3]);
-  for (const lang of ['ru', 'ja', 'es']) same(`start question words, ${lang}`, Object.keys(wordsOf(lang).begin).sort(), Object.keys(wordsOf('en').begin).sort());
+  for (const lang of ['ru', 'ja', 'es', 'pt']) same(`start question words, ${lang}`, Object.keys(wordsOf(lang).begin).sort(), Object.keys(wordsOf('en').begin).sort());
 }
 
 // A second Enter must not accidentally abandon the current game.
@@ -594,11 +596,11 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
 {
   const keysOf = (o, at = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keysOf(v, `${at}${k}.`) : [`${at}${k}${Array.isArray(v) ? `[${v.length}]` : ''}`]));
   const en = keysOf(wordsOf('en')).sort();
-  for (const lang of ['ru', 'ja', 'es']) same(`panel words, ${lang}`, keysOf(wordsOf(lang)).sort(), en);
+  for (const lang of ['ru', 'ja', 'es', 'pt']) same(`panel words, ${lang}`, keysOf(wordsOf(lang)).sort(), en);
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   const frontKeys = new Set(['title', ...Array.from(html.matchAll(/data-t(?:-label)?="([^"]+)"/g), m => m[1])]);
-  for (const lang of ['ru', 'ja', 'es']) same(`start page words, ${lang}`, Object.keys(FRONT_WORDS[lang]).sort(), [...frontKeys].sort());
-  const dashes = [...['en', 'ru', 'ja', 'es'].map((l) => JSON.stringify(wordsOf(l))), JSON.stringify(FRONT_WORDS)].filter((t) => t.includes('—')).length;
+  for (const lang of ['ru', 'ja', 'es', 'pt']) same(`start page words, ${lang}`, Object.keys(FRONT_WORDS[lang]).sort(), [...frontKeys].sort());
+  const dashes = [...['en', 'ru', 'ja', 'es', 'pt'].map((l) => JSON.stringify(wordsOf(l))), JSON.stringify(FRONT_WORDS)].filter((t) => t.includes('—')).length;
   same('words, no em dashes', dashes, 0);
 }
 
@@ -906,7 +908,7 @@ same('interface size, touch', [[844, 390, 3], [1024, 768, 2], [1366, 1024, 2]].m
     phone.lay = albumLayout(852, 393);
     same('on a phone the switches are in the top band and work the same', [phone.lay.nextHit.y < 10, click(phone, mid(phone.lay.nextHit), 30), phone.page, click(phone, mid(phone.lay.close))], [true, null, 2, { cancel: 1 }]);
   }
-  same('album plate in each language', ['en', 'ru', 'ja', 'es'].map((l) => wordsOf(l).albumPlate), ['ALBUM PANEL', 'АЛЬБОМ', 'アルバム', 'ÁLBUM']);
+  same('album plate in each language', ['en', 'ru', 'ja', 'es', 'pt'].map((l) => wordsOf(l).albumPlate), ['ALBUM PANEL', 'АЛЬБОМ', 'アルバム', 'ÁLBUM', 'ÁLBUM']);
 }
 
 // ---- the album opens on the pictures of its page, not on all 81 ----

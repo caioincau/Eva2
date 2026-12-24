@@ -1,0 +1,1070 @@
+{
+ "15": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a área dos armários de sapatos."
+   }
+  ]
+ },
+ "23": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "25": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "40": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o corredor."
+   }
+  ]
+ },
+ "48": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "50": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de economia doméstica"
+   },
+   {
+    "type": 2,
+    "text": "Biblioteca"
+   },
+   {
+    "type": 2,
+    "text": "Sala de aula"
+   },
+   {
+    "type": 2,
+    "text": "Sala dos professores"
+   },
+   {
+    "type": 2,
+    "text": "Enfermaria"
+   },
+   {
+    "type": 2,
+    "text": "Sala de música"
+   },
+   {
+    "type": 2,
+    "text": "Terraço"
+   },
+   {
+    "type": 2,
+    "text": "Armários de sapatos"
+   }
+  ]
+ },
+ "67": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a sala de economia doméstica."
+   }
+  ]
+ },
+ "75": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "77": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de economia doméstica"
+   }
+  ]
+ },
+ "91": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a biblioteca."
+   }
+  ]
+ },
+ "99": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "101": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da biblioteca"
+   }
+  ]
+ },
+ "116": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é a minha sala de aula."
+   }
+  ]
+ },
+ "124": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "126": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de aula"
+   }
+  ]
+ },
+ "139": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é a sala dos professores."
+   }
+  ]
+ },
+ "147": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "149": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala dos professores"
+   }
+  ]
+ },
+ "162": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é a enfermaria."
+   }
+  ]
+ },
+ "170": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "172": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da enfermaria"
+   }
+  ]
+ },
+ "187": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é a sala de música."
+   }
+  ]
+ },
+ "195": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "197": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de música"
+   }
+  ]
+ },
+ "212": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é o terraço."
+   }
+  ]
+ },
+ "220": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "222": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Descer"
+   }
+  ]
+ },
+ "358": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu deveria avisar todo mundo."
+   }
+  ]
+ },
+ "364": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTodo mundo já foi pra Shin-Kichijoji."
+   }
+  ]
+ },
+ "366": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu também deveria ir."
+   }
+  ]
+ },
+ "371": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQuem ainda falta? "
+   }
+  ]
+ },
+ "375": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu ainda não falei com todo mundo."
+   }
+  ]
+ },
+ "382": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Onde está a Asuka?"
+   }
+  ]
+ },
+ "384": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Onde está a Ayanami?"
+   }
+  ]
+ },
+ "386": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Onde está o Kaworu-kun?"
+   }
+  ]
+ },
+ "388": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Onde está o Toji?"
+   }
+  ]
+ },
+ "394": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Asuka"
+   }
+  ]
+ },
+ "399": {
+  "args": [
+   {
+    "type": 2,
+    "text": "... "
+   }
+  ]
+ },
+ "400": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Ayanami"
+   }
+  ]
+ },
+ "405": {
+  "args": [
+   {
+    "type": 2,
+    "text": "... "
+   }
+  ]
+ },
+ "406": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Kaworu-kun"
+   }
+  ]
+ },
+ "411": {
+  "args": [
+   {
+    "type": 2,
+    "text": "... "
+   }
+  ]
+ },
+ "412": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Toji"
+   }
+  ]
+ },
+ "414": {
+  "args": [
+   {
+    "type": 2,
+    "text": "...@nPreciso encontrar eles."
+   }
+  ]
+ },
+ "423": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: E aí, Shinji."
+   }
+  ]
+ },
+ "425": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Já tá bem?"
+   }
+  ]
+ },
+ "428": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTô ótimo."
+   }
+  ]
+ },
+ "432": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Sobre a reunião de planejamento da nossa expedição,"
+   }
+  ]
+ },
+ "434": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu tô pensando em fazer no Apple Diner."
+   }
+  ]
+ },
+ "437": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cFazer uma reunião...?"
+   }
+  ]
+ },
+ "439": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Isso parece trabalho..."
+   }
+  ]
+ },
+ "443": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Eu vou na frente,"
+   }
+  ]
+ },
+ "445": {
+  "args": [
+   {
+    "type": 2,
+    "text": " então avisa todo mundo pra mim."
+   }
+  ]
+ },
+ "448": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHã? Você quer que eu avise todo mundo?"
+   }
+  ]
+ },
+ "452": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: É o Apple Diner em Shin-Kichijoji, tá?"
+   }
+  ]
+ },
+ "456": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ \"BIG Apple Diner\", tô te falando..."
+   }
+  ]
+ },
+ "459": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPreciso encontrar a Asuka, a Ayanami, o Kaworu-kun e o Toji e avisar eles."
+   }
+  ]
+ },
+ "469": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA representante de classe vem andando na minha direção. Ela parece preocupada."
+   }
+  ]
+ },
+ "473": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHikari: Ikari-kun, você tá bem?"
+   }
+  ]
+ },
+ "476": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTô totalmente bem agora."
+   }
+  ]
+ },
+ "480": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHikari: Você me deixou preocupada."
+   }
+  ]
+ },
+ "482": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Não se esforce demais, tá?"
+   }
+  ]
+ },
+ "485": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cValeu."
+   }
+  ]
+ },
+ "489": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHikari: Tchau."
+   }
+  ]
+ },
+ "496": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA representante de classe se aproxima, com cara de preocupação."
+   }
+  ]
+ },
+ "500": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHikari: Ikari-kun, você tá bem?"
+   }
+  ]
+ },
+ "503": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTô totalmente bem agora. Desculpa ter te preocupado."
+   }
+  ]
+ },
+ "513": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Asuka vem andando na minha direção. Ela parece preocupada."
+   }
+  ]
+ },
+ "517": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Poxa, não me assusta desse jeito."
+   }
+  ]
+ },
+ "520": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAh, minhas mais humildes desculpas."
+   }
+  ]
+ },
+ "526": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Não se esforce demais, tá?"
+   }
+  ]
+ },
+ "529": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cValeu."
+   }
+  ]
+ },
+ "535": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Uma expedição?"
+   }
+  ]
+ },
+ "537": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Parece divertido."
+   }
+  ]
+ },
+ "540": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Asuka foi pra Shin-Kichijoji."
+   }
+  ]
+ },
+ "552": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Toji aparece, inquieto."
+   }
+  ]
+ },
+ "556": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: E aí, Ikari."
+   }
+  ]
+ },
+ "558": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Viu o Kensuke por aí?"
+   }
+  ]
+ },
+ "561": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEle já foi pra Shin-Kichijoji."
+   }
+  ]
+ },
+ "565": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Mas ele tava dizendo que a gente ia falar da expedição."
+   }
+  ]
+ },
+ "568": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEle pediu pra gente se encontrar no Apple Diner em Shin-Kichijoji."
+   }
+  ]
+ },
+ "572": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Beleza."
+   }
+  ]
+ },
+ "575": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Toji foi pra Shin-Kichijoji."
+   }
+  ]
+ },
+ "589": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Kaworu-kun tá na sala de música, perdido na melancolia."
+   }
+  ]
+ },
+ "593": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Shinji-kun,"
+   }
+  ]
+ },
+ "595": {
+  "args": [
+   {
+    "type": 2,
+    "text": " que infortúnio."
+   }
+  ]
+ },
+ "597": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu fiquei tão preocupado quando você desmaiou."
+   }
+  ]
+ },
+ "600": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cValeu."
+   }
+  ]
+ },
+ "606": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Uma expedição..."
+   }
+  ]
+ },
+ "609": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Heh..."
+   }
+  ]
+ },
+ "612": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Entendido."
+   }
+  ]
+ },
+ "615": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Kaworu-kun foi pra Shin-Kichijoji."
+   }
+  ]
+ },
+ "627": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUma garota olha o céu sozinha."
+   }
+  ]
+ },
+ "631": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Deve ter sido difícil."
+   }
+  ]
+ },
+ "634": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ."
+   }
+  ]
+ },
+ "640": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Você não deveria se esforçar demais."
+   }
+  ]
+ },
+ "647": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Uma expedição?"
+   }
+  ]
+ },
+ "650": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cParece que o Kensuke tá montando um plano."
+   }
+  ]
+ },
+ "654": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Entendi."
+   }
+  ]
+ },
+ "657": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Ayanami foi pra Shin-Kichijoji."
+   }
+  ]
+ },
+ "666": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Kensuke quer montar um plano pra expedição, então ele pediu pra vir no Apple Diner em Shin-Kichijoji."
+   }
+  ]
+ },
+ "669": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Kensuke quer montar um plano pra expedição, então ele pediu pra vir no Apple Diner em Shin-Kichijoji."
+   }
+  ]
+ },
+ "672": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Kensuke quer...@n(Eu tenho que repetir as mesmas falas de novo?)"
+   }
+  ]
+ },
+ "674": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBlá blá blá... Patati patatá..."
+   }
+  ]
+ },
+ "717": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Toji: Como cê tá se sentindo!?"
+   }
+  ]
+ },
+ "723": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: É,"
+   }
+  ]
+ },
+ "725": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu tô ótimo."
+   }
+  ]
+ },
+ "731": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Você tem que"
+   }
+  ]
+ },
+ "733": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ouvir o meu plano!"
+   }
+  ]
+ },
+ "742": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Plano?"
+   }
+  ]
+ },
+ "748": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Parece que o Kensuke"
+   }
+  ]
+ },
+ "753": {
+  "args": [
+   {
+    "type": 2,
+    "text": " andou fuçando perto do lago."
+   }
+  ]
+ },
+ "759": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Escuta,"
+   }
+  ]
+ },
+ "764": {
+  "args": [
+   {
+    "type": 2,
+    "text": " enquanto o GeoFront tava em construção,"
+   }
+  ]
+ },
+ "766": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eles cavaram um monte de túneis..."
+   }
+  ]
+ },
+ "772": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Eles se chamam \"túneis piloto\","
+   }
+  ]
+ },
+ "777": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@ne eu descobri um deles!"
+   }
+  ]
+ },
+ "783": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: É um segredo militar tão grande,"
+   }
+  ]
+ },
+ "785": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nque eles te eliminariam se te pegassem!"
+   }
+  ]
+ },
+ "796": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cRitsuko: Vocês não devem se aproximar de lugares perigosos."
+   }
+  ]
+ },
+ "803": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji & Kensuke: Sim, senhora!"
+   }
+  ]
+ },
+ "809": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: A gente vai voltar pra sala de aula."
+   }
+  ]
+ },
+ "815": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: A gente deixa vocês dois sozinhos. Sem pressa!"
+   }
+  ]
+ },
+ "850": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cRitsuko: Como você está se sentindo?"
+   }
+  ]
+ },
+ "855": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu me sinto bem melhor."
+   }
+  ]
+ },
+ "859": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cRitsuko: Pra fadiga de verão,"
+   }
+  ]
+ },
+ "864": {
+  "args": [
+   {
+    "type": 2,
+    "text": " dizem que legumes e frutas de verão fazem bem."
+   }
+  ]
+ },
+ "869": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Tá..."
+   }
+  ]
+ },
+ "873": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cRitsuko: Deve ser chato ficar deitado aí."
+   }
+  ]
+ },
+ "878": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nQuando você se vestir, pode voltar pra aula."
+   }
+  ]
+ }
+}

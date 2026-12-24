@@ -1,0 +1,1222 @@
+{
+  "16": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o portão da escola."
+      }
+    ]
+  },
+  "24": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "26": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Pátio"
+      },
+      {
+        "type": 2,
+        "text": "Padaria"
+      },
+      {
+        "type": 2,
+        "text": "Centro"
+      }
+    ]
+  },
+  "39": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a área dos armários de sapato."
+      }
+    ]
+  },
+  "47": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "49": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Pátio"
+      },
+      {
+        "type": 2,
+        "text": "Corredor"
+      }
+    ]
+  },
+  "62": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o corredor."
+      }
+    ]
+  },
+  "70": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "72": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sala de economia doméstica"
+      },
+      {
+        "type": 2,
+        "text": "Biblioteca"
+      },
+      {
+        "type": 2,
+        "text": "Sala de aula"
+      },
+      {
+        "type": 2,
+        "text": "Sala dos professores"
+      },
+      {
+        "type": 2,
+        "text": "Enfermaria"
+      },
+      {
+        "type": 2,
+        "text": "Sala de música"
+      },
+      {
+        "type": 2,
+        "text": "Terraço"
+      },
+      {
+        "type": 2,
+        "text": "Armários de sapato"
+      }
+    ]
+  },
+  "87": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a sala de economia doméstica."
+      }
+    ]
+  },
+  "95": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "97": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sair da sala de economia doméstica"
+      }
+    ]
+  },
+  "110": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a biblioteca."
+      }
+    ]
+  },
+  "118": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "120": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sair da biblioteca"
+      }
+    ]
+  },
+  "133": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a minha sala de aula."
+      }
+    ]
+  },
+  "141": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "143": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sair da sala de aula"
+      }
+    ]
+  },
+  "156": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a sala dos professores."
+      }
+    ]
+  },
+  "164": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "166": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sair da sala dos professores"
+      }
+    ]
+  },
+  "179": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a enfermaria."
+      }
+    ]
+  },
+  "187": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "189": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sair da enfermaria"
+      }
+    ]
+  },
+  "202": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a sala de música."
+      }
+    ]
+  },
+  "210": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "212": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Sair da sala de música"
+      }
+    ]
+  },
+  "225": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o terraço."
+      }
+    ]
+  },
+  "233": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "235": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Descer"
+      }
+    ]
+  },
+  "248": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEstou atrás da quadra de tênis."
+      }
+    ]
+  },
+  "256": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "258": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Pátio"
+      }
+    ]
+  },
+  "272": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o pátio."
+      }
+    ]
+  },
+  "280": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "282": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Armários de sapato"
+      },
+      {
+        "type": 2,
+        "text": "Portão da escola"
+      },
+      {
+        "type": 2,
+        "text": "Atrás da quadra de tênis"
+      },
+      {
+        "type": 2,
+        "text": "Atrás da piscina"
+      }
+    ]
+  },
+  "295": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEstou atrás da piscina."
+      }
+    ]
+  },
+  "303": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "305": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Pátio"
+      }
+    ]
+  },
+  "318": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a padaria da esquina."
+      }
+    ]
+  },
+  "326": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "328": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Portão da escola"
+      }
+    ]
+  },
+  "464": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos pro centro."
+      }
+    ]
+  },
+  "470": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos pro centro e seguir em direção à@nestação de trem."
+      }
+    ]
+  },
+  "476": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cA loja de música fica em Shin-Kichijoji, uma@nparada no caminho até o Instituto."
+      }
+    ]
+  },
+  "487": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cUma representante de classe selvagem apareceu!"
+      }
+    ]
+  },
+  "494": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEntão, o Toji já foi na frente."
+      }
+    ]
+  },
+  "500": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cÉ uma sala de economia doméstica bem caseira."
+      }
+    ]
+  },
+  "505": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos até a loja de música em@nShin-Kichijoji."
+      }
+    ]
+  },
+  "511": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos até a loja de música em@nShin-Kichijoji."
+      }
+    ]
+  },
+  "517": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cA loja de música fica em Shin-Kichijoji, uma@nparada no caminho até o Instituto."
+      }
+    ]
+  },
+  "525": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cO Nebukawa-sensei começa a falar comigo."
+      }
+    ]
+  },
+  "528": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEu deveria ir a Shin-Kichijoji."
+      }
+    ]
+  },
+  "536": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cTentando mandar eu e o Kaworu-kun pra@nenfermaria? Sinceramente..."
+      }
+    ]
+  },
+  "542": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cParece que o melhor é sair daqui@nlogo."
+      }
+    ]
+  },
+  "550": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cTem um bumbo e um piano aqui."
+      }
+    ]
+  },
+  "556": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEu tocando o bumbo e o@nKaworu-kun tocando o piano..."
+      }
+    ]
+  },
+  "558": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cBrincadeira... Um bumbo e um piano?@nIsso seria demais!"
+      }
+    ]
+  },
+  "564": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cA loja de música fica em Shin-Kichijoji."
+      }
+    ]
+  },
+  "570": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPrimeiro eu deveria ir pro centro e seguir@nem direção à estação de trem."
+      }
+    ]
+  },
+  "577": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSerá que dá pra ver Shin-Kichijoji daqui?"
+      }
+    ]
+  },
+  "583": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra ir a Shin-Kichijoji, precisamos ir@npro centro e seguir em direção à estação@nde trem."
+      }
+    ]
+  },
+  "591": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cTemos que pegar o trem até@nShin-Kichijoji."
+      }
+    ]
+  },
+  "593": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPrimeiro eu deveria ir pro centro e seguir@nem direção à estação de trem."
+      }
+    ]
+  },
+  "600": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPrimeiro eu deveria ir pro centro e seguir@nem direção à estação de trem."
+      }
+    ]
+  },
+  "607": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos ao Instituto."
+      }
+    ]
+  },
+  "613": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cTenho que pegar o trem até o@nInstituto."
+      }
+    ]
+  },
+  "619": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVou levar o Kaworu-kun até a estação@nde trem."
+      }
+    ]
+  },
+  "624": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cO que eu sinto pelo Kaworu-kun? É@namizade...? Ou é meu coração@ndisparado...?"
+      }
+    ]
+  },
+  "630": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra ir a Shin-Kichijoji, precisamos ir@npro centro e seguir em direção à estação@nde trem."
+      }
+    ]
+  },
+  "640": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a catraca da estação@nde Sengokuhara."
+      }
+    ]
+  },
+  "648": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos pegar o trem até a estação@nde Shin-Kichijoji."
+      }
+    ]
+  },
+  "673": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o parque perto da estação."
+      }
+    ]
+  },
+  "679": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos pegar o trem até Shin-Kichijoji."
+      }
+    ]
+  },
+  "684": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "686": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Estação de trem"
+      },
+      {
+        "type": 2,
+        "text": "Ir pra cidade"
+      }
+    ]
+  },
+  "701": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a passarela."
+      }
+    ]
+  },
+  "707": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos pegar o trem e descer em@nShin-Kichijoji."
+      }
+    ]
+  },
+  "712": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "714": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Estação de trem"
+      },
+      {
+        "type": 2,
+        "text": "Ir pra cidade"
+      },
+      {
+        "type": 2,
+        "text": "Loja de conveniência"
+      }
+    ]
+  },
+  "729": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é uma loja de conveniência."
+      }
+    ]
+  },
+  "735": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos pegar o trem e descer em@nShin-Kichijoji."
+      }
+    ]
+  },
+  "740": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "742": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Centro"
+      }
+    ]
+  },
+  "768": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o caminho pra escola, no lado@nleste da cidade."
+      }
+    ]
+  },
+  "774": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos pegar o trem e descer em@nShin-Kichijoji."
+      }
+    ]
+  },
+  "779": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "781": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Estação de trem"
+      },
+      {
+        "type": 2,
+        "text": "Escola"
+      },
+      {
+        "type": 2,
+        "text": "Casa"
+      }
+    ]
+  },
+  "801": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o cruzamento onde eu bati@nna aluna nova."
+      }
+    ]
+  },
+  "807": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cTemos que pegar o trem até@nShin-Kichijoji, onde fica a loja de música."
+      }
+    ]
+  },
+  "812": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "814": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Escola"
+      },
+      {
+        "type": 2,
+        "text": "Centro"
+      }
+    ]
+  },
+  "839": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEstou em frente ao condomínio Comfort17."
+      }
+    ]
+  },
+  "845": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos pra estação de trem."
+      }
+    ]
+  },
+  "850": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "852": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Ir pra cidade"
+      }
+    ]
+  },
+  "869": {
+    "args": [
+      {
+        "type": 2,
+        "text": "*vrooooooooooooooom*"
+      }
+    ]
+  },
+  "878": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cNebukawa: Cuidado pra não se perder"
+      }
+    ]
+  },
+  "880": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@nenquanto andam por aí."
+      }
+    ]
+  },
+  "883": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSim, senhor."
+      }
+    ]
+  },
+  "887": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cNebukawa: Na jornada,"
+      }
+    ]
+  },
+  "889": {
+    "args": [
+      {
+        "type": 2,
+        "text": " fiquem@nalertas."
+      }
+    ]
+  },
+  "895": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cHikari: Se cuidem,"
+      }
+    ]
+  },
+  "897": {
+    "args": [
+      {
+        "type": 2,
+        "text": " e mandem um oi pro@nSuzuhara-kun por mim."
+      }
+    ]
+  },
+  "900": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPode deixar!"
+      }
+    ]
+  },
+  "905": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cKaworu: Eu gostaria de olhar alguns@ninstrumentos pra gente tocar juntos,@nShinji-kun."
+      }
+    ]
+  },
+  "907": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Você não se importa se a gente passar@nna loja de música, né?"
+      }
+    ]
+  },
+  "910": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cNão me importo, mas..."
+      }
+    ]
+  },
+  "914": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cKaworu: A loja fica em Shin-Kichijoji."
+      }
+    ]
+  },
+  "917": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cÉ fácil se perder lá."
+      }
+    ]
+  },
+  "921": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cHoje de manhã,"
+      }
+    ]
+  },
+  "923": {
+    "args": [
+      {
+        "type": 2,
+        "text": " eu bati na Ayanami neste@ncruzamento..."
+      }
+    ]
+  },
+  "927": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cKaworu: Você se interessa por ela?"
+      }
+    ]
+  },
+  "930": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEla me chamou de pervertido!"
+      }
+    ]
+  },
+  "932": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Não posso perdoar@nisso."
+      }
+    ]
+  },
+  "936": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cKaworu: Você já me tem."
+      }
+    ]
+  },
+  "938": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Eu vou ser@ngentil com você."
+      }
+    ]
+  },
+  "941": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAhh, Kaworu-kun..."
+      }
+    ]
+  },
+  "946": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEstamos bem na frente da minha casa..."
+      }
+    ]
+  },
+  "950": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cKaworu: O castelo da sua família"
+      }
+    ]
+  },
+  "952": {
+    "args": [
+      {
+        "type": 2,
+        "text": " tem um@ncheiro doce, como leite."
+      }
+    ]
+  },
+  "954": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Aposto que a cama do@nseu quarto é macia..."
+      }
+    ]
+  },
+  "956": {
+    "args": [
+      {
+        "type": 2,
+        "text": ""
+      }
+    ]
+  },
+  "958": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cKaworu: Eu gostaria de dormir nela."
+      }
+    ]
+  },
+  "962": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cUaah,"
+      }
+    ]
+  },
+  "964": {
+    "args": [
+      {
+        "type": 2,
+        "text": " vamos logo pra estação."
+      }
+    ]
+  },
+  "966": {
+    "args": [
+      {
+        "type": 2,
+        "text": " A@nestação,"
+      }
+    ]
+  },
+  "968": {
+    "args": [
+      {
+        "type": 2,
+        "text": " a estação!"
+      }
+    ]
+  },
+  "983": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Kaworu: Eros é o instinto de vida."
+      }
+    ]
+  },
+  "985": {
+    "args": [
+      {
+        "type": 2,
+        "text": " O@nimpulso que serve à autopreservação"
+      }
+    ]
+  },
+  "987": {
+    "args": [
+      {
+        "type": 2,
+        "text": " e@nà reprodução."
+      }
+    ]
+  },
+  "989": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Um desejo físico feroz."
+      }
+    ]
+  },
+  "991": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@nAmor sexual..."
+      }
+    ]
+  },
+  "994": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Você tá, ahn,"
+      }
+    ]
+  },
+  "996": {
+    "args": [
+      {
+        "type": 2,
+        "text": " me deixando meio@nsem graça."
+      }
+    ]
+  },
+  "1002": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cKaworu: Quando você vê as meninas de@nmaiô no pátio,"
+      }
+    ]
+  },
+  "1004": {
+    "args": [
+      {
+        "type": 2,
+        "text": " você não@nsente nada?"
+      }
+    ]
+  },
+  "1007": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Enfim,"
+      }
+    ]
+  },
+  "1009": {
+    "args": [
+      {
+        "type": 2,
+        "text": " isso tá ficando@npervertido..."
+      }
+    ]
+  },
+  "1012": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cKaworu: Por esse impulso, as pessoas@nteceram o fio da vida."
+      }
+    ]
+  },
+  "1015": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: É..."
+      }
+    ]
+  },
+  "1021": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cKaworu: É o próprio sangue que corre"
+      }
+    ]
+  },
+  "1023": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@nnas veias de todo ser humano."
+      }
+    ]
+  }
+}

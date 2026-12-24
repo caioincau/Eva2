@@ -1,0 +1,630 @@
+{
+  "14": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEstou em frente ao condomínio Comfort17."
+      }
+    ]
+  },
+  "20": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cVamos pra escola."
+      }
+    ]
+  },
+  "26": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "28": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Ir pra cidade"
+      }
+    ]
+  },
+  "36": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cCheguei na escola."
+      }
+    ]
+  },
+  "43": {
+    "args": [
+      {
+        "type": 2,
+        "text": "As horas passaram, como se a própria vida@ntivesse tirado um descanso..."
+      }
+    ]
+  },
+  "54": {
+    "args": [
+      {
+        "type": 2,
+        "text": "As aulas da manhã acabaram. Agora é@no intervalo do almoço."
+      }
+    ]
+  },
+  "70": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a catraca da estação@nde Sengokuhara."
+      }
+    ]
+  },
+  "76": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "78": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Entrar em Sengokuhara"
+      }
+    ]
+  },
+  "103": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Aqui é o parque perto da estação."
+      }
+    ]
+  },
+  "109": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "111": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Estação de trem"
+      },
+      {
+        "type": 2,
+        "text": "Centro"
+      }
+    ]
+  },
+  "145": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é a passarela."
+      }
+    ]
+  },
+  "151": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "153": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Estação de trem"
+      },
+      {
+        "type": 2,
+        "text": "Ir pra cidade"
+      },
+      {
+        "type": 2,
+        "text": "Loja de conveniência"
+      }
+    ]
+  },
+  "186": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é uma loja de conveniência."
+      }
+    ]
+  },
+  "192": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "194": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Centro"
+      }
+    ]
+  },
+  "222": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAqui é o caminho pra escola, no lado@nleste da cidade."
+      }
+    ]
+  },
+  "230": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "232": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Estação de trem"
+      },
+      {
+        "type": 2,
+        "text": "Escola"
+      }
+    ]
+  },
+  "248": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Aqui é o cruzamento."
+      }
+    ]
+  },
+  "254": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "256": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Escola"
+      },
+      {
+        "type": 2,
+        "text": "Ir pra cidade"
+      }
+    ]
+  },
+  "279": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Mal posso esperar pra fazer as compras@ndepois da aula."
+      }
+    ]
+  },
+  "281": {
+    "args": [
+      {
+        "type": 2,
+        "text": ""
+      }
+    ]
+  },
+  "284": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSe o que você quer é comida, o grande@nShinji-sama pode cozinhar pra você."
+      }
+    ]
+  },
+  "288": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Eu disse que ia fazer, então eu faço!"
+      }
+    ]
+  },
+  "291": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSim, senhora..."
+      }
+    ]
+  },
+  "299": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: O que a gente faz de@nacompanhamento?"
+      }
+    ]
+  },
+  "302": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSashimi..."
+      }
+    ]
+  },
+  "306": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Eu queria alguma coisa que eu realmente@ntivesse que cozinhar!"
+      }
+    ]
+  },
+  "309": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cDesculpa..."
+      }
+    ]
+  },
+  "317": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: O que seria bom pro jantar?"
+      }
+    ]
+  },
+  "320": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cHambúrguer e café quente..."
+      }
+    ]
+  },
+  "324": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Hmph!"
+      }
+    ]
+  },
+  "327": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cDesculpa..."
+      }
+    ]
+  },
+  "338": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cToji: Vocês dois tão de lovezinho@nlogo de manhã!"
+      }
+    ]
+  },
+  "343": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Guarda a zoação pro frango!"
+      }
+    ]
+  },
+  "346": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cA Asuka só pensa em cozinha."
+      }
+    ]
+  },
+  "350": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cToji: Já me decidi."
+      }
+    ]
+  },
+  "352": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Vou@nconseguir, custe o que custar!"
+      }
+    ]
+  },
+  "354": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cToji: Vou na frente!"
+      }
+    ]
+  },
+  "356": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Adios!"
+      }
+    ]
+  },
+  "361": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cEspera. O que você decidiu!?"
+      }
+    ]
+  },
+  "363": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cE lá vai ele. O Toji tá animado@nhoje."
+      }
+    ]
+  },
+  "372": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cToku-san: Bom dia,"
+      }
+    ]
+  },
+  "374": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Shinji-san."
+      }
+    ]
+  },
+  "377": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cBom dia."
+      }
+    ]
+  },
+  "381": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cToku-san: Shinji-san,"
+      }
+    ]
+  },
+  "383": {
+    "args": [
+      {
+        "type": 2,
+        "text": " passe no meu@nrestaurante qualquer dia desses."
+      }
+    ]
+  },
+  "386": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAh, tá."
+      }
+    ]
+  },
+  "394": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cToku-san: Shinji-san."
+      }
+    ]
+  },
+  "396": {
+    "args": [
+      {
+        "type": 2,
+        "text": " O tempo está bom@nhoje."
+      }
+    ]
+  },
+  "398": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Um dia assim pede sushi@ne uma cerveja."
+      }
+    ]
+  },
+  "401": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cÉ mesmo?"
+      }
+    ]
+  },
+  "409": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cToku-san: Ontem,"
+      }
+    ]
+  },
+  "411": {
+    "args": [
+      {
+        "type": 2,
+        "text": " eu dormi num banco@nda estação de trem"
+      }
+    ]
+  },
+  "413": {
+    "args": [
+      {
+        "type": 2,
+        "text": " e peguei um resfriado."
+      }
+    ]
+  },
+  "416": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cMelhoras."
+      }
+    ]
+  },
+  "479": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Asuka: Oh,"
+      }
+    ]
+  },
+  "484": {
+    "args": [
+      {
+        "type": 2,
+        "text": " sua mamãe deixou um bilhete?"
+      }
+    ]
+  },
+  "494": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Se você me atrapalhar enquanto eu@ntroco de roupa, a gente vai se atrasar."
+      }
+    ]
+  },
+  "500": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Deixa eu ver."
+      }
+    ]
+  },
+  "508": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cQuerido Shinji, preciso passar a noite em@nMatsushiro a trabalho do Instituto e@nnão volto pra casa hoje. No jantar, você@npode comer fora como sempre. - Mamãe"
+      }
+    ]
+  },
+  "556": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Faz tempo que não fico sozinho em casa.@nPosso ficar acordado até tarde."
+      }
+    ]
+  },
+  "561": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Talvez eu@njante refrigerante de cola e batata chips."
+      }
+    ]
+  },
+  "566": {
+    "args": [
+      {
+        "type": 2,
+        "text": ""
+      }
+    ]
+  },
+  "572": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Vou dormir na sua casa@nhoje, Shinji."
+      }
+    ]
+  },
+  "578": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Hã?"
+      }
+    ]
+  },
+  "584": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Tenta alguma coisa e eu te arrebento."
+      }
+    ]
+  },
+  "589": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@nE também,"
+      }
+    ]
+  },
+  "594": {
+    "args": [
+      {
+        "type": 2,
+        "text": " eu faço o jantar."
+      }
+    ]
+  },
+  "599": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Vamos fazer as compras depois da aula."
+      }
+    ]
+  },
+  "605": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Tá..."
+      }
+    ]
+  }
+}

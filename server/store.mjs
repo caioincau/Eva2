@@ -11,6 +11,7 @@ import { applyScriptFixes } from './script-fixes.mjs';
 import { fitPicture, hasPs2, openPs2, ps2Dir } from './ps2.mjs';
 import { editsFile, hasPsp, openPsp, pspFile, readEdits } from './psp.mjs';
 import { esDir, hasSpanish, misfit, openSpanish } from './spanish.mjs';
+import { ptDir, hasPortuguese, misfitPortuguese, openPortuguese } from './portuguese.mjs';
 import { ARCHIVE_FOLDERS, fileName } from '../public/js/site-paths.js';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,8 +21,11 @@ const DOWNLOADS = path.join(os.homedir(), 'Downloads');
 // copies were unpacked. Japanese is not a copy of its own: it runs the English copy with the
 // PS2 edition's text (server/japanese.mjs) and the original pictures (JA_PICTURES, below), when the PS2 files are
 // there. Nor is Spanish: it runs the English copy with its own text (server/spanish.mjs), when that is there.
+// Nor is Portuguese: it runs the English copy with its own text (server/portuguese.mjs), when that is there.
 export const LANGS = ['en', 'ru'];
-export const SHOWN_LANGS = ['en', 'ru', 'ja', 'es'];
+export const SHOWN_LANGS = ['en', 'ru', 'ja', 'es', 'pt'];
+/** Languages that run the English copy's pictures, sound and scripts. */
+export const ENGLISH_COPY_LANGS = ['ja', 'es', 'pt'];
 
 /**
  * The pictures Japanese has its own of: the 14 the English patch translated (npm run compare-pictures,
@@ -146,7 +150,7 @@ export const PACK_DIR = process.env.GOS2_PICTURES_2X_DIR || path.join(PROJECT_RO
 export const PACKED_ARCHIVES = ['event', 'FACE', 'imgfrm'];
 const bytesOf = (pic) => Buffer.from(pic.rgba.buffer, pic.rgba.byteOffset, pic.rgba.byteLength);
 
-export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyDir(l)])), japaneseDir = ps2Dir(), packDir = PACK_DIR, englishFile = pspFile(), spanishDir = esDir()) {
+export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyDir(l)])), japaneseDir = ps2Dir(), packDir = PACK_DIR, englishFile = pspFile(), spanishDir = esDir(), portugueseDir = ptDir()) {
   const copies = {};
   for (const [lang, dir] of Object.entries(dirs)) copies[lang] = openCopy(lang, dir);
   const pictures = new LruCache(200);
@@ -240,6 +244,33 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     return esProblem;
   };
 
+  let ptScripts;
+  let ptProblem = null;
+  /**
+   * The Portuguese line maps (server/portuguese.mjs), opened when first asked for, or null without the files.
+   * Files that are there and can't be read, or don't fit the English scripts, are null too, said once.
+   */
+  const portuguese = () => {
+    if (ptScripts !== undefined) return ptScripts;
+    ptScripts = null;
+    if (!hasPortuguese(portugueseDir)) return ptScripts;
+    try {
+      const opened = openPortuguese(portugueseDir);
+      const why = misfitPortuguese(opened.scripts, copy('en').scripts);
+      if (why) ptProblem = `The Portuguese lines in ${portugueseDir} don't fit the English scripts (${why})`;
+      else ptScripts = opened;
+    } catch (err) {
+      ptProblem = `The Portuguese lines in ${portugueseDir} can't be read (${err.message})`;
+    }
+    if (ptProblem) console.error(`${ptProblem}: going on without Portuguese`);
+    return ptScripts;
+  };
+  /** Why there is no Portuguese though its files are there, or null. */
+  const portugueseProblem = () => {
+    portuguese();
+    return ptProblem;
+  };
+
   const copy = (lang) => {
     const c = copies[lang];
     if (!c) throw new Error(`no ${lang} copy`);
@@ -253,10 +284,10 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
 
   /**
    * A picture from `archive` ('event', 'FACE', 'imgfrm'), decoded: { width, height, rgba }, or null. Japanese's
-   * are the English copy's, but for JA_PICTURES, and Spanish's all are.
+   * are the English copy's, but for JA_PICTURES, and Spanish's and Portuguese's all are.
    */
   function picture(lang, archive, name) {
-    if (lang === 'es') return picture('en', archive, name);
+    if (lang === 'es' || lang === 'pt') return picture('en', archive, name);
     if (lang === 'ja') {
       const stem = name.replace(/\.[^.]+$/, '').toLowerCase();
       const en = entry('en', archive, name);
@@ -306,13 +337,13 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
    */
   function packedPicture(lang, archive, name) {
     if (!packDir || !PACKED_ARCHIVES.includes(archive)) return null;
-    const e = entry(lang === 'ja' || lang === 'es' ? 'en' : lang, archive, name);
+    const e = entry(lang === 'ja' || lang === 'es' || lang === 'pt' ? 'en' : lang, archive, name);
     if (!e) return null;
     const stem = e.stem.toLowerCase();
     let from = 'en';
     if (lang === 'ja') {
       if (archive === 'event' && JA_PICTURES.includes(stem) && japanese()) from = 'ja';
-    } else if (lang !== 'en' && lang !== 'es' && copies.en) {
+    } else if (lang !== 'en' && lang !== 'es' && lang !== 'pt' && copies.en) {
       const k = `${lang}/${archive}/${stem}`;
       let same = sameAsEnglish.get(k);
       if (same === undefined) {
@@ -394,5 +425,5 @@ export function createStore(dirs = Object.fromEntries(LANGS.map((l) => [l, copyD
     }]));
   }
 
-  return { copies, japanese, japaneseProblem, psp, englishProblem, spanish, spanishProblem, entry, picture, picturePng, packedPicture, sound, soundWav, script, info, catalog };
+  return { copies, japanese, japaneseProblem, psp, englishProblem, spanish, spanishProblem, portuguese, portugueseProblem, entry, picture, picturePng, packedPicture, sound, soundWav, script, info, catalog };
 }

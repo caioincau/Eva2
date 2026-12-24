@@ -56,8 +56,8 @@ const SKIP_MOST = 8; // game frames a display frame while a held skip catches up
 const LONG_PRESS_MS = 500;
 const SWIPE_PX = 70;
 const SWIPE_HINT_MS = 6000; // how long the hint of the swipe stays up
-// Japanese and Spanish are shown when the server has their files (the catalog lists them under `languages`)
-let LANGS = ['en', 'ru', 'ja', 'es'];
+// Japanese, Spanish and Portuguese are shown when the server has their files (the catalog lists them under `languages`)
+let LANGS = ['en', 'ru', 'ja', 'es', 'pt'];
 
 /** Saves and settings, kept in the browser (docs/engine-spec.md, Saves, For the port). */
 const storage = {
@@ -1199,7 +1199,7 @@ async function start(card) {
   for (const d of Object.values(catalog.languages || {})) for (const [kind, sizes] of Object.entries(d.only)) Object.assign(catalog.pictures[kind], sizes);
   assets.setSizes(catalog.pictures); // with the sizes of the pictures only another language has, just added
   assets.setLanguages(catalog.languages);
-  LANGS = LANGS.filter((l) => (l !== 'ja' || catalog.languages?.ja) && (l !== 'es' || catalog.languages?.es));
+  LANGS = LANGS.filter((l) => (l !== 'ja' || catalog.languages?.ja) && (l !== 'es' || catalog.languages?.es) && (l !== 'pt' || catalog.languages?.pt));
   if (!LANGS.includes(lang)) {
     lang = 'en';
     assets.setLang(lang);
@@ -1294,7 +1294,7 @@ const catalogReady = fetch(at('/api/catalog/en')).then((r) => {
   if (!r.ok) throw new Error(`the server answered ${r.status} for the catalog`);
   return r.json();
 });
-const available = catalogReady.then((c) => LANGS.filter((l) => (l !== 'ja' || c.languages?.ja) && (l !== 'es' || c.languages?.es)));
+const available = catalogReady.then((c) => LANGS.filter((l) => (l !== 'ja' || c.languages?.ja) && (l !== 'es' || c.languages?.es) && (l !== 'pt' || c.languages?.pt)));
 initFront({
   lang,
   available,

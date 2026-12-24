@@ -1,0 +1,382 @@
+{
+ "33": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou na frente dos apartamentos Comfort17."
+   }
+  ]
+ },
+ "41": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "43": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Casa"
+   }
+  ]
+ },
+ "63": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a entrada."
+   }
+  ]
+ },
+ "71": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "73": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de jantar"
+   }
+  ]
+ },
+ "92": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a sala de jantar."
+   }
+  ]
+ },
+ "98": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstá tudo arrumadinho."
+   }
+  ]
+ },
+ "104": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "106": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Entrada"
+   },
+   {
+    "type": 2,
+    "text": "Sala de estar"
+   },
+   {
+    "type": 2,
+    "text": "Banheiro"
+   },
+   {
+    "type": 2,
+    "text": "Meu quarto"
+   }
+  ]
+ },
+ "125": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta é a sala de estar."
+   }
+  ]
+ },
+ "131": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que eu falo com a minha mãe?"
+   }
+  ]
+ },
+ "132": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Mãe...? Vou tentar falar com ela."
+   },
+   {
+    "type": 2,
+    "text": "Conversa deprimente não é comigo. Vou passar..."
+   }
+  ]
+ },
+ "143": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "145": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de jantar"
+   }
+  ]
+ },
+ "166": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou na frente do meu quarto."
+   }
+  ]
+ },
+ "172": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMeu quarto fica atrás desta porta."
+   }
+  ]
+ },
+ "178": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "180": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de jantar"
+   },
+   {
+    "type": 2,
+    "text": "Entrar no meu quarto"
+   }
+  ]
+ },
+ "204": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o meu quarto."
+   }
+  ]
+ },
+ "212": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "214": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de jantar"
+   }
+  ]
+ },
+ "242": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o banheiro."
+   }
+  ]
+ },
+ "250": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "252": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de jantar"
+   }
+  ]
+ },
+ "270": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou na frente dos apartamentos Comfort17,@nonde eu moro."
+   }
+  ]
+ },
+ "276": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ começo de tarde, e o céu de Tóquio-3@nestá limpo."
+   }
+  ]
+ },
+ "281": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQue nostalgia..."
+   }
+  ]
+ },
+ "286": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu sempre durmo demais nesta cama."
+   }
+  ]
+ },
+ "291": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO cheiro deste sabonete..."
+   }
+  ]
+ },
+ "304": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: O que você acha"
+   }
+  ]
+ },
+ "306": {
+  "args": [
+   {
+    "type": 2,
+    "text": " de eu@nvestir isto?"
+   }
+  ]
+ },
+ "309": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cYui: O que vai ser de nós no@nfuturo?"
+   }
+  ]
+ },
+ "311": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Isso ninguém sabe."
+   }
+  ]
+ },
+ "313": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nEste traje é"
+   }
+  ]
+ },
+ "315": {
+  "args": [
+   {
+    "type": 2,
+    "text": " a nossa esperança para os@ndias que virão."
+   }
+  ]
+ },
+ "318": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Mas o que"
+   }
+  ]
+ },
+ "320": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu vou pilotar?"
+   }
+  ]
+ },
+ "323": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cYui: Você vai pilotar um humano."
+   }
+  ]
+ },
+ "326": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Um humano?"
+   }
+  ]
+ },
+ "329": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cYui: Assim como os computadores, há muito tempo,"
+   }
+  ]
+ },
+ "331": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ocupavam@nprédios inteiros,"
+   }
+  ]
+ },
+ "333": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o humano que estamos@nfazendo"
+   }
+  ]
+ },
+ "335": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é muito grande."
+   }
+  ]
+ },
+ "344": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Humano Artificial Evangelion..."
+   }
+  ]
+ }
+}

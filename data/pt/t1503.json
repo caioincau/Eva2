@@ -1,0 +1,23 @@
+{
+ "20": { "args": [ { "type": 2, "text": "@cShinji: Na verdade, isso" } ] },
+ "22": { "args": [ { "type": 2, "text": " até que é legal." } ] },
+ "39": { "args": [ { "type": 2, "text": "@cAsuka: Shinji!" } ] },
+ "42": { "args": [ { "type": 2, "text": "@cShinji: O que foi, Asuka?" } ] },
+ "44": { "args": [ { "type": 2, "text": "" } ] },
+ "47": { "args": [ { "type": 2, "text": "@cAsuka: Depois eu tenho um favor pra te pedir." } ] },
+ "50": { "args": [ { "type": 2, "text": "@cShinji: Tá..." } ] },
+ "69": { "args": [ { "type": 2, "text": "@cAyanami: Ikari-kun." } ] },
+ "72": { "args": [ { "type": 2, "text": "@cShinji: Ayanami," } ] },
+ "74": { "args": [ { "type": 2, "text": " o que foi?" } ] },
+ "77": { "args": [ { "type": 2, "text": "@cAyanami: Quero falar com você depois@ndisso." } ] },
+ "79": { "args": [ { "type": 2, "text": " É só isso." } ] },
+ "89": { "args": [ { "type": 2, "text": "@cShinji: Sobre o que será...?" } ] },
+ "104": { "args": [ { "type": 2, "text": "@cKaworu: Shinji-kun." } ] },
+ "107": { "args": [ { "type": 2, "text": "@cShinji: Kaworu-kun," } ] },
+ "109": { "args": [ { "type": 2, "text": " como tá aí dentro?" } ] },
+ "112": { "args": [ { "type": 2, "text": "@cKaworu: Estou saboreando um momento de puro@nêxtase." } ] },
+ "115": { "args": [ { "type": 2, "text": "@cShinji: Entendi..." } ] },
+ "118": { "args": [ { "type": 2, "text": "@cKaworu: Quero conversar com você." } ] },
+ "121": { "args": [ { "type": 2, "text": "@cShinji: Tá..." } ] },
+ "124": { "args": [ { "type": 2, "text": "@cKaworu: Vou esperar lá fora." } ] }
+}

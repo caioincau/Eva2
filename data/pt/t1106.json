@@ -1,0 +1,402 @@
+{
+ "51": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Misato: Pessoal!"
+   }
+  ]
+ },
+ "53": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Bom dia!"
+   }
+  ]
+ },
+ "62": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBom dia!"
+   }
+  ]
+ },
+ "65": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Ahhh～!"
+   }
+  ]
+ },
+ "67": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Por algum motivo,"
+   }
+  ]
+ },
+ "69": {
+  "args": [
+   {
+    "type": 2,
+    "text": " parece@nque faz uma eternidade!"
+   }
+  ]
+ },
+ "76": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Misato-sensei!"
+   }
+  ]
+ },
+ "79": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Isso! Toji-kun!"
+   }
+  ]
+ },
+ "82": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Tem aluno novo@nchegando?"
+   }
+  ]
+ },
+ "85": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Que bom que você perguntou!"
+   }
+  ]
+ },
+ "96": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Nossa nova aluna transferida é..."
+   }
+  ]
+ },
+ "98": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@na mais forte de todos os tempos!♪"
+   }
+  ]
+ },
+ "103": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: A mais forte de todos os tempos?"
+   }
+  ]
+ },
+ "105": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nTalvez seja algum marombeiro."
+   }
+  ]
+ },
+ "114": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Agora, silêncio!"
+   }
+  ]
+ },
+ "132": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: Katsuragi-sensei."
+   }
+  ]
+ },
+ "156": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Nebukawa-sensei,"
+   }
+  ]
+ },
+ "158": {
+  "args": [
+   {
+    "type": 2,
+    "text": " faz@nbastante tempo."
+   }
+  ]
+ },
+ "161": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: Trouxe a aluna@ntransferida,"
+   }
+  ]
+ },
+ "163": {
+  "args": [
+   {
+    "type": 2,
+    "text": " esta jovem aqui."
+   }
+  ]
+ },
+ "167": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Hoje vou apresentar a vocês"
+   }
+  ]
+ },
+ "169": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@numa nova amiga!"
+   }
+  ]
+ },
+ "176": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Prazer em conhecer."
+   }
+  ]
+ },
+ "178": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu sou Ayanami@nRei."
+   }
+  ]
+ },
+ "213": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOoooooh!"
+   }
+  ]
+ },
+ "219": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ah～!"
+   }
+  ]
+ },
+ "221": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O monstro que espiava@ncalcinha hoje de manhã!"
+   }
+  ]
+ },
+ "228": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Não é isso!"
+   }
+  ]
+ },
+ "235": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Ei, você!"
+   }
+  ]
+ },
+ "237": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Pede desculpas agora!"
+   }
+  ]
+ },
+ "240": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Qual é a sua,"
+   }
+  ]
+ },
+ "242": {
+  "args": [
+   {
+    "type": 2,
+    "text": " assim do@nnada?"
+   }
+  ]
+ },
+ "247": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Por SUA causa,"
+   }
+  ]
+ },
+ "249": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o Shinji se@nmachucou feio!"
+   }
+  ]
+ },
+ "252": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ah,"
+   }
+  ]
+ },
+ "254": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu só levei um tombinho."
+   }
+  ]
+ },
+ "257": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Desculpa."
+   }
+  ]
+ },
+ "259": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Você está bem?"
+   }
+  ]
+ },
+ "262": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Olha só. No lugar da@nconta do médico,"
+   }
+  ]
+ },
+ "264": {
+  "args": [
+   {
+    "type": 2,
+    "text": " que tal eu ficar com@nesse uniforme, hein?"
+   }
+  ]
+ },
+ "266": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "269": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Sabe,"
+   }
+  ]
+ },
+ "271": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o jeito que você defende@nele é meio indecente!"
+   }
+  ]
+ },
+ "273": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "276": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: O que você disse!?"
+   }
+  ]
+ },
+ "279": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Vocês dois têm algum relacionamento@n\"especial\" ou coisa assim?"
+   }
+  ]
+ },
+ "281": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "288": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Shinji e Asuka são uma@ndupla de comédia de marido e mulher!"
+   }
+  ]
+ },
+ "292": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOoooooooh!"
+   }
+  ]
+ },
+ "297": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji & Asuka: Não somos!"
+   }
+  ]
+ }
+}

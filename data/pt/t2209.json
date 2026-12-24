@@ -1,0 +1,234 @@
+{
+  "54": {
+    "args": [
+      {
+        "type": 2,
+        "text": "A saída do elevador, 900 metros@nabaixo da terra."
+      }
+    ]
+  },
+  "62": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cPra onde eu vou?"
+      }
+    ]
+  },
+  "64": {
+    "args": [
+      {
+        "type": 2,
+        "text": "Seguir em frente"
+      }
+    ]
+  },
+  "73": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cIsso aqui é o GeoFront?"
+      }
+    ]
+  },
+  "79": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cUma coisa é certa: estamos 900 metros@nabaixo da superfície, no fundo da terra."
+      }
+    ]
+  },
+  "85": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cUm mundo bem abaixo da superfície. Só de@nimaginar já fica difícil respirar."
+      }
+    ]
+  },
+  "91": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cSerá que este é outro mundo subterrâneo,@ndiferente do GeoFront que se vê de@nfora?"
+      }
+    ]
+  },
+  "97": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cO que será que tem mais pra frente?"
+      }
+    ]
+  },
+  "138": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cKensuke: Esta água"
+      }
+    ]
+  },
+  "140": {
+    "args": [
+      {
+        "type": 2,
+        "text": " pode conter@ncontaminantes."
+      }
+    ]
+  },
+  "145": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Quer dizer que é tóxica?"
+      }
+    ]
+  },
+  "151": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cKensuke: Só de tocar"
+      }
+    ]
+  },
+  "153": {
+    "args": [
+      {
+        "type": 2,
+        "text": " deve estar tudo bem."
+      }
+    ]
+  },
+  "160": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAyanami: Tem água saindo entre@nas pedras."
+      }
+    ]
+  },
+  "170": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAyanami: É gostosa."
+      }
+    ]
+  },
+  "174": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Uaah!"
+      }
+    ]
+  },
+  "180": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Por que você bebeu?"
+      }
+    ]
+  },
+  "186": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAyanami: Mas é gostosa."
+      }
+    ]
+  },
+  "190": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Mas pode ser venenosa."
+      }
+    ]
+  },
+  "229": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAyanami: É água mineral natural de@nHakone."
+      }
+    ]
+  },
+  "234": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Deixa eu provar."
+      }
+    ]
+  },
+  "243": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Dá pra beber."
+      }
+    ]
+  },
+  "245": {
+    "args": [
+      {
+        "type": 2,
+        "text": " Tá gelada, e@ntalvez até gostosa."
+      }
+    ]
+  },
+  "250": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAyanami: Você é tão covarde, Ikari-kun."
+      }
+    ]
+  },
+  "255": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cShinji: Você não é tanto corajosa,@nAyanami,"
+      }
+    ]
+  },
+  "257": {
+    "args": [
+      {
+        "type": 2,
+        "text": " quanto imprudente..."
+      }
+    ]
+  },
+  "266": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAyanami: Será que tem ouro enterrado@naqui?"
+      }
+    ]
+  },
+  "271": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAsuka: Mesmo se tivesse, alguém já@nteria achado há muito tempo."
+      }
+    ]
+  },
+  "276": {
+    "args": [
+      {
+        "type": 2,
+        "text": "@cAyanami: Você não tem senso de@naventura. Hmph!"
+      }
+    ]
+  }
+}

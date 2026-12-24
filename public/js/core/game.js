@@ -21,7 +21,7 @@ import { EXE_COMMANDS, MERGED_SCRIPT, NAME_ARGS } from './commands.js';
 
 export { FRAME_MS } from './timing.js';
 /** The languages shown: the English scripts run in each, a line carrying the others' text (server/line-map.mjs). */
-export const LANGS = ['en', 'ru', 'ja', 'es'];
+export const LANGS = ['en', 'ru', 'ja', 'es', 'pt'];
 const OTHER_LANGS = LANGS.filter((l) => l !== 'en');
 export const STALL = 'stall';
 export const PAUSE = 'pause'; // env.beforeLine held the line back
@@ -35,10 +35,10 @@ const MAX_LINES = 20000; // a guard: lines run back to back until one waits
 
 export class Game {
   /**
-   * @param lang     'en', 'ru', 'ja' or 'es', the language shown; setLang changes it mid-scene. The English scripts
+   * @param lang     'en', 'ru', 'ja', 'es' or 'pt', the language shown; setLang changes it mid-scene. The English scripts
    *                 run in each: a line whose Russian differs carries the Russian copy's version
    *                 (server/line-map.mjs), and a text line its Japanese, from the PS2 edition (server/japanese.mjs),
-   *                 and its Spanish (server/spanish.mjs)
+   *                 its Spanish (server/spanish.mjs) and its Portuguese (server/portuguese.mjs)
    * @param catalog  { pictures: { event, FACE, imgfrm: { stem: [w, h] } }, sounds: { stem: ms } }
    * @param env      see above
    * @param settings { typing: MOJIOKURI_MODE (1 types out, 0 shows at once) }; the text knob changes it and calls
@@ -825,8 +825,8 @@ export class Game {
     const stack = rec.stack.map((x) => this.placeIn(program, x));
     this.load(rec.stem);
     this.vars.restore(rec.vars);
-    // text variables saved in another language take this one's value; a save from before Japanese or Spanish
-    // was added has none for it, and shows the English
+    // text variables saved in another language take this one's value; a save from before Japanese, Spanish or
+    // Portuguese was added has none for it, and shows the English
     this.strings = new Map(rec.strings || []);
     for (const [name, both] of this.strings) {
       for (const l of LANGS) both[l] ??= both.en;

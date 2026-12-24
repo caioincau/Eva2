@@ -1,0 +1,934 @@
+{
+ "47": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o ponto de embarque do elevador@ndo poço."
+   }
+  ]
+ },
+ "55": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO elevador cabe duas pessoas."
+   }
+  ]
+ },
+ "63": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Este elevador só cabe duas@npessoas."
+   }
+  ]
+ },
+ "66": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Vamos entrar de dois em dois"
+   }
+  ]
+ },
+ "68": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e@ndescer até o GeoFront."
+   }
+  ]
+ },
+ "71": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Eu e o Ikari não deveríamos ir@njuntos."
+   }
+  ]
+ },
+ "78": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ um elevador pra duas pessoas. Como é que a gente@nvai descer todo mundo?"
+   }
+  ]
+ },
+ "86": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu vou com..."
+   }
+  ]
+ },
+ "87": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Asuka"
+   },
+   {
+    "type": 2,
+    "text": "Ayanami"
+   },
+   {
+    "type": 2,
+    "text": "Kaworu-kun"
+   },
+   {
+    "type": 2,
+    "text": "Toji"
+   }
+  ]
+ },
+ "138": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Conto com você."
+   }
+  ]
+ },
+ "146": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Então eu vou com você,@nIkari-kun."
+   }
+  ]
+ },
+ "154": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Vamos nos presentear com um@npequeno encontro."
+   }
+  ]
+ },
+ "162": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Esse elevador"
+   }
+  ]
+ },
+ "164": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é seguro, né?"
+   }
+  ]
+ },
+ "173": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: O cabo arrebenta no meio do caminho,"
+   }
+  ]
+ },
+ "175": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@ne a gente despenca 900 metros..."
+   }
+  ]
+ },
+ "177": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Você acha que isso pode acontecer?"
+   }
+  ]
+ },
+ "179": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "182": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu não sei muito bem como elevadores@nfuncionam..."
+   }
+  ]
+ },
+ "184": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Até onde este desce,@nafinal?"
+   }
+  ]
+ },
+ "188": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Esse elevador não é@nseu?"
+   }
+  ]
+ },
+ "190": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "193": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Meu pai trabalha no Instituto,"
+   }
+  ]
+ },
+ "195": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nsó isso."
+   }
+  ]
+ },
+ "211": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ah! Tô com medo!"
+   }
+  ]
+ },
+ "233": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Waah,"
+   }
+  ]
+ },
+ "235": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você está grudada em mim."
+   }
+  ]
+ },
+ "245": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: O elevador está tremendo!"
+   }
+  ]
+ },
+ "247": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "251": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Está tremendo"
+   }
+  ]
+ },
+ "253": {
+  "args": [
+   {
+    "type": 2,
+    "text": " porque é um@nelevador de obra."
+   }
+  ]
+ },
+ "256": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Poxa!"
+   }
+  ]
+ },
+ "259": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Meu peito está apertado..."
+   }
+  ]
+ },
+ "262": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: O meu também..."
+   }
+  ]
+ },
+ "265": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Você tem uns braços surpreendentemente@nfortes."
+   }
+  ]
+ },
+ "267": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Talvez você seja mais robusta do que@nparece."
+   }
+  ]
+ },
+ "270": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ué, eu tô com medo!"
+   }
+  ]
+ },
+ "272": {
+  "args": [
+   {
+    "type": 2,
+    "text": " E ninguém está@nolhando, de qualquer jeito."
+   }
+  ]
+ },
+ "275": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Com o calor da Ayanami ao meu lado,"
+   }
+  ]
+ },
+ "277": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@ndescemos e descemos."
+   }
+  ]
+ },
+ "280": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Isso não tem a ver com gostar de você ou@nnão gostar,"
+   }
+  ]
+ },
+ "282": {
+  "args": [
+   {
+    "type": 2,
+    "text": " tá?"
+   }
+  ]
+ },
+ "285": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eh?"
+   }
+  ]
+ },
+ "287": {
+  "args": [
+   {
+    "type": 2,
+    "text": " É mesmo?"
+   }
+  ]
+ },
+ "300": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: É mais fundo do que eu pensava."
+   }
+  ]
+ },
+ "303": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Meus ouvidos doem."
+   }
+  ]
+ },
+ "305": {
+  "args": [
+   {
+    "type": 2,
+    "text": " A pressão do ar@nmudou."
+   }
+  ]
+ },
+ "308": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Estamos bem fundo no subsolo."
+   }
+  ]
+ },
+ "311": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Tô com medo."
+   }
+  ]
+ },
+ "314": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Aguenta."
+   }
+  ]
+ },
+ "317": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Mas eu tô com medo."
+   }
+  ]
+ },
+ "320": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Só aguenta."
+   }
+  ]
+ },
+ "323": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Eu disse que tô com medo!"
+   }
+  ]
+ },
+ "326": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Pensa nisso como treino."
+   }
+  ]
+ },
+ "329": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Quando uma garota diz que está com medo,"
+   }
+  ]
+ },
+ "331": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você@ndeveria fazer alguma coisa, né?"
+   }
+  ]
+ },
+ "334": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Fazer alguma coisa?"
+   }
+  ]
+ },
+ "336": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Com uma garota...?"
+   }
+  ]
+ },
+ "339": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Você está imaginando alguma coisa@npervertida?"
+   }
+  ]
+ },
+ "342": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Então talvez..."
+   }
+  ]
+ },
+ "356": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Kyaa..."
+   }
+  ]
+ },
+ "359": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Algo assim?"
+   }
+  ]
+ },
+ "364": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Agora que você está me abraçando,"
+   }
+  ]
+ },
+ "366": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu me sinto@nsegura."
+   }
+  ]
+ },
+ "369": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: O quanto a Asuka está falando sério,"
+   }
+  ]
+ },
+ "371": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nnem eu consigo dizer."
+   }
+  ]
+ },
+ "374": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Eu sempre falo sério..."
+   }
+  ]
+ },
+ "388": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Que aparelho de elevação@nantiquado."
+   }
+  ]
+ },
+ "391": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: É um elevador de obra."
+   }
+  ]
+ },
+ "394": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Estamos descendo em direção ao@nmeio da Terra."
+   }
+  ]
+ },
+ "397": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Faz a gente se sentir parte de@nalgo grandioso."
+   }
+  ]
+ },
+ "400": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Feche os olhos."
+   }
+  ]
+ },
+ "403": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eh?"
+   }
+  ]
+ },
+ "406": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Feche os olhos,"
+   }
+  ]
+ },
+ "408": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Shinji-kun."
+   }
+  ]
+ },
+ "416": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Tá..."
+   }
+  ]
+ },
+ "418": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Meus olhos estão fechados."
+   }
+  ]
+ },
+ "432": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Uma prova da minha amizade..."
+   }
+  ]
+ },
+ "435": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Kaworu-kun..."
+   }
+  ]
+ },
+ "438": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Bem gostoso, não é?"
+   }
+  ]
+ },
+ "441": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Contra o meu melhor juízo,"
+   }
+  ]
+ },
+ "443": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu@nrealmente senti um arrepio..."
+   }
+  ]
+ },
+ "456": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Ei,"
+   }
+  ]
+ },
+ "458": {
+  "args": [
+   {
+    "type": 2,
+    "text": " entre a Ayanami e a Asuka,"
+   }
+  ]
+ },
+ "460": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nqual cê vai escolher?"
+   }
+  ]
+ },
+ "463": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Escolher?"
+   }
+  ]
+ },
+ "465": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu não vou escolher ninguém."
+   }
+  ]
+ },
+ "467": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nGosto das coisas do jeito que estão."
+   }
+  ]
+ },
+ "478": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Tem que ser a Asuka～,"
+   }
+  ]
+ },
+ "480": {
+  "args": [
+   {
+    "type": 2,
+    "text": " te conhecendo,@nShinji!"
+   }
+  ]
+ },
+ "483": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Conheço a Asuka há anos,"
+   }
+  ]
+ },
+ "485": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e@nela é uma boa amiga, mas..."
+   }
+  ]
+ },
+ "487": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Que é isso?"
+   }
+  ]
+ },
+ "489": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nVocê está interessado na Ayanami, Toji?"
+   }
+  ]
+ },
+ "492": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: A Ayanami"
+   }
+  ]
+ },
+ "494": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é meio adulta, né@n?"
+   }
+  ]
+ },
+ "497": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Sério?"
+   }
+  ]
+ },
+ "500": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: O corpo dela tá acima da média, saca,"
+   }
+  ]
+ },
+ "502": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nSensei?"
+   }
+  ]
+ },
+ "505": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Mas Toji,"
+   }
+  ]
+ },
+ "507": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você não está apaixonado pela@nHoraki-san?"
+   }
+  ]
+ },
+ "538": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHikari: Suzuhara-kun,"
+   }
+  ]
+ },
+ "540": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu te amo..."
+   }
+  ]
+ },
+ "552": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Desculpa!"
+   }
+  ]
+ },
+ "554": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Me perdoa,"
+   }
+  ]
+ },
+ "556": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Hikari!"
+   }
+  ]
+ },
+ "559": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu sabia..."
+   }
+  ]
+ },
+ "562": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Ei, Shinji."
+   }
+  ]
+ },
+ "564": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Toda aquela história da@nAyanami"
+   }
+  ]
+ },
+ "566": {
+  "args": [
+   {
+    "type": 2,
+    "text": " fica em segredo, custe o que custar!"
+   }
+  ]
+ },
+ "569": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Isso vai ser um segredo entre nós."
+   }
+  ]
+ },
+ "572": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Shinji,"
+   }
+  ]
+ },
+ "574": {
+  "args": [
+   {
+    "type": 2,
+    "text": " cê é o cara!"
+   }
+  ]
+ },
+ "577": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Toji,"
+   }
+  ]
+ },
+ "579": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você é um pouco exagerado."
+   }
+  ]
+ }
+}

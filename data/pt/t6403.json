@@ -1,0 +1,450 @@
+{
+ "60": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Eba, um encontro com o Kaji-san!"
+   }
+  ]
+ },
+ "65": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: O que é isso?"
+   }
+  ]
+ },
+ "67": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Achei que vocês todos estavam ocupados."
+   }
+  ]
+ },
+ "72": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: É o que dá ter um esportivo de@ndois lugares, né?"
+   }
+  ]
+ },
+ "75": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ainda bem que a gente conseguiu@npegar o Kaji-san."
+   }
+  ]
+ },
+ "81": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Kaji-san,"
+   }
+  ]
+ },
+ "83": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você malha?"
+   }
+  ]
+ },
+ "88": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: Ei,"
+   }
+  ]
+ },
+ "90": {
+  "args": [
+   {
+    "type": 2,
+    "text": " não me agarra bem aí."
+   }
+  ]
+ },
+ "92": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu tô dirigindo!"
+   }
+  ]
+ },
+ "97": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Nossa, você tem um corpão."
+   }
+  ]
+ },
+ "100": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: No meu trabalho precisa de fôlego."
+   }
+  ]
+ },
+ "102": {
+  "args": [
+   {
+    "type": 2,
+    "text": " E você, Asuka?"
+   }
+  ]
+ },
+ "107": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Ei, para!"
+   }
+  ]
+ },
+ "109": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Faz cócegas!"
+   }
+  ]
+ },
+ "115": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: O Kaji-san é incrível."
+   }
+  ]
+ },
+ "118": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Você tá de olho na Asuka,"
+   }
+  ]
+ },
+ "120": {
+  "args": [
+   {
+    "type": 2,
+    "text": " né?"
+   }
+  ]
+ },
+ "123": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Pra mim tá de boa."
+   }
+  ]
+ },
+ "132": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Kaji-kun!"
+   }
+  ]
+ },
+ "135": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: O quê!?"
+   }
+  ]
+ },
+ "138": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Eu vou na frente!"
+   }
+  ]
+ },
+ "140": {
+  "args": [
+   {
+    "type": 2,
+    "text": " É só me seguir até a minha casa!"
+   }
+  ]
+ },
+ "143": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: Sua casa?"
+   }
+  ]
+ },
+ "145": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Esse caminho não é o mais longo!?"
+   }
+  ]
+ },
+ "148": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Acelera tudo!"
+   }
+  ]
+ },
+ "181": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: Como é que eu vou alcançar isso!?"
+   }
+  ]
+ },
+ "199": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Nem pensar, nem pensar!"
+   }
+  ]
+ },
+ "201": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O Kaji-san é meu!"
+   }
+  ]
+ },
+ "204": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Parece que"
+   }
+  ]
+ },
+ "206": {
+  "args": [
+   {
+    "type": 2,
+    "text": " vocês dois têm um relacionamento de@nadultos."
+   }
+  ]
+ },
+ "208": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "211": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: Isso mesmo."
+   }
+  ]
+ },
+ "213": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Então olha bem e aprende."
+   }
+  ]
+ },
+ "216": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Ah, para."
+   }
+  ]
+ },
+ "218": {
+  "args": [
+   {
+    "type": 2,
+    "text": " A gente é um casal"
+   }
+  ]
+ },
+ "220": {
+  "args": [
+   {
+    "type": 2,
+    "text": " só de fachada."
+   }
+  ]
+ },
+ "223": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: Espera um pouco."
+   }
+  ]
+ },
+ "225": {
+  "args": [
+   {
+    "type": 2,
+    "text": " A gente é bem próximo,"
+   }
+  ]
+ },
+ "227": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nnão é?"
+   }
+  ]
+ },
+ "230": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Sei não."
+   }
+  ]
+ },
+ "233": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: Qual é, a gente é"
+   }
+  ]
+ },
+ "235": {
+  "args": [
+   {
+    "type": 2,
+    "text": " como o ar um pro outro."
+   }
+  ]
+ },
+ "238": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Verdade. Eu nem noto que você@nestá aí."
+   }
+  ]
+ },
+ "241": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaji: Vocês dois também combinam."
+   }
+  ]
+ },
+ "243": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nPor que não se aconchegam mais?"
+   }
+  ]
+ },
+ "246": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Não!"
+   }
+  ]
+ },
+ "249": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Bom,"
+   }
+  ]
+ },
+ "251": {
+  "args": [
+   {
+    "type": 2,
+    "text": " a gente é assim."
+   }
+  ]
+ },
+ "254": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: O Shinji é a plataforma de@nlançamento, por assim dizer."
+   }
+  ]
+ },
+ "256": {
+  "args": [
+   {
+    "type": 2,
+    "text": " E eu sou o foguete branco!"
+   }
+  ]
+ },
+ "258": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Com a minha paixão ardente,"
+   }
+  ]
+ },
+ "260": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu vou dar a volta no mundo inteiro"
+   }
+  ]
+ },
+ "262": {
+  "args": [
+   {
+    "type": 2,
+    "text": " duas, três vezes seguidas!"
+   }
+  ]
+ },
+ "265": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Bom..."
+   }
+  ]
+ },
+ "267": {
+  "args": [
+   {
+    "type": 2,
+    "text": " A gente é assim."
+   }
+  ]
+ }
+}

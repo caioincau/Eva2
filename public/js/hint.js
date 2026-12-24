@@ -197,7 +197,7 @@ const hasBar = (game) => game.program.ins.some((e) => e.stem === game.program.st
  * Looks ahead from where `real` stands. Resolves to one of:
  *   { kind: 'story' }   nothing to pick before the story goes on
  *   { kind: 'choice' }  a choice of the story's own, which is the player's
- *   { kind: 'steps', steps: [{ verb: 0–2 or -1, items: [{ k, en, ru, ja, es }] }], to }  the picks, in order (k: the item's
+ *   { kind: 'steps', steps: [{ verb: 0–2 or -1, items: [{ k, en, ru, ja, es, pt }] }], to }  the picks, in order (k: the item's
  *                       place in its choice); `to` is the script they lead to
  *                       `rough: true` when the fewest picks were not found in time and the rougher way is given
  *   { kind: 'none' }    no way on found within the search's bounds

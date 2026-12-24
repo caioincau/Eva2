@@ -23,6 +23,7 @@ const SERIF_FACE = { font: '"Times New Roman", Times, "Liberation Serif", serif'
 const PLATE_FACE = {
   en: SERIF_FACE,
   es: { ...SERIF_FACE, px: 34 }, // MENÚ PRINCIPAL at the full size ran into the small print beside it
+  pt: { ...SERIF_FACE, px: 32 }, // PAINEL DE PAUSA and MENU PRINCIPAL at the full size ran into the small print beside them
   ru: { font: 'Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Narrow", sans-serif', ink: 'rgb(102,100,90)', weight: 400, px: 32 },
 };
 // The frames' bands round a screen, and the stretches between screens they are carried across.
@@ -136,6 +137,7 @@ const PHONE_FACE = {
   en: PLATE_FACE.en,
   ru: PLATE_FACE.ru,
   es: PLATE_FACE.es,
+  pt: PLATE_FACE.pt,
   ja: { font: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif', ink: 'rgb(75,74,66)', px: 31, tight: 0.6 },
 };
 

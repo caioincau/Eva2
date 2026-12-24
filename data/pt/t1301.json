@@ -1,0 +1,1622 @@
+{
+ "19": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o portão da escola."
+   }
+  ]
+ },
+ "27": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "29": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   },
+   {
+    "type": 2,
+    "text": "Padaria"
+   },
+   {
+    "type": 2,
+    "text": "Centro"
+   }
+  ]
+ },
+ "46": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a área dos armários de sapatos."
+   }
+  ]
+ },
+ "54": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "56": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   },
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "64": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o corredor."
+   }
+  ]
+ },
+ "83": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou atrás da quadra de tênis."
+   }
+  ]
+ },
+ "91": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "93": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   }
+  ]
+ },
+ "107": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o pátio."
+   }
+  ]
+ },
+ "113": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "115": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Armários de sapatos"
+   },
+   {
+    "type": 2,
+    "text": "Portão da escola"
+   },
+   {
+    "type": 2,
+    "text": "Atrás da quadra de tênis"
+   },
+   {
+    "type": 2,
+    "text": "Atrás da piscina"
+   }
+  ]
+ },
+ "130": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou atrás da piscina."
+   }
+  ]
+ },
+ "138": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "140": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   }
+  ]
+ },
+ "154": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a padaria da esquina."
+   }
+  ]
+ },
+ "160": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "162": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Portão da escola"
+   }
+  ]
+ },
+ "258": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a catraca da Estação Sengokuhara."
+   }
+  ]
+ },
+ "264": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "266": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Passar pela catraca"
+   },
+   {
+    "type": 2,
+    "text": "Entrar em Sengokuhara"
+   }
+  ]
+ },
+ "302": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o parque perto da estação."
+   }
+  ]
+ },
+ "311": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "313": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Estação"
+   },
+   {
+    "type": 2,
+    "text": "Pra cidade"
+   }
+  ]
+ },
+ "328": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a passarela."
+   }
+  ]
+ },
+ "336": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "338": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Estação"
+   },
+   {
+    "type": 2,
+    "text": "Pra cidade"
+   },
+   {
+    "type": 2,
+    "text": "Loja de conveniência"
+   }
+  ]
+ },
+ "355": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é uma loja de conveniência."
+   }
+  ]
+ },
+ "363": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "365": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Centro"
+   }
+  ]
+ },
+ "392": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o caminho pra escola, no lado leste da cidade."
+   }
+  ]
+ },
+ "400": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "402": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Estação"
+   },
+   {
+    "type": 2,
+    "text": "Escola"
+   },
+   {
+    "type": 2,
+    "text": "Casa"
+   }
+  ]
+ },
+ "420": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o cruzamento."
+   }
+  ]
+ },
+ "428": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "430": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Escola"
+   },
+   {
+    "type": 2,
+    "text": "Centro"
+   }
+  ]
+ },
+ "453": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou na frente dos apartamentos Comfort17."
+   }
+  ]
+ },
+ "459": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "461": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pra cidade"
+   }
+  ]
+ },
+ "478": {
+  "args": [
+   {
+    "type": 2,
+    "text": "*vroooooooooooom*"
+   }
+  ]
+ },
+ "487": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: Ouvi dizer que os trens ficam lotados"
+   }
+  ]
+ },
+ "489": {
+  "args": [
+   {
+    "type": 2,
+    "text": " quando a escola termina."
+   }
+  ]
+ },
+ "491": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Talvez seja melhor sair mais cedo."
+   }
+  ]
+ },
+ "494": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSim, senhor."
+   }
+  ]
+ },
+ "498": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: Nenhuma estrada é longa com boa companhia."
+   }
+  ]
+ },
+ "500": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "503": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBoa companhia..."
+   }
+  ]
+ },
+ "505": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nEu?"
+   }
+  ]
+ },
+ "510": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cHikari: Você tá se dando bem com a Ayanami-san."
+   }
+  ]
+ },
+ "512": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "515": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMais parece que me arrastaram pra isso..."
+   }
+  ]
+ },
+ "519": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: É só trabalho,"
+   }
+  ]
+ },
+ "521": {
+  "args": [
+   {
+    "type": 2,
+    "text": " então, por favor, não se preocupe."
+   }
+  ]
+ },
+ "524": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem alguma coisa no jeito que você falou"
+   }
+  ]
+ },
+ "526": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nque me incomoda um pouco..."
+   }
+  ]
+ },
+ "534": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Vamos logo pegar o trem."
+   }
+  ]
+ },
+ "537": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOs trens passam a cada 10 minutos, então a gente pode ir com calma."
+   }
+  ]
+ },
+ "545": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ikari-kun!"
+   }
+  ]
+ },
+ "547": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Vamos logo pra estação!"
+   }
+  ]
+ },
+ "550": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSe você correr desse jeito, vai bater em alguém no cruzamento de novo."
+   }
+  ]
+ },
+ "560": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: O tempo tá tão bom."
+   }
+  ]
+ },
+ "562": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Tá perfeito pra um passeio!"
+   }
+  ]
+ },
+ "565": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cJá com a Asuka, tá caindo um temporal."
+   }
+  ]
+ },
+ "573": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ikari-kun,"
+   }
+  ]
+ },
+ "575": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você lembrou de trocar pelos tênis?"
+   }
+  ]
+ },
+ "578": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsse é o jeito indireto dela de me mandar me apressar."
+   }
+  ]
+ },
+ "586": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Se a gente se atrasar,"
+   }
+  ]
+ },
+ "588": {
+  "args": [
+   {
+    "type": 2,
+    "text": " a culpa é sua, Ikari-kun."
+   }
+  ]
+ },
+ "591": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPrimeiro eu tenho que mostrar o caminho"
+   }
+  ]
+ },
+ "593": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e agora ela joga toda a responsabilidade em mim..."
+   }
+  ]
+ },
+ "603": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Você veio, hein!?"
+   }
+  ]
+ },
+ "605": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Quer brigar comigo!?"
+   }
+  ]
+ },
+ "610": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: A gente só voltou um segundo!"
+   }
+  ]
+ },
+ "613": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEita!"
+   }
+  ]
+ },
+ "615": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Melhor sair correndo daqui."
+   }
+  ]
+ },
+ "622": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: De novo"
+   }
+  ]
+ },
+ "624": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e de novo,"
+   }
+  ]
+ },
+ "626": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você fica fazendo isso só pra me provocar!"
+   }
+  ]
+ },
+ "631": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Esquece essa mulher."
+   }
+  ]
+ },
+ "633": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Vamos logo pegar o trem!"
+   }
+  ]
+ },
+ "636": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQue medo."
+   }
+  ]
+ },
+ "638": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu quero sair daqui logo..."
+   }
+  ]
+ },
+ "645": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Quer saber o que acontece"
+   }
+  ]
+ },
+ "647": {
+  "args": [
+   {
+    "type": 2,
+    "text": " com os moleques que enfrentam a chefe?"
+   }
+  ]
+ },
+ "649": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu vou te ensinar na marra!"
+   }
+  ]
+ },
+ "654": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Uma rival aparece!"
+   }
+  ]
+ },
+ "656": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Desafio aceito!"
+   }
+  ]
+ },
+ "659": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu vou te levar pra um lugar bem melhor pra treinar,"
+   }
+  ]
+ },
+ "661": {
+  "args": [
+   {
+    "type": 2,
+    "text": " então deixa a briga pra depois!"
+   }
+  ]
+ },
+ "670": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Oi."
+   }
+  ]
+ },
+ "673": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu-kun..."
+   }
+  ]
+ },
+ "675": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu decidi ir com a Ayanami."
+   }
+  ]
+ },
+ "679": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Entendi."
+   }
+  ]
+ },
+ "681": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O sol tá tão ofuscante hoje."
+   }
+  ]
+ },
+ "684": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu-kun..."
+   }
+  ]
+ },
+ "690": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEspero que o Kaworu-kun"
+   }
+  ]
+ },
+ "692": {
+  "args": [
+   {
+    "type": 2,
+    "text": " se anime logo..."
+   }
+  ]
+ },
+ "696": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Você se preocupa demais, Ikari-kun."
+   }
+  ]
+ },
+ "699": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSério...?"
+   }
+  ]
+ },
+ "709": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm Nebukawa-sensei selvagem apareceu!"
+   }
+  ]
+ },
+ "713": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu deveria ir pra estação."
+   }
+  ]
+ },
+ "723": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Ei!"
+   }
+  ]
+ },
+ "725": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ikari!"
+   }
+  ]
+ },
+ "728": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke,"
+   }
+  ]
+ },
+ "729": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você vai encontrar alguém aqui?"
+   }
+  ]
+ },
+ "734": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Hehehehehe..."
+   }
+  ]
+ },
+ "737": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO que foi?"
+   }
+  ]
+ },
+ "741": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Hahahahahahahaha!"
+   }
+  ]
+ },
+ "744": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Kensuke tá fora de si de alegria."
+   }
+  ]
+ },
+ "748": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Vamos logo."
+   }
+  ]
+ },
+ "751": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ."
+   }
+  ]
+ },
+ "759": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Finalmente a sorte sorri pra mim também!"
+   }
+  ]
+ },
+ "761": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O céu está do meu lado!"
+   }
+  ]
+ },
+ "763": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Hahahahahaha!"
+   }
+  ]
+ },
+ "768": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Vamos logo."
+   }
+  ]
+ },
+ "771": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ."
+   }
+  ]
+ },
+ "782": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUma representante de classe selvagem apareceu!"
+   }
+  ]
+ },
+ "785": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu deveria ir pra estação antes que alguém comece a zoar a gente."
+   }
+  ]
+ },
+ "796": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: A gente vai chegar a tempo?"
+   }
+  ]
+ },
+ "799": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAcho que vai dar certo."
+   }
+  ]
+ },
+ "809": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: A estação é logo ali, e a gente ainda tem que andar?"
+   }
+  ]
+ },
+ "812": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUm pouquinho."
+   }
+  ]
+ },
+ "820": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: A gente ainda tem que andar?"
+   }
+  ]
+ },
+ "823": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu falei que é só um pouquinho."
+   }
+  ]
+ },
+ "833": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ikari-kun,"
+   }
+  ]
+ },
+ "835": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu conto com você."
+   }
+  ]
+ },
+ "838": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que eu deveria ficar feliz de ouvir isso?"
+   }
+  ]
+ },
+ "846": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ei,"
+   }
+  ]
+ },
+ "848": {
+  "args": [
+   {
+    "type": 2,
+    "text": " estação,"
+   }
+  ]
+ },
+ "850": {
+  "args": [
+   {
+    "type": 2,
+    "text": " estação,"
+   }
+  ]
+ },
+ "852": {
+  "args": [
+   {
+    "type": 2,
+    "text": " estação."
+   }
+  ]
+ },
+ "855": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu sei!"
+   }
+  ]
+ },
+ "863": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Se você ficar andando pra lá e pra cá,"
+   }
+  ]
+ },
+ "865": {
+  "args": [
+   {
+    "type": 2,
+    "text": " a gente vai cansar."
+   }
+  ]
+ },
+ "868": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu vou te levar até o Instituto, com certeza."
+   }
+  ]
+ },
+ "878": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: O que foi?"
+   }
+  ]
+ },
+ "881": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTô pensando no que a gente pode achar nesta loja de conveniência."
+   }
+  ]
+ },
+ "889": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Você vai dar uma passada nesta loja?"
+   }
+  ]
+ },
+ "891": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Não tem nada aqui!"
+   }
+  ]
+ },
+ "894": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQuem trabalha aqui ia ficar bravo se ouvisse isso."
+   }
+  ]
+ },
+ "902": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Quer que eu compre um saco de gelo"
+   }
+  ]
+ },
+ "904": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e use pra esfriar a sua cabeça?"
+   }
+  ]
+ },
+ "907": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMinha cabeça já é fria, sabia?"
+   }
+  ]
+ },
+ "917": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: A gente vai pra estação, né?"
+   }
+  ]
+ },
+ "920": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ..."
+   }
+  ]
+ },
+ "933": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Você tá planejando voltar pra escola?"
+   }
+  ]
+ },
+ "936": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTalvez ainda tenha uns eventos divertidos lá."
+   }
+  ]
+ },
+ "940": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Hã?"
+   }
+  ]
+ },
+ "943": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBom,"
+   }
+  ]
+ },
+ "945": {
+  "args": [
+   {
+    "type": 2,
+    "text": " deixa pra lá."
+   }
+  ]
+ },
+ "952": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o cruzamento onde eu bati na Ayanami."
+   }
+  ]
+ },
+ "956": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Você já sarou?"
+   }
+  ]
+ },
+ "959": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu tô bem, mas a Asuka ainda tá brava..."
+   }
+  ]
+ },
+ "967": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Me trazendo pra sua casa?"
+   }
+  ]
+ },
+ "969": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O que é isso!?"
+   }
+  ]
+ },
+ "971": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Hã!?"
+   }
+  ]
+ },
+ "973": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Então É ISSO que você quer!?"
+   }
+  ]
+ },
+ "976": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVocê entendeu errado!"
+   }
+  ]
+ },
+ "978": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu só passei aqui um segundo..."
+   }
+  ]
+ },
+ "982": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Os meninos realmente são"
+   }
+  ]
+ },
+ "984": {
+  "args": [
+   {
+    "type": 2,
+    "text": " uns tarados!"
+   }
+  ]
+ },
+ "987": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEi, eu sou um cara perfeitamente decente!"
+   }
+  ]
+ },
+ "1021": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu vou com a Ayanami."
+   }
+  ]
+ },
+ "1023": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Uma aluna nova precisa de ajuda!"
+   }
+  ]
+ },
+ "1028": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Tudo bem mesmo alguém como eu ser o seu guia?"
+   }
+  ]
+ },
+ "1031": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: É trabalho."
+   }
+  ]
+ },
+ "1034": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Trabalho...?"
+   }
+  ]
+ },
+ "1037": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: É,"
+   }
+  ]
+ },
+ "1039": {
+  "args": [
+   {
+    "type": 2,
+    "text": " trabalho."
+   }
+  ]
+ },
+ "1050": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: O Shinji é meu."
+   }
+  ]
+ },
+ "1052": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Não encosta nele."
+   }
+  ]
+ },
+ "1055": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: É trabalho, então não tem jeito."
+   }
+  ]
+ },
+ "1057": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Além disso, o Shinji-kun"
+   }
+  ]
+ },
+ "1059": {
+  "args": [
+   {
+    "type": 2,
+    "text": " não é um objeto."
+   }
+  ]
+ },
+ "1062": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Hmph!"
+   }
+  ]
+ },
+ "1064": {
+  "args": [
+   {
+    "type": 2,
+    "text": " De jeito nenhum! Você não pode ficar com ele!"
+   }
+  ]
+ },
+ "1067": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu devolvo ele quando terminar!"
+   }
+  ]
+ },
+ "1081": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Merda!"
+   }
+  ]
+ },
+ "1083": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Você vai me pagar!"
+   }
+  ]
+ },
+ "1093": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA gente vai de trem até o Instituto de Pesquisa de Evolução Artificial."
+   }
+  ]
+ },
+ "1157": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Você tá meio"
+   }
+  ]
+ },
+ "1159": {
+  "args": [
+   {
+    "type": 2,
+    "text": " espremido contra mim aqui."
+   }
+  ]
+ },
+ "1162": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Desculpa."
+   }
+  ]
+ },
+ "1165": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Quanto tempo"
+   }
+  ]
+ },
+ "1167": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ainda falta daqui?"
+   }
+  ]
+ },
+ "1170": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: A gente já tá quase chegando."
+   }
+  ]
+ },
+ "1173": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu odeio trem lotado."
+   }
+  ]
+ },
+ "1175": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "1178": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Desculpa."
+   }
+  ]
+ },
+ "1181": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Não me toca."
+   }
+  ]
+ },
+ "1184": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ahn,"
+   }
+  ]
+ },
+ "1186": {
+  "args": [
+   {
+    "type": 2,
+    "text": " desculpa..."
+   }
+  ]
+ },
+ "1189": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Dá pra ver arranha-céus pela janela do trem..."
+   }
+  ]
+ },
+ "1219": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Tokyo-3,"
+   }
+  ]
+ },
+ "1223": {
+  "args": [
+   {
+    "type": 2,
+    "text": " uma cidade que parece nostálgica, de algum jeito..."
+   }
+  ]
+ }
+}

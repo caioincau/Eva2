@@ -1,0 +1,1906 @@
+{
+ "9": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShin-Kichijoji～♪ Shin-Kichijoji～♪@nCuidado com o degrau."
+   }
+  ]
+ },
+ "21": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a praça da estação."
+   }
+  ]
+ },
+ "29": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "31": {
+  "args": [
+   {
+    "type": 2,
+    "text": "YU★ZAWAYA"
+   },
+   {
+    "type": 2,
+    "text": "Parque Inokashira"
+   },
+   {
+    "type": 2,
+    "text": "Sun Road"
+   }
+  ]
+ },
+ "45": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 1-1."
+   }
+  ]
+ },
+ "53": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "55": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 1-2"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 1-4"
+   },
+   {
+    "type": 2,
+    "text": "Big Apple Diner"
+   }
+  ]
+ },
+ "69": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 1-2."
+   }
+  ]
+ },
+ "77": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "79": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 1-1"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 3-2"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 2-2"
+   }
+  ]
+ },
+ "93": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 1-4."
+   }
+  ]
+ },
+ "96": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cConsigo ver um prédio que parece uma@nloja de música."
+   }
+  ]
+ },
+ "101": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA loja ali pode ser..."
+   }
+  ]
+ },
+ "106": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "108": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 1-1"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 3-2"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 5-1"
+   },
+   {
+    "type": 2,
+    "text": "Yamano Music"
+   }
+  ]
+ },
+ "125": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a entrada da Sun Road, Bloco@n2-2."
+   }
+  ]
+ },
+ "135": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "137": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 1-2"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 2-3"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 6-2"
+   },
+   {
+    "type": 2,
+    "text": "Praça da estação"
+   }
+  ]
+ },
+ "151": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 2-3."
+   }
+  ]
+ },
+ "159": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "161": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 2-2"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 3-2"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 4-3"
+   },
+   {
+    "type": 2,
+    "text": "Lanchonete fast food"
+   }
+  ]
+ },
+ "175": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 3-2."
+   }
+  ]
+ },
+ "183": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "185": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 1-4"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 1-2"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 3-3"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 2-3"
+   }
+  ]
+ },
+ "199": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 3-3."
+   }
+  ]
+ },
+ "207": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "209": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 5-1"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 3-2"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 4-3"
+   },
+   {
+    "type": 2,
+    "text": "Canteiro de flores"
+   }
+  ]
+ },
+ "223": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 4-3."
+   }
+  ]
+ },
+ "231": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "233": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 2-3"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 3-3"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 5-3"
+   },
+   {
+    "type": 2,
+    "text": "BOOKSjb.co"
+   }
+  ]
+ },
+ "247": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 5-1."
+   }
+  ]
+ },
+ "255": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "257": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 1-4"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 3-3"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 5-4"
+   },
+   {
+    "type": 2,
+    "text": "LE NORD"
+   }
+  ]
+ },
+ "271": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 5-3."
+   }
+  ]
+ },
+ "279": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "281": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 5-4"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 4-3"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 6-3"
+   },
+   {
+    "type": 2,
+    "text": "SAYYOU"
+   }
+  ]
+ },
+ "295": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 5-4."
+   }
+  ]
+ },
+ "303": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "305": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 5-1"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 5-3"
+   }
+  ]
+ },
+ "319": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 6-2."
+   }
+  ]
+ },
+ "327": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "329": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 2-2"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 6-3"
+   }
+  ]
+ },
+ "343": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Bloco 6-3."
+   }
+  ]
+ },
+ "351": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "353": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 6-2"
+   },
+   {
+    "type": 2,
+    "text": "Bloco 5-3"
+   },
+   {
+    "type": 2,
+    "text": "Loja de acessórios"
+   }
+  ]
+ },
+ "367": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou na frente de um canteiro de flores."
+   }
+  ]
+ },
+ "373": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "375": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 3-3"
+   }
+  ]
+ },
+ "389": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é uma loja de acessórios."
+   }
+  ]
+ },
+ "397": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "399": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 6-3"
+   }
+  ]
+ },
+ "413": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Big Apple Diner."
+   }
+  ]
+ },
+ "421": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "423": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 1-1"
+   }
+  ]
+ },
+ "437": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o YU★ZAWAYA."
+   }
+  ]
+ },
+ "445": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "447": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Praça da estação"
+   }
+  ]
+ },
+ "461": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o SAYYOU."
+   }
+  ]
+ },
+ "469": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "471": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 5-3"
+   }
+  ]
+ },
+ "485": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o Parque Inokashira."
+   }
+  ]
+ },
+ "493": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "495": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Praça da estação"
+   }
+  ]
+ },
+ "510": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o BOOKSjb.co."
+   }
+  ]
+ },
+ "518": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "520": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 4-3"
+   }
+  ]
+ },
+ "534": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é uma lanchonete fast food."
+   }
+  ]
+ },
+ "542": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "544": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 2-3"
+   }
+  ]
+ },
+ "558": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o LE NORD."
+   }
+  ]
+ },
+ "566": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "568": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Bloco 5-1"
+   }
+  ]
+ },
+ "586": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Shinji-kun, eu vou confiar@ntudo a você"
+   }
+  ]
+ },
+ "588": {
+  "args": [
+   {
+    "type": 2,
+    "text": " porque quero sentir@no seu amor."
+   }
+  ]
+ },
+ "591": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDevo procurar a loja de música."
+   }
+  ]
+ },
+ "598": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu-kun, você sabe onde fica a loja@nde música?"
+   }
+  ]
+ },
+ "602": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Saber que existe uma loja de@nmúsica"
+   }
+  ]
+ },
+ "604": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e ter alguma memória de tê-la visitado"
+   }
+  ]
+ },
+ "606": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nsão coisas diferentes."
+   }
+  ]
+ },
+ "609": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEm outras palavras..."
+   }
+  ]
+ },
+ "613": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Pode-se dizer que eu esqueci."
+   }
+  ]
+ },
+ "616": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c...Devo procurar a loja de música."
+   }
+  ]
+ },
+ "625": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Caminhar assim"
+   }
+  ]
+ },
+ "627": {
+  "args": [
+   {
+    "type": 2,
+    "text": " acalma o@ncoração, não é?"
+   }
+  ]
+ },
+ "630": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu-kun gosta de fazer as coisas no@nritmo dele."
+   }
+  ]
+ },
+ "637": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTenho a impressão de que já estamos nos perdendo."
+   }
+  ]
+ },
+ "646": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Tanta gente se reunindo,"
+   }
+  ]
+ },
+ "648": {
+  "args": [
+   {
+    "type": 2,
+    "text": " todo@nesse burburinho."
+   }
+  ]
+ },
+ "650": {
+  "args": [
+   {
+    "type": 2,
+    "text": " É isso que@ndá às massas o senso de@nsolidariedade?"
+   }
+  ]
+ },
+ "653": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToda essa gente deve ser o que deixa o@ndistrito comercial tão complicado."
+   }
+  ]
+ },
+ "660": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta cidade foi feita pra gente se perder."
+   }
+  ]
+ },
+ "669": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Você está tão confiável hoje."
+   }
+  ]
+ },
+ "672": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVocê é mesmo um cabeça-de-vento nato,@nKaworu-kun?"
+   }
+  ]
+ },
+ "709": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a entrada da longa galeria@ncomercial."
+   }
+  ]
+ },
+ "715": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVoltamos à entrada da galeria@ncomercial."
+   }
+  ]
+ },
+ "725": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Uma rua comercial onde se pode@nsentir o contato humano."
+   }
+  ]
+ },
+ "727": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Aqui, você e eu podemos@ncompartilhar nosso calor."
+   }
+  ]
+ },
+ "730": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra que lado a gente vai?"
+   }
+  ]
+ },
+ "738": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Não fica na direção da@nestação."
+   }
+  ]
+ },
+ "741": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSério?"
+   }
+  ]
+ },
+ "749": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: \"Fica mais pra dentro,\""
+   }
+  ]
+ },
+ "751": {
+  "args": [
+   {
+    "type": 2,
+    "text": " diz uma voz@nde um canto da minha memória."
+   }
+  ]
+ },
+ "754": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVocê é algum tipo de vidente@nmístico?"
+   }
+  ]
+ },
+ "762": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Só esquece que estamos perdidos"
+   }
+  ]
+ },
+ "764": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e@naproveita este tempo juntos."
+   }
+  ]
+ },
+ "767": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAcho que você esqueceu completamente,"
+   }
+  ]
+ },
+ "769": {
+  "args": [
+   {
+    "type": 2,
+    "text": " mas@nvamos ao Instituto depois disso."
+   }
+  ]
+ },
+ "771": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nVamos nos apressar."
+   }
+  ]
+ },
+ "841": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTem anéis e brincos em exposição."
+   }
+  ]
+ },
+ "845": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Será que alguma prata deles@ncombinaria com você?"
+   }
+  ]
+ },
+ "848": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão, sério, tá tudo bem."
+   }
+  ]
+ },
+ "856": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Estes brincos combinariam com você."
+   }
+  ]
+ },
+ "859": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMas eu sou um cara!"
+   }
+  ]
+ },
+ "878": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToku-san: Oh,"
+   }
+  ]
+ },
+ "880": {
+  "args": [
+   {
+    "type": 2,
+    "text": " bem-vindos!"
+   }
+  ]
+ },
+ "883": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNem é hora de refeição, de qualquer jeito."
+   }
+  ]
+ },
+ "893": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToku-san: Vocês têm que comer aqui de vez em@nquando."
+   }
+  ]
+ },
+ "895": {
+  "args": [
+   {
+    "type": 2,
+    "text": " O bife à pimenta é delicioso!"
+   }
+  ]
+ },
+ "898": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstamos procurando a loja de música."
+   }
+  ]
+ },
+ "902": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToku-san: Ah,"
+   }
+  ]
+ },
+ "904": {
+  "args": [
+   {
+    "type": 2,
+    "text": " se vocês querem a Yamano Music,"
+   }
+  ]
+ },
+ "906": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nfica na mesma fileira de lojas que a minha."
+   }
+  ]
+ },
+ "909": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSério?"
+   }
+  ]
+ },
+ "921": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Tem uma pista de@ncarrinhos de controle remoto no terraço daqui."
+   }
+  ]
+ },
+ "924": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVocê sabe muito sobre isso?"
+   }
+  ]
+ },
+ "928": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Mero conhecimento de fundo."
+   }
+  ]
+ },
+ "931": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cIsso é um conhecimento bem específico..."
+   }
+  ]
+ },
+ "937": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cUma ovelha está tricotando um suéter com a@nprópria lã."
+   }
+  ]
+ },
+ "941": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Lã pura. 100% natural."
+   }
+  ]
+ },
+ "944": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu-kun também pode ser um cabeça-de-vento@n100% natural..."
+   }
+  ]
+ },
+ "950": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEsta não é a loja de música. "
+   }
+  ]
+ },
+ "960": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQuer furar um daikon e@nfazer uma flauta?"
+   }
+  ]
+ },
+ "964": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: É mais fácil fazer uma com uma@ncenoura."
+   }
+  ]
+ },
+ "967": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEntão você já fez uma?"
+   }
+  ]
+ },
+ "973": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQuer comprar um leite?"
+   }
+  ]
+ },
+ "977": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Quando reciclo minhas caixas de leite,"
+   }
+  ]
+ },
+ "979": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu@ncorto o fundo"
+   }
+  ]
+ },
+ "981": {
+  "args": [
+   {
+    "type": 2,
+    "text": " pra ficar mais fácil de@nachatar."
+   }
+  ]
+ },
+ "983": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "986": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cFalou como quem mora sozinho..."
+   }
+  ]
+ },
+ "992": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é um supermercado."
+   }
+  ]
+ },
+ "1004": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: As carpas estão nadando."
+   }
+  ]
+ },
+ "1007": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ um lago grande, bem aberto."
+   }
+  ]
+ },
+ "1015": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Casais que saem de barco@nneste lago"
+   }
+  ]
+ },
+ "1017": {
+  "args": [
+   {
+    "type": 2,
+    "text": " com certeza terminam..."
+   }
+  ]
+ },
+ "1020": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cQue lenda urbana sinistra."
+   }
+  ]
+ },
+ "1024": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Mas como nós dois somos homens,"
+   }
+  ]
+ },
+ "1026": {
+  "args": [
+   {
+    "type": 2,
+    "text": " podemos@nser amantes para sempre."
+   }
+  ]
+ },
+ "1029": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos ser amigos NORMAIS!"
+   }
+  ]
+ },
+ "1037": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Um pombo está bicando o@nchão."
+   }
+  ]
+ },
+ "1040": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cCuidado com o cocô de passarinho."
+   }
+  ]
+ },
+ "1054": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: \"Nem só de pão viverá o@nhomem\"..."
+   }
+  ]
+ },
+ "1057": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é uma livraria."
+   }
+  ]
+ },
+ "1065": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Eles têm o nosso livro?"
+   }
+  ]
+ },
+ "1068": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAcho que têm."
+   }
+  ]
+ },
+ "1072": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: O mangá fica no segundo andar."
+   }
+  ]
+ },
+ "1075": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAnda, anda. Vamos logo pra@nloja de música."
+   }
+  ]
+ },
+ "1083": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Olha, "
+   }
+  ]
+ },
+ "1085": {
+  "args": [
+   {
+    "type": 2,
+    "text": "○"
+   }
+  ]
+ },
+ "1087": {
+  "args": [
+   {
+    "type": 2,
+    "text": "○"
+   }
+  ]
+ },
+ "1089": {
+  "args": [
+   {
+    "type": 2,
+    "text": "○"
+   }
+  ]
+ },
+ "1091": {
+  "args": [
+   {
+    "type": 2,
+    "text": "○"
+   }
+  ]
+ },
+ "1093": {
+  "args": [
+   {
+    "type": 2,
+    "text": "-sensei. O livro."
+   }
+  ]
+ },
+ "1095": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nSaiu um novo."
+   }
+  ]
+ },
+ "1098": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu-kun tem um olho afiado mesmo."
+   }
+  ]
+ },
+ "1110": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Uma lanchonete..."
+   }
+  ]
+ },
+ "1112": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "1114": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "1116": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@n..."
+   }
+  ]
+ },
+ "1118": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "1120": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "1122": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "1124": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "1126": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "1128": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "1130": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "1132": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "1134": {
+  "args": [
+   {
+    "type": 2,
+    "text": "..."
+   }
+  ]
+ },
+ "1137": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu realmente gostaria que você deixasse isso@npra lá..."
+   }
+  ]
+ },
+ "1145": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Shinji-kun,"
+   }
+  ]
+ },
+ "1147": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é uma lanchonete."
+   }
+  ]
+ },
+ "1150": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cChega."
+   }
+  ]
+ },
+ "1158": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: É uma lanchonete cheia@nde memórias."
+   }
+  ]
+ },
+ "1161": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVamos deixar o passado trancado em nossos@ncorações..."
+   }
+  ]
+ },
+ "1173": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Será que o café é o aroma do@ninteleto..."
+   }
+  ]
+ },
+ "1175": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ou talvez..."
+   }
+  ]
+ },
+ "1177": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o aroma do@namor...?"
+   }
+  ]
+ },
+ "1180": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAcho que o Kaworu-kun gosta de café..."
+   }
+  ]
+ },
+ "1186": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou meio a fim de um chá."
+   }
+  ]
+ },
+ "1190": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Falando em chá numa cafeteria,"
+   }
+  ]
+ },
+ "1192": {
+  "args": [
+   {
+    "type": 2,
+    "text": " seria@nDarjeeling ou Earl Grey?"
+   }
+  ]
+ },
+ "1195": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cOuvi dizer que em Osaka, tomar chá se@nchama \"surrar um chá\"."
+   }
+  ]
+ },
+ "1302": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a Yamano Music."
+   }
+  ]
+ },
+ "1343": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: É um bom instrumento."
+   }
+  ]
+ },
+ "1345": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Seria@num desperdício comigo."
+   }
+  ]
+ },
+ "1348": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Tem um concerto no Salão@nPúblico de Tóquio-3."
+   }
+  ]
+ },
+ "1350": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Vamos tocar um dueto@njuntos."
+   }
+  ]
+ },
+ "1352": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "1354": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Eu no violino,"
+   }
+  ]
+ },
+ "1356": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você no@nvioloncelo, Shinji-kun."
+   }
+  ]
+ },
+ "1359": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu não sou bom o bastante."
+   }
+  ]
+ },
+ "1362": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Quero tocar com você,@nShinji-kun."
+   }
+  ]
+ },
+ "1365": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Mas..."
+   }
+  ]
+ },
+ "1368": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Você já ouviu este ditado?"
+   }
+  ]
+ },
+ "1376": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Um pianista"
+   }
+  ]
+ },
+ "1378": {
+  "args": [
+   {
+    "type": 2,
+    "text": " não consegue deixar de ansiar"
+   }
+  ]
+ },
+ "1380": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@npelo próprio piano."
+   }
+  ]
+ },
+ "1383": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Um violoncelo"
+   }
+  ]
+ },
+ "1385": {
+  "args": [
+   {
+    "type": 2,
+    "text": " não é um piano..."
+   }
+  ]
+ },
+ "1388": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Uma apresentação musical"
+   }
+  ]
+ },
+ "1390": {
+  "args": [
+   {
+    "type": 2,
+    "text": " é uma@nexpressão de emoção."
+   }
+  ]
+ },
+ "1393": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eh?"
+   }
+  ]
+ },
+ "1396": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Para todo mundo, chega um momento"
+   }
+  ]
+ },
+ "1398": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nem que todas as suas emoções"
+   }
+  ]
+ },
+ "1400": {
+  "args": [
+   {
+    "type": 2,
+    "text": " vêm à@ntona."
+   }
+  ]
+ },
+ "1403": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Um dueto"
+   }
+  ]
+ },
+ "1405": {
+  "args": [
+   {
+    "type": 2,
+    "text": " num concerto, hein..."
+   }
+  ]
+ },
+ "1413": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDevo aceitar o convite do@nKaworu-kun..."
+   }
+  ]
+ },
+ "1415": {
+  "args": [
+   {
+    "type": 2,
+    "text": "."
+   }
+  ]
+ },
+ "1419": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nEu, de pé num palco de concerto,"
+   }
+  ]
+ },
+ "1421": {
+  "args": [
+   {
+    "type": 2,
+    "text": " tocando@nmeu violoncelo pras pessoas...?"
+   }
+  ]
+ }
+}

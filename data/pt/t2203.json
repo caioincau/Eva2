@@ -1,0 +1,382 @@
+{
+ "28": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstamos dentro do Túnel G26."
+   }
+  ]
+ },
+ "38": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO túnel desce numa ladeira suave."
+   }
+  ]
+ },
+ "45": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "47": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Mais fundo no túnel"
+   },
+   {
+    "type": 2,
+    "text": "Voltar pra entrada do túnel"
+   }
+  ]
+ },
+ "90": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cJá andamos uns 200 metros no Túnel@nG26."
+   }
+  ]
+ },
+ "100": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cConsigo ver coisas que parecem máquinas."
+   }
+  ]
+ },
+ "105": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA caixa com as luzes acesas parece estar@nfuncionando."
+   }
+  ]
+ },
+ "110": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que este túnel ainda está em uso?"
+   }
+  ]
+ },
+ "116": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "118": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Ir mais fundo"
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "147": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cJá andamos uns 300 metros no Túnel@nG26."
+   }
+  ]
+ },
+ "155": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO túnel segue sem fim, como se estivesse@nafundando nas profundezas da terra."
+   }
+  ]
+ },
+ "160": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNesta profundidade, ainda não é tarde demais pra@nvoltar."
+   }
+  ]
+ },
+ "166": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "168": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Ir mais fundo..."
+   },
+   {
+    "type": 2,
+    "text": "Voltar"
+   }
+  ]
+ },
+ "181": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Não faz a gente se perder."
+   }
+  ]
+ },
+ "184": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTá, vou tentar o meu melhor."
+   }
+  ]
+ },
+ "194": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Que medo～"
+   }
+  ]
+ },
+ "203": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Não dá pra voltar agora. Segue@nem frente."
+   }
+  ]
+ },
+ "211": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cIsso é empolgante."
+   }
+  ]
+ },
+ "215": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Sério?"
+   }
+  ]
+ },
+ "224": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Não dá pra voltar agora. Segue@nem frente."
+   }
+  ]
+ },
+ "234": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Nada vai pular em cima da gente,@nné?"
+   }
+  ]
+ },
+ "239": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: É só criar coragem e seguir@nem frente. "
+   }
+  ]
+ },
+ "282": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Eu sinto que"
+   }
+  ]
+ },
+ "287": {
+  "args": [
+   {
+    "type": 2,
+    "text": " tao me olhando por@ntrás."
+   }
+  ]
+ },
+ "293": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Isso não é do seu feitio, Toji."
+   }
+  ]
+ },
+ "298": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Um homem@ndeve ser forte e ousado."
+   }
+  ]
+ },
+ "304": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Eu só disse"
+   }
+  ]
+ },
+ "306": {
+  "args": [
+   {
+    "type": 2,
+    "text": " que parece, só@nisso!"
+   }
+  ]
+ },
+ "321": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Tem alguma coisa aqui!"
+   }
+  ]
+ },
+ "339": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Não tem nada."
+   }
+  ]
+ },
+ "347": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Eu no seu lugar não olharia pra cima."
+   }
+  ]
+ },
+ "352": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Uma vez tive a honra de ouvir uma@nhistória de fantasma assim."
+   }
+  ]
+ },
+ "360": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: P-Para"
+   }
+  ]
+ },
+ "362": {
+  "args": [
+   {
+    "type": 2,
+    "text": " com esse tipo de conversa!"
+   }
+  ]
+ },
+ "370": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Tô com tanto medo que minha barriga ficou@ntoda gelada."
+   }
+  ]
+ },
+ "374": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: A Ayanami é tão gentil."
+   }
+  ]
+ },
+ "379": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Você não quis dizer"
+   }
+  ]
+ },
+ "381": {
+  "args": [
+   {
+    "type": 2,
+    "text": " \"um arrepio na@nespinha\"?"
+   }
+  ]
+ },
+ "383": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "387": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: A Asuka é tão dura."
+   }
+  ]
+ },
+ "393": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Toji, vai na frente."
+   }
+  ]
+ },
+ "395": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Ikari,@nfica por último."
+   }
+  ]
+ },
+ "397": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Fiquem atentos, todo mundo,"
+   }
+  ]
+ },
+ "399": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@npra ninguém da nossa expedição se@nseparar."
+   }
+  ]
+ }
+}

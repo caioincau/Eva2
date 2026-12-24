@@ -1,0 +1,410 @@
+{
+ "14": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é o parque perto da estação."
+   }
+  ]
+ },
+ "16": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Estação"
+   }
+  ]
+ },
+ "26": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é uma loja de conveniência."
+   }
+  ]
+ },
+ "28": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Centro"
+   }
+  ]
+ },
+ "46": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEste é o caminho pra escola, no lado leste da cidade."
+   }
+  ]
+ },
+ "52": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSob este céu estrelado, a Ayanami tá me esperando sozinha."
+   }
+  ]
+ },
+ "57": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "59": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Estação"
+   },
+   {
+    "type": 2,
+    "text": "Escola"
+   }
+  ]
+ },
+ "67": {
+  "args": [
+   {
+    "type": 2,
+    "text": "A Ayanami tá me esperando na estação."
+   }
+  ]
+ },
+ "69": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Estação"
+   }
+  ]
+ },
+ "85": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Aqui é o cruzamento onde eu bati na Ayanami..."
+   }
+  ]
+ },
+ "104": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstou na frente dos apartamentos Comfort17."
+   }
+  ]
+ },
+ "110": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Ayanami tá me esperando na estação."
+   }
+  ]
+ },
+ "115": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "117": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pra cidade"
+   }
+  ]
+ },
+ "133": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToku-san: Boa noite, Shinji-san."
+   }
+  ]
+ },
+ "136": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBoa noite."
+   }
+  ]
+ },
+ "140": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToku-san: Quer que eu te conte uma coisa boa?"
+   }
+  ]
+ },
+ "143": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO que é?"
+   }
+  ]
+ },
+ "147": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToku-san: Se você quer conquistar o coração de uma dama,"
+   }
+  ]
+ },
+ "149": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o melhor é ficar positivo o tempo todo."
+   }
+  ]
+ },
+ "152": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAh, tá."
+   }
+  ]
+ },
+ "156": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToku-san: Mais um belo céu estrelado esta noite."
+   }
+  ]
+ },
+ "158": {
+  "args": [
+   {
+    "type": 2,
+    "text": " E com isso, eu me despeço..."
+   }
+  ]
+ },
+ "161": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTá..."
+   }
+  ]
+ },
+ "165": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu já volto."
+   }
+  ]
+ },
+ "168": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Volta logo, tá?"
+   }
+  ]
+ },
+ "237": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Tão tarde da noite,"
+   }
+  ]
+ },
+ "239": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e eu ainda vou ver a Ayanami. O que há de errado comigo?"
+   }
+  ]
+ },
+ "296": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Te fazer vir até aqui assim..."
+   }
+  ]
+ },
+ "298": {
+  "args": [
+   {
+    "type": 2,
+    "text": " desculpa."
+   }
+  ]
+ },
+ "301": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ayanami..."
+   }
+  ]
+ },
+ "304": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Tão fofa."
+   }
+  ]
+ },
+ "307": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ikari-kun,"
+   }
+  ]
+ },
+ "309": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu queria te mostrar este vestido."
+   }
+  ]
+ },
+ "312": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Que bom que você me ligou."
+   }
+  ]
+ },
+ "314": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Até pensei que fosse um sonho."
+   }
+  ]
+ },
+ "317": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Obrigada."
+   }
+  ]
+ },
+ "319": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Sinto que você me salvou."
+   }
+  ]
+ },
+ "322": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Você já vai pra casa?"
+   }
+  ]
+ },
+ "325": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: E você, Ikari-kun?"
+   }
+  ]
+ },
+ "328": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Na verdade..."
+   }
+  ]
+ },
+ "330": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu tava com a Asuka até agora."
+   }
+  ]
+ },
+ "333": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: É mesmo...?"
+   }
+  ]
+ },
+ "337": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ...Eu não gosto muito disso."
+   }
+  ]
+ },
+ "341": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Pra falar a verdade..."
+   }
+  ]
+ },
+ "343": {
+  "args": [
+   {
+    "type": 2,
+    "text": " ela ainda tá me esperando em casa."
+   }
+  ]
+ },
+ "349": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ficar sozinha com você assim, Ikari-kun..."
+   }
+  ]
+ },
+ "352": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Será que esta noite é a última vez...?"
+   }
+  ]
+ },
+ "355": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Voltar pra casa, pra Asuka"
+   },
+   {
+    "type": 2,
+    "text": "Partir com a Ayanami"
+   }
+  ]
+ }
+}

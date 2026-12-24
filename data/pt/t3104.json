@@ -1,0 +1,1218 @@
+{
+ "29": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a área dos armários de sapatos."
+   }
+  ]
+ },
+ "37": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "39": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Pátio"
+   },
+   {
+    "type": 2,
+    "text": "Corredor"
+   }
+  ]
+ },
+ "53": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é o corredor."
+   }
+  ]
+ },
+ "61": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "63": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sala de economia doméstica"
+   },
+   {
+    "type": 2,
+    "text": "Biblioteca"
+   },
+   {
+    "type": 2,
+    "text": "Sala de aula"
+   },
+   {
+    "type": 2,
+    "text": "Sala dos professores"
+   },
+   {
+    "type": 2,
+    "text": "Enfermaria"
+   },
+   {
+    "type": 2,
+    "text": "Sala de música"
+   },
+   {
+    "type": 2,
+    "text": "Terraço"
+   },
+   {
+    "type": 2,
+    "text": "Armários de sapatos"
+   }
+  ]
+ },
+ "79": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a sala de economia doméstica."
+   }
+  ]
+ },
+ "87": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "89": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala de economia doméstica"
+   }
+  ]
+ },
+ "102": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a biblioteca."
+   }
+  ]
+ },
+ "110": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "112": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da biblioteca"
+   }
+  ]
+ },
+ "134": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a sala dos professores."
+   }
+  ]
+ },
+ "142": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "144": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da sala dos professores"
+   }
+  ]
+ },
+ "157": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAqui é a enfermaria."
+   }
+  ]
+ },
+ "165": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPra onde eu vou?"
+   }
+  ]
+ },
+ "167": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Sair da enfermaria"
+   }
+  ]
+ },
+ "206": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEstá chovendo no pátio da escola."
+   }
+  ]
+ },
+ "286": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cContinua chovendo..."
+   }
+  ]
+ },
+ "291": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMinha promessa de tocar num concerto com@no Kaworu-kun... ou minha promessa de ir@nfazer compras com a Asuka..."
+   }
+  ]
+ },
+ "300": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Se você tá procurando a Asuka,@nela tá na sala de aula."
+   }
+  ]
+ },
+ "303": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cValeu..."
+   }
+  ]
+ },
+ "307": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Ah, e"
+   }
+  ]
+ },
+ "309": {
+  "args": [
+   {
+    "type": 2,
+    "text": " o Kaworu tá te esperando@nna sala de música."
+   }
+  ]
+ },
+ "312": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu-kun..."
+   }
+  ]
+ },
+ "316": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: O que deu em todo mundo?"
+   }
+  ]
+ },
+ "318": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nNinguém tem senso de responsabilidade."
+   }
+  ]
+ },
+ "320": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nHaaah,"
+   }
+  ]
+ },
+ "322": {
+  "args": [
+   {
+    "type": 2,
+    "text": " deixa pra lá."
+   }
+  ]
+ },
+ "325": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu prometi ir fazer compras com a Asuka...@ne o Kaworu-kun me convidou pra tocar no@nconcerto..."
+   }
+  ]
+ },
+ "329": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAcho que a promessa com a Asuka pesa@nmais..."
+   }
+  ]
+ },
+ "331": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMesmo se eu for desistir, deveria@nconversar com a Asuka primeiro."
+   }
+  ]
+ },
+ "334": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPensando bem, a Ayanami disse que ia@nvir assistir o concerto também..."
+   }
+  ]
+ },
+ "336": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que eu quebro a promessa com a Asuka...?"
+   }
+  ]
+ },
+ "339": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cÉ mesmo, acho que o Kaworu-kun me convidou pro@nconcerto faz um tempão..."
+   }
+  ]
+ },
+ "341": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cSerá que eu vou com ele, ou recuso...?"
+   }
+  ]
+ },
+ "343": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDe qualquer jeito, talvez eu deva falar com ele..."
+   }
+  ]
+ },
+ "345": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Kaworu-kun tá na sala de música...@nA Asuka tá na sala de aula...@nPra onde eu vou?"
+   }
+  ]
+ },
+ "351": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA sala de aula... ou a sala de música..."
+   }
+  ]
+ },
+ "358": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão posso fugir..."
+   }
+  ]
+ },
+ "363": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão posso fugir... Não posso@nfugir..."
+   }
+  ]
+ },
+ "370": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c"
+   }
+  ]
+ },
+ "372": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Não posso fugir... "
+   }
+  ]
+ },
+ "375": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Não posso fugir..."
+   }
+  ]
+ },
+ "377": {
+  "args": [
+   {
+    "type": 2,
+    "text": " (x"
+   },
+   {
+    "type": 1,
+    "text": "countSchool[4]"
+   },
+   {
+    "type": 2,
+    "text": ")"
+   }
+  ]
+ },
+ "382": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão tem ninguém aqui."
+   }
+  ]
+ },
+ "387": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cEu vou falar com a Asuka na sala de aula."
+   }
+  ]
+ },
+ "396": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNebukawa: A chuva pode acalmar a mente..."
+   }
+  ]
+ },
+ "399": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMas a minha mente tá tão agitada agora..."
+   }
+  ]
+ },
+ "405": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Nebukawa-sensei está tomando chá@nsozinho."
+   }
+  ]
+ },
+ "411": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cA Ritsuko-san já foi embora."
+   }
+  ]
+ },
+ "416": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO Kaworu-kun está me esperando na sala de@nmúsica."
+   }
+  ]
+ },
+ "430": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cO terraço está trancado..."
+   }
+  ]
+ },
+ "432": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cBom, porque tá chovendo..."
+   }
+  ]
+ },
+ "438": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPor causa da chuva, o terraço está@ntrancado."
+   }
+  ]
+ },
+ "444": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cCom certeza não é porque os artistas@nesqueceram de desenhar o terraço na chuva."
+   }
+  ]
+ },
+ "450": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cNão importa quantas vezes você venha, você@nnão pode sair no terraço."
+   }
+  ]
+ },
+ "463": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTô te falando, tá trancado."
+   }
+  ]
+ },
+ "490": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVocê não pode sair aí."
+   }
+  ]
+ },
+ "495": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVocê não pode sair aí, e mesmo assim..."
+   }
+  ]
+ },
+ "505": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPor favor, pare de vir aqui..."
+   }
+  ]
+ },
+ "520": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cVocê simplesmente não se cansa, né...?"
+   }
+  ]
+ },
+ "540": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c..."
+   }
+  ]
+ },
+ "557": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Uma promessa de tocar num concerto@ncom o Kaworu-kun..."
+   }
+  ]
+ },
+ "560": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Uma promessa de ir fazer compras com@na Asuka..."
+   }
+  ]
+ },
+ "563": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: O que eu faço?"
+   }
+  ]
+ },
+ "567": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Vou ter que conversar com eles@npessoalmente."
+   }
+  ]
+ },
+ "630": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: E se, tipo,"
+   }
+  ]
+ },
+ "632": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você viesse ao@nconcerto com a gente, Asuka?"
+   }
+  ]
+ },
+ "635": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Mas aquela garota também vai estar lá,@nné?"
+   }
+  ]
+ },
+ "638": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Você quer dizer a Ayanami?"
+   }
+  ]
+ },
+ "641": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Eu não vou."
+   }
+  ]
+ },
+ "644": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Você sempre pode sentar longe@ndela, ou algo assim."
+   }
+  ]
+ },
+ "647": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Só nós dois, recebendo o@namanhecer juntos."
+   }
+  ]
+ },
+ "649": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Uma chance dessas quase@nnunca aparece!"
+   }
+  ]
+ },
+ "652": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hmm..."
+   }
+  ]
+ },
+ "654": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Bom, se isso importa tanto@npra você..."
+   }
+  ]
+ },
+ "655": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Passar o tempo com a Asuka"
+   },
+   {
+    "type": 2,
+    "text": "Ir ao concerto"
+   }
+  ]
+ },
+ "661": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Asuka, eu vou passar o tempo com você."
+   }
+  ]
+ },
+ "666": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Agora sim! Você só precisa se@ndivertir bastante."
+   }
+  ]
+ },
+ "669": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Vou ficar com você o dia inteiro hoje."
+   }
+  ]
+ },
+ "684": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: O Kaworu-kun me convidou"
+   }
+  ]
+ },
+ "686": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e eu acho que@ntocar num concerto com ele vale a@npena."
+   }
+  ]
+ },
+ "688": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Asuka, eu posso te ver a qualquer hora,"
+   }
+  ]
+ },
+ "690": {
+  "args": [
+   {
+    "type": 2,
+    "text": " mas@no concerto é só hoje."
+   }
+  ]
+ },
+ "693": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Vale muito mais a pena"
+   }
+  ]
+ },
+ "695": {
+  "args": [
+   {
+    "type": 2,
+    "text": " se você@npassar o tempo comigo!"
+   }
+  ]
+ },
+ "698": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: É só hoje!"
+   }
+  ]
+ },
+ "700": {
+  "args": [
+   {
+    "type": 2,
+    "text": ""
+   }
+  ]
+ },
+ "703": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Como mulher, eu quero ficar com@nvocê até o amanhecer!"
+   }
+  ]
+ },
+ "711": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Todo mundo na sala de aula tá@nolhando pra gente..."
+   }
+  ]
+ },
+ "719": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Você cativou o meu corpo e o meu@ncoração."
+   }
+  ]
+ },
+ "731": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Não tem"
+   }
+  ]
+ },
+ "733": {
+  "args": [
+   {
+    "type": 2,
+    "text": " volta atrás..."
+   }
+  ]
+ },
+ "738": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Será que o vilão aqui sou eu?"
+   }
+  ]
+ },
+ "745": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Eu vou sair com o Kensuke..."
+   }
+  ]
+ },
+ "747": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nKensuke! Vamos."
+   }
+  ]
+ },
+ "752": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Hã? Pode mesmo?"
+   }
+  ]
+ },
+ "767": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Ken-chan, vamos!"
+   }
+  ]
+ },
+ "770": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKensuke: Ah, tá!"
+   }
+  ]
+ },
+ "778": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Bom,"
+   }
+  ]
+ },
+ "780": {
+  "args": [
+   {
+    "type": 2,
+    "text": " acho que agora eu posso ir ao@nconcerto."
+   }
+  ]
+ },
+ "820": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Na verdade,"
+   }
+  ]
+ },
+ "822": {
+  "args": [
+   {
+    "type": 2,
+    "text": " eu ainda não me@ndecidi."
+   }
+  ]
+ },
+ "825": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: É uma sala de concertos esplêndida."
+   }
+  ]
+ },
+ "827": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@nTambém preparei a sua roupa."
+   }
+  ]
+ },
+ "830": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: A minha roupa também?"
+   }
+  ]
+ },
+ "832": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Que tipo de@nlugar é?"
+   }
+  ]
+ },
+ "835": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Contemplando um pátio interno cheio de@nágua límpida,"
+   }
+  ]
+ },
+ "837": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você abre a porta de madeira..."
+   }
+  ]
+ },
+ "840": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Ar temperado na medida@ncerta..."
+   }
+  ]
+ },
+ "843": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Carpetes da cor do vinho..."
+   }
+  ]
+ },
+ "846": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Luz do sol que jorra pelas paredes@nde vidro..."
+   }
+  ]
+ },
+ "849": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: As portas do salão já estão@nabertas,"
+   }
+  ]
+ },
+ "851": {
+  "args": [
+   {
+    "type": 2,
+    "text": " e paredes feitas pra devolver@no som"
+   }
+  ]
+ },
+ "853": {
+  "args": [
+   {
+    "type": 2,
+    "text": " se erguem camada sobre camada."
+   }
+  ]
+ },
+ "860": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Poltronas de veludo..."
+   }
+  ]
+ },
+ "863": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Um palco como uma caixinha de música@nitaliana..."
+   }
+  ]
+ },
+ "866": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: A respiração do Ikari-kun..."
+   }
+  ]
+ },
+ "869": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: E eu, te observando da@nplateia..."
+   }
+  ]
+ },
+ "872": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ayanami,"
+   }
+  ]
+ },
+ "874": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você estava aqui?"
+   }
+  ]
+ },
+ "877": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Você"
+   }
+  ]
+ },
+ "879": {
+  "args": [
+   {
+    "type": 2,
+    "text": " vai estar no concerto,@nné?"
+   }
+  ]
+ },
+ "882": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Bom..."
+   }
+  ]
+ },
+ "883": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Ir ao concerto"
+   },
+   {
+    "type": 2,
+    "text": "Passar o tempo com a Asuka"
+   }
+  ]
+ },
+ "888": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu vou estar no concerto"
+   }
+  ]
+ },
+ "890": {
+  "args": [
+   {
+    "type": 2,
+    "text": " com o@nKaworu-kun."
+   }
+  ]
+ },
+ "898": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: A \"Ode à Alegria\" está ressoando@ndentro de mim."
+   }
+  ]
+ },
+ "905": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Estou feliz."
+   }
+  ]
+ },
+ "907": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Com certeza vou me@napaixonar."
+   }
+  ]
+ },
+ "910": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu vou estar lá."
+   }
+  ]
+ },
+ "923": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Eu já prometi pra outra pessoa,"
+   }
+  ]
+ },
+ "925": {
+  "args": [
+   {
+    "type": 2,
+    "text": " então acho que não vou conseguir ir ao@nconcerto."
+   }
+  ]
+ },
+ "930": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Não tem jeito."
+   }
+  ]
+ },
+ "932": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Eu vou@nsozinho."
+   }
+  ]
+ },
+ "935": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Kaworu-kun,"
+   }
+  ]
+ },
+ "937": {
+  "args": [
+   {
+    "type": 2,
+    "text": " me desculpa!"
+   }
+  ]
+ },
+ "939": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Sinto@nmuito!"
+   }
+  ]
+ },
+ "942": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Outra promessa..."
+   }
+  ]
+ },
+ "944": {
+  "args": [
+   {
+    "type": 2,
+    "text": " com quem?"
+   }
+  ]
+ },
+ "947": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hã...?"
+   }
+  ]
+ },
+ "949": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Com quem? Bom, ahn..."
+   }
+  ]
+ },
+ "952": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: E eu estava esperando sair@ncom você, Ikari-kun."
+   }
+  ]
+ },
+ "955": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: É..."
+   }
+  ]
+ }
+}

@@ -1,0 +1,338 @@
+{
+ "74": {
+  "args": [
+   {
+    "type": 2,
+    "text": "Shinji: A cidade tá sendo destruída..."
+   }
+  ]
+ },
+ "77": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: O que a gente faz? A ordem é atacar, sabia!"
+   }
+  ]
+ },
+ "80": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Os moradores já evacuaram, então nenhuma vida deve estar em perigo."
+   }
+  ]
+ },
+ "83": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Se a gente atacar, dá pra imaginar que eles vão revidar."
+   }
+  ]
+ },
+ "86": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Eles destruíram a nossa cidade, então tem que ser olho por olho!"
+   }
+  ]
+ },
+ "98": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Yaaaaaaaaah!"
+   }
+  ]
+ },
+ "197": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Unidade-01 e Unidade-03, sigam pra cidade! Unidade-05, avancem dois quilômetros a sudeste!"
+   }
+  ]
+ },
+ "221": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Uau! Eu imobilizei ele!"
+   }
+  ]
+ },
+ "265": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Meu soco quebra até concreto, sabia!"
+   }
+  ]
+ },
+ "287": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Por favor, não pense mal de mim."
+   }
+  ]
+ },
+ "335": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMisato: Atira antes que ele atire de volta!"
+   }
+  ]
+ },
+ "348": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu sei disso!"
+   }
+  ]
+ },
+ "448": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Eu derrubei o azul."
+   }
+  ]
+ },
+ "451": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Eu derrubei esse aqui com um chute só!"
+   }
+  ]
+ },
+ "454": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Eu também derrubei um!"
+   }
+  ]
+ },
+ "457": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Parece fácil demais."
+   }
+  ]
+ },
+ "460": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Tá vindo..."
+   }
+  ]
+ },
+ "474": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: O gigante de luz..."
+   }
+  ]
+ },
+ "494": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Peguei!"
+   }
+  ]
+ },
+ "549": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Um soco e o treco caiu!"
+   }
+  ]
+ },
+ "571": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cKaworu: Então eles têm a mesma inteligência que a gente..."
+   }
+  ]
+ },
+ "612": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Não adianta! Eu não sou forte o bastante! Ikari-kun!"
+   }
+  ]
+ },
+ "631": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ele tá tentando falar comigo."
+   }
+  ]
+ },
+ "638": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Shinji, seu idiota! Por que você tá viajando?"
+   }
+  ]
+ },
+ "642": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cToji: Anda logo! Vai ajudar a Ayanami, seu mané!"
+   }
+  ]
+ },
+ "674": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji."
+   }
+  ]
+ },
+ "686": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cMãe..."
+   }
+  ]
+ },
+ "693": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji, você já lutou o bastante."
+   }
+  ]
+ },
+ "698": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAgora você pode descansar."
+   }
+  ]
+ },
+ "705": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cTá bom."
+   }
+  ]
+ },
+ "712": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji."
+   }
+  ]
+ },
+ "719": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cPai..."
+   }
+  ]
+ },
+ "728": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cDe agora em diante,"
+   }
+  ]
+ },
+ "730": {
+  "args": [
+   {
+    "type": 2,
+    "text": " você precisa caminhar sozinho."
+   }
+  ]
+ },
+ "737": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@c......"
+   }
+  ]
+ },
+ "746": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Shinji! Shinji!!"
+   }
+  ]
+ },
+ "749": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Hã...!?"
+   }
+  ]
+ },
+ "751": {
+  "args": [
+   {
+    "type": 2,
+    "text": " Asuka!"
+   }
+  ]
+ },
+ "754": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAsuka: Tá caindo bem em cima de você!"
+   }
+  ]
+ },
+ "800": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Ayanami!"
+   }
+  ]
+ },
+ "803": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cAyanami: Ikari-kun!"
+   }
+  ]
+ },
+ "812": {
+  "args": [
+   {
+    "type": 2,
+    "text": "@cShinji: Yaaaaaaaaaaah!"
+   }
+  ]
+ }
+}

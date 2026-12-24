@@ -17,6 +17,7 @@
 import { japaneseLines } from './japanese.mjs';
 import { englishLines } from './english.mjs';
 import { spanishLines } from './spanish.mjs';
+import { portugueseLines } from './portuguese.mjs';
 
 const TEXT_WORDS = new Set(['print', 'select', 'select.ic']);
 const ARG_WORDS = new Set(['timer.wait']); // compared without their arguments, then mapped
@@ -109,8 +110,9 @@ export function lineMap(store, stem) {
 
 /**
  * An English script with its Russian lines, its Japanese ones when the PS2 files are there (japanese.mjs), its
- * Spanish ones when the Spanish scripts are (spanish.mjs), and the PSP translation's English when the PSP file is
- * (english.mjs), as the page and the headless player load it.
+ * Spanish ones when the Spanish scripts are (spanish.mjs), its Portuguese ones when the Portuguese maps are
+ * (portuguese.mjs), and the PSP translation's English when the PSP file is (english.mjs), as the page and the
+ * headless player load it.
  */
 export function scriptWithLines(store, stem) {
   const parsed = store.script('en', stem);
@@ -118,7 +120,8 @@ export function scriptWithLines(store, stem) {
   const map = lineMap(store, stem);
   const ja = japaneseLines(store, stem);
   const es = spanishLines(store, stem);
-  const lines = { ru: map ? map.ru : {}, ...(ja ? { ja: ja.ja } : {}), ...(es ? { es: es.es } : {}) };
+  const pt = portugueseLines(store, stem);
+  const lines = { ru: map ? map.ru : {}, ...(ja ? { ja: ja.ja } : {}), ...(es ? { es: es.es } : {}), ...(pt ? { pt: pt.pt } : {}) };
   const en = englishLines(store, stem)?.en;
   if (!en || !Object.keys(en).length) return { ...parsed, lines };
   // English is the PSP translation's text (english.mjs), put in the instructions themselves: they are what the
